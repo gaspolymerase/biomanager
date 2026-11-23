@@ -1975,7 +1975,9 @@ PAGE_KINDS = ("note", "experiment", "protocol", "reading", "meeting", "seminar")
              "(attachments) are linked at the end, under Attachments, for whoever may open the page.",
         target=None,
         fields=(Field("title", "text", "Its title", required=True),
-                Field("body", "text", "Its text, in Markdown (after the template's, if there is one)"),
+                Field("body", "text", "Its text, in Markdown (after the template's, if there is one). A mouse, "
+                                      "plasmid, order or inventory record written as the mention resolve gives "
+                                      "it (@mouse 1043, @antibodies 12) is a link, and the record lists the page"),
                 Field("template", "notebook_template", "A saved template to start from, by its title"),
                 Field("starter", "text", "Or a built-in starter to start from", choices=_starters()),
                 Field("protocol", "notebook_page", "Or the protocol page this experiment followed, by its title or "
@@ -2275,7 +2277,8 @@ def _page_change_said(s, page, v) -> str:
         target="notebook_page",
         fields=(Field("title", "text", "Its new title"),
                 Field("body", "text", "Its whole new text, in Markdown (replaces it; a line saying an assistant "
-                                      "drafted the page stays at its top)"),
+                                      "drafted the page stays at its top). Records are linked by their mention "
+                                      "from resolve (@mouse 1043)"),
                 Field("edits", "edits", "Or parts of the text to change, each {find, replace}, in order"),
                 Field("kind", "text", "What kind of page it is", choices=PAGE_KINDS),
                 Field("tags", "list", "Its tags (replaces them all)")),

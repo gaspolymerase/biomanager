@@ -52,6 +52,42 @@ class Resolve(Base):
         hits = self.call("get", f"/resolve?q={animal_code}", tok).get_json()["data"]
         self.assertIn({"kind": "org_animal", "id": animal}, [h["ref"] for h in hits])
 
+    def test_what_a_notebook_page_can_link_comes_with_its_mention(self):
+        """resolve gives the @ text a page links a record by; a page an
+        assistant writes with it is listed on each record."""
+        tok = self.token(self.m)
+
+        def hit(q, kind, row_id):
+            [found] = [h for h in self.call("get", f"/resolve?q={q}&kinds={kind}", tok).get_json()["data"]
+                       if h["id"] == row_id]
+            return found
+
+        mouse = self.make_mouse(self.m, self.member, cage=uniq("C"))
+        plasmid = self.make_plasmid(self.m)
+        item = self.make_item(self.m)
+        order_key = one("select key from inventory_modules where kind='orders' order by id")
+        order = self.make_item(self.m, order_key)
+        numbers = {"mouse": self.mouse_id(mouse), "plasmid": one("select plasmid_id from plasmids where id=?", plasmid),
+                   "reagents": one("select number from inventory_items where id=?", item),
+                   "order": one("select number from inventory_items where id=?", order)}
+        mentions = [hit(f"%23{numbers['mouse']}", "mouse", mouse)["mention"],
+                    hit(f"%23{numbers['plasmid']}", "plasmid", plasmid)["mention"],
+                    hit(f"%23{numbers['reagents']}", "inventory_item", item)["mention"],
+                    hit(f"%23{numbers['order']}", "inventory_item", order)["mention"]]
+        self.assertEqual(mentions, [f"@mouse {numbers['mouse']}", f"@plasmid {numbers['plasmid']}",
+                                    f"@reagents {numbers['reagents']}", f"@order {numbers['order']}"])
+        cage = one("select cage_id from mouse_cages c join mice m on m.cage_id_fk=c.id where m.id=?", mouse)
+        self.assertNotIn("mention", hit(cage, "cage", one("select id from mouse_cages where cage_id=?", cage)))
+
+        title = uniq("Transfection ")
+        out = actions.run(app, self.member, [{"action": "notebook_page_new", "fields": {
+            "title": title, "body": "Transfected " + ", ".join(mentions) + "."}}], apply=True, source="Claude")
+        self.assertTrue(out.ok, out.errors)
+        page = one("select id from notebook_pages where title=?", title)
+        for word, number in numbers.items():
+            linked = self.m.get(f"/notebook/backlinks/{word}/{number}").get_json()
+            self.assertIn(page, [x["page_id"] for x in linked["items"]], word)
+
     def test_asks_for_something_to_look_for(self):
         tok = self.token(self.m)
         self.assertEqual(self.call("get", "/resolve", tok).status_code, 400)

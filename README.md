@@ -781,7 +781,8 @@ database has a name of its own (one another database has is refused), so
   the last 30 days); the chip shows the
   record's name after its number, and its popover shows its lot and place. The record's
   dialog lists the pages that link it (**Used in notebook pages**), so the
-  record and the notes point at each other. A colleague's `@name` is shown in
+  record and the notes point at each other. A page an AI assistant writes
+  links the records it is about the same way. A colleague's `@name` is shown in
   their colour, and hovering it shows who they are: name, what they do,
   admin, member or guest, email, project groups and since when. Type **/** on a new line for
   everything below (Chinese words find things too, `/分栏`).

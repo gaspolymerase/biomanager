@@ -54,6 +54,9 @@ protocol_file, an inventory's numbering with inventory_renumber.
 A run done by a protocol in the notebook is written up as notebook_page_new with protocol (the page follows \
 it, laid out as the protocol's experiments are: your results go under its ## Results); a capture's file (an \
 instrument's export, a gel photo) is kept in the page with attachments.
+In a notebook page's text, write each mouse, plasmid, order or inventory record the page is about as the \
+mention resolve gives it (@mouse 1043, @antibodies 12), not as plain words: the page links to the record and \
+the record lists the page. Never write a mention resolve didn't give you.
 
 BioManager computes; you talk. Never work out a number yourself that a BioManager tool can: how many \
 animals fit (availability), breeding odds and matings (breeding_plan), group allocation (randomize), \
@@ -279,7 +282,8 @@ TOOLS = {
     "resolve": (
         "Find the records a phrase means (\"cage 88\", \"#1043\", \"FV12\", a line or experiment's name), each with "
         "the reference to use in a proposal, and (for a mouse, cage, plasmid, inventory item, experiment or notebook "
-        "page) the path to read it with get. kinds narrows it (comma-separated: cage, mouse, litter, tank, "
+        "page) the path to read it with get, and (for a mouse, plasmid, order or inventory item) the mention that "
+        "links it in a notebook page's text (@mouse 1043). kinds narrows it (comma-separated: cage, mouse, litter, tank, "
         "stock_unit, experiment, notebook_page, protocol_folder…). Several matches: ask the person which.",
         _obj({"q": {"type": "string", "description": "What the person called it"},
               "kinds": {"type": "string", "description": "Only these kinds, comma-separated"}}, ("q",)),

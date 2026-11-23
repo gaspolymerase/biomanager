@@ -3742,7 +3742,12 @@ from `ENDPOINTS`, so a new endpoint goes there too.
   each with a reference `{"kind", "id"}` (the kinds are `actions.KINDS`)
   and, for a kind read one at a time, the `path` GET reads it at
   (`lookup.path_of`: `cages/<code>`, `mice/<number>`, `plasmids/<number>`,
-  `inventories/<key>/items/<number>`, `experiments/<id>`); `/path?kind=&id=`
+  `inventories/<key>/items/<number>`, `experiments/<id>`) and, for a record a
+  notebook page can link, the `mention` that links it (`@mouse <number>`,
+  `@plasmid <number>`, `@<inventory key> <number>`, or `@order <number>` in the
+  first orders inventory: `lookup._mention_word`, as `app._mention_modules`
+  reads them), which the instructions tell an assistant to write in a page's
+  text; `/path?kind=&id=`
   gives that path for a reference, which is how the `get` tool reads a
   `ref`. `/vocabulary` is the lab's own words (a mouse's statuses as the
   sheet offers them: built-in, the lab's dropdown, then any in use);
