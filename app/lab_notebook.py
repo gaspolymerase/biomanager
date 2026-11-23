@@ -2620,10 +2620,66 @@ def steps_as_checklist(body: str, title: str = "") -> str:
     return "\n".join(out).strip("\n")
 
 
+# An experiment page's sections, as Start experiment lays them out (the
+# protocol's steps go under Protocol).
+EXPERIMENT_SECTIONS = (
+    ("Aim", ""),
+    ("Samples & materials", "| Reagent / sample | Lot | Amount | Note |\n| --- | --- | --- | --- |\n|  |  |  |  |"),
+    ("Protocol", ""),
+    ("Deviations", ""),
+    ("Results", ""),
+    ("Conclusion", ""),
+)
+_H2_RE = re.compile(r"^##\s+(.+?)\s*#*\s*$")
+
+
+def split_sections(text: str) -> tuple[str, list[tuple[str, str]]]:
+    """Markdown as what comes before its first `## ` heading, and each
+    `## ` section after it (heading, text); headings inside fenced blocks
+    are text."""
+    lead, sections, in_fence = [], [], False
+    for line in (text or "").split("\n"):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+        heading = None if in_fence else _H2_RE.match(line)
+        if heading:
+            sections.append((heading.group(1).strip(), []))
+        elif sections:
+            sections[-1][1].append(line)
+        else:
+            lead.append(line)
+    return "\n".join(lead).strip("\n"), [(h, "\n".join(lines).strip("\n")) for h, lines in sections]
+
+
+def experiment_body(header: str, sections: list[tuple[str, str]], fill: str = "") -> str:
+    """An experiment page's text: `fill` (an assistant's Markdown) written
+    into it. What comes before its first `## ` heading goes at the top; a
+    section named as one of the page's (Aim, Samples & materials,
+    Deviations, Results, Conclusion; any case) takes that section's place;
+    any other section goes at the end. The Protocol section stays the
+    protocol's own steps."""
+    lead, given = split_sections(fill)
+    out = [(name, text) for name, text in sections]
+    places = {name.lower(): i for i, (name, _text) in enumerate(out) if name != "Protocol"}
+    extra = []
+    for heading, text in given:
+        i = places.get(heading.lower())
+        if i is None:
+            extra.append((heading, text))
+        else:
+            out[i] = (out[i][0], text)
+    parts = [lead] if lead else []
+    parts.append(header)
+    parts += [f"## {name}\n\n{text}".rstrip() + "\n" for name, text in out + extra]
+    return "\n\n".join(parts).rstrip("\n") + "\n"
+
+
 @bp.post("/api/pages/<int:page_id>/start-experiment")
 def start_experiment(page_id: int):
     """A new experiment page that follows this protocol, at its latest
-    numbered version (numbering the current text v1 if it has none)."""
+    numbered version (numbering the current text v1 if it has none). An
+    assistant's text (`body`, app/actions.py notebook_page_new) is written
+    into its sections (experiment_body), and `tags` join the protocol's."""
     data = _json_body()
     with SessionLocal() as s:
         protocol, role = load_page(s, page_id)
@@ -2643,22 +2699,22 @@ def start_experiment(page_id: int):
         version = f" · v{number}" if number else ""
         header = (f"> **Protocol:** [{protocol.title}]({page_url(protocol.id)}){version} · "
                   f"**Started:** {_clock(started)} by {who}")
-        body = "\n\n".join([
-            header,
-            "## Aim\n\n",
-            "## Samples & materials\n\n| Reagent / sample | Lot | Amount | Note |\n| --- | --- | --- | --- |\n|  |  |  |  |",
-            "## Protocol\n\n" + steps_as_checklist(source_body, protocol.title),
-            "## Deviations\n\n",
-            "## Results\n\n",
-            "## Conclusion\n\n",
-        ])
+        sections = [(name, text) for name, text in EXPERIMENT_SECTIONS]
+        sections[2] = ("Protocol", steps_as_checklist(source_body, protocol.title))
+        fill = str(data.get("body") or "").replace("\r\n", "\n")
+        if len(fill) > 2 * 1024 * 1024:
+            return _fail(gettext("That file is over 2 MB."), 413)
+        body = experiment_body(header, sections, fill)
         title = str(data.get("title") or "").strip() or f"{protocol.title} — {started:%d %b %Y}"
         tab = folder_for(s, me, protocol)
         page = new_page(s, tab, title, body, kind="experiment", status="running", started_at=_now(),
                         protocol_page_id=protocol.id, protocol_version=number)
         info = info_for(s, protocol.id)
-        if info is not None and info.tags:
-            info_for(s, page.id).tags = info.tags
+        tags = tag_list(info.tags) if info is not None else []
+        if isinstance(data.get("tags"), list):
+            tags += [str(t) for t in data["tags"]]
+        if tags:
+            info_for(s, page.id).tags = normalize_tags(tags)
         record_edit(s, page)
         s.commit()
         return jsonify({"ok": True, "page_id": page.id, "url": page_url(page.id)})

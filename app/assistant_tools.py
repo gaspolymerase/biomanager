@@ -51,6 +51,9 @@ with get at the path resolve gives it.
 To correct something already there, change it rather than making it again: a notebook page or protocol with \
 notebook_page_change (read its text first with get, at the path resolve gives it), a protocol's folder with \
 protocol_file, an inventory's numbering with inventory_renumber.
+A run done by a protocol in the notebook is written up as notebook_page_new with protocol (the page follows \
+it, laid out as the protocol's experiments are: your results go under its ## Results); a capture's file (an \
+instrument's export, a gel photo) is kept in the page with attachments.
 
 BioManager computes; you talk. Never work out a number yourself that a BioManager tool can: how many \
 animals fit (availability), breeding odds and matings (breeding_plan), group allocation (randomize), \

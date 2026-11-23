@@ -71,5 +71,14 @@
   "%(database)s: %(type)s no longer numbered (was %(before)s…); its new ones are named by hand": "%(database)s：%(type)s不再自动编号（原为 %(before)s…），新样本由你自己命名",
   "%(database)s: %(type)s numbered after %(after)s (was %(before)s); the next one left without a %(name)s is %(code)s": "%(database)s：%(type)s按 %(after)s 编号（原为 %(before)s）；下一个不填%(name)s的是 %(code)s",
   "Types": "类型",
-  "Prefix of %(type)s": "%(type)s的前缀"
+  "Prefix of %(type)s": "%(type)s的前缀",
+  "%(field)s is a list of capture ids (from list_captures).": "%(field)s 是速记编号的列表（来自 list_captures）。",
+  "A page that follows a protocol starts from the protocol: give no template or starter.": "按实验流程做的页面从流程开始：请不要再给模板或起始页。",
+  "A page that follows a protocol is an experiment: give kind experiment, or none.": "按实验流程做的页面是实验：kind 请给 experiment，或不给。",
+  "“%(page)s” is not a protocol.": "“%(page)s”不是实验流程。",
+  "There is no capture %(id)s of yours.": "你没有编号为 %(id)s 的速记。",
+  "Capture %(id)s has no file to attach: write what it says into the page instead.": "速记 %(id)s 没有可附上的文件：请把它的内容写进页面。",
+  ", following the protocol “%(name)s”": "，按实验流程“%(name)s”",
+  ", with %(num)d file attached": "，附上 %(num)d 个文件",
+  ", with %(num)d files attached": "，附上 %(num)d 个文件"
 }

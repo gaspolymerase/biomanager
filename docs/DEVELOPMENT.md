@@ -3819,7 +3819,19 @@ page itself.
   Import, from a template or starter if given, starting with "Drafted by
   <source>" and never signed; with `folder` (kind protocol only) Import also
   files it in that folder of the protocol library (`folder_id` on the
-  import form). `notebook_page_append` adds a section with the
+  import form). With `protocol` (a protocol page the person may open) it
+  goes through the protocol's **Start experiment** instead
+  (`/notebook/api/pages/<id>/start-experiment` with `body` and `tags`):
+  the page follows the protocol's numbered version, and
+  `lab_notebook.experiment_body` writes the assistant's Markdown into its
+  `EXPERIMENT_SECTIONS` (text before the first `## ` at the top, a
+  section named as one of the page's in its place, the rest at the end;
+  Protocol stays the steps). `attachments` (capture ids, the person's,
+  with a file) adds an Attachments section linking each capture's file
+  (`/static/uploads/…`, a picture as an image): named in the page's text,
+  the file becomes the page's too (`app/uploads.py`), and the proposal
+  counts those captures as its own, so approving marks them used.
+  `notebook_page_append` adds a section with the
   plain-text save and is refused while the page is open in the editor.
   `notebook_page_change` fixes a page instead of making a new one: its
   `title`, `kind`, `tags` and its text, all of it (`body`; a "Drafted by"

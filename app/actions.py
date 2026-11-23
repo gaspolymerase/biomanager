@@ -168,6 +168,7 @@ def _field_schema(f: Field) -> dict:
              "int": {"type": "integer"}, "number": {"type": "number"}, "bool": {"type": "boolean"},
              "sex": {"type": "string", "enum": ["F", "M", ""]},
              "list": {"type": "array", "items": {"type": "string"}},
+             "captures": {"type": "array", "items": {"type": "integer"}},
              "object": {"type": "object"},
              "amount": {"type": ["number", "string"]},
              "groups": {"type": "array", "items": _DESIGN_GROUP},
@@ -330,6 +331,10 @@ def clean(act: Action, raw: dict) -> dict:
             if not isinstance(v, list):
                 raise ActionError(gettext("%(field)s is a list.", field=name))
             v = [str(x).strip() for x in v]
+        elif f.kind == "captures":
+            if not isinstance(v, list) or any(isinstance(x, bool) or not isinstance(x, int) for x in v):
+                raise ActionError(gettext("%(field)s is a list of capture ids (from list_captures).", field=name))
+            v = list(dict.fromkeys(v))
         elif f.kind in ("mice", "rows", "refs"):
             if not isinstance(v, list) or not v:
                 raise ActionError(gettext("%(field)s is a list.", field=name))
@@ -1962,15 +1967,26 @@ PAGE_KINDS = ("note", "experiment", "protocol", "reading", "meeting", "seminar")
 @action(name="notebook_page_new", area="notebook", title="New notebook page",
         help="A new page in your notebook, with a title and Markdown text, optionally started from one of your or "
              "the lab's templates (template) or a built-in starter (starter). Its first line says an assistant "
-             "drafted it; it is never signed.", target=None,
+             "drafted it; it is never signed. An experiment done by a protocol in the notebook follows it "
+             "(protocol), as Start experiment on the protocol does: the page links to the protocol's numbered "
+             "version and is laid out as Aim, Samples & materials, Protocol (its steps to tick), Deviations, "
+             "Results, Conclusion; body's sections with those headings (## Results…) fill them, text before any "
+             "heading goes at the top and other sections at the end. Files from the person's captures "
+             "(attachments) are linked at the end, under Attachments, for whoever may open the page.",
+        target=None,
         fields=(Field("title", "text", "Its title", required=True),
                 Field("body", "text", "Its text, in Markdown (after the template's, if there is one)"),
                 Field("template", "notebook_template", "A saved template to start from, by its title"),
                 Field("starter", "text", "Or a built-in starter to start from", choices=_starters()),
+                Field("protocol", "notebook_page", "Or the protocol page this experiment followed, by its title or "
+                                                   "its reference from resolve: the page is an experiment that "
+                                                   "follows it"),
                 Field("kind", "text", "What kind of page it is (a note if left out)", choices=PAGE_KINDS),
                 Field("tags", "list", "Tags"),
                 Field("folder", "protocol_folder", "For a protocol: the folder of the protocol library to file it "
-                                                   "in, by its name (one made earlier in the same proposal too)")),
+                                                   "in, by its name (one made earlier in the same proposal too)"),
+                Field("attachments", "captures", "Captures whose files (a photo, an instrument's CSV, a read) the "
+                                                 "page keeps, by their ids from list_captures")),
         describe=lambda s, _t, v: gettext("Notebook: new page “%(title)s”%(start)s", title=v["title"],
                                           start=_page_from(s, v)))
 def _notebook_page_new(s, _target, v):
@@ -1978,6 +1994,13 @@ def _notebook_page_new(s, _target, v):
     from . import access, lab_notebook
     if v.get("template") not in (None, "") and v.get("starter"):
         raise ActionError(gettext("Start from a template or a starter, not both."))
+    protocol = _followed_protocol(s, v)
+    attached = _attachments(s, v.get("attachments") or [])
+    if protocol is not None:
+        text = "\n\n".join(p for p in [_drafted_line(), (v.get("body") or "").strip(), attached] if p)
+        tags = [t.replace(",", " ").strip() for t in v.get("tags", []) if t.strip()]
+        return [Call("POST", f"/notebook/api/pages/{protocol.id}/start-experiment",
+                     json={"title": " ".join(v["title"].split()), "body": text, "tags": tags})]
     parts, kind = [_drafted_line()], v.get("kind", "")
     if v.get("template") not in (None, ""):
         template = find(s, "notebook_template", v["template"])
@@ -1992,6 +2015,7 @@ def _notebook_page_new(s, _target, v):
         kind = kind or starter["kind"]
     if v.get("body"):
         parts.append(v["body"].strip())
+    parts.append(attached)
     front = ["---", "title: " + " ".join(v["title"].split())]
     if kind:
         front.append(f"kind: {kind}")
@@ -2010,15 +2034,73 @@ def _notebook_page_new(s, _target, v):
     return [Call("POST", "/notebook/api/import", form=form)]
 
 
+def _followed_protocol(s, v):
+    """The protocol page an experiment page follows, if it names one: a
+    protocol this person may open, and nothing else to start from."""
+    if v.get("protocol") in (None, ""):
+        return None
+    if v.get("template") not in (None, "") or v.get("starter"):
+        raise ActionError(gettext("A page that follows a protocol starts from the protocol: give no template or starter."))
+    if v.get("kind") not in (None, "", "experiment"):
+        raise ActionError(gettext("A page that follows a protocol is an experiment: give kind experiment, or none."))
+    if v.get("folder") not in (None, ""):
+        raise ActionError(gettext("Only a protocol is filed in a folder: give kind protocol too."))
+    from . import lab_notebook
+    page = _readable_page(s, find(s, "notebook_page", v["protocol"]))
+    info = lab_notebook.info_for(s, page.id)
+    if info is None or info.kind != "protocol":
+        raise ActionError(gettext("“%(page)s” is not a protocol.", page=page.title))
+    return page
+
+
+def _size(n: int | None) -> str:
+    n = n or 0
+    if n < 1024:
+        return f"{n} B"
+    if n < 1024 * 1024:
+        return f"{n / 1024:.0f} KB"
+    return f"{n / 1024 / 1024:.1f} MB"
+
+
+def _attachments(s, ids: list[int]) -> str:
+    """The Attachments section linking these captures' files (pictures shown
+    in the page), or "" for none. Named in the page's text, each file is the
+    page's too (app/uploads.py): whoever may open the page may open it."""
+    if not ids:
+        return ""
+    from flask import url_for
+    from . import access, captures as lab_captures
+    lines = []
+    for capture_id in ids:
+        c = lab_captures.mine(s, capture_id, access.username())
+        if c is None:
+            raise ActionError(gettext("There is no capture %(id)s of yours.", id=capture_id))
+        if not c.file_path:
+            raise ActionError(gettext("Capture %(id)s has no file to attach: write what it says into the page instead.", id=capture_id))
+        name = (c.file_name or "file").replace("[", "(").replace("]", ")")
+        url = url_for("static", filename=c.file_path)
+        if lab_captures.is_image(c) and c.file_type in lab_captures.SENDABLE:
+            lines.append(f"![{name}]({url})")
+        else:
+            lines.append(f"[{name} ({_size(c.file_size)})]({url})")
+    return "## Attachments\n\n" + "\n\n".join(lines)
+
+
 def _page_from(s, v) -> str:
     said = ""
-    if v.get("template") not in (None, ""):
+    protocol = _followed_protocol(s, v)
+    if protocol is not None:
+        said = gettext(", following the protocol “%(name)s”", name=protocol.title)
+    elif v.get("template") not in (None, ""):
         said = gettext(", from the template “%(name)s”", name=find(s, "notebook_template", v["template"]).title)
     elif v.get("starter"):
         said = gettext(", from the starter “%(name)s”", name=v["starter"])
     folder = _protocol_folder(s, v.get("folder"))
     if folder is not None:
         said += gettext(", filed in “%(folder)s”", folder=folder.name)
+    files = len(v.get("attachments") or [])
+    if files:
+        said += ngettext(", with %(num)d file attached", ", with %(num)d files attached", files)
     return said
 
 
