@@ -3836,6 +3836,15 @@ page itself.
   (`/static/uploads/…`, a picture as an image): named in the page's text,
   the file becomes the page's too (`app/uploads.py`), and the proposal
   counts those captures as its own, so approving marks them used.
+  `notebook_template_new` saves a template through Save as template's
+  route (`/notebook/templates/create`): from `body`, or from a page the
+  person may open (`from_page`, through `lab_notebook.structure_only`
+  unless `structure_only` is false, its kind unless `kind` is given), with
+  a leading "Drafted by" line (either language, `_DRAFTED_TOP`) left out so
+  pages made from it don't carry it. `lab` shares it with the lab (not a
+  project group). One of the person's own of that title is refused unless
+  `replace`, which posts `replace=1`. A later change in the same proposal
+  starts a page from it by title (`notebook_page_new` `template`).
   `notebook_page_append` adds a section with the
   plain-text save and is refused while the page is open in the editor.
   `notebook_page_change` fixes a page instead of making a new one: its

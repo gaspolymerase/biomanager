@@ -368,3 +368,73 @@ class ApprovingAttachments(ApiBase, PageCase):
         self.post(self.m, f"/proposals/{pid}/approve")
         self.assertEqual(one("select status from proposals where id=?", pid), "approved")
         self.assertEqual(one("select status from captures where id=?", capture), "used")
+
+
+class MakingTemplates(PageCase):
+    """notebook_template_new: a template from text or from a page's layout,
+    as Save as template makes it, and pages started from it."""
+
+    def template(self, title):
+        return row("select owner_username, kind, lab, icon, body from notebook_templates where title=?", title)
+
+    def listed(self, client, title):
+        return title in [t["title"] for t in client.get("/notebook/templates").get_json()["templates"]]
+
+    def test_a_template_from_text_starts_a_page_in_the_same_proposal(self):
+        title, page_title = uniq("qPCR run "), uniq("qPCR 14 May ")
+        out = self.apply({"action": "notebook_template_new", "fields": {
+            "title": title, "body": "## Samples\n\n| Sample | Ct |\n| --- | --- |", "kind": "experiment", "icon": "🧪"}},
+            {"action": "notebook_page_new", "fields": {"title": page_title, "template": title}}, source="Claude")
+        self.assertEqual(out.changes[0].summary, f"Notebook: new template “{title}”")
+        self.assertEqual(self.template(title),
+                         (self.member, "experiment", 0, "🧪", "## Samples\n\n| Sample | Ct |\n| --- | --- |\n"))
+        page = one("select id from notebook_pages where title=?", page_title)
+        self.assertIn("| Sample | Ct |", self.body(page))
+        self.assertEqual(self.info(page)[0], "experiment")
+        self.assertTrue(self.listed(self.m, title))
+        self.assertFalse(self.listed(self.o, title))                       # yours alone
+
+        shared = uniq("Perfusion ")
+        out = self.apply({"action": "notebook_template_new", "fields": {"title": shared, "body": "## Steps", "lab": True}})
+        self.assertIn("for the whole lab", out.changes[0].summary)
+        self.assertEqual(self.template(shared)[1:3], ("note", 1))
+        self.assertTrue(self.listed(self.o, shared))
+
+    def test_made_from_a_page_its_layout_without_the_results_or_the_drafted_line(self):
+        page = self.drafted(kind="experiment", body="## Steps\n\n- [x] Thaw the cells.\n\n## Results\n\nCt 21.3 in A1.")
+        title = uniq("From a run ")
+        out = self.apply({"action": "notebook_template_new", "fields": {"title": title, "from_page": page_ref(page)}})
+        self.assertIn("the layout of", out.changes[0].summary)
+        owner, kind, _lab, _icon, body = self.template(title)
+        self.assertEqual((owner, kind), (self.member, "experiment"))         # the page's kind
+        self.assertTrue(body.startswith("## Steps"), body[:60])               # no "Drafted by" line
+        self.assertIn("- [ ] Thaw the cells.", body)
+        self.assertIn("## Results", body)
+        self.assertNotIn("21.3", body)
+        whole = uniq("Whole run ")
+        self.apply({"action": "notebook_template_new", "fields": {
+            "title": whole, "from_page": page_ref(page), "structure_only": False, "kind": "protocol"}})
+        self.assertIn("Ct 21.3 in A1.", self.template(whole)[4])
+        self.assertEqual(self.template(whole)[1], "protocol")
+
+    def test_one_title_of_yours_once_unless_saved_over(self):
+        title = uniq("Western ")
+        self.apply({"action": "notebook_template_new", "fields": {"title": title, "body": "## Gel"}})
+        again = {"action": "notebook_template_new", "fields": {"title": title.upper(), "body": "## Blot"}}
+        self.assertIn("You already have a template called", errors_of(run(self.member, again)))
+        again["fields"]["replace"] = True
+        out = self.apply(again)
+        self.assertIn("saved over", out.changes[0].summary)
+        self.assertEqual(count("notebook_templates", "lower(title)=lower(?)", title), 1)
+        self.assertEqual(self.template(title.upper())[4], "## Blot\n")
+
+    def test_what_it_refuses(self):
+        mine = self.drafted()
+        self.apply({"action": "notebook_page_new", "fields": {"title": uniq("Private "), "body": "x"}}, who=self.other)
+        theirs = one("select max(id) from notebook_pages")
+        for fields, said in (({"body": "## A", "from_page": page_ref(mine)}, "not both"),
+                             ({}, "needs its text"),
+                             ({"body": "## A", "structure_only": True}, "give from_page too"),
+                             ({"from_page": page_ref(theirs)}, "There is no notebook page")):
+            out = run(self.member, {"action": "notebook_template_new", "fields": {"title": uniq("T "), **fields}})
+            self.assertIn(said, errors_of(out), fields)

@@ -931,7 +931,8 @@ database has a name of its own (one another database has is refused), so
     headings, steps and table headers and leaves out the results, ticks,
     readings, pictures and the writing under Results, Observations or
     Conclusion; **Who can use it** is you, the whole lab or a project
-    group.
+    group. An AI assistant can make one too, from what you describe or
+    from a page's layout.
   - **Timers**: every duration written in a step ("incubate 30 min") gets a
     ⏱ button, named from the step's words; timers keep running across pages and ring, vibrate and notify
     when they end.

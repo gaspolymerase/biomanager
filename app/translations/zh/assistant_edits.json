@@ -80,5 +80,15 @@
   "Capture %(id)s has no file to attach: write what it says into the page instead.": "速记 %(id)s 没有可附上的文件：请把它的内容写进页面。",
   ", following the protocol “%(name)s”": "，按实验流程“%(name)s”",
   ", with %(num)d file attached": "，附上 %(num)d 个文件",
-  ", with %(num)d files attached": "，附上 %(num)d 个文件"
+  ", with %(num)d files attached": "，附上 %(num)d 个文件",
+  "Notebook: your template “%(title)s” saved over": "实验记录本：覆盖保存你的模板“%(title)s”",
+  "Notebook: new template “%(title)s”": "实验记录本：新模板“%(title)s”",
+  ", the layout of “%(page)s”": "，取自“%(page)s”的结构",
+  ", a copy of “%(page)s”": "，复制自“%(page)s”",
+  ", for the whole lab": "，全实验室可用",
+  "A template's title is at most 160 characters.": "模板标题最多 160 个字符。",
+  "Give the template's text or a page to make it from, not both.": "请给出模板的内容，或者用来生成模板的页面，二者选一。",
+  "structure_only is for a template made from a page: give from_page too.": "structure_only 只用于从页面生成的模板：请同时给出 from_page。",
+  "A template needs its text, or a page to make it from.": "模板需要内容，或者一个用来生成它的页面。",
+  "You already have a template called “%(title)s”: give another title, or replace to save over it.": "你已经有一个名为“%(title)s”的模板了：请换一个标题，或者用 replace 覆盖保存。"
 }

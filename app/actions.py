@@ -2268,6 +2268,82 @@ def _page_change_said(s, page, v) -> str:
     return gettext("Notebook: “%(page)s”: %(changes)s", page=now["title"], changes="; ".join(parts))
 
 
+# The line an assistant's page starts with, in either language: a template
+# made from such a page doesn't pass it on to the pages made from it.
+_DRAFTED_TOP = re.compile(r"\A\s*_(?:Drafted by [^\n]*|由 [^\n]*起草)_[ \t]*(?:\n|\Z)")
+
+
+def _template_mine(s, title: str):
+    from . import access
+    from .models import NotebookTemplate
+    return s.scalar(select(NotebookTemplate).where(NotebookTemplate.owner_username == access.username(),
+                                                   func.lower(NotebookTemplate.title) == title.lower()).limit(1))
+
+
+def _template_said(s, _target, v) -> str:
+    title = " ".join(v["title"].split())
+    said = (gettext("Notebook: your template “%(title)s” saved over", title=title)
+            if v.get("replace") and _template_mine(s, title) is not None
+            else gettext("Notebook: new template “%(title)s”", title=title))
+    if v.get("from_page") not in (None, ""):
+        page = _readable_page(s, find(s, "notebook_page", v["from_page"]))
+        said += (gettext(", the layout of “%(page)s”", page=page.title) if v.get("structure_only", True)
+                 else gettext(", a copy of “%(page)s”", page=page.title))
+    if v.get("lab"):
+        said += gettext(", for the whole lab")
+    return said
+
+
+@action(name="notebook_template_new", area="notebook", title="New notebook template",
+        help="A template in your notebook (New page → From a template), with a title and Markdown text, or made from "
+             "a page you may open (from_page): its layout only, headings, steps to tick and table headers without "
+             "the results (structure_only, the default), or all of it. Pages made from it get its kind. lab: "
+             "everyone in the lab may start pages from it. A template of yours with the same title is refused "
+             "unless replace saves over it; start pages from it with template on notebook_page_new, in the same "
+             "proposal too.",
+        target=None,
+        fields=(Field("title", "text", "Its title", required=True),
+                Field("body", "text", "Its text, in Markdown: what each page made from it starts with"),
+                Field("from_page", "notebook_page", "Or the page to make it from, by its title or its reference "
+                                                    "from resolve"),
+                Field("structure_only", "bool", "With from_page: false keeps the page's text whole, results too"),
+                Field("kind", "text", "The kind of page made from it (a note if left out; with from_page, the "
+                                      "page's)", choices=PAGE_KINDS),
+                Field("icon", "text", "Its icon: one emoji"),
+                Field("lab", "bool", "true: everyone in the lab may start pages from it"),
+                Field("replace", "bool", "true: save over your template of the same title")),
+        describe=_template_said)
+def _notebook_template_new(s, _target, v):
+    from . import lab_notebook
+    title = " ".join(v["title"].split())
+    if len(title) > 160:
+        raise ActionError(gettext("A template's title is at most 160 characters."))
+    body, kind = (v.get("body") or "").strip(), v.get("kind", "")
+    if v.get("from_page") not in (None, ""):
+        if body:
+            raise ActionError(gettext("Give the template's text or a page to make it from, not both."))
+        page = _readable_page(s, find(s, "notebook_page", v["from_page"]))
+        body = page.body or ""
+        if v.get("structure_only", True):
+            body = lab_notebook.structure_only(body)
+        body = _DRAFTED_TOP.sub("", body).strip()
+        if not kind:
+            info = lab_notebook.info_for(s, page.id)
+            kind = info.kind if info is not None and info.kind in PAGE_KINDS else ""
+    elif v.get("structure_only") is not None:
+        raise ActionError(gettext("structure_only is for a template made from a page: give from_page too."))
+    if not body:
+        raise ActionError(gettext("A template needs its text, or a page to make it from."))
+    mine = _template_mine(s, title)
+    if mine is not None and not v.get("replace"):
+        raise ActionError(gettext("You already have a template called “%(title)s”: give another title, or replace to save over it.", title=mine.title))
+    form = [("title", title), ("icon", (v.get("icon") or "").strip()[:8]), ("body", body + "\n"),
+            ("kind", kind or "note"), ("lab", "1" if v.get("lab") else "")]
+    if mine is not None:
+        form.append(("replace", "1"))
+    return [Call("POST", "/notebook/templates/create", form=form)]
+
+
 @action(name="notebook_page_change", area="notebook", title="Change a notebook page",
         help="Change a notebook page you may edit: its title, kind, tags, and its text, either all of it (body: "
              "the whole new Markdown, as get reads it at notebook/pages/<id>) or parts of it (edits: each find, "
