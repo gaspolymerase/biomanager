@@ -30,6 +30,12 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "2.13.6": {
+        "fixed": [
+            "The tools above a notebook page stay on one line; where it is narrow they show only their icons, named when you point at them.",
+            "The loading mouse keeps moving, instead of looking frozen after you pick a theme.",
+        ],
+    },
     "2.13.5": {
         "new": [
             "**Daily log** is a kind in the notebook's **New page**, and **Today's log** is on its home: both open today's log.",

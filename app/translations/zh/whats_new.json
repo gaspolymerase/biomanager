@@ -1,4 +1,6 @@
 {
+  "The tools above a notebook page stay on one line; where it is narrow they show only their icons, named when you point at them.": "记录本页面上方的工具保持在一行；地方窄时只显示图标，鼠标停在上面会显示名字。",
+  "The loading mouse keeps moving, instead of looking frozen after you pick a theme.": "加载动画里的小老鼠会一直动，选了主题之后不再像定住了一样。",
   "**Daily log** is a kind in the notebook's **New page**, and **Today's log** is on its home: both open today's log.": "记录本的 **新建页面** 里多了 **每日日志** 这个类型，记录本首页也多了 **今天的日志**：两个都会打开今天的日志。",
   "The notebook keeps BioManager's sidebar folded or open, as you left it, instead of folding it on every page.": "记录本不再在每一页都把 BioManager 的侧边栏收起，而是保持你选的样子：收起或展开。",
   "In the desktop app, a file attached to a notebook page is saved where you choose, instead of doing nothing.": "在桌面应用里，点记录本页面里的附件会把它保存到你选的位置，不再没有反应。",
