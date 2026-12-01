@@ -348,18 +348,28 @@ button.nb-kind-icon:hover, button.nb-kind-icon[aria-expanded="true"] { backgroun
 .nb-linked-list small { color: var(--color-sand-400); }
 
 .nb-page-tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-/* Where the bar above the page is narrow (BioManager's sidebar kept open
-   beside the notebook's, #180, or a smaller window), the tools show as their
-   icons, named in their tooltips, as on a phone; with their names they
-   would wrap, and ••• would sit on the page. */
-body:has(#nb-shell) #app-toolbar { container: nb-bar / inline-size; }
-@container nb-bar (max-width: 900px) { .nb-tool span:not(.nb-badge) { display: none; } }
 .nb-tool {
   position: relative; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border: 1px solid transparent; border-radius: 6px;
   background: transparent; color: var(--color-ink-soft); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
 }
 .nb-tool:hover { background: color-mix(in srgb, var(--color-sand-200) 70%, transparent); color: var(--color-ink); }
 .nb-tool .icon { width: 14px; height: 14px; }
+/* In the bar above the page (notebook-page.js liftHeader) the tools are one
+   glass capsule, one line high (tailwind.css). The rules there are in a
+   cascade layer, and the ones above are in none, so they win whatever the
+   selector: the capsule's own line, gap and buttons are said here, or it
+   wraps and ••• falls out below it. Where the bar is narrow (BioManager's
+   sidebar kept open beside the notebook's, #180, or a smaller window) the
+   words go first: Sign, Fit the window and History, then all of them, each
+   named in its tooltip, as on a phone. The widths are the bar's inside,
+   less its padding: in English the capsule is about 550px with every word,
+   375px with Share and Comments, 265px with none, and the path wants some
+   250px beside it. */
+.toolbar-actions .nb-page-tools { flex-wrap: nowrap; gap: 2px; white-space: nowrap; }
+.toolbar-actions .nb-page-tools .nb-tool { height: 26px; border-radius: 999px; }
+body:has(#nb-shell) #app-toolbar { container: nb-bar / inline-size; }
+@container nb-bar (max-width: 820px) { .nb-hide-sm { display: none; } }
+@container nb-bar (max-width: 620px) { .nb-tool span:not(.nb-badge) { display: none; } }
 .nb-badge { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--color-brand-600); color: #fff; font-size: 10px; font-weight: 700; }
 .nb-presence { display: flex; margin-right: 4px; }
 .nb-presence .nb-avatar { margin-left: -6px; box-shadow: 0 0 0 2px var(--color-surface); }

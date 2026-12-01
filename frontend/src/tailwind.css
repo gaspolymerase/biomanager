@@ -1086,7 +1086,9 @@
 
   /* A notebook page's path and tools, lifted into the title row
      (static/notebook-page.js): the path where the title would be, the tools
-     in one glass capsule. */
+     in one glass capsule. notebook.css is in no layer and its .nb-page-tools
+     and .nb-tool win over these, so the capsule's line, gap and buttons are
+     set there too, with how it fits a short row. */
   .toolbar .nb-page-where { @apply min-w-0 flex-nowrap text-[13px]; flex: 0 1 auto; }
   .toolbar .nb-crumb-here { @apply font-semibold text-ink; }
   .toolbar-actions .nb-page-tools { @apply glass h-8 flex-nowrap gap-0.5 rounded-full px-1; }
