@@ -2805,8 +2805,8 @@ keeps it everywhere (`biomanager:rail`, folded to its icons unless they open
 it). Until #180 the notebook folded it on each of its pages, Notion-like,
 which people who keep it open read as it closing by itself. With it open
 the bar above a page is 160px narrower: on notebook pages `#app-toolbar`
-is a size container (`nb-bar`), and below 900px the page's tools show only
-their icons, named in their tooltips, rather than wrap. On a window 768px or wider the notebook's list
+is a size container (`nb-bar`), and as it narrows the page's tools drop
+their words rather than wrap (below). On a window 768px or wider the notebook's list
 (`#nb-sidebar`) is moved, by the inline script after it, into `.shell-main`
 beside the scrolling page (`.is-docked`: absolute from the window's top to
 the bottom, so it never scrolls), and the tabs, the title row and its
@@ -2826,7 +2826,13 @@ The page is the paper itself (`.notebook-editor` without a box; the page
 column is `--color-surface` from the title row down) beside its list. Its path and tools (`.nb-page-where`, `.nb-page-tools`)
 are written in the page, and `notebook-page.js` (`liftHeader`) moves them
 into the window's title row before anything is wired; every lookup is by
-id or across the document. While a side panel is open the list folds away,
+id or across the document. There the tools are one glass capsule on one
+line: its glass is in `tailwind.css`, but its line, gap and buttons are in
+`notebook.css`, which is in no cascade layer and so wins over Tailwind's
+whatever the selector. With 820px of bar or less, Sign, Fit the window
+and History show only their icons; with 620px or less, Share and Comments
+do too, each named in its tooltip.
+While a side panel is open the list folds away,
 and the formatting bar centres on the paper (`frontend/src/toolbar.js`).
 The list also hides on its own (`[data-side-toggle]`, Ctrl+\ / ⌘\):
 `nb-side` in localStorage, read by an inline script before the page draws
