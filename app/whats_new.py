@@ -30,6 +30,18 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "2.13.5": {
+        "new": [
+            "**Daily log** is a kind in the notebook's **New page**, and **Today's log** is on its home: both open today's log.",
+        ],
+        "changed": [
+            "The notebook keeps BioManager's sidebar folded or open, as you left it, instead of folding it on every page.",
+        ],
+        "fixed": [
+            "In the desktop app, a file attached to a notebook page is saved where you choose, instead of doing nothing.",
+            "In the desktop app, **Export** and the other downloads save their file instead of showing its text in place of the page.",
+        ],
+    },
     "2.13.4": {
         "new": [
             "Hovering a sample's mouse ID in **Samples** shows that mouse: its sex, age, genotype, cage and more.",

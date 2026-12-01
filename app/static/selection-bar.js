@@ -17,7 +17,9 @@
  *   </div>
  *
  * Every form marked data-selection-form gets the checked ids injected as
- * repeated `selected_ids` fields on submit.
+ * repeated `selected_ids` fields on submit. A GET form that also has
+ * data-selection-download is a file to save: it is fetched by a link with
+ * `download` rather than sent.
  */
 (function () {
   'use strict';
@@ -167,6 +169,21 @@
           field.value = id;
           form.appendChild(field);
         });
+        // A file to save (data-selection-download, a GET form): fetched by a
+        // link with `download`. Sent as a form, the desktop app's window would
+        // show a CSV's text in place of the page (#183).
+        if (form.hasAttribute('data-selection-download')) {
+          event.preventDefault();
+          const url = new URL(form.action);
+          url.search = new URLSearchParams(new FormData(form)).toString();   // as a GET form sends it
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.download = '';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          return;
+        }
         // Set in place (data-selection-inplace): sent from the page, and
         // the ticked rows redrawn where they are, so the ticks, the page and
         // the scroll stay as they were rather than the sheet coming back.

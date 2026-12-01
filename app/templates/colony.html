@@ -1228,9 +1228,9 @@
     <div class="record-dialog-body">
       {# The file holds the scope you are looking at. #}
       <nav class="choice-list">
-        <a class="choice-row" href="{{ url_for('export_mice', format='csv', scope=scope) }}">{{ icon('file') }}
+        <a class="choice-row" href="{{ url_for('export_mice', format='csv', scope=scope) }}" download>{{ icon('file') }}
           <span><b>CSV</b><small>{{ _('For a spreadsheet or another program.') }}</small></span>{{ icon('download') }}</a>
-        <a class="choice-row" href="{{ url_for('export_mice', format='excel', scope=scope) }}">{{ icon('table') }}
+        <a class="choice-row" href="{{ url_for('export_mice', format='excel', scope=scope) }}" download>{{ icon('table') }}
           <span><b>Excel</b><small>{{ _('A workbook, ready to open.') }}</small></span>{{ icon('download') }}</a>
         <a class="choice-row" href="{{ url_for('export_mice', format='pdf', scope=scope) }}" target="_blank">{{ icon('print') }}
           <span><b>{{ _('PDF / Print') }}</b><small>{{ _('A page to print or save as PDF.') }}</small></span>{{ icon('external') }}</a>

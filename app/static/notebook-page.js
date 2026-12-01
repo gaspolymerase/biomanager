@@ -204,6 +204,7 @@
         '</label>';
     }).join('');
     $$('[data-only-kind]', newForm).forEach(function (el) { el.hidden = el.dataset.onlyKind !== kind; });
+    $$('[data-not-kind]', newForm).forEach(function (el) { el.hidden = el.dataset.notKind === kind; });
   }
   function loadTemplates() {
     return api('/notebook/templates').then(function (d) { templates = d.templates || []; drawStarts(); })
@@ -279,6 +280,8 @@
     newForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var kind = checkedKind();
+      // Today's log, made now if it isn't yet: never a second one (#182).
+      if (kind === 'daily') { go(newForm.dataset.todayUrl); return; }
       var start = (($('input[name="start"]:checked', newForm) || {}).value) || 'empty';
       var body = { title: newForm.title.value.trim(), kind: kind };
       if (newForm.tab_id) body.tab_id = newForm.tab_id.value;

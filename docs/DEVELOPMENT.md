@@ -2800,10 +2800,13 @@ column changes. `app/lab_notebook.py` has the routes (`/notebook/api/…`) and
 the rules; the editor is `frontend/src/` and the page around it is
 `app/static/notebook-page.js` and `app/static/notebook.css`.
 
-One sidebar, as Notion has: the notebook's `{% block rail_mode %}compact`
-puts `data-rail-mode` on `<html>`, so base.html's boot script starts the
-app's sidebar folded to its icons (shell.js doesn't save that as your choice
-when it is toggled there). On a window 768px or wider the notebook's list
+The notebook's own sidebar sits beside the app's, which stays as the person
+keeps it everywhere (`biomanager:rail`, folded to its icons unless they open
+it). Until #180 the notebook folded it on each of its pages, Notion-like,
+which people who keep it open read as it closing by itself. With it open
+the bar above a page is 160px narrower: on notebook pages `#app-toolbar`
+is a size container (`nb-bar`), and below 900px the page's tools show only
+their icons, named in their tooltips, rather than wrap. On a window 768px or wider the notebook's list
 (`#nb-sidebar`) is moved, by the inline script after it, into `.shell-main`
 beside the scrolling page (`.is-docked`: absolute from the window's top to
 the bottom, so it never scrolls), and the tabs, the title row and its
@@ -2855,7 +2858,8 @@ in it up one level. A card (`page_card`) is a sketch of its page:
 table), `steps` (two numbered or checklist lines) or `text`, and the card
 draws a table's bands, a list's dots or lines (`.nb-thumb`); its kind as a
 pill, its topic's icon (`tab_icon`) and its gist as the link's tooltip.
-Home's header has the New page capsule (`data-new-page-kind`, and
+Home's header has the New page capsule (`data-new-page-kind`, **Today's
+log** to `/notebook/today`, and
 `data-new-kind` protocol, reading, meeting) and its topics are chips; New
 topic there names one in a dialog. While the sidebar is hidden, its button
 and + are one glass capsule (`.nb-side-capsule`): in a page's path, else
@@ -2897,7 +2901,10 @@ or list `nb-cards-view`. **New page** (`#nb-new-form`,
 and what to start from: the `STARTERS` of that kind, an empty page (`kind`
 alone to `/notebook/api/pages/new`) and the person's templates of that
 kind; **Save as template** is its own small form (name, who can use it,
-structure only).
+structure only). Its seventh kind, **Daily log**, hides the rest (`data-not-kind="daily"`) and **Create page** goes to the
+form's `data-today-url`, as **Today** does (#182): `page_new` still makes no daily page, since `_daily_page` finds
+the day's log only in the person's own topics and New page may file into a
+topic shared with them, which would then be its owner's.
 
 | Table | Holds |
 | --- | --- |
@@ -4249,6 +4256,9 @@ selection at once, keep their own loops.
 The bar is generic — `static/selection-bar.js` reads a markup contract, so
 another table gets batch actions by adding `data-selection-scope`, row
 checkboxes, and a form marked `data-selection-form`. No JavaScript changes.
+A GET form that is a file to save (the primers' **Export for ordering**)
+also has `data-selection-download`: it is fetched by a temporary
+`<a download>` rather than sent, for the desktop window (below).
 `capsule()` turns the bar into one glass capsule: the count, a button per
 form, `•••` and ×. A form that asks for something (a select or an input)
 opens in `.selbar-pop`, a panel fixed above the bar (hung from `<body>`,
@@ -4948,6 +4958,24 @@ server's check, puts `1.0.0-rc.1` before `1.0.0`), and this computer's
 `desktop-prefs.json` (automatic check, skipped version, appearance, zoom) in
 the data folder. Set `BIOMANAGER_MENU_DUMP=<file>` to
 have a running app write its menu bar there, for checking a build.
+
+**Files the window saves** (#183). pywebview refuses every download unless
+`webview.settings["ALLOW_DOWNLOADS"]`, which `desktop.py` turns on; a
+download then asks where to save it. On a Mac, a link with `download`
+(a sheet's **Export**, an attachment in a page) is WebKit's own download,
+which keeps the sign-in; a navigation to a type WebKit can't show (an
+.xlsx, a .zip) is fetched again with `NSURLSession`, which carried the
+window's sign-in when tried. A type WebKit can show (text, CSV, a picture,
+a PDF) replaces the page whatever its `Content-Disposition`, so a link to
+one that should be saved needs `download`: every link in a template to a
+route that sends a file (`attachment; filename` or `as_attachment=True` in
+its code) carries it, and a GET form to one has `data-selection-download`
+(`tests/test_desktop_menu.py` finds the routes from their code and checks
+the templates). The colony's **PDF / Print** is a page, not a file, and a
+capture's file opens on purpose as text in a tab. In the editor, a link into
+`/static/uploads/` goes to `openFile()` (`frontend/src/util.js`): in the
+app's window it clicks a temporary `<a download>` named after the link's
+words, elsewhere it opens a browser tab.
 
 **Windows 10** (`desktop_windows.py`). The Windows window is WebView2
 through .NET Framework. Without WebView2 86+ or .NET 4.6.2+, pywebview

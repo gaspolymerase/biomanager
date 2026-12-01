@@ -383,7 +383,7 @@
         {% if m.kind == 'primers' %}
           {# For ordering: names and sequences copied, or a CSV for the supplier (app/primer_records.py). #}
           <button type="button" class="btn btn-sm" data-primers-copy-url="{{ url_for('inventory.order_sheet', key=key, fmt='txt') }}">{{ icon('copy') }} {{ _('Copy for ordering') }}</button>
-          <form method="get" action="{{ url_for('inventory.order_sheet', key=key, fmt='csv') }}" class="selbar-group" data-selection-form>
+          <form method="get" action="{{ url_for('inventory.order_sheet', key=key, fmt='csv') }}" class="selbar-group" data-selection-form data-selection-download>
             <button type="submit" class="btn btn-sm">{{ icon('download') }} {{ _('Export for ordering') }}</button>
           </form>
         {% endif %}

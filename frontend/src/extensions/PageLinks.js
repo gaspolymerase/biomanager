@@ -15,7 +15,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { ICONS } from '../icons.js';
 import { openPagePicker } from '../rich-menus.js';
-import { openInApp } from '../util.js';
+import { fileNameOf, openFile, openInApp } from '../util.js';
 
 const HREF = /^(?:https?:\/\/[^/]+)?\/notebook\?page=(\d+)(?:[&#].*)?$/;
 export const pageUrl = (id) => `/notebook?page=${id}`;
@@ -220,7 +220,9 @@ export const PageLink = Node.create({
               let url;
               try { url = new URL(href, window.location.href); } catch (_e) { return false; }
               event.preventDefault();
-              if (url.origin === window.location.origin && !event.metaKey && !event.ctrlKey) openInApp(url.pathname + url.search + url.hash, editor);
+              const own = url.origin === window.location.origin;
+              if (own && url.pathname.startsWith('/static/uploads/')) openFile(url.pathname, fileNameOf(a.textContent, url.pathname));
+              else if (own && !event.metaKey && !event.ctrlKey) openInApp(url.pathname + url.search + url.hash, editor);
               else window.open(url.href, '_blank', 'noopener,noreferrer');
               return true;
             },

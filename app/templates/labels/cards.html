@@ -147,7 +147,7 @@
     {% endif %}
     <label class="label-field"><input type="checkbox" name="wrap" value="1" {% if wrap %}checked{% endif %}> {{ _('Two lines for long text') }}</label>
     <button type="submit" class="btn btn-sm">{{ _('Show') }}</button>
-    <a class="btn btn-sm btn-ghost" href="{{ request.path }}?{{ dict(base_args, stock=stock, format='zpl', dpi=dpi) | urlencode }}"
+    <a class="btn btn-sm btn-ghost" href="{{ request.path }}?{{ dict(base_args, stock=stock, format='zpl', dpi=dpi) | urlencode }}" download
        title="{{ _("The labels in Zebra's own language, ZPL, for Zebra Setup Utilities or the printer's web page") }}">{{ icon('download') }} {{ _('Download for Zebra (.zpl)') }}</a>
   </form>
   <p class="no-print mb-4 text-[13px] text-muted">

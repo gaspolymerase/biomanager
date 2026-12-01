@@ -1,9 +1,11 @@
-"""The desktop app's version, update check and menus (desktop_updates.py,
-desktop_menu.py). Nothing here reaches GitHub or opens a window."""
+"""The desktop app's version, update check, menus and downloads
+(desktop_updates.py, desktop_menu.py, desktop.py). Nothing here reaches
+GitHub or opens a window."""
 from __future__ import annotations
 
 import sys
 import unittest
+from pathlib import Path
 from unittest import mock
 
 # tests.base first: it points the app at a throwaway database (and data folder).
@@ -161,6 +163,72 @@ class Bridge(unittest.TestCase):
     def test_windows_and_linux_get_plain_menus(self):
         titles = [m.title for m in desktop_menu.plain_menus()]
         self.assertEqual(titles, ["File", "Go", "Help"])
+
+
+class Downloads(unittest.TestCase):
+    """#183: the window refused every download (pywebview's default), so an
+    attachment did nothing, or replaced the window with the bare file, and
+    so did a sheet's Export."""
+
+    def test_the_window_saves_files(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / "desktop.py").read_text(encoding="utf-8")
+        setting = text.index('webview.settings["ALLOW_DOWNLOADS"] = True')
+        self.assertLess(setting, text.index("webview.start("))
+
+    def test_an_attachment_in_a_page_is_a_file_not_an_app_page(self):
+        # A link with download is WebKit's own download in the Mac window,
+        # which keeps the sign-in; a plain one would save the sign-in page.
+        root = Path(__file__).resolve().parents[1]
+        links = (root / "frontend/src/extensions/PageLinks.js").read_text(encoding="utf-8")
+        self.assertIn("url.pathname.startsWith('/static/uploads/')) openFile(", links)
+        util = (root / "frontend/src/util.js").read_text(encoding="utf-8")
+        self.assertIn("a.download = name;", util)
+        # The committed bundle was rebuilt with it (CI doesn't build it).
+        bundle = (root / "app/static/notebook-build/notebook-app.js").read_text(encoding="utf-8")
+        self.assertIn('startsWith("/static/uploads/")', bundle)
+        self.assertRegex(bundle, r'if\(window\.pywebview\)\{const \w+=document\.createElement\("a"\)')
+
+    def test_every_link_to_a_file_the_server_sends_carries_download(self):
+        # A CSV, GenBank, FASTA, ZPL or Markdown file is text WebKit can show:
+        # followed as a plain link in the Mac window, it took the place of the
+        # page, whatever its Content-Disposition. So every link in a template
+        # to a route that sends a file to save carries `download`, and a GET
+        # form to one is fetched as such a link (data-selection-download,
+        # static/selection-bar.js). The routes are found from their code, so a
+        # new one is held to this too.
+        import inspect
+        import re
+        from app.app import app
+        sends_file = set()
+        for endpoint, view in app.view_functions.items():
+            try:
+                source = inspect.getsource(inspect.unwrap(view))
+            except (OSError, TypeError):
+                continue
+            if "attachment; filename" in source or "as_attachment=True" in source:
+                sends_file.add(endpoint)
+        root = Path(__file__).resolve().parents[1]
+        linked, plain = set(), []
+        for path in sorted((root / "app/templates").rglob("*.html")):
+            for tag in re.findall(r"<(?:a|form)\b[^>]*>", path.read_text(encoding="utf-8")):
+                named = {e for e in re.findall(r"url_for\(['\"]([\w.]+)['\"]", tag) if e in sends_file}
+                if "format='zpl'" in tag:
+                    named.add("labels (ZPL)")
+                if not named or "format='pdf'" in tag:   # the colony's PDF is a page to print
+                    continue
+                linked |= named
+                if tag.startswith("<form"):
+                    if 'method="post"' not in tag and "data-selection-download" not in tag:
+                        plain.append(f"{path.name}: {tag}")
+                elif not re.search(r"\sdownload\b", tag):
+                    plain.append(f"{path.name}: {tag}")
+        self.assertEqual(plain, [])
+        self.assertLessEqual({"export_mice", "plasmid_download", "plasmid_primers_csv", "inventory.order_sheet",
+                              "nb.page_export", "export_my_data", "experiments.export", "batch_mice_template",
+                              "labels (ZPL)"}, linked)
+        script = (root / "app/static/selection-bar.js").read_text(encoding="utf-8")
+        self.assertIn("if (form.hasAttribute('data-selection-download')) {", script)
 
 
 @unittest.skipUnless(__import__("importlib").util.find_spec("webview"), "pywebview isn't installed (CI)")

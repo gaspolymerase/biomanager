@@ -213,6 +213,12 @@ def main() -> int:
     from app.paths import data_dir
     storage = data_dir() / "window"
     storage.mkdir(parents=True, exist_ok=True)
+    # A file the lab keeps (an attachment, a sheet's Export) is saved with
+    # the Save dialog. pywebview's default refuses every download, so a
+    # click on one did nothing, or replaced the window with the bare file
+    # (#183). A link to one carries `download` (frontend/src/util.js
+    # openFile), or a picture, a PDF or a CSV would still take the window.
+    webview.settings["ALLOW_DOWNLOADS"] = True
     try:
         webview.start(desktop_menu.start, (window,), debug=False, menu=menus,
                       private_mode=False, storage_path=str(storage))

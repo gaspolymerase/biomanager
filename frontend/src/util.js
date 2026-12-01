@@ -180,6 +180,33 @@ export async function openInApp(url, editor = null) {
   else window.location.href = url;
 }
 
+// A file uploaded to the lab (/static/uploads/…), which is not one of the
+// app's pages (#183). In the desktop app's window it is saved, with the Save
+// dialog: only a link with `download` is, since WebKit shows a picture, a PDF
+// or a CSV in the window itself, with no way back. In a browser it opens in a
+// tab of its own: pictures and PDFs show, the rest download.
+// `name` is what to save it as (its link's words), else the stored name.
+export function openFile(url, name = '') {
+  if (window.pywebview) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } else {
+    window.open(url, '_blank', 'noopener');
+  }
+}
+
+// An attachment's link reads "raw-data.xlsx (12 KB)": the name without the
+// size, when it ends as the file at `path` does.
+export function fileNameOf(text, path) {
+  const ext = (/\.[A-Za-z0-9]+$/.exec(path) || [''])[0].toLowerCase();
+  const name = String(text || '').replace(/\s*\([^()]*\)\s*$/, '').trim();
+  return ext && name.toLowerCase().endsWith(ext) ? name : '';
+}
+
 // A stable colour per person, for cursors and avatars.
 const PEOPLE_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#c98500', '#d55181', '#008300', '#4a3aa7', '#e34948'];
 export function personColor(name) {

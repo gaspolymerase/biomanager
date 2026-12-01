@@ -9,6 +9,7 @@ import base64
 import io
 import json
 from datetime import date, timedelta
+from pathlib import Path
 
 from tests.base import AppTestCase, TODAY, client_for, count, make_user, one, only_sqlite, rows, uniq  # first: points the app at a test database
 from app import lab_notebook  # noqa: E402
@@ -1407,6 +1408,42 @@ class TopicTests(Notebook):
                      'data-shape="sheet"', 'class="nb-topic-chip"', "data-home-new-topic"):
             self.assertIn(part, html)
         self.assertIn('id="nb-wide-btn"', self.html(f"/notebook?page={page}"))
+
+    def test_the_notebook_keeps_the_apps_sidebar_as_the_person_left_it(self):
+        # #180: the notebook folded BioManager's sidebar on every page of it,
+        # whatever the person had chosen. Now base.html's boot script reads
+        # their own choice (biomanager:rail) there as on every other page.
+        tab = self.topic("Ephys")
+        page = self.new_page(self.c, starter="blank", tab_id=tab, title="Recordings")
+        for path in ("/notebook", f"/notebook?tab={tab}", f"/notebook?page={page}", "/notebook/protocols"):
+            html = self.html(path)
+            self.assertIn("localStorage.getItem('biomanager:rail')", html, path)
+            self.assertNotIn("data-rail-mode", html, path)
+            self.assertNotIn("railMode", html, path)
+
+    def test_new_page_offers_the_daily_log_and_a_second_create_opens_the_same_page(self):
+        # #182: Daily log is the seventh kind in New page, and Home's capsule
+        # has Today's log. Picked, it hides Title, Topic and Start from, and
+        # Create page goes where Today does: today's log, in Inbox, made the
+        # first time only, never one in the topic chosen (which may be a
+        # lab mate's, where _daily_page would never find it again).
+        tab = self.topic("Ephys")
+        self.new_page(self.c, starter="blank", tab_id=tab, title="Recordings")
+        html = self.html(f"/notebook?tab={tab}")
+        self.assertIn('name="kind" value="daily"', html)
+        self.assertIn('data-today-url="/notebook/today"', html)
+        self.assertEqual(html.count('data-not-kind="daily"'), 3)
+        self.assertIn('<span class="nb-home-mark" data-kind="daily">', self.html("/notebook"))
+        js = (Path(__file__).resolve().parents[1] / "app/static/notebook-page.js").read_text(encoding="utf-8")
+        self.assertIn("if (kind === 'daily') { go(newForm.dataset.todayUrl); return; }", js)
+
+        first = self.c.get("/notebook/today").headers["Location"]
+        second = self.c.get("/notebook/today").headers["Location"]
+        self.assertEqual(first, second)
+        page = int(first.split("page=")[1])
+        self.assertEqual(one("select count(*) from notebook_page_info i join notebook_pages p on p.id=i.page_id_fk "
+                             "join notebook_tabs t on t.id=p.tab_id_fk where t.owner_username=? and i.kind='daily'", self.user), 1)
+        self.assertEqual(one("select t.title from notebook_pages p join notebook_tabs t on t.id=p.tab_id_fk where p.id=?", page), "Inbox")
 
     def test_a_topic_page_shows_its_topics_and_its_pages_newest_by_name_or_in_order(self):
         tab = self.topic("Cards")

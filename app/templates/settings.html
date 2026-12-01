@@ -404,7 +404,7 @@
         <div class="set-row">
           <span class="set-row-ico is-blue">{{ icon('download') }}</span>
           <span class="set-label"><b>{{ _('Export my data') }}</b><small>{{ _('Your mice and plasmids, your notebook pages and your profile, in one .zip.') }}</small></span>
-          <a class="btn btn-sm" href="{{ url_for('export_my_data') }}">{{ icon('download') }} {{ _('Download .zip') }}</a>
+          <a class="btn btn-sm" href="{{ url_for('export_my_data') }}" download>{{ icon('download') }} {{ _('Download .zip') }}</a>
         </div>
         {% if current_user.role == 'admin' %}
           {# The whole lab in one file (app/lab_move.py save): a backup, or to bring it to a server or another computer. #}

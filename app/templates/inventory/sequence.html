@@ -14,8 +14,8 @@
     <a class="badge" href="{{ url_for('inventory.module', key=key, open=item.id) }}">{{ icon('back') }} {{ m.label|tr }}</a>
     <a class="badge" href="{{ plasmid.url }}">{{ icon('plasmid') }} {{ _('Open the plasmid to edit it') }}</a>
     <span class="text-muted">{{ _('Download') }}
-      <a href="{{ url_for('plasmid_download', row_id=plasmid.row_id, fmt='gb') }}">GenBank</a> ·
-      <a href="{{ url_for('plasmid_download', row_id=plasmid.row_id, fmt='fa') }}">FASTA</a></span>
+      <a href="{{ url_for('plasmid_download', row_id=plasmid.row_id, fmt='gb') }}" download>GenBank</a> ·
+      <a href="{{ url_for('plasmid_download', row_id=plasmid.row_id, fmt='fa') }}" download>FASTA</a></span>
   </div>
 {% endblock %}
 
