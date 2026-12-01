@@ -1311,7 +1311,7 @@ Notebook pages, paper notes, protocols, data sheets, signing, and the bench calc
 
 ### Pages
 
-- The notebook has one sidebar, its own: BioManager's sidebar folds to its icons while you are in it (the **»** at its top opens it for a moment). At the top of the notebook's sidebar, your notebook's name opens its **Home**, **+** beside it makes a **New page** (in the topic you are in), and **Find a page…** under it narrows the pages listed as you type; **Enter** searches inside every page, with its tags. **Today**, **Protocols**, **Recipes**, **Meetings** (which opens the calendar, where meetings are kept) and **Reading** stay at its foot.
+- The notebook has a sidebar of its own, beside BioManager's, which stays as you keep it: folded to its icons (the **»** at its top opens it) or open. At the top of the notebook's sidebar, your notebook's name opens its **Home**, **+** beside it makes a **New page** (in the topic you are in), and **Find a page…** under it narrows the pages listed as you type; **Enter** searches inside every page, with its tags. **Today**, **Protocols**, **Recipes**, **Meetings** (which opens the calendar, where meetings are kept) and **Reading** stay at its foot.
 
 - Pages in **Topics**, written like a document and kept as Markdown. Topics are folders, listed in the notebook's sidebar, and a topic can hold topics of its own, as deep as you like (*Projects*, in it *Lung neurons*, in that *Flow*). **+** beside *Topics* names a new one. A topic's own **+** starts a page in it, and its **•••** makes a **New topic inside** it, changes its **Name and icon**, moves it into another topic (**Move to…**), or deletes it with its pages (the topics inside it stay, one level up). The arrow beside a topic opens or folds it, and the notebook remembers which you left open. The sidebar's button at the top (or `Ctrl`+`\`, `⌘`+`\` on a Mac) hides it, so the page has the window; a small capsule at the start of the row above the page then holds the button that brings it back and **+** for a new page. **Fit the window**, among a page's tools, lets the page run the window's width rather than a sheet of paper's; **Page width** puts it back. That browser remembers both.
 
@@ -1323,7 +1323,7 @@ Notebook pages, paper notes, protocols, data sheets, signing, and the bench calc
 
 - **Favorites**, at the top of the sidebar once you have one: the star at the top of a page, or on its card, keeps it there. Any page you can open may be a favourite, a lab mate's shared page too. Drag a page into Favorites to star it, and drag the favourites into your own order; the star again takes one out.
 
-- **Home** (your notebook's name, at the top of the sidebar) is where the notebook opens. Its top right starts a page: **New page**, or straight away a **Protocol**, a **Paper** or a **Meeting** note. Then your favourites, the pages edited most recently (yours and those shared with you) as **Pages** or a **List**, and your topics. Each page is a card with a sketch of it (its cover, or its title over a table's rows or a list's steps as the page has them), its kind, its topic's icon and when it changed; point at it for its first words.
+- **Home** (your notebook's name, at the top of the sidebar) is where the notebook opens. Its top right starts a page: **New page**, **Today's log**, or straight away a **Protocol**, a **Paper** or a **Meeting** note. Then your favourites, the pages edited most recently (yours and those shared with you) as **Pages** or a **List**, and your topics. Each page is a card with a sketch of it (its cover, or its title over a table's rows or a list's steps as the page has them), its kind, its topic's icon and when it changed; point at it for its first words.
 
 - **Inbox** holds the pages that are in no topic yet. Protocols, papers and talks, and the notes of a meeting series have places of their own (**Protocols** and **Reading** below, and each meeting in the calendar), so Inbox leaves them out.
 
@@ -1341,7 +1341,7 @@ Notebook pages, paper notes, protocols, data sheets, signing, and the bench calc
 
 - **Seminar**: the speaker and their affiliation, listed in **Reading** beside the papers.
 
-- **Daily log** is *Today*, one page a day.
+- **Daily log** is *Today*, one page a day, in Inbox. Picked here it needs nothing else: **Create page** opens today's log, made the first time it is opened.
 
 **Start from** lists the built-in starters of that kind (an Experiment can start as *Cloning*, *Western blot* or *qPCR*), an empty page, and your templates of that kind. **Import .md** at the bottom brings in a Markdown file instead. Type **/** at the start of a line for a menu of blocks: tables, plots, protocols, calculators and the rest below.
 
@@ -1361,7 +1361,7 @@ Notebook pages, paper notes, protocols, data sheets, signing, and the bench calc
 
 - **Colour and highlight** (also the **A** on the toolbar): colours the selected text, or the whole line when nothing is selected. Typing `==text==` highlights it in yellow.
 
-- **Page**: a new page inside this one, in the same topic, opened in a BioManager tab to write in. In the sidebar it sits under this page; the arrow beside a page shows or hides the pages in it. **Link to page**, or typing `[[`, finds a page that exists, or makes a new one named as you typed. **Turn into page** makes the line a new page with its words as the title. A link to a page shows that page's title as it is now. Clicking it, or any link to a page of the app, opens it in a BioManager tab; links to the web open in your browser.
+- **Page**: a new page inside this one, in the same topic, opened in a BioManager tab to write in. In the sidebar it sits under this page; the arrow beside a page shows or hides the pages in it. **Link to page**, or typing `[[`, finds a page that exists, or makes a new one named as you typed. **Turn into page** makes the line a new page with its words as the title. A link to a page shows that page's title as it is now. Clicking it, or any link to a page of the app, opens it in a BioManager tab; links to the web open in your browser. An attached file opens in a browser tab of its own (pictures and PDFs show there, other files download); in the desktop app it is saved, and you choose where.
 
 - **Table of contents**: the page's headings, kept up to date, each one a link.
 

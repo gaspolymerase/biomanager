@@ -132,8 +132,8 @@
   {# Under the viewer: the file, the topology, full screen, and the lab's feature library (app/feature_library.py). #}
   <div class="sv2-tools">
     <span class="text-muted">{{ _('Download') }}
-      <a href="{{ url_for('plasmid_download', row_id=plasmid.row_id, fmt='gb') }}">GenBank</a> ·
-      <a href="{{ url_for('plasmid_download', row_id=plasmid.row_id, fmt='fa') }}">FASTA</a></span>
+      <a href="{{ url_for('plasmid_download', row_id=plasmid.row_id, fmt='gb') }}" download>GenBank</a> ·
+      <a href="{{ url_for('plasmid_download', row_id=plasmid.row_id, fmt='fa') }}" download>FASTA</a></span>
     {% if not locked %}
       <button type="button" class="btn btn-sm" data-topology>{{ _('Make it linear') if plasmid.is_circular else _('Make it circular') }}</button>
     {% endif %}
@@ -172,7 +172,7 @@
           {% if primers.can_scan %}{{ scan.scan_switch() }}{% endif %}
           {% if primers.rows %}
             <button type="button" class="btn btn-sm" data-primers-copy>{{ icon('copy') }} {{ _('Copy for ordering') }}</button>
-            <a class="btn btn-sm" data-primers-export href="{{ url_for('plasmid_primers_csv', row_id=plasmid.row_id) }}">{{ icon('download') }} {{ _('Export for ordering') }}</a>
+            <a class="btn btn-sm" data-primers-export href="{{ url_for('plasmid_primers_csv', row_id=plasmid.row_id) }}" download>{{ icon('download') }} {{ _('Export for ordering') }}</a>
           {% endif %}
         </span>
       </header>

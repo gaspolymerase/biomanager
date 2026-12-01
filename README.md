@@ -741,8 +741,8 @@ database has a name of its own (one another database has is refused), so
 - **Lab notebook** — pages in topics, written like a document and saved as
   Markdown. Topics are folders, and a topic can hold topics of its own, as
   deep as you like: a page stays in the one it was made or moved to,
-  whatever its kind. The notebook has one sidebar of its own (BioManager's
-  folds to its icons there): at its top your notebook's name opens **Home**,
+  whatever its kind. The notebook has a sidebar of its own, beside
+  BioManager's (folded to its icons or open, as you keep it): at its top your notebook's name opens **Home**,
   **+** makes a **New page** in the topic you are in, and **Find a page…**
   narrows the list as you type (Enter searches inside every page); **Today**
   and the libraries stay at its foot. In the sidebar, **+** beside *Topics* names a new one,
@@ -911,8 +911,9 @@ database has a name of its own (one another database has is refused), so
   - **Timers**: every duration written in a step ("incubate 30 min") gets a
     ⏱ button, named from the step's words; timers keep running across pages and ring, vibrate and notify
     when they end.
-  - **Daily log**: *Today* opens the day's page; each quick entry is added
-    with the time.
+  - **Daily log**: *Today* at the foot of the sidebar, **Today's log** on
+    Home, or **Daily log** in New page opens the day's page (one a day, in
+    Inbox); each quick entry is added with the time.
   - **Meetings and seminars** (kept in the calendar: **New event →
     Meeting**, and **Meetings** in its side panel): a rotation of who
     presents next, notes for each meeting (a notebook page shared with

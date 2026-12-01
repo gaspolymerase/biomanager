@@ -3,8 +3,6 @@
 {% block page_title %}{% if library %}{{ libraries[library][0]|tr('notebook') }}{% elif selected_page %}{{ selected_page.title }}{% elif topic_view %}{{ topic_view.title|tr }}{% else %}{{ _('Notebook') }}{% endif %}{% endblock %}
 {% block page_heading %}{{ _('Notebook') }}{% endblock %}
 {% block page_shell_class %}shell-page-flush{% endblock %}
-{# One sidebar, as Notion has: the app's folds to its icons, and the notebook's is the sidebar. #}
-{% block rail_mode %}compact{% endblock %}
 
 {# A topic's icon: one of ours, an emoji (the system's own) or an SVG of the
    person's own, drawn as a picture (app/topic_icons.py). #}
@@ -260,7 +258,7 @@
               <button type="button" class="nb-tool" id="nb-more-btn" aria-haspopup="true" aria-expanded="false" title="{{ _('More') }}">{{ icon('ellipsis') }}</button>
               <div class="nb-more-menu" id="nb-more-menu" hidden>
                 <button type="button" data-more="source">{{ icon('type') }} {{ _('Edit as Markdown') }}</button>
-                <a href="{{ url_for('nb.page_export', page_id=p.id) }}">{{ icon('download') }} {{ _('Download .md') }}</a>
+                <a href="{{ url_for('nb.page_export', page_id=p.id) }}" download>{{ icon('download') }} {{ _('Download .md') }}</a>
                 <button type="button" data-more="print">{{ icon('print') }} {{ _('Print / PDF') }}</button>
                 <button type="button" data-more="template">{{ icon('template') }} {{ _('Save as template') }}</button>
                 {% if can_edit %}<button type="button" data-more="version">{{ icon('success') }} {{ _('Save a named version') }}</button>{% endif %}
@@ -442,6 +440,7 @@
           </div>
           <div class="nb-home-new" role="group" aria-label="{{ _('New page') }}">
             <button type="button" class="nb-home-new-btn is-main" data-new-page-kind=""><span class="nb-home-mark">{{ icon('plus') }}</span>{{ _('New page') }}</button>
+            <a class="nb-home-new-btn" href="{{ url_for('nb.today') }}" title="{{ kind_hints['daily']|tr('notebook') }}"><span class="nb-home-mark" data-kind="daily">{{ icon('calendar-clock') }}</span>{{ _("Today's log") }}</a>
             {% for key, letter in (('protocol', 'P'), ('reading', 'R'), ('meeting', 'M')) %}
               <button type="button" class="nb-home-new-btn" data-new-kind="{{ key }}" title="{{ kind_hints[key]|tr('notebook') }}"><span class="nb-home-mark" data-kind="{{ key }}">{{ letter }}</span>{{ (_('Paper') if key == 'reading' else kinds[key]|tr('notebook')) }}</button>
             {% endfor %}
@@ -502,21 +501,23 @@
   </aside>
 </section>
 
-{# New page: its title, its topic, what kind of page, and what to start from. #}
+{# New page: its title, its topic, what kind of page, and what to start from.
+   A daily log is the one Today opens (one a day, in Inbox), so picking it
+   leaves only the Kind, and Create page goes there (#182). #}
 <div class="notebook-modal" id="notebook-template-modal" hidden>
   <div class="notebook-modal-backdrop" data-close-modal></div>
-  <form class="notebook-modal-card nb-new-card" id="nb-new-form" role="dialog" aria-labelledby="nb-new-heading" autocomplete="off">
+  <form class="notebook-modal-card nb-new-card" id="nb-new-form" role="dialog" aria-labelledby="nb-new-heading" autocomplete="off" data-today-url="{{ url_for('nb.today') }}">
     <header class="notebook-modal-head">
       <h3 id="nb-new-heading">{{ _('New page') }}</h3>
       <button type="button" class="modal-close" data-close-modal aria-label="{{ _('Close') }}">{{ icon('close') }}</button>
     </header>
     <div class="notebook-modal-body nb-new">
-      <label class="nb-new-field">
+      <label class="nb-new-field" data-not-kind="daily">
         <span class="nb-new-label">{{ _('Title') }}</span>
         <input name="title" maxlength="200" placeholder="{{ _('Untitled page') }}">
       </label>
       {% if tabs %}
-        <label class="nb-new-field">
+        <label class="nb-new-field" data-not-kind="daily">
           <span class="nb-new-label">{{ _('Topic') }}</span>
           <select name="tab_id">
             {% for tab in tabs %}<option value="{{ tab.id }}"{% if (topic_chosen and tab.id == selected_tab_id) or (not topic_chosen and tab.inbox) %} selected{% endif %}>{{ topic_label(tab) }}</option>{% endfor %}
@@ -527,7 +528,7 @@
       <fieldset class="nb-new-group">
         <legend class="nb-new-label">{{ _('Kind') }}</legend>
         <div class="nb-new-kinds">
-          {% for key, label in kinds.items() if key != 'daily' %}
+          {% for key, label in kinds.items() %}
             <label class="nb-new-kind">
               <input type="radio" name="kind" value="{{ key }}"{% if loop.first %} checked{% endif %}>
               <span class="nb-new-kind-icon">{{ icon(kind_icons.get(key, 'file')) }}</span>
@@ -547,7 +548,7 @@
         <small class="nb-new-found" id="nb-new-found" hidden></small>
       </div>
 
-      <fieldset class="nb-new-group">
+      <fieldset class="nb-new-group" data-not-kind="daily">
         <legend class="nb-new-label">{{ _('Start from') }}</legend>
         <div class="nb-new-starts" id="nb-new-starts"></div>
         <p class="nb-new-note">{{ _('Your own templates: ••• → Save as template on any page.') }}</p>
