@@ -121,7 +121,7 @@
       + part('ld-mi-a', svg(dot(48, 48, 16, 'var(--ld-pink)')) + part('ld-eyes-a', eyes(44.6, 51.4, 47)), [48, 48])
       + part('ld-mi-b', svg(dot(48, 48, 16, 'var(--ld-pink)')) + eyes(44.6, 51.4, 47), [48, 48]),
 
-    // A mouse sniffs twice and pauses; the whiskers follow the nose.
+    // A mouse sniffs the air: nose and whiskers twitch, the head looks about, the tail sways.
     () => svg('<ellipse cx="46" cy="77" rx="23" ry="2.2" fill="var(--ld-grey)" opacity=".55"/>')
       + part('ld-m-tail', svg('<path d="M27 66 C17 68 12 76 16 82 C19 86 26 84 30 86" fill="none" stroke="var(--ld-pink)" stroke-width="2.2" stroke-linecap="round"/>'), [27, 66])
       + svg('<ellipse cx="37" cy="75" rx="4.2" ry="2" fill="var(--ld-pink)"/><ellipse cx="52" cy="75" rx="4.2" ry="2" fill="var(--ld-pink)"/>')
