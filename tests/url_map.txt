@@ -292,6 +292,7 @@
 /inventory/<key>/racks/save	inventory.save_rack	POST
 /inventory/<key>/renumber	inventory.renumber	GET POST
 /inventory/<key>/rows	inventory.sheet_rows	GET
+/inventory/<key>/same-sequence	inventory.same_sequence	GET
 /inventory/<key>/sources	inventory.source_ids	GET
 /inventory/<key>/spending	inventory.spending_data	GET
 /inventory/<key>/spending.csv	inventory.spending_csv	GET
@@ -522,6 +523,7 @@
 /plasmids/list	plasmid_list	GET
 /plasmids/on-map	plasmids_on_map	GET
 /plasmids/rows	plasmid_rows	GET
+/plasmids/same-name	plasmids_same_name	GET
 /presence	sheet_views.presence	POST
 /proposals	proposals.page	GET
 /proposals/<int:proposal_id>/approve	proposals.approve_page	POST

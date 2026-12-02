@@ -2138,6 +2138,33 @@ crossing the origin keeps `start > end`.
   binds. `_clean_features` still drops any mark whose id starts
   `found-primer-` that a script sends, so none reaches `features_json` or
   `sync_from_map`.
+- **Already in the lab** (`app/already.py`; GitHub #163, #167): said,
+  never refused. A primer: `primer_records.same_sequence` compares
+  sequences cleaned by `clean_sequence` (bases only, upper case; at least
+  `SAME_MIN`, 8) against `sequences_in_lab` (every primer in
+  `saved_primers`), and its reverse complement apart (`reverse`). A
+  plasmid: `already.plasmids_named` compares `name_key` (spaces collapsed,
+  `casefold`) in Python, since SQLite's `lower()` leaves non-ASCII as it
+  is; every member sees every plasmid. A paper: `lab_notebook.same_doi`,
+  reading pages `accessible_filter` lets the person open, by
+  `citations.doi_key`. `already.note` words a list of entries (`label`,
+  `url`, `detail`) as text or as Markup with links (flashes keep Markup;
+  `contained._plain` strips it for the assistant). Where it is said: the
+  line under a field marked `data-already-url` (`static/already-check.js`:
+  the Primers dialog's Sequence and Add primer pair's two,
+  `/inventory/<key>/same-sequence`; the plasmid dialog's Name,
+  `/plasmids/same-name`; both take `q` and the `id` being edited, left
+  out), which fills a hidden `seen_*` input so the save doesn't say it
+  again; the flashes after `save_item`, `_create_many`,
+  `add_primer_pair` and `_create_plasmid`; `update_item`'s `notes`
+  (`{html}` or `{text}`, toasts from `inventory-page.js` on
+  `sheet:saved`); the API's item create and update `warnings`, which the
+  assistant's proposals pass on; Import from Excel's preview
+  (`sheet_import._primer_in_lab`, `_plasmid_in_lab`), which reads the lab
+  once into `ctx["carry"]` at the first row so the preview's own rows
+  aren't taken for the lab's, and names a row that repeats an earlier one;
+  and `/notebook/api/cite`'s `already` (New page's line under the DOI,
+  where **Create page** stops once; **Fill in**'s toast).
 - **Assembling one** (`app/cloning.py`, the pure functions; `app/cloning_routes.py`,
   the pages, at `/plasmids/assembly`): a tray of fragments taken from the
   lab's plasmids — a whole one, one feature, a region, or a piece a digest

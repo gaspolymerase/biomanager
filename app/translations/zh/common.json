@@ -77,5 +77,6 @@
   "Project groups": "项目组",
   "What's new": "新功能",
   "Got it": "知道了",
-  "Open the link": "打开链接"
+  "Open the link": "打开链接",
+  "%(entries)s and %(n)s more": "%(entries)s，另有 %(n)s 个"
 }

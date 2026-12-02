@@ -39,6 +39,12 @@ def _doi(text: str) -> str:
     return found.group(1).rstrip(".,;)") if found else ""
 
 
+def doi_key(text: str) -> str:
+    """The DOI in `text` as two are compared ("10.1038/NATURE12373" is
+    "10.1038/nature12373": DOIs ignore case); "" for none."""
+    return _doi(text).lower()
+
+
 def _authors(names: list[str]) -> str:
     names = [n for n in (_clean(x) for x in names) if n]
     return "; ".join(names[:30]) + ("; …" if len(names) > 30 else "")

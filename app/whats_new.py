@@ -30,6 +30,15 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "2.14.0": {
+        "new": [
+            "Typing a primer's sequence the lab already has names that primer under **Sequence**, with whose it is and its box.",
+            "**New plasmid** names the lab's plasmids of the same name, and a DOI already in your **Reading** is named before a second note of it.",
+        ],
+        "fixed": [
+            "A note that a change in an inventory's sheet brings, such as an order past the spending limit, now shows.",
+        ],
+    },
     "2.13.6": {
         "fixed": [
             "The tools above a notebook page stay on one line; where it is narrow they show only their icons, named when you point at them.",

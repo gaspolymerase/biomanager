@@ -929,6 +929,42 @@ def fish_target(session) -> Target:
         ])
 
 
+def _primer_in_lab(session, ctx, mv, v) -> tuple[str, list[str]]:
+    """(the row's sequence, cleaned; what to say about it): a primer the lab
+    had before this import with the same sequence or its reverse complement,
+    or an earlier row of the file with the same (#163). The lab is read once,
+    at the first row, so the preview's own rows aren't taken for the lab's."""
+    from . import already, primer_records
+    from . import inventory_service as svc
+    carry = ctx["carry"]
+    if "primers" not in carry:
+        carry["primers"], carry["primer_rows"] = primer_records.sequences_in_lab(session), {}
+    seq = svc.clean_sequence(v.get("attr_sequence", ""))
+    if len(seq) < primer_records.SAME_MIN:
+        return "", []
+    found = primer_records.same_sequence(session, seq, index=carry["primers"])
+    said = already.primer_notes(session, found, here=mv.row)
+    if seq in carry["primer_rows"]:
+        said.append(gettext("The same sequence as %(row)s, earlier in this file.", row=carry["primer_rows"][seq]))
+    return seq, said
+
+
+def _plasmid_in_lab(session, ctx, name) -> list[str]:
+    """A plasmid row named as one the lab had before this import, or as an
+    earlier row of the file (#167)."""
+    from . import already
+    from .models import PlasmidRecord
+    carry = ctx["carry"]
+    if "plasmids" not in carry:
+        carry["plasmids"] = set(session.scalars(select(PlasmidRecord.plasmid_id)))
+        carry["plasmid_rows"] = {}
+    said = already.plasmid_notes(session, name, only=carry["plasmids"])
+    earlier = carry["plasmid_rows"].get(already.name_key(name))
+    if earlier:
+        said.append(gettext("The same name as %(row)s, earlier in this file.", row=earlier))
+    return said
+
+
 # -- Plasmids --------------------------------------------------------------------
 
 class PlasmidTarget(Target):
@@ -945,6 +981,7 @@ class PlasmidTarget(Target):
         name = v.get("name", "").strip()
         if not name:
             raise RowError(gettext("It has no name."))
+        warnings += _plasmid_in_lab(session, ctx, name)
         typed = v.get("plasmid_id", "").strip().lstrip("#")
         if typed.isdigit() and int(typed) > 0 and int(typed) not in ctx["taken"]:
             number = int(typed)
@@ -987,6 +1024,8 @@ class PlasmidTarget(Target):
             if problem:
                 warnings.append(problem)
                 pbox.place(session, p, box, None, None)
+        from . import already
+        ctx["carry"]["plasmid_rows"].setdefault(already.name_key(name), f"#{number} {name[:40]}")
         return f"#{number} {name[:40]}", warnings
 
 
@@ -1267,6 +1306,8 @@ class InventoryTarget(Target):
         from .models import InventoryItem
         mv = self.mv
         warnings: list[str] = []
+        # Before this row's record exists: a primer the lab already has (#163).
+        seq, already_said = _primer_in_lab(session, ctx, mv, v) if mv.row.kind == "primers" else ("", [])
         item = InventoryItem(module_id_fk=mv.id, number=svc.next_number(session, mv.id), owner=g.user.username,
                              status=mv.statuses[0] if mv.statuses else "")
         session.add(item)
@@ -1303,11 +1344,14 @@ class InventoryTarget(Target):
             problem, notes = item_from_form(session, mv, item, form, creating=True)
         except Refused as error:
             raise RowError(str(error)) from error
-        warnings += notes
+        warnings += notes + already_said
         if problem:
             warnings.append(problem)
         session.flush()
-        return f"#{item.number} {(item.name or '')[:40]}", warnings
+        label = f"#{item.number} {(item.name or '')[:40]}"
+        if seq:
+            ctx["carry"]["primer_rows"].setdefault(seq, label.strip())
+        return label, warnings
 
 
 # Personal or lab common, however a sheet says it; the import page offers it

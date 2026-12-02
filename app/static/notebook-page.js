@@ -217,6 +217,8 @@
     cited = null;
     var found = $('#nb-new-found');
     if (found) found.hidden = true;
+    var twice = $('#nb-new-already');
+    if (twice) twice.hidden = true;
     if (opts.kind) { var r = $('input[name="kind"][value="' + opts.kind + '"]', newForm); if (r) r.checked = true; }
     if (opts.tab && newForm.tab_id) newForm.tab_id.value = String(opts.tab);
     modal.hidden = false;
@@ -238,9 +240,13 @@
     if (b) openNewPage({ kind: b.dataset.newPageKind, tab: DATA.topicChosen ? DATA.selectedTab : null });
   });
 
-  // What a pasted DOI or Zotero item says, as a reading note's details.
-  function lookUp(text) {
-    return api('/notebook/api/cite', { body: { text: text } }).then(function (d) { return d.fields || {}; });
+  // What a pasted DOI or Zotero item says, as a reading note's details,
+  // and the papers already in Reading with its DOI (#167), as HTML: {fields,
+  // already}. `page`: the one being filled in, which doesn't count.
+  function lookUp(text, page) {
+    return api('/notebook/api/cite', { body: { text: text, page: page || null } }).then(function (d) {
+      return { fields: d.fields || {}, already: d.already || [] };
+    });
   }
   function fieldsToProperties(fields, kind) {
     var keys = ((DATA.kindFields || {})[kind] || []).map(function (f) { return f[0]; });
@@ -253,19 +259,27 @@
       var text = newForm.cite.value.trim();
       if (!text) return Promise.resolve();
       citeGo.disabled = true;
-      return lookUp(text).then(function (fields) {
+      return lookUp(text).then(function (answer) {
+        var fields = answer.fields;
         cited = fields;
         var found = $('#nb-new-found');
         found.hidden = false;
         found.classList.remove('is-error');
         found.textContent = [fields.title, fields.authors, [fields.journal, fields.year].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
         if (fields.title && !newForm.title.value.trim()) newForm.title.value = fields.title;
+        var twice = $('#nb-new-already');
+        twice.innerHTML = answer.already.join('<br>');
+        twice.hidden = !answer.already.length;
+        return answer.already.length > 0;
       }).catch(function (err) {
         var found = $('#nb-new-found');
         found.hidden = false;
         found.classList.add('is-error');
         found.textContent = err.message;
-      }).then(function () { citeGo.disabled = false; });
+        var twice = $('#nb-new-already');
+        if (twice) twice.hidden = true;
+        return false;
+      }).then(function (twice) { citeGo.disabled = false; return twice; });
     };
     if (citeGo) citeGo.addEventListener('click', citeLookup);
     newForm.cite.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); citeLookup(); } });
@@ -290,15 +304,17 @@
       if (start.indexOf('template:') === 0) body.template_id = Number(start.slice(9));
       var submit = $('button[type="submit"]', newForm);
       submit.disabled = true;
-      // A DOI typed and not looked up yet is looked up now.
-      var ready = kind === 'reading' && newForm.cite.value.trim() && !cited ? citeLookup() : Promise.resolve();
-      ready.then(function () {
+      // A DOI typed and not looked up yet is looked up now. A paper already
+      // in Reading stops here, once, so the line under it can be read.
+      var ready = kind === 'reading' && newForm.cite.value.trim() && !cited ? citeLookup() : Promise.resolve(false);
+      ready.then(function (twice) {
+        if (twice) { submit.disabled = false; return null; }
         if (kind === 'reading' && cited) {
           body.properties = fieldsToProperties(cited, kind);
           if (!body.title && cited.title) body.title = cited.title;
         }
         return api('/notebook/api/pages/new', { body: body });
-      }).then(function (d) { go(d.url); })
+      }).then(function (d) { if (d) go(d.url); })
         .catch(function (err) { submit.disabled = false; toast(t('Could not make the page: %(error)s', { error: esc(err.message) }), true); });
     });
   }
@@ -1398,7 +1414,8 @@
       var text = input.value.trim();
       if (!text) return;
       input.disabled = true;
-      lookUp(text).then(function (fields) {
+      lookUp(text, page.id).then(function (answer) {
+        var fields = answer.fields;
         FIELDS.forEach(function (f) { if (fields[f[0]]) setProp(f[0], fields[f[0]]); });
         var named = title && (!title.value.trim() || starterTitle);
         if (fields.title && named) {
@@ -1407,7 +1424,11 @@
           fitTitle();
           saveTitleNow();
         }
-        return saveProps().then(function () { drawProps(); toast(t('Filled in.')); });
+        return saveProps().then(function () {
+          drawProps();
+          toast(t('Filled in.'));
+          answer.already.forEach(function (note) { toast(note); });
+        });
       }).catch(function (err) { input.disabled = false; toast(esc(err.message), true); });
     });
   }

@@ -1997,15 +1997,37 @@ def page_images(body: str, limit: int = 12) -> list[dict]:
 @bp.post("/api/cite")
 def cite():
     """What a reading note needs from a pasted DOI, link or Zotero item
-    (app/citations.py), to fill its details in."""
-    text = str(_json_body().get("text") or "")
+    (app/citations.py), to fill its details in; and, as HTML, the papers
+    already in this person's Reading with its DOI (#167), but `page`, the
+    one being filled in."""
+    body = _json_body()
+    text = str(body.get("text") or "")
     try:
         fields = citations.read(text)
     except citations.CitationError:
         return _fail(gettext("Could not look that DOI up at Crossref. Check it, or paste the item from Zotero as BibTeX or RIS."), 502)
     if not fields:
         return _fail(gettext("Nothing to fill in there. Paste a DOI, a link, or an item copied from Zotero."))
-    return jsonify({"ok": True, "fields": fields})
+    from . import already
+    with SessionLocal() as s:
+        found = same_doi(s, fields.get("doi") or text, skip={_int(body.get("page"))})
+        notes = [str(n) for n in already.paper_notes(s, found, html=True)]
+    return jsonify({"ok": True, "fields": fields, "already": notes})
+
+
+def same_doi(s, text, skip=()) -> list:
+    """The papers in this person's Reading (reading pages they may open)
+    with the DOI in `text`, its case aside; those in `skip` (by id) left
+    out. [] when `text` holds no DOI."""
+    key = citations.doi_key(text)
+    if not key:
+        return []
+    stmt = accessible_filter(
+        select(NotebookPage).join(NotebookTab, NotebookPage.tab_id_fk == NotebookTab.id)
+        .join(NotebookPageInfo, NotebookPageInfo.page_id_fk == NotebookPage.id)
+        .where(NotebookPageInfo.kind == "reading", NotebookPage.properties.ilike(like_pattern(key), escape="\\")))
+    return [p for p in s.scalars(stmt.order_by(NotebookPage.id))
+            if p.id not in skip and citations.doi_key(property_map(p.properties).get("doi", "")) == key]
 
 
 @bp.get("/api/reading")

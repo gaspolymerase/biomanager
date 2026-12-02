@@ -1,4 +1,7 @@
 {
+  "Typing a primer's sequence the lab already has names that primer under **Sequence**, with whose it is and its box.": "输入一条实验室已有的引物序列时，**序列** 下面会写明是哪条引物、谁的、在哪个盒子。",
+  "**New plasmid** names the lab's plasmids of the same name, and a DOI already in your **Reading** is named before a second note of it.": "**新建质粒** 会列出实验室里同名的质粒；已在你的 **文献** 里的 DOI，在再建一篇笔记之前会先提示。",
+  "A note that a change in an inventory's sheet brings, such as an order past the spending limit, now shows.": "在库存表格里修改时带回的提示（比如订单超出花费上限）现在会显示出来。",
   "The tools above a notebook page stay on one line; where it is narrow they show only their icons, named when you point at them.": "记录本页面上方的工具保持在一行；地方窄时只显示图标，鼠标停在上面会显示名字。",
   "The loading mouse keeps moving, instead of looking frozen after you pick a theme.": "加载动画里的小老鼠会一直动，选了主题之后不再像定住了一样。",
   "**Daily log** is a kind in the notebook's **New page**, and **Today's log** is on its home: both open today's log.": "记录本的 **新建页面** 里多了 **每日日志** 这个类型，记录本首页也多了 **今天的日志**：两个都会打开今天的日志。",

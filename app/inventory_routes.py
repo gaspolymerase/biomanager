@@ -38,6 +38,7 @@ from . import lab
 from .lab import lab_audience
 from .i18n import gettext, ngettext
 from . import groups as project_groups
+from . import already, primer_records
 from . import bulk as bulk_actions, stewardship
 from .inventory_items import MOUSE_SOURCE_KINDS, Refused, _and, _column_value, _manage_denied, _mouse_number, _tr
 from .inventory_items import item_from_form as _item_from_form
@@ -968,6 +969,7 @@ def save_item(key: str):
             session.add(item)
         status_was = "" if creating else item.status
         cost_was = None if creating else _cost_of(session, row, item)
+        seq_was = "" if creating else item.attrs_dict.get("sequence", "")
         try:
             error, notes = _item_from_form(session, mv, item, request.form, creating=creating)
         except Refused as refused:
@@ -992,6 +994,7 @@ def save_item(key: str):
                 order.attrs = json.dumps(order_attrs)
         session.commit()
         notes += _limit_notes(session, row, item, cost_was, creating)
+        notes += _same_primer_notes(session, row, item, seq_was, request.form.get("seen_sequence", ""))
         label = item.name or f"#{item.number}"
         for note in notes:
             flash(note, "warning")
@@ -999,6 +1002,26 @@ def save_item(key: str):
             flash(gettext("Saved %(name)s.", name=label), "success")
             return redirect(_back(key, offer=item.id))
         return _done(key, message=gettext("Saved %(name)s.", name=label))
+
+
+def _same_primer_notes(session, row: InventoryModule, item: InventoryItem, seq_was="", seen="", skip=None) -> list:
+    """already.saved_primer_notes, as Markup with links."""
+    return already.saved_primer_notes(session, row, item, seq_was, seen, skip, html=True)
+
+
+@bp.route("/<key>/same-sequence")
+def same_sequence(key: str):
+    """The line under a primer's Sequence as it is typed or pasted (#163):
+    {"notes": [HTML, …]}, the primers this person may see with the same
+    sequence, or its reverse complement; `id` is the record being edited,
+    left out. Never blocks saving."""
+    with SessionLocal() as session:
+        row = svc.get_module(session, key)
+        if row is None or not lab.can_see(row) or row.kind != "primers":
+            abort(404)
+        skip = {int(i) for i in request.args.getlist("id") if i.isdigit()}
+        found = primer_records.same_sequence(session, request.args.get("q", ""), skip=skip)
+        return jsonify({"notes": [str(n) for n in already.primer_notes(session, found, here=row, html=True)]})
 
 
 MAX_AT_ONCE = 50
@@ -1049,6 +1072,9 @@ def add_primer_pair(key: str):
             session.rollback()
             return _done(key, error=gettext("Not saved: %(reason)s", reason=refused))
         session.commit()
+        for item, end in zip(made, ("forward", "reverse")):
+            for note in _same_primer_notes(session, row, item, "", form.get(f"seen_{end}", "")):
+                flash(note, "warning")
         return _done(key, message=gettext("Added %(forward)s (#%(f)s) and %(reverse)s (#%(r)s).",
                                           forward=names["F"], f=made[0].number, reverse=names["R"], r=made[1].number))
 
@@ -1111,6 +1137,8 @@ def _create_many(session, row: InventoryModule, mv, form):
         session.rollback()
         return _done(key, error=str(refused))
     session.commit()
+    notes += _same_primer_notes(session, row, created[0], "", form.get("seen_sequence", ""),
+                                skip={i.id for i in created})
     for note in notes:
         flash(note, "warning")
     first, last = created[0].number, created[-1].number
@@ -1178,6 +1206,7 @@ def update_item(key: str, item_id: int):
             return jsonify({"ok": False, "error": access.reason_denied(item, noun=mv.item_noun)}), 403
         status_was = item.status
         cost_was = _cost_of(session, row, item)
+        seq_was = item.attrs_dict.get("sequence", "")
         try:
             error, notes = _item_from_form(session, mv, item, request.form)
         except Refused as refused:
@@ -1189,9 +1218,11 @@ def update_item(key: str, item_id: int):
         item.updated_at, item.updated_by = datetime.utcnow(), g.user.username
         session.commit()
         notes += _limit_notes(session, row, item, cost_was, False)
+        notes += _same_primer_notes(session, row, item, seq_was)
         answer = _row_json(mv, item)
         if notes:
-            answer["notes"] = notes
+            # Markup (a note with links) goes as HTML, the rest as text.
+            answer["notes"] = [{"html": str(n)} if hasattr(n, "__html__") else {"text": n} for n in notes]
         if _offers_stock(session, mv, item, status_was):
             answer["offer_stock"] = True
         return jsonify(answer)

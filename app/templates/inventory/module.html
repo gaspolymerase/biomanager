@@ -528,7 +528,7 @@
               {% if fd.key in derived_fields %}
                 <label><span>{{ flabel }}</span> <input name="{{ name }}" readonly tabindex="-1" placeholder="{{ _('from the sequence, on save') }}" title="{{ _('Worked out from the sequence when you save') }}"></label>
               {% else %}
-              <label><span>{{ flabel }}{{ star(name) }}</span> <input name="{{ name }}"{% if fd.key == 'sequence' %} class="font-mono" spellcheck="false" autocomplete="off"{% endif %} {% if fd.type == 'date' %}type="date"{% elif fd.type == 'url' %}type="url"{% elif fd.type == 'number' %}type="number" step="any"{% endif %}{% if fd.type == 'user' %} list="inv-owner-options"{% else %}{{ rem(name) }}{% endif %}{{ req(name) }}></label>
+              <label><span>{{ flabel }}{{ star(name) }}</span> <input name="{{ name }}"{% if fd.key == 'sequence' %} class="font-mono" spellcheck="false" autocomplete="off"{% if m.kind == 'primers' %} data-already-url="{{ url_for('inventory.same_sequence', key=key) }}" data-already-seen="seen_sequence"{% endif %}{% endif %} {% if fd.type == 'date' %}type="date"{% elif fd.type == 'url' %}type="url"{% elif fd.type == 'number' %}type="number" step="any"{% endif %}{% if fd.type == 'user' %} list="inv-owner-options"{% else %}{{ rem(name) }}{% endif %}{{ req(name) }}></label>
               {% endif %}
             {% endif %}
             </div>
@@ -598,8 +598,10 @@
     </header>
     <div class="record-dialog-body">
       <label class="record-wide">{{ _('Name of the pair') }} <input name="name" required autocomplete="off" placeholder="{{ _('e.g. GAPDH qPCR') }}"></label>
-      <label class="record-wide">{{ _('Forward (5′→3′)') }} <input name="forward" required class="font-mono" spellcheck="false" autocomplete="off"></label>
-      <label class="record-wide">{{ _('Reverse (5′→3′)') }} <input name="reverse" required class="font-mono" spellcheck="false" autocomplete="off"></label>
+      <label class="record-wide">{{ _('Forward (5′→3′)') }} <input name="forward" required class="font-mono" spellcheck="false" autocomplete="off"
+             data-already-url="{{ url_for('inventory.same_sequence', key=key) }}" data-already-seen="seen_forward"></label>
+      <label class="record-wide">{{ _('Reverse (5′→3′)') }} <input name="reverse" required class="font-mono" spellcheck="false" autocomplete="off"
+             data-already-url="{{ url_for('inventory.same_sequence', key=key) }}" data-already-seen="seen_reverse"></label>
       <label>{{ category_label }}
         {% if m.categories %}<select name="category"><option value="">{{ _('Not set') }}</option>{% for c in m.categories %}<option value="{{ c }}">{{ c|tr(m.kind) }}</option>{% endfor %}</select>
         {% else %}<input name="category">{% endif %}
@@ -695,6 +697,7 @@
 <script src="{{ url_for('static', filename='used-in.js') }}?v={{ asset_version('used-in.js') }}" defer></script>
 {% if spends %}<script src="{{ url_for('static', filename='spending.js') }}?v={{ asset_version('spending.js') }}" defer></script>{% endif %}
 <script src="{{ url_for('static', filename='mouse-peek.js') }}?v={{ asset_version('mouse-peek.js') }}" defer></script>
+{% if m.kind == 'primers' %}<script src="{{ url_for('static', filename='already-check.js') }}?v={{ asset_version('already-check.js') }}" defer></script>{% endif %}
 <script nonce="{{ csp_nonce() }}">
   /* The item dialog asks only for the columns used for the type chosen
      (Configure's Used for); one left out keeps what it held. */

@@ -175,7 +175,9 @@
         <li><b>Sequence</b>, beside each plasmid's number in the table, opens its sequence and map (<b>Add sequence</b> when it has
           none yet); the number opens the same page.</li>
         <li><b>New plasmid</b> takes a name, backbone, insert, resistance, owner and a box position (blank takes the next free one) —
-          or paste a list of names to make several. Drop in a SnapGene <code>.dna</code>, GenBank, FASTA or plain-text sequence: its name, features and every
+          or paste a list of names to make several. A name the lab already has, whatever its capitals, is named under the box with
+          a link to each plasmid of that name, whose it is and where; it is still made if you meant it (<b>Import from Excel</b>
+          names such rows too). Drop in a SnapGene <code>.dna</code>, GenBank, FASTA or plain-text sequence: its name, features and every
           annotation note come with it, and a file of several sequences keeps the first and says so. Or type an Addgene number
           (<i>Addgene #11150</i>, or just <i>11150</i>) or a GenBank accession (<i>L09137</i>) under <b>From Addgene or NCBI</b> and
           <b>Fetch</b>: the record comes in with its features, and its name and where it came from fill in if they are empty. The same
@@ -303,7 +305,8 @@
           a homology arm, or a few bases that differ). Its name opens the primer, so you can see whether there is still a tube.
           <b>Show on map</b> draws them on the map in amber, to look at; they are not saved with the plasmid, and editing the map
           while they are shown leaves them out. A primer only counts if at least its last 15 bases match exactly. The same switch is
-          on the read-only map that a glycerol stock or virus opens.</li>
+          on the read-only map that a glycerol stock or virus opens. A primer typed into the Primers database itself is checked as
+          you type: a sequence the lab already has is named under it (<a href="samples-and-orders.html">Primers</a>).</li>
       </ul>
       <h2 id="digest">Cutting it: the Digest tab</h2>
       <ul>
@@ -398,7 +401,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 20 min read</p>
+      <p>On this page · 21 min read</p>
       <ol>
         <li class="lvl2"><a href="#a-week">What this does for your cloning</a></li>
         <li class="lvl2"><a href="#the-sheet">The plasmid sheet</a></li>

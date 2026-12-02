@@ -26,7 +26,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from .db import SessionLocal
-from . import access, i18n, positions, sheet_paging
+from . import access, already, i18n, positions, sheet_paging
 from .i18n import gettext, ngettext
 from .formutil import form_changed
 from . import audit
@@ -326,6 +326,19 @@ def plasmids():
     return _plasmid_sheet_page()
 
 
+@app.route("/plasmids/same-name")
+@login_required
+def plasmids_same_name():
+    """The line under the plasmid dialog's Name as it is typed (#167):
+    {"notes": [HTML]}, the lab's plasmids already called that, but the one
+    being edited (`id`, its row). Never blocks saving."""
+    rows = [int(i) for i in request.args.getlist("id") if i.isdigit()]
+    with SessionLocal() as db_session:
+        editing = set(db_session.scalars(select(PlasmidRecord.plasmid_id).where(PlasmidRecord.id.in_(rows)))) if rows else set()
+        notes = already.plasmid_notes(db_session, request.args.get("q", ""), skip=editing, html=True)
+    return jsonify({"notes": [str(n) for n in notes]})
+
+
 @app.route("/plasmids/rows")
 @login_required
 def plasmid_rows():
@@ -582,6 +595,13 @@ def _create_plasmid():
                       count=count, first=first, last=last, seq=seq, where=where), "success")
     for note in made["notes"]:
         flash(note, "warning")
+    # A name the lab already has (#167): said, not refused; not again when
+    # the dialog's line already showed it.
+    with SessionLocal() as db_session:
+        for each in dict.fromkeys(made["names"]):
+            if already.name_key(each) != already.name_key(form.get("seen_name")):
+                for note in already.plasmid_notes(db_session, each, skip=set(ids), html=True):
+                    flash(note, "warning")
     if parsed and parsed.get("records", 1) > 1:
         flash(_several_records(parsed), "warning")
     if seq_problem:

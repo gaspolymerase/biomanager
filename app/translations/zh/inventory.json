@@ -584,5 +584,8 @@
   "Only an admin, or whoever created %(name)s, can change a prefix.": "只有管理员或%(name)s的创建者可以修改前缀。",
   "%(type)s is not one of the types of %(name)s.": "%(type)s不是%(name)s的类型之一。",
   "%(type)s is numbered after %(prefix)s: the next one left without a %(name)s is %(code)s.": "%(type)s按 %(prefix)s 编号：下一个不填%(name)s的是 %(code)s。",
-  "%(type)s is not numbered any more: you name its %(nouns)s yourself.": "%(type)s不再自动编号：它的%(nouns)s由你自己命名。"
+  "%(type)s is not numbered any more: you name its %(nouns)s yourself.": "%(type)s不再自动编号：它的%(nouns)s由你自己命名。",
+  "Already in the lab:": "实验室里已有：",
+  "Its reverse complement is in the lab, binding the same site on the other strand:": "实验室里已有它的反向互补序列，在另一条链上结合同一位置：",
+  "The same sequence as %(row)s, earlier in this file.": "与本文件前面的 %(row)s 序列相同。"
 }

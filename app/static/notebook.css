@@ -453,6 +453,7 @@ a.nb-starter { text-decoration: none; }
 .nb-new-cite-row { display: flex; gap: 6px; }
 .nb-new-found { grid-column: 2; color: var(--color-ok-700); font-size: 12px; line-height: 1.4; }
 .nb-new-found.is-error { color: var(--color-danger-600); }
+.nb-new-found.is-warning { color: var(--color-warn-700); }
 .nb-new-group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .nb-new-group > legend { padding: 0; margin-bottom: 6px; }
 .nb-new-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
