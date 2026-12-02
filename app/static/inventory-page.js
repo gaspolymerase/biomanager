@@ -164,6 +164,13 @@ const INV_WORDS = JSON.parse(document.getElementById('inventory-page-data').text
     const id = form.id.replace('inv-', '');
     applyRow(id, body);
     if (body.offer_stock) offerStock(id);
+    // What the save should tell (inventory_routes.update_item): a primer
+    // sequence the lab already has, with links; an order past a limit.
+    const say = window.BiomanagerShell && window.BiomanagerShell.toast;
+    if (say) (body.notes || []).forEach((note) => {
+      if (note && note.html) say(note.html, '', { html: true });
+      else if (note) say(note.text || String(note));
+    });
   });
 
   // A grid move changes the box and position of the item (and of the one

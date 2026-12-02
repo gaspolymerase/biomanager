@@ -43,7 +43,7 @@ from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import selectinload
 
 from .formutil import like_pattern
-from . import access, groups, lab
+from . import access, already, groups, lab
 from .colony import MOUSE_FIELDS
 from .inventory_items import ITEM_VALUES
 from .stock_service import UNIT_VALUES
@@ -952,6 +952,7 @@ def inventory_create(key: str):
             abort(400, str(refused))
         item.updated_at, item.updated_by = datetime.utcnow(), g.user.username
         s.commit()
+        notes += already.saved_primer_notes(s, module, item)
         number = item.number
         out = item_json(mv, _item(s, module, mv, number))
         return jsonify({**out, "warnings": notes + ([problem] if problem else [])}), 201
@@ -966,6 +967,7 @@ def inventory_update(key: str, number: int):
         item = _item(s, module, mv, number)
         if not access.can_edit_item(item):
             abort(403, access.reason_denied(item, noun=mv.item_noun))
+        seq_was = item.attrs_dict.get("sequence", "")
         try:
             problem, notes = change_item_values(s, module, mv, item, data)
         except Refused as refused:
@@ -974,6 +976,7 @@ def inventory_update(key: str, number: int):
                   str(refused))
         item.updated_at, item.updated_by = datetime.utcnow(), g.user.username
         s.commit()
+        notes += already.saved_primer_notes(s, module, item, seq_was)
         out = item_json(mv, _item(s, module, mv, number))
         return jsonify({**out, "warnings": notes + ([problem] if problem else [])})
 

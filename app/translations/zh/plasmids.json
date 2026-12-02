@@ -380,5 +380,7 @@
   "Link them": "建立关联",
   "Linked %(num)s Backbone or Insert to the plasmid it names: see Made from on each plasmid.": "已把 %(num)s 个骨架或插入片段关联到对应的质粒：见各质粒的“来源质粒”。",
   "Linked %(num)s Backbones and Inserts to the plasmids they name: see Made from on each plasmid.": "已把 %(num)s 个骨架或插入片段关联到对应的质粒：见各质粒的“来源质粒”。",
-  "Linked Backbones and Inserts to the lab's plasmids": "把骨架和插入片段关联到实验室的质粒"
+  "Linked Backbones and Inserts to the lab's plasmids": "把骨架和插入片段关联到实验室的质粒",
+  "The lab already has a plasmid named “%(name)s”:": "实验室里已有名为“%(name)s”的质粒：",
+  "The same name as %(row)s, earlier in this file.": "与本文件前面的 %(row)s 名称相同。"
 }

@@ -364,7 +364,8 @@
       <input type="hidden" name="plasmid_id" value="{{ next_plasmid_id }}">
       <input type="hidden" name="box_id_was">
       <input type="hidden" name="position_was">
-      <label class="record-wide" data-plasmid-name>{{ _('Name') }} <input name="name" required placeholder="{{ _('e.g. %(example)s', example='pCMV-mCherry-NLS') }}" autocomplete="off"></label>
+      <label class="record-wide" data-plasmid-name>{{ _('Name') }} <input name="name" required placeholder="{{ _('e.g. %(example)s', example='pCMV-mCherry-NLS') }}" autocomplete="off"
+             data-already-url="{{ url_for('plasmids_same_name') }}" data-already-seen="seen_name"></label>
       <fieldset class="record-group" data-new-only>
         <legend>{{ _('How many') }}</legend>
         <label>{{ _('How many') }} <input type="number" name="count" min="1" max="{{ max_batch }}" value="1" data-plasmid-count></label>
@@ -438,6 +439,7 @@
 {% block body_end %}
 <script src="{{ url_for('static', filename='plasmid-map.js') }}?v={{ asset_version('plasmid-map.js') }}"></script>
 <script src="{{ url_for('static', filename='sequence-fetch.js') }}?v={{ asset_version('sequence-fetch.js') }}" defer></script>
+<script src="{{ url_for('static', filename='already-check.js') }}?v={{ asset_version('already-check.js') }}" defer></script>
 <script nonce="{{ csp_nonce() }}">
 // The List, fetched as it is first shown (plasmid_routes.plasmid_list), and
 // its small maps (static/plasmid-map.js).

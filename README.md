@@ -426,7 +426,9 @@ project group, its members), while its owner still decides whose it is. A plasmi
 Show them as a **Table**, by storage **Boxes**, or as a **List**, where
 each one has its small map and says when it was verified. In the
 sheet, **Sequence** beside a plasmid's number opens its sequence and map
-(**Add sequence** when it has none yet).
+(**Add sequence** when it has none yet). A new plasmid named as one the
+lab already has, in **New plasmid** or **Import from Excel**, is still
+made, with a note naming the other and where it is.
 
 A plasmid's page has seven tabs. **Overview** is its map, ready to
 download as SVG or PNG for a lab meeting or a paper, what it is (backbone,
@@ -565,7 +567,7 @@ change:
 | 🧂 **Chemicals** | your lab's chemical list: name, abbreviation, CAS number, molecular weight, purity and density, with lot, expiry and where each bottle is, and its hazards, several at once, including the controlled classes a safety office asks about (drug and explosive precursors, highly toxic); a **Formulation** in the notebook picks from it and works out the moles, and Utilities' calculators know each molecular weight |
 | 🔬 **Antibodies** | host, clonality, clone, conjugate, reactivity, applications, dilution, RRID and where each vial is stored |
 | 🦠 **Viruses** | AAV, lentivirus, rabies and other vectors: serotype, promoter, payload, titer, biosafety level, the date made, and the plasmid each was made from — which opens that plasmid, or its sequence and map to read, and whose page lists every virus made from it |
-| 🧬 **Primers & oligos** | sequence, direction, target and pair, with length, GC % and Tm worked out from the sequence; **Add primer pair** makes the forward and reverse at once, linked and side by side in a box; a primer drawn on a plasmid's map lands here with the plasmid named, **Find saved primers** on a plasmid lists the ones here that already bind it, and **Copy for ordering** / **Export for ordering** hand the ticked ones to your supplier |
+| 🧬 **Primers & oligos** | sequence, direction, target and pair, with length, GC % and Tm worked out from the sequence; **Add primer pair** makes the forward and reverse at once, linked and side by side in a box; a primer drawn on a plasmid's map lands here with the plasmid named, **Find saved primers** on a plasmid lists the ones here that already bind it, a sequence typed, pasted or imported that the lab already has (or its reverse complement) is named under it as *Already in the lab*, with its owner, state and box, and **Copy for ordering** / **Export for ordering** hand the ticked ones to your supplier |
 | 🧪 **Glycerol stocks** | bacteria carrying each plasmid: the plasmid, strain, colony, resistance, how it was checked and the date frozen, and its place in a −80 °C box; the plasmid's page lists its stocks and where each is |
 | 🧫 **Cell lines** | frozen vials of each line and clone: species, parent, passage, freeze date, cells per vial, mycoplasma result and date, and where each vial sits in the LN₂ boxes |
 | 📝 **Custom** | whatever you define |
@@ -824,6 +826,8 @@ database has a name of its own (one another database has is refused), so
     item copied from Zotero (BibTeX, RIS or CSL JSON: set Zotero's Quick
     Copy to one of them) into **Fill in**, or into **Paper** in New page,
     and they are filled in, title too; a DOI alone is looked up at Crossref.
+    A DOI already in your Reading is named, with a link, before a second
+    note of it is made.
     **Open in Zotero** opens the item in Zotero. Give the note a **cover**
     (a figure from the paper, uploaded or picked from the page's own
     pictures). **Reading** in the notebook's sidebar lists every paper and
@@ -1410,7 +1414,7 @@ Animal facilities often have no signal. The Android app and the desktop app
 keep a copy of what you need there (the colony's racks, cages, mice, litters
 and recent weights, your to-dos for two weeks, vials and tanks, as you may
 see them), refreshed when they open, when the network comes back and every
-15 minutes; **Get ready for the facility** (hold the Scan button) takes a
+15 minutes on a phone, 5 on the desktop; **Get ready for the facility** (hold the Scan button) takes a
 fresh one. When the server can't be reached, the app shows offline screens
 instead of an error: find a cage by its ID or card, or scan it, and **Record
 a weight**, **Died**, **Move**, **Note**, **Litter born**, **Genotyping**,

@@ -160,6 +160,42 @@ def saved_primers(session) -> list[tuple[InventoryModule, InventoryItem]]:
     return [(by_id[i.module_id_fk], i) for i in items]
 
 
+SAME_MIN = 8               # bases before a sequence is looked for in the lab
+
+
+def sequences_in_lab(session) -> dict[str, list[tuple[InventoryModule, InventoryItem]]]:
+    """Every primer this person may see, by its sequence cleaned (bases
+    only, upper case): what same_sequence looks in, built once for a
+    whole import."""
+    from . import inventory_service as inventories
+
+    index: dict[str, list[tuple[InventoryModule, InventoryItem]]] = {}
+    for module, item in saved_primers(session):
+        seq = inventories.clean_sequence(item.attrs_dict.get("sequence"))
+        if seq:
+            index.setdefault(seq, []).append((module, item))
+    return index
+
+
+def same_sequence(session, sequence: str, *, skip=(), index=None) -> list[dict]:
+    """The primers this person may see (visible_primer_databases) with this
+    sequence, once both are cleaned, as {"module", "item", "reverse"}: the
+    same sequence first, then its reverse complement (reverse True), which
+    binds the same site on the other strand. Records in `skip` (by id) are
+    left out: the one being edited. Nothing for fewer than SAME_MIN bases."""
+    from . import inventory_service as inventories
+
+    seq = inventories.clean_sequence(sequence)
+    if len(seq) < SAME_MIN:
+        return []
+    index = sequences_in_lab(session) if index is None else index
+    rc = reverse_complement(seq)
+    found = [{"module": m, "item": i, "reverse": False} for m, i in index.get(seq, [])]
+    if rc != seq:
+        found += [{"module": m, "item": i, "reverse": True} for m, i in index.get(rc, [])]
+    return [f for f in found if f["item"].id not in skip]
+
+
 def primers_module(session, user: str = "", create: bool = True) -> InventoryModule | None:
     """The lab's Primers database, made when none exists yet and `create`."""
     from . import inventory_service as inventories
