@@ -24,7 +24,7 @@
     <style>@layer properties, theme, base, vendor, components, utilities;</style>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='tailwind.css') }}?v={{ asset_version('tailwind.css') }}">
-    {# A small animation while a page takes more than a second to come (static/loader.js). #}
+    {# A small animation while a page takes more than half a second to come (static/loader.js). #}
     <link rel="stylesheet" href="{{ url_for('static', filename='loader.css') }}?v={{ asset_version('loader.css') }}">
     {# Settings → Appearance (app/appearance.py): dark mode when it is chosen
        rather than the computer's (theme-dark.css, built from tailwind.css by

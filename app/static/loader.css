@@ -55,7 +55,7 @@
 .ld-stage { position: absolute; left: 0; top: 0; width: 96px; height: 96px; transform: scale(.9167); transform-origin: 0 0; }
 .ld-p, .ld-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ld-stage svg { display: block; overflow: visible; }
-.ld-label { font-size: 13px; color: var(--ld-text); }
+.ld-label { font-size: 13px; color: var(--ld-text); text-align: center; padding: 0 16px; }
 
 .ld-blink { animation: ld-blink 3.6s infinite; }
 @keyframes ld-blink { 0%, 91%, 97%, 100% { scale: 1 1; } 94% { scale: 1 .1; } }

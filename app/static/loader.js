@@ -11,7 +11,8 @@
  *     The wait is in the animation itself (.ld-later, loader.css).
  *
  * Ten animations (loader.css), one picked at random each time, never the
- * same twice in a row in a window. Downloads, new tabs, links within the page and
+ * same twice in a row in a window, and a line of fifty (LINES) under it, picked
+ * the same way. Downloads, new tabs, links within the page and
  * anything under [data-no-loading] are left alone. A button or form can
  * name what it does with data-loading-label="…".
  *
@@ -27,6 +28,7 @@
   const STORE = 'biomanager:load-times';   // localStorage: kind of load -> ms
   const PENDING = 'biomanager:loading';    // sessionStorage: the load under way, for the next page to time
   const LAST = 'biomanager:loader-last';   // sessionStorage: the animation shown last, not shown next
+  const LAST_LINE = 'biomanager:loader-line';   // sessionStorage: the line shown last, not shown next
   const KEEP = 200;                        // kinds of load remembered
   const GIVE_UP = 15000;                   // ms: a page that never came (a download, a stop) lets go
   // How long a kind of load takes before this computer has timed one.
@@ -60,6 +62,63 @@
     keys.slice(0, Math.max(0, keys.length - KEEP)).forEach((k) => { delete next[k]; });
     return next;
   }
+
+  /* What the animation says while it waits, one picked at random each time and never
+   * the same twice in a row, like the animations. A button or form that names what it
+   * does (data-loading-label) says that instead. Each has its Chinese in
+   * translations/zh/js-loader.json. */
+  const LINES = [
+    "Gluing the GFP onto the backbone…",
+    "Ligating the last few base pairs…",
+    "Annealing the primers…",
+    "Waiting for the PCR's last cycle…",
+    "Hoping for one clean band…",
+    "Pouring a fresh agarose gel…",
+    "Waiting for the gel to finish running…",
+    "Digesting with two enzymes at once…",
+    "Thawing the competent cells, gently…",
+    "Shaking the culture at 37 °C…",
+    "Picking a colony that looks lucky…",
+    "Miniprepping the winners…",
+    "Checking the sequencing for surprises…",
+    "Untangling the plasmid map…",
+    "Unwinding the double helix…",
+    "Drying the DNA pellet…",
+    "Centrifuging at 13,000 rpm…",
+    "Spinning down the last drop…",
+    "Pipetting very, very carefully…",
+    "Calibrating the pipettes…",
+    "Restocking the tip boxes…",
+    "Making the buffer from scratch…",
+    "Adjusting the pH, one drop at a time…",
+    "Autoclaving everything in sight…",
+    "Transferring the proteins to the membrane…",
+    "Blocking for one more hour…",
+    "Adding the secondary antibody…",
+    "Washing three times, five minutes each…",
+    "Borrowing an antibody from next door…",
+    "Waiting for the plate reader…",
+    "Changing the cells' medium…",
+    "Splitting the cells 1:10…",
+    "Counting cells on the hemocytometer…",
+    "Sorting the cells by color…",
+    "Waiting for the incubator to say 37 °C…",
+    "Booking the microscope…",
+    "Focusing the microscope…",
+    "Counting the mice twice, to be sure…",
+    "Asking the mice nicely…",
+    "Reading the cage card twice…",
+    "Changing the cage bedding…",
+    "Topping up the water bottles…",
+    "Weaning the pups…",
+    "Ear-tagging with care…",
+    "Randomizing the mice, fairly…",
+    "Finding the right freezer box…",
+    "Looking for the good scissors…",
+    "Reading the protocol one more time…",
+    "Writing it down before it's forgotten…",
+    "Asking the PI for one more week…",
+  ];
 
   function delayFor(expected) { return expected > THRESHOLD ? 0 : THRESHOLD; }
 
@@ -184,7 +243,7 @@
     },
   ];
 
-  const api = { routeKey, estimate, remember, delayFor, isDownload, pick, THRESHOLD, LOADERS };
+  const api = { routeKey, estimate, remember, delayFor, isDownload, pick, THRESHOLD, LOADERS, LINES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
@@ -258,10 +317,14 @@
     giveUp = setTimeout(stop, Math.max(GIVE_UP, expected * 3));
   }
 
-  function labelFor(post, source) {
+  function labelFor(source) {
     const named = source && source.closest && source.closest('[data-loading-label]');
     if (named) return named.getAttribute('data-loading-label');
-    return post ? say('Working…') : say('Opening…');
+    let last = -1;
+    try { last = parseInt(sessionStorage.getItem(LAST_LINE), 10); } catch (e) { /* storage off */ }
+    last = pick(LINES.length, last, Math.random);
+    try { sessionStorage.setItem(LAST_LINE, String(last)); } catch (e) { /* storage off */ }
+    return say(LINES[last]);
   }
 
   function leftAlone(source) {
@@ -374,7 +437,7 @@
       const post = !!event.formData;
       const source = post ? recent(lastSubmit) : recent(lastClick);
       if (leftAlone(source)) return;
-      start(post ? 'POST' : 'GET', url.href, labelFor(post, source));
+      start(post ? 'POST' : 'GET', url.href, labelFor(source));
       if (hold(event, url.href, post, source)) return;
       held = null;   // back or forward while one was waiting: that one goes, not the one held
       watch(event);
@@ -391,7 +454,7 @@
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin || isDownload(url.href)) return;
       if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
-      setTimeout(() => { if (!event.defaultPrevented) start('GET', url.href, labelFor(false, link)); }, 0);
+      setTimeout(() => { if (!event.defaultPrevented) start('GET', url.href, labelFor(link)); }, 0);
     });
     window.addEventListener('submit', (event) => {
       if (event.defaultPrevented) return;
@@ -403,7 +466,7 @@
       if (method === 'DIALOG') return;
       const action = (button && button.getAttribute('formaction')) || form.action || location.href;
       if (isDownload(action, location.href)) return;
-      setTimeout(() => { if (!event.defaultPrevented) start(method, action, labelFor(method === 'POST', button || form)); }, 0);
+      setTimeout(() => { if (!event.defaultPrevented) start(method, action, labelFor(button || form)); }, 0);
     });
   }
 
