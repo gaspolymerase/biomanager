@@ -22,11 +22,13 @@ assert.equal(L.estimate({}, 'POST /proposals/:n/approve'), 3000);
 assert.equal(L.estimate({}, 'GET /colony'), 0);
 assert.equal(L.estimate({ 'GET /colony': 420 }, 'GET /colony'), 420);
 
-// More than half a second expected: at once. Otherwise only once half a second has gone by,
-// which loader.css counts itself (.ld-later): the same half second there.
-assert.equal(L.THRESHOLD, 500);
-assert.equal(L.delayFor(800), 0);
-assert.equal(L.delayFor(500), L.THRESHOLD);
+// Two seconds or more expected: at once. Otherwise only once 0.8 s has gone by,
+// which loader.css counts itself (.ld-later): the same 0.8 s there.
+assert.equal(L.THRESHOLD, 800);
+assert.equal(L.delayFor(3000), 0);
+assert.equal(L.delayFor(2000), 0);
+assert.equal(L.delayFor(1999), L.THRESHOLD);
+assert.equal(L.delayFor(600), L.THRESHOLD);
 assert.equal(L.delayFor(0), L.THRESHOLD);
 for (const [rule, frames] of [['.ld-overlay.ld-later { animation: ld-fade-later', 'ld-fade-later'], ['.ld-later .ld { animation: ld-enter-later', 'ld-enter-later']]) {
   const seconds = parseFloat(CSS.split(rule)[1]);
@@ -131,6 +133,15 @@ const shown = (w) => w.document.querySelector('.ld-overlay');
   click(w, 'cage');
   await wait(w, 20);
   assert.ok(shown(w) && shown(w).classList.contains('ld-later'), 'no flash for a quick page');
+  w.BiomanagerLoader.stop();
+}
+
+// A page that once took a second or so is not slow: it still waits its 0.8 s.
+{
+  const w = page({ 'GET /colony/cage/:n': 1200 });
+  click(w, 'cage');
+  await wait(w, 20);
+  assert.ok(shown(w) && shown(w).classList.contains('ld-later'), 'a second or so waits too');
   w.BiomanagerLoader.stop();
 }
 

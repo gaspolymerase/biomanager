@@ -44,12 +44,12 @@
 .ld { display: flex; flex-direction: column; align-items: center; gap: 12px;
   animation: ld-enter .4s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes ld-enter { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
-/* Expected to be quick: clear for the first half second (THRESHOLD in loader.js), then as above. */
-.ld-overlay.ld-later { animation: ld-fade-later .7s linear both; }
-@keyframes ld-fade-later { 0%, 71.43% { opacity: 0; animation-timing-function: ease-out; } 100% { opacity: 1; } }
-.ld-later .ld { animation: ld-enter-later .9s linear both; }
+/* Expected to be quick: clear for the first 0.8 s (THRESHOLD in loader.js), then as above. */
+.ld-overlay.ld-later { animation: ld-fade-later 1s linear both; }
+@keyframes ld-fade-later { 0%, 80% { opacity: 0; animation-timing-function: ease-out; } 100% { opacity: 1; } }
+.ld-later .ld { animation: ld-enter-later 1.2s linear both; }
 @keyframes ld-enter-later {
-  0%, 55.56% { opacity: 0; scale: .94; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  0%, 66.67% { opacity: 0; scale: .94; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
   100% { opacity: 1; scale: 1; } }
 .ld-art { position: relative; width: 88px; height: 88px; }
 .ld-stage { position: absolute; left: 0; top: 0; width: 96px; height: 96px; transform: scale(.9167); transform-origin: 0 0; }
