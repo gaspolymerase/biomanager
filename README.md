@@ -905,7 +905,10 @@ database has a name of its own (one another database has is refused), so
     volume, and the chemical lists the page under **Used in notebook
     pages**. A by-product given off (the water of a condensation) is a
     negative mass, and the total is then the net, what the batch weighs;
-    **Make** scales every row to a new total.
+    **Make** scales every row to a new total. **Load from library** (or
+    the formulation's name, typed at the top) brings in one of the lab's
+    as a copy to change: the block says *Based on PET*, and *(changed)*
+    once it is. **Save to library** keeps one there.
   - **Calculators**: dilution (C₁V₁ = C₂V₂), molarity, master mix, serial
     dilution, ligation insert, cell counting and seeding, agarose gel,
     DNA/RNA concentration and copy number, and protein concentration from

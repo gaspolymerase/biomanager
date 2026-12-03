@@ -457,7 +457,7 @@
           : '<button type="button" class="btn" data-new-folder>' + icon('folder-plus') + ' ' + t('New folder') + '</button>') +
         '<button type="button" class="btn btn-primary" data-new-recipe>' + icon('plus') + ' ' + t('New recipe') + '</button>';
       root.innerHTML = head(folder ? [{ label: folder.name, icon: folder.icon }] : [], tools,
-        folder ? '' : t('In a page, type /recipe to load one; change its volume and every amount follows.'),
+        folder ? '' : t('In a page, type /recipe to load a buffer recipe, or /formulation and Load from library for one made by mass; change its size and every amount follows.'),
         folder ? null : d.recipes.length) +
         '<div class="nb-lib-body" id="nb-lib-body"></div>';
 

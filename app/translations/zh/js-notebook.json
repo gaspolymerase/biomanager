@@ -618,5 +618,18 @@
   "By volume": "按体积",
   "By mass": "按质量",
   "A buffer or medium: concentrations, scaled to any volume.": "缓冲液或培养基：按浓度配制，可换算到任意体积。",
-  "A formulation of chemicals: masses, moles and equivalents, scaled to any total mass.": "化学品配方称量：按质量、摩尔数和当量，可换算到任意总质量。"
+  "A formulation of chemicals: masses, moles and equivalents, scaled to any total mass.": "化学品配方称量：按质量、摩尔数和当量，可换算到任意总质量。",
+  "Based on %(name)s": "基于 %(name)s",
+  "(changed)": "（已修改）",
+  "Replace this formulation with %(name)s?": "用 %(name)s 替换这里的配方称量？",
+  "Save to the lab library as": "存入实验室配方库，名称为",
+  "Saved ✓": "已保存 ✓",
+  "Save to library": "存入配方库",
+  "Could not save: %(error)s": "无法保存：%(error)s",
+  "Formulations in the library": "配方库里的配方称量",
+  "None yet. Save this one with Save to library, or make one in Recipes: New recipe, By mass.": "还没有。用“存入配方库”保存这一个，或在“配方”里新建：新建配方，选按质量。",
+  "Could not load the library: %(error)s": "无法加载配方库：%(error)s",
+  "Load from library": "从配方库载入",
+  "from the library": "来自配方库",
+  "In a page, type /recipe to load a buffer recipe, or /formulation and Load from library for one made by mass; change its size and every amount follows.": "在页面中输入 /recipe 载入缓冲液配方；按质量的配方，输入 /formulation 后点“从配方库载入”。改变总量，各成分用量随之改变。"
 }

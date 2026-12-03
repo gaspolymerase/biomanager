@@ -2,7 +2,7 @@
 // equivalents, by-products and scaling, and which pasted sheets are drawn
 // as a line over time, in Node.
 import assert from 'node:assert/strict';
-import { compute, scale, showMol } from '../../frontend/src/blocks/formulation.js';
+import { compute, forLibrary, fromLibrary, scale, showMol, signature } from '../../frontend/src/blocks/formulation.js';
 import { looksLikeLog } from '../../frontend/src/blocks/sheet.js';
 
 const close = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} ≠ ${b}`);
@@ -83,6 +83,35 @@ const before = JSON.stringify(pet);
 scale(pet, 0);
 scale(pet, NaN);
 assert.equal(JSON.stringify(pet), before);
+
+// Loaded from the library (#170 part B): a copy, without the library's
+// kind or any ticks, that remembers where it came from.
+const item = { id: 7, name: 'PET', data: { kind: 'formulation', name: '', basis: 0, notes: 'Under N2', components: [
+  { name: 'EG', mw: '62', mass: '186', unit: 'g', given: 'mass', done: true },
+  { name: 'PTA', mw: '166', mass: '332', unit: 'g', given: 'mass' },
+  { name: 'Water', mw: '18', mass: '-72', unit: 'g', given: 'mass' }] } };
+const copy = fromLibrary(item);
+assert.equal(copy.kind, undefined);
+assert.equal(copy.name, 'PET');
+assert.ok(copy.components.every((c) => !('done' in c)));
+assert.deepEqual([copy.from.id, copy.from.name], [7, 'PET']);
+assert.equal(copy.from.sig, signature(copy));
+// Made at another size it is the same formulation; another amount, or
+// another row, and it has changed.
+const bigger = JSON.parse(JSON.stringify(copy));
+scale(bigger, 1000 / compute(bigger).total);
+assert.equal(signature(bigger), copy.from.sig);
+const tweaked = JSON.parse(JSON.stringify(copy));
+tweaked.components[1].mass = '340';
+assert.notEqual(signature(tweaked), copy.from.sig);
+const more = JSON.parse(JSON.stringify(copy));
+more.components.push({ name: 'Sb2O3', mw: '291.5', mass: '0.2', unit: 'g', given: 'mass' });
+assert.notEqual(signature(more), copy.from.sig);
+// Back to the library: its kind again, and nothing of the page's.
+const kept = forLibrary({ ...copy, components: copy.components.map((c, i) => (i ? c : { ...c, done: true })) });
+assert.equal(kept.kind, 'formulation');
+assert.equal(kept.from, undefined);
+assert.ok(kept.components.every((c) => !('done' in c)));
 
 assert.equal(showMol(0.1), '100 mmol');
 assert.equal(showMol(2.5e-6), '2.5 µmol');

@@ -3137,6 +3137,14 @@ mass (GitHub #170): grams and equivalents keep the sign as typed, moles are
 never negative, and `total` is the net beside `input`, what goes in.
 `scale(data, factor)` multiplies the rows given by mass (the basis among
 them), which is all **Make** and ½× 2× 10× do; rows in equivalents follow.
+In a page, **Load from library** (or a name typed at the top, matched
+against the library's formulations) replaces the block's data with
+`fromLibrary(item)`: a copy without `kind` or ticks, with
+`from: {id, name, sig}`. `signature()` hashes the basis and each row's
+name, MW and share of the net (or equivalents), so scaling leaves it alone;
+"(changed)" shows when it differs from `from.sig`. **Save to library**
+posts `forLibrary(data)` (its `kind` back, `from` and ticks off) as a new
+recipe, and the block is then based on that.
 The block's words go through `tr()`, and `tests/js/blocks-zh.check.mjs`
 checks each has its Chinese, as the experiment block's.
 `tests/js/formulation.check.mjs` checks the arithmetic, and the data
