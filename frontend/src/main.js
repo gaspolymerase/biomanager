@@ -32,6 +32,7 @@ import { PageLink } from './extensions/PageLinks.js';
 import { Citation } from './extensions/Citation.js';
 import { LabBlock } from './blocks/index.js';
 import { mountRecipe } from './blocks/recipe.js';
+import { compute as formulationTotals, defaultFormulation, mountFormulation } from './blocks/formulation.js';
 import { StepTimers, timers } from './timers.js';
 import { createToolbar } from './toolbar.js';
 import { attachTableAutofill } from './table-autofill.js';
@@ -252,6 +253,9 @@ async function mountOnce(options) {
 window.BiomanagerNotebook = {
   mount: mountOnce,
   timers,
-  // The recipe editor on its own, for the Recipes page (static/notebook-library.js).
+  // The recipe and formulation editors on their own, for the Recipes page
+  // (static/notebook-library.js), with a formulation's totals for its card.
   recipe: mountRecipe,
+  formulation: mountFormulation,
+  formulationTotals: (data) => formulationTotals({ ...defaultFormulation(), ...data, components: data.components || [] }),
 };

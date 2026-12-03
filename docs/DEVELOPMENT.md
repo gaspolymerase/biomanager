@@ -2947,7 +2947,7 @@ topic shared with them, which would then be its owner's.
 | `notebook_versions` | the page's history: `auto` (one person's edits within 10 minutes, up to an hour, fold into one), `manual`, `release` (a protocol's v1, v2 …), `restore` |
 | `notebook_sync_updates`, `notebook_presence` | live editing: Yjs updates and cursors (below) |
 | `notebook_comments` | comments on a page or a quoted passage, and replies |
-| `notebook_recipes` | the lab's buffer library (the built-in ones are `PRESET_RECIPES`), and the folder each is in |
+| `notebook_recipes` | the lab's library of buffer recipes (the built-in ones are `PRESET_RECIPES`) and formulations made by mass (`data.kind = "formulation"`, which `_clean_recipe` keeps by `RECIPE_FIELDS`), and the folder each is in |
 | `notebook_favorites` | the pages someone starred, in their order (`position`; revision 0048) |
 | `notebook_folders` | the lab's folders in the protocol and recipe libraries (`kind`, name, icon); a protocol's folder is `notebook_page_info.folder_id` (revision 0027) |
 | `notebook_meeting_series` | a meeting's rotation (`members` in order, `next_index`), day and time |
@@ -2975,7 +2975,11 @@ the calendar, past notes) from the same `/notebook/api/meetings` routes in
 calendar event ends with `Notes: /notebook/meetings/<id>/open?date=`, which
 the quick look turns into a link. A recipe opens in the recipe block's editor
 (`BiomanagerNotebook.recipe`, with `library: true`: no ticks, no Save to /
-Load from library), which saves as it changes. `?folder=`, `?recipe=` and
+Load from library), which saves as it changes; a formulation in the
+Formulation block's (`BiomanagerNotebook.formulation`), its card's mass from
+`BiomanagerNotebook.formulationTotals`. **New recipe** asks which, with
+`BioDialog.prompt`'s `choice`. The recipe block's **Load from library**
+leaves formulations out. `?folder=`, `?recipe=` and
 `?preset=` say where in a library you are. A folder's icon is one of
 `FOLDER_ICONS` (empty stored for the plain folder), picked in
 `BioDialog.prompt`'s `icons` option. Folders are the lab's: anyone
@@ -3128,9 +3132,16 @@ its mass or its equivalents were typed) and weight %. A component picked
 from a database keeps `ref: "@<key> <n>"`: the page's Markdown then holds
 the record link, so backlinks (*Used in notebook pages*) find it like a
 typed `@` link. `structure_only` keeps the components and equivalents and
-drops the ticks and lots. `tests/js/formulation.check.mjs` checks the
-arithmetic, and the data sheet's `looksLikeLog()` (a pasted or imported
-log over time is drawn as a line).
+drops the ticks and lots. A by-product given off is a row with a negative
+mass (GitHub #170): grams and equivalents keep the sign as typed, moles are
+never negative, and `total` is the net beside `input`, what goes in.
+`scale(data, factor)` multiplies the rows given by mass (the basis among
+them), which is all **Make** and ½× 2× 10× do; rows in equivalents follow.
+The block's words go through `tr()`, and `tests/js/blocks-zh.check.mjs`
+checks each has its Chinese, as the experiment block's.
+`tests/js/formulation.check.mjs` checks the arithmetic, and the data
+sheet's `looksLikeLog()` (a pasted or imported log over time is drawn as a
+line).
 
 **Colony experiments in a page.** The `experiment` block
 (`frontend/src/blocks/experiment.js`) keeps only `{"id", "show",

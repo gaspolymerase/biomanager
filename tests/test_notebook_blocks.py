@@ -41,8 +41,8 @@ class Blocks(unittest.TestCase):
     def test_the_experiment_block_names_the_lot_and_an_expired_one(self):
         self.check("experiment.check.mjs")
 
-    def test_every_word_of_the_experiment_block_has_its_chinese(self):
-        self.check("experiment-zh.check.mjs")
+    def test_every_word_of_the_experiment_and_formulation_blocks_has_its_chinese(self):
+        self.check("blocks-zh.check.mjs")
 
     @unittest.skipUnless((ROOT / "frontend" / "node_modules" / "markdown-it").is_dir(), "needs frontend/node_modules")
     def test_callouts_toggles_columns_and_colours_read_from_markdown(self):

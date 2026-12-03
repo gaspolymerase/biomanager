@@ -161,7 +161,7 @@
 
 .nb-recipe-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
 .nb-recipe-name { flex: 1 1 200px; font-weight: 600 !important; font-size: 13px !important; }
-.nb-recipe-vol, .nb-recipe-ph { display: inline-flex; align-items: center; gap: 4px; color: var(--color-muted); }
+.nb-recipe-vol, .nb-recipe-ph { display: inline-flex; align-items: center; gap: 4px; color: var(--color-muted); white-space: nowrap; }
 .nb-recipe-vol input { width: 70px; text-align: right; }
 .nb-recipe-ph input { width: 52px; }
 .tiptap-editor-host .nb-recipe-table { width: 100%; min-width: 760px; table-layout: fixed; }

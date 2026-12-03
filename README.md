@@ -891,8 +891,11 @@ database has a name of its own (one another database has is refused), so
     sidebar opens that library, each recipe a card with its volume, pH and
     what goes in it: open a recipe to change it, make one with
     **New recipe**, sort them into folders as protocols are, and **Save a
-    copy** of a built-in one to make it yours. **Load from library** in a
-    recipe block lists them by folder.
+    copy** of a built-in one to make it yours. **New recipe** asks whether
+    it is made **By volume** (a buffer or medium) or **By mass** (a
+    formulation of chemicals, which opens as a Formulation does).
+    **Load from library** in a recipe block lists the buffer recipes by
+    folder.
   - **Formulations** (`/formulation`): what goes into a reaction or a batch,
     by mass. Type a chemical's name, abbreviation or CAS number and pick it
     from the lab's **Chemicals** database; its molecular weight, purity,
@@ -900,7 +903,9 @@ database has a name of its own (one another database has is refused), so
     or mark one row as the basis and give the others in equivalents, and
     the mass to weigh follows. Each row shows its weight %, a liquid its
     volume, and the chemical lists the page under **Used in notebook
-    pages**.
+    pages**. A by-product given off (the water of a condensation) is a
+    negative mass, and the total is then the net, what the batch weighs;
+    **Make** scales every row to a new total.
   - **Calculators**: dilution (C₁V₁ = C₂V₂), molarity, master mix, serial
     dilution, ligation insert, cell counting and seeding, agarose gel,
     DNA/RNA concentration and copy number, and protein concentration from

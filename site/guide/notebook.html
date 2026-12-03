@@ -337,12 +337,17 @@
         <li><b>Formulation</b> (<code>/formulation</code>): what goes into a reaction or a batch, by mass. In <b>Component</b>, type a
           chemical's name, abbreviation or CAS number and pick it from the lab's <a href="samples-and-orders.html">Chemicals</a>
           database: its molecular weight, purity, density and lot come with it, and the chemical's <b>Used in notebook pages</b> lists
-          the page. Type the <b>Mass</b> you weigh and <b>Amount</b> gives the moles. Mark one row as the basis (the round button
+          the page. Type the <b>Mass</b> you weigh and <b>Moles</b> gives the moles. Mark one row as the basis (the round button
           beside <b>Equiv.</b>) and give the others in equivalents: the mass to weigh follows, and changes when the basis does.
-          Each row shows its <b>wt %</b>, a liquid its volume, and the total is underneath.</li>
+          Each row shows its <b>wt %</b>, a liquid its volume, and the total is underneath. A by-product given off, such as the
+          water of a condensation, is a negative mass: its moles still show, and the total is then the net, what the batch
+          weighs, with what went in and what came off beside it. <b>Make</b> at the top scales every row to a new total (type
+          <i>1 kg</i>), as <b>½×</b>, <b>2×</b> and <b>10×</b> do; rows in equivalents follow.</li>
         <li><b>Buffer recipes</b> scale with the volume; common buffers are built in and the lab's own are shared. <b>Recipes</b> in
           the sidebar opens them, each a card with its volume, pH and what goes in it: open one to change it, make one with <b>New recipe</b>, sort them into folders as protocols are,
-          or <b>Save a copy</b> of a built-in one. <b>Load from library</b> in a recipe block lists them by folder. <b>Calculators</b>
+          or <b>Save a copy</b> of a built-in one. <b>New recipe</b> asks how it is made: <b>By volume</b>, a buffer or medium, or
+          <b>By mass</b>, a formulation of chemicals, which opens as a Formulation does and whose card shows the mass it makes.
+          <b>Load from library</b> in a recipe block lists the buffer recipes by folder. <b>Calculators</b>
           for dilution, molarity, master mix, serial dilution, ligation, cells, gels, DNA/RNA and <b>Protein (A₂₈₀)</b>: paste the
           sequence (or give ε and MW) and the reading, and it gives µM and mg/mL. Durations in a step get a
           <b>⏱</b> timer, named from the step's own words; time points (<i>6, 24, 48 h</i>, <i>at 24 h</i>, <i>the 48 h samples</i>) don't. Times on a page (<i>started
@@ -421,7 +426,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 23 min read</p>
+      <p>On this page · 24 min read</p>
       <ol>
         <li class="lvl2"><a href="#pages">Pages</a></li>
         <li class="lvl2"><a href="#reading">Paper notes and Reading</a></li>

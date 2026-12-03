@@ -408,11 +408,35 @@
   // ------------------------------------------------------------ recipes
 
   var BLANK_RECIPE = { volume: 1, volumeUnit: 'L', ph: '', notes: '', components: [{ name: '', conc: '', unit: 'mM', mw: '', stock: '', stockUnit: 'M' }] };
+  // A formulation (#170): made by mass, a basis row, by-products as negative masses.
+  var BLANK_FORMULATION = { kind: 'formulation', notes: '', basis: 0, components: [
+    { name: '', mw: '', mass: '', unit: 'g', eq: '', given: 'mass' }, { name: '', mw: '', mass: '', unit: 'g', eq: '', given: 'mass' }] };
+  var GRAMS = { kg: 1000, g: 1, mg: 1e-3, 'µg': 1e-6 };
+
+  function isFormulation(r) { return r.data.kind === 'formulation'; }
+
+  // What a formulation makes: its net mass, by-products taken off, "496 g".
+  // The editor's own sum when it has loaded (rows in equivalents need it);
+  // else the masses typed.
+  function madeMass(r) {
+    var nb = window.BiomanagerNotebook;
+    var g = nb && nb.formulationTotals ? nb.formulationTotals(r.data).total
+      : (r.data.components || []).reduce(function (n, c, i) {
+        var m = Number(c.mass) * (GRAMS[c.unit] || 1);
+        return n + ((c.given !== 'eq' || i === Number(r.data.basis || 0)) && isFinite(m) ? m : 0);
+      }, 0);
+    if (!(g > 0)) return '';
+    return g >= 1000 ? Number((g / 1000).toPrecision(4)) + ' kg' : Number(g.toPrecision(4)) + ' g';
+  }
+
+  function recipeSize(r) {
+    if (isFormulation(r)) return madeMass(r);
+    return [r.data.volume, r.data.volumeUnit].filter(function (x) { return x !== undefined && x !== ''; }).join(' ');
+  }
 
   function recipeLine(r) {
     var parts = (r.data.components || []).map(function (c) { return c.name; }).filter(Boolean);
-    var size = [r.data.volume, r.data.volumeUnit].filter(function (x) { return x !== undefined && x !== ''; }).join(' ');
-    return [size, r.data.ph ? 'pH ' + r.data.ph : '', parts.join(', ')].filter(Boolean).join(' · ');
+    return [recipeSize(r), isFormulation(r) ? t('by mass') : '', r.data.ph ? 'pH ' + r.data.ph : '', parts.join(', ')].filter(Boolean).join(' · ');
   }
 
   function recipes() {
@@ -442,11 +466,12 @@
         var params = { recipe: String(r.id) };
         var meta = builtIn ? [] : [r.owner_name, NP.timeText(r.updated_at)];
         if (!builtIn && lastQuery && r.folder_id) meta.unshift(folderName(d.folders, r.folder_id));
-        var size = [r.data.volume, r.data.volumeUnit].filter(function (x) { return x !== undefined && x !== ''; }).join(' ');
+        var size = recipeSize(r);
         var parts = (r.data.components || []).map(function (c) { return c.name; }).filter(Boolean);
+        var under = isFormulation(r) ? t('by mass') : r.data.ph ? 'pH ' + r.data.ph : '';
         return '<article class="nb-card nb-lib-item nb-lib-recipe-card' + (builtIn ? ' is-builtin' : '') + '" data-kind="recipe" data-item="' + esc(r.id) + '" data-title="' + esc(r.name) + '" draggable="' + (!builtIn && r.can_edit && d.folders.length ? 'true' : 'false') + '">' +
           '<a class="nb-card-link" href="' + link(params) + '" data-nav="' + esc(JSON.stringify(params)) + '" draggable="false">' +
-          '<span class="nb-thumb nb-thumb-recipe" aria-hidden="true"><b>' + esc(size || '–') + '</b>' + (r.data.ph ? '<small>pH ' + esc(r.data.ph) + '</small>' : '') +
+          '<span class="nb-thumb nb-thumb-recipe" aria-hidden="true"><b>' + esc(size || '–') + '</b>' + (under ? '<small>' + esc(under) + '</small>' : '') +
           '<span class="nb-recipe-parts">' + parts.slice(0, 4).map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</span></span>' +
           '<b class="nb-card-title">' + esc(r.name) + '</b></a>' +
           '<footer><span class="nb-kind-pill' + (builtIn ? ' is-builtin' : '') + '" data-kind="recipe">' + (builtIn ? t('Built in') : esc(parts.length === 1 ? t('1 component') : t('%(n)s components', { n: parts.length }))) + '</span>' +
@@ -500,11 +525,18 @@
         } else if (b.hasAttribute('data-delete-folder')) {
           deleteFolder(folder).then(function (r) { if (r) nav({}); }).catch(function (err) { toast(esc(err.message), true); });
         } else if (b.hasAttribute('data-new-recipe')) {
-          BioDialog.prompt(t('New recipe'), '', { placeholder: t('e.g. 10× PBS'), okLabel: t('Create') }).then(function (name) {
-            if (!name || !name.trim()) return;
-            var data = JSON.parse(JSON.stringify(BLANK_RECIPE));
-            data.name = name.trim();
-            api('/notebook/api/recipes', { body: { name: name.trim(), data: data, folder_id: folder ? folder.id : null } })
+          BioDialog.prompt(t('New recipe'), '', {
+            placeholder: t('e.g. 10× PBS, or PET'), okLabel: t('Create'),
+            choice: { value: 'buffer', options: [
+              { value: 'buffer', label: t('By volume'), hint: t('A buffer or medium: concentrations, scaled to any volume.') },
+              { value: 'formulation', label: t('By mass'), hint: t('A formulation of chemicals: masses, moles and equivalents, scaled to any total mass.') },
+            ] },
+          }).then(function (answer) {
+            var name = answer && String(answer.value || '').trim();
+            if (!name) return;
+            var data = JSON.parse(JSON.stringify(answer.choice === 'formulation' ? BLANK_FORMULATION : BLANK_RECIPE));
+            data.name = name;
+            api('/notebook/api/recipes', { body: { name: name, data: data, folder_id: folder ? folder.id : null } })
               .then(function (r) { nav({ recipe: String(r.id) }); })
               .catch(function (err) { toast(esc(err.message), true); });
           });
@@ -538,10 +570,11 @@
     var data = JSON.parse(JSON.stringify(r.data));
     var deleted = false;
     data.name = data.name || r.name;
-    if (!window.BiomanagerNotebook || !window.BiomanagerNotebook.recipe) {
+    var mount = window.BiomanagerNotebook && window.BiomanagerNotebook[isFormulation(r) ? 'formulation' : 'recipe'];
+    if (!mount) {
       host.innerHTML = '<p class="nb-warn">' + t('The recipe editor did not load. Reload the page to try again.') + '</p>';
     } else {
-      editor = window.BiomanagerNotebook.recipe(host, {
+      editor = mount(host, {
         data: data, editable: editable, library: true,
         commit: function (next) {
           if (deleted) return;
