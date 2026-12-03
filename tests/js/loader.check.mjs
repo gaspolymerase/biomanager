@@ -48,6 +48,16 @@ for (const href of ['/colony/mice/export', '/plasmids/3/download.gb', '/qr.svg',
 for (const href of ['/colony', '/proposals/2/approve', '/notebook/12'])
   assert.ok(!L.isDownload(href, 'http://lab.test/'), href);
 
+// Fifty lines to say while it waits, each once, each with its Chinese.
+const ZH = JSON.parse(readFileSync(new URL('../../app/translations/zh/js-loader.json', import.meta.url), 'utf8'));
+assert.equal(L.LINES.length, 50);
+assert.equal(new Set(L.LINES).size, 50);
+for (const line of L.LINES) {
+  assert.ok(ZH[line], `Chinese for ${line}`);
+  assert.ok(line.endsWith('…') && ZH[line].endsWith('…'), line);
+  assert.ok(line.length <= 44, `short enough to fit under the picture: ${line}`);
+}
+
 // Ten animations, never the same twice in a row; with none before, any of the ten.
 assert.equal(L.LOADERS.length, 10);
 for (let k = 0; k < 10; k += 1) assert.equal(L.pick(10, -1, () => (k + 0.5) / 10), k);
@@ -102,11 +112,16 @@ const shown = (w) => w.document.querySelector('.ld-overlay');
   await wait(w, 20);
   assert.ok(shown(w), 'a slow page shows the animation at once');
   assert.ok(!shown(w).classList.contains('ld-later'));
-  assert.equal(shown(w).querySelector('.ld-label').textContent, 'Opening…');
+  const said = shown(w).querySelector('.ld-label').textContent;
+  assert.ok(L.LINES.includes(said), `one of the lines: ${said}`);
   assert.ok(shown(w).querySelector('.ld-art .ld-stage .ld-p'));
   assert.equal(JSON.parse(w.sessionStorage.getItem('biomanager:loading')).key, 'GET /colony/cage/:n');
   w.BiomanagerLoader.stop();
   assert.equal(shown(w), null);
+  click(w, 'cage');
+  await wait(w, 20);
+  assert.notEqual(shown(w).querySelector('.ld-label').textContent, said, 'never the same line twice in a row');
+  w.BiomanagerLoader.stop();
 }
 
 // A page that is usually quick: put in at once, but clear for its first half second
