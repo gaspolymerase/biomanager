@@ -1,0 +1,213 @@
+/* Year in review (templates/year.html): the year's numbers on the left, the
+   picture of them (a canvas, static/year-page.js) on the right, under each
+   other on a phone. Colours come from the app's tokens, so the page follows
+   light and dark mode and the looks; the picture itself is always the same
+   light one, since it leaves the app. */
+
+.year-page { max-width: 1180px; }
+
+.yr-year {
+  min-width: 52px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.yr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 28px;
+  align-items: start;
+}
+.yr-main { display: flex; min-width: 0; flex-direction: column; gap: 26px; }
+
+/* ---- the year in one number --------------------------------------------- */
+
+.yr-hero {
+  border-radius: 26px;
+  padding: 26px 28px 24px;
+  background: var(--glass-thick);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--glass-lift);
+}
+.yr-hero-n {
+  font-size: clamp(56px, 9vw, 104px);
+  font-weight: 760;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-700);
+}
+.yr-hero-label { margin-top: 6px; font-size: 22px; font-weight: 620; color: var(--color-ink); }
+.yr-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.yr-facts li {
+  border-radius: 999px;
+  padding: 4px 11px;
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  font-size: 12px;
+  color: var(--color-ink-soft);
+}
+
+/* ---- section heads -------------------------------------------------------- */
+
+.yr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 10px; }
+.yr-head h2 { margin: 0; font-size: 15px; font-weight: 650; color: var(--color-ink); }
+.yr-head p { margin: 0; font-size: 12px; color: var(--color-muted); }
+
+/* ---- the numbers: each a button that puts it on the picture --------------- */
+
+.yr-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.yr-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "icon n" "label label";
+  align-items: center;
+  gap: 2px 9px;
+  min-width: 0;
+  cursor: pointer;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-xl);
+  padding: 12px 14px 11px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.yr-tile:hover { border-color: color-mix(in srgb, var(--color-brand-600) 45%, var(--color-hairline)); }
+.yr-tile:active { transform: scale(0.985); }
+.yr-tile:focus-visible { outline: none; box-shadow: var(--focus-ring); border-color: var(--focus-border); }
+.yr-tile[aria-pressed="true"] {
+  border-color: var(--color-brand-600);
+  box-shadow: 0 0 0 1px var(--color-brand-600), var(--shadow-xs);
+}
+.yr-tile-icon {
+  grid-area: icon;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color-brand-600) 14%, transparent);
+  color: var(--color-brand-700);
+}
+.yr-tile-icon .icon { width: 16px; height: 16px; }
+.yr-tile-n {
+  grid-area: n;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.yr-tile-label {
+  grid-area: label;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yr-tile-pick {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-brand-600);
+  color: var(--color-on-brand, #fff);
+}
+.yr-tile-pick .icon { width: 11px; height: 11px; }
+.yr-tile[aria-pressed="true"] .yr-tile-pick { display: grid; }
+
+/* ---- month by month ------------------------------------------------------- */
+
+.yr-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-xl);
+  padding: 16px 14px 10px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+}
+.yr-month { display: flex; min-width: 0; flex-direction: column; align-items: stretch; gap: 6px; }
+.yr-bar {
+  display: block;
+  align-self: stretch;
+  height: 96px;
+  border-radius: 7px;
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--color-brand-600) 46%, transparent) var(--h), transparent var(--h)),
+    color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+.yr-bar.is-peak {
+  background:
+    linear-gradient(to top, var(--color-brand-600) var(--h), transparent var(--h)),
+    color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+.yr-month-name {
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--color-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---- the picture ---------------------------------------------------------- */
+
+.yr-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.yr-card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg);
+}
+.yr-option { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--color-ink); }
+.yr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.yr-actions .btn { flex: 1 1 auto; }
+.yr-note { display: flex; gap: 7px; margin: 0; font-size: 12px; line-height: 1.45; color: var(--color-muted); }
+.yr-note .icon { flex: none; width: 13px; height: 13px; margin-top: 2px; }
+
+/* ---- a year with nothing in it -------------------------------------------- */
+
+.yr-empty { display: grid; justify-items: center; gap: 6px; padding: 72px 20px; text-align: center; }
+.yr-empty-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  color: var(--color-muted);
+}
+.yr-empty-mark .icon { width: 20px; height: 20px; }
+.yr-empty h2 { margin: 8px 0 0; font-size: 17px; font-weight: 650; color: var(--color-ink); }
+.yr-empty p { margin: 0; max-width: 44ch; font-size: 13px; color: var(--color-muted); }
+
+@media (max-width: 860px) {
+  .yr { grid-template-columns: minmax(0, 1fr); }
+  .yr-side { position: static; max-width: 420px; }
+  .yr-months { gap: 3px; padding: 12px 8px 8px; }
+  .yr-month-name { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yr-tile { transition: none; }
+  .yr-tile:active { transform: none; }
+}

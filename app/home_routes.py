@@ -29,7 +29,7 @@ from .models import (
 )
 from .litter_dates import weaning_offset, weaning_due, weaning_title
 from .services import mouse_active_clause
-from . import door, home_layouts, lab_calendar, lab_notebook, notify
+from . import door, home_layouts, lab_calendar, lab_notebook, notify, year_review
 from . import groups as project_groups
 from .calendar_routes import task_visible_clause
 from .days import fmt_day
@@ -259,6 +259,13 @@ def home_dashboard():
         week = home_layouts.week_view(agenda, track_meta, today, extra.get("todos"))
         needs = home_layouts.needs_look(welfare_view)
         colony_due = home_layouts.colony_due(agenda, today)
+        # In December and January, a line that the year's numbers are ready
+        # (app/year_review.py); never for a guest, or a year with nothing in it.
+        year_ready = None
+        if today.month in (12, 1) and g.user.expires_at is None:
+            looked_back = year_review.default_year(today)
+            if year_review.anything_in(db_session, looked_back):
+                year_ready = looked_back
         db_session.commit()
 
     return render_template(
@@ -292,6 +299,7 @@ def home_dashboard():
         needs=needs,
         colony_due=colony_due,
         today_kicker=i18n.strftime(today, "%A %d %B"),
+        year_ready=year_ready,
         weanings=weanings,
         geno_queue=geno_queue,
         orders_list=orders_list,

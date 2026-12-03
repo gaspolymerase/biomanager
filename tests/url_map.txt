@@ -609,6 +609,8 @@
 /vendors/save	vendors.save	POST
 /welcome	lab.welcome	GET POST
 /whats-new/seen	whats_new.seen	POST
+/year	year_in_review	GET
+/year/<int:year>	year_in_review	GET
 /zebrafish	zebrafish	GET
 /zebrafish/clutches/<int:clutch_row_id>/delete	zebrafish_delete_clutch	POST
 /zebrafish/clutches/<int:clutch_row_id>/duplicate	zebrafish_duplicate_clutch	POST
