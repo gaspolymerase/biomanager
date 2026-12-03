@@ -86,6 +86,16 @@ their own Tailscale account (Machines → biomanager → Share). The cloud
 firewall then needs no inbound rules at all: not for 80/443, and not for SSH,
 which also goes over Tailscale.
 
+A lab computer already serving the lab network can stay as it is
+(`TLS=internal`, the same `DOMAIN`) and offer its own address over Tailscale:
+`sudo tailscale up --hostname=biomanager --advertise-routes=<lab-ip>/32`, and
+tick that route under **Edit route settings** in the admin console. Members
+then reach the same address and certificate from anywhere, but must join the
+tailnet: a shared machine doesn't carry its routes. Switching such a computer
+to `TLS=tailscale` instead changes its address: Caddy serves only `DOMAIN`, so
+the old one stops answering, and joined apps and printed cage cards (whose QR
+codes carry the address) must be set up again.
+
 ## Signing in with Google or Microsoft
 
 Optional. People can then sign in with an account they already have instead
