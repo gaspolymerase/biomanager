@@ -228,8 +228,8 @@ reads the source for the rules marked *(tested)*.
 - **Loading.** A page or form that takes a while shows one of ten small
   animations over the content, picked at random (`static/loader.js`,
   `static/loader.css`). Each kind of load (`GET /colony/cage/:n`) remembers
-  how long it took in this browser: over half a second, the animation shows at
-  once; otherwise only if the page is still not there after half a second.
+  how long it took in this browser: two seconds or more, the animation shows
+  at once; otherwise only if the page is still not there after 0.8 s.
   Approving a proposal starts out as slow. It watches the Navigation API
   where the browser has one, else links and forms, and skips downloads,
   new tabs and anything under `data-no-loading`; `data-loading-label` names
@@ -237,7 +237,7 @@ reads the source for the rules marked *(tested)*.
   the moment it starts to leave it, and only the compositor goes on, moving
   and fading boxes. So each moving piece of an animation is a box of its own
   (`.ld-p`) animated by transform and opacity alone, with no delay still to
-  come (the half-second wait is in `.ld-later`'s own keyframes), never a
+  come (the 0.8 s wait is in `.ld-later`'s own keyframes), never a
   shape animated inside an `<svg>`, an SVG filter or a mask; and in WebKit
   the navigation is held for one frame while the animation is drawn, then
   sent again as it was (a form from the event's `formData`). The check

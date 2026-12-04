@@ -5,9 +5,9 @@
  * until the next page replaces it. Each kind of load ("GET /colony/cage/:n",
  * "POST /proposals/:n/approve") remembers how long it took on this computer:
  *
- *   - expected to take more than half a second: the animation shows at once;
+ *   - expected to take two seconds or more (AT_ONCE): the animation shows at once;
  *   - expected to be quicker (or never seen): it shows only if the page is
- *     still not here after half a second, so a quick page never flashes it.
+ *     still not here after 0.8 s (THRESHOLD), so a quick page never flashes it.
  *     The wait is in the animation itself (.ld-later, loader.css).
  *
  * Ten animations (loader.css), one picked at random each time, never the
@@ -24,7 +24,8 @@
 (function () {
   'use strict';
 
-  const THRESHOLD = 500;                   // ms: longer than this shows the animation at once (also .ld-later in loader.css)
+  const THRESHOLD = 800;                   // ms: a load expected to be quicker than AT_ONCE waits this long (also .ld-later in loader.css)
+  const AT_ONCE = 2000;                    // ms: a load expected to take this long or more shows the animation at once
   const STORE = 'biomanager:load-times';   // localStorage: kind of load -> ms
   const PENDING = 'biomanager:loading';    // sessionStorage: the load under way, for the next page to time
   const LAST = 'biomanager:loader-last';   // sessionStorage: the animation shown last, not shown next
@@ -120,7 +121,7 @@
     "Asking the PI for one more week…",
   ];
 
-  function delayFor(expected) { return expected > THRESHOLD ? 0 : THRESHOLD; }
+  function delayFor(expected) { return expected >= AT_ONCE ? 0 : THRESHOLD; }
 
   function isDownload(href, base) { return DOWNLOAD.test(new URL(href, base).pathname); }
 
