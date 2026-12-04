@@ -2873,13 +2873,23 @@ def recipes():
                         "presets": [{"id": f"preset:{key}", "name": p["name"], "data": p} for key, p in PRESET_RECIPES.items()]})
 
 
+# What the library keeps of each kind: a buffer recipe's block, made by
+# volume, or a formulation's (kind "formulation", GitHub #170), made by
+# mass, with a basis row and by-products as negative masses.
+RECIPE_FIELDS = {
+    "": ("name", "volume", "volumeUnit", "components", "notes", "ph"),
+    "formulation": ("kind", "name", "basis", "components", "notes"),
+}
+
+
 def _clean_recipe(data) -> dict | None:
     if not isinstance(data, dict):
         return None
     components = data.get("components")
     if not isinstance(components, list):
         return None
-    return {k: data[k] for k in ("name", "volume", "volumeUnit", "components", "notes", "ph") if k in data}
+    kind = data.get("kind") if data.get("kind") in RECIPE_FIELDS else ""
+    return {k: data[k] for k in RECIPE_FIELDS[kind] if k in data}
 
 
 @bp.post("/api/recipes")

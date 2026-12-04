@@ -2663,8 +2663,10 @@ class NotebookComment(Base):
 
 
 class NotebookRecipe(Base):
-    """A buffer or media recipe in the lab's library. `data` is the recipe
-    block's JSON: {"volume", "volumeUnit", "components": [...], "notes"}."""
+    """A buffer or media recipe in the lab's library, or a formulation made
+    by mass. `data` is the recipe block's JSON: {"volume", "volumeUnit",
+    "components": [...], "notes"}; a formulation's is the Formulation
+    block's, with "kind": "formulation" (lab_notebook._clean_recipe)."""
     __tablename__ = "notebook_recipes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
