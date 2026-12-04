@@ -589,7 +589,8 @@ database has a name of its own (one another database has is refused), so
 - **Numbered by type** — a new Samples asks which types the lab keeps and a
   **Prefix** for each. A sample left without a Sample ID is named after its
   type's prefix and that type's next number (tissue T1, T2…; blood BL1…),
-  however it was added; one you type is kept, and a deleted one's name is
+  however it was added (a notebook page's **Samples** block too); one you
+  type is kept, and a deleted one's name is
   not given again. Configure changes a type's prefix; the # stays each
   sample's number in Samples as a whole.
 - **Split notes** — a sheet brought in from somewhere else often left
@@ -909,6 +910,12 @@ database has a name of its own (one another database has is refused), so
     the formulation's name, typed at the top) brings in one of the lab's
     as a copy to change: the block says *Based on PET*, and *(changed)*
     once it is. **Save to library** keeps one there.
+  - **Samples** (`/samples`): what an experiment made, stored in one of
+    the lab's Samples databases: a Sample ID (left empty, named after its
+    type, T3), a name (in a column you pick, or Notes) and a type per row.
+    **Store** adds them with the page as their source; each row then links
+    to its record, and the sample lists the page under **Used in notebook
+    pages**.
   - **Calculators**: dilution (C₁V₁ = C₂V₂), molarity, master mix, serial
     dilution, ligation insert, cell counting and seeding, agarose gel,
     DNA/RNA concentration and copy number, and protein concentration from
