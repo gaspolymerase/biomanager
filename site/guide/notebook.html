@@ -347,6 +347,13 @@
           amounts or add and remove materials here and the library's stays as it was. The block then says <i>Based on PET</i>,
           and <i>(changed)</i> once you have changed it; making more or less of it doesn't count. <b>Save to library</b> keeps
           this one there.</li>
+        <li><b>Samples</b> (<code>/samples</code>): what the experiment made, stored in one of the lab's
+          <a href="samples-and-orders.html">Samples</a> databases. Pick the database in <b>Store in</b>, and in <b>Name goes in</b>
+          which of its columns a sample's name goes in (Notes, unless it has a column for it). Each row is a Sample ID, a name
+          and a type; leave the ID empty and the sample is named after its type, as <i>T3</i>. <b>Store</b> adds the samples,
+          with this page as their source and today as the day collected: each row then links to its record, and the sample
+          lists the page under <b>Used in notebook pages</b>. A row the database refuses says why, and the others are stored.
+          A page made into a template keeps the database and each row's name and type, not the samples stored.</li>
         <li><b>Buffer recipes</b> scale with the volume; common buffers are built in and the lab's own are shared. <b>Recipes</b> in
           the sidebar opens them, each a card with its volume, pH and what goes in it: open one to change it, make one with <b>New recipe</b>, sort them into folders as protocols are,
           or <b>Save a copy</b> of a built-in one. <b>New recipe</b> asks how it is made: <b>By volume</b>, a buffer or medium, or
@@ -430,7 +437,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 24 min read</p>
+      <p>On this page · 25 min read</p>
       <ol>
         <li class="lvl2"><a href="#pages">Pages</a></li>
         <li class="lvl2"><a href="#reading">Paper notes and Reading</a></li>

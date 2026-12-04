@@ -3145,6 +3145,23 @@ name, MW and share of the net (or equivalents), so scaling leaves it alone;
 "(changed)" shows when it differs from `from.sig`. **Save to library**
 posts `forLibrary(data)` (its `kind` back, `from` and ticks off) as a new
 recipe, and the block is then based on that.
+
+**Samples from a page.** The `samples` block (`frontend/src/blocks/samples.js`,
+GitHub #170) lists the inventories from `GET /notebook/api/sample-inventories`
+(Samples, or any with a Source column, as an experiment's samples; each
+with its types and prefixes, and the text columns a sample's name can go
+in, Notes among them) and keeps `{inventory, nameField, rows}`. **Store**
+posts the rows not yet stored to `POST /notebook/api/pages/<id>/samples`
+(`lab_notebook.page_samples`), which makes each one as
+`experiment_steps.make_samples` does: a new `InventoryItem` through
+`item_from_form` in a savepoint, so required columns and permissions hold,
+the page as its source (kind "other", the page's title), today as
+collected, and a Sample ID left empty named by `inventory_service`'s
+before-flush naming. A row refused is answered and the rest are stored.
+The block keeps each record's `stored.ref` ("@samples 12"), which the
+page's Markdown then holds, so `notebook_backlinks` lists the page.
+`structure_only` keeps the inventory and each row's name and type.
+`tests/test_samples_from_a_page.py` and `tests/js/samples.check.mjs`.
 The block's words go through `tr()`, and `tests/js/blocks-zh.check.mjs`
 checks each has its Chinese, as the experiment block's.
 `tests/js/formulation.check.mjs` checks the arithmetic, and the data
