@@ -356,6 +356,7 @@
 /notebook/api/pages/<int:page_id>/linked-from	nb.page_linked_from	GET
 /notebook/api/pages/<int:page_id>/meta	nb.page_meta	POST
 /notebook/api/pages/<int:page_id>/place	nb.page_place	POST
+/notebook/api/pages/<int:page_id>/samples	nb.page_samples	POST
 /notebook/api/pages/<int:page_id>/shares	nb.shares_list	GET
 /notebook/api/pages/<int:page_id>/shares	nb.shares_set	POST
 /notebook/api/pages/<int:page_id>/shares/remove	nb.shares_remove	POST
@@ -379,6 +380,7 @@
 /notebook/api/recipes	nb.recipe_save	POST
 /notebook/api/recipes	nb.recipes	GET
 /notebook/api/recipes/<int:recipe_id>/delete	nb.recipe_delete	POST
+/notebook/api/sample-inventories	nb.sample_inventories	GET
 /notebook/api/search	nb.search	GET
 /notebook/api/starters	nb.starters_list	GET
 /notebook/api/tags	nb.tags	GET

@@ -1,5 +1,5 @@
 // Run by tests/test_notebook_blocks.py: every word the notebook's
-// experiment and formulation blocks show has its Chinese in the catalogue
+// experiment, formulation and samples blocks show has its Chinese in the catalogue
 // the notebook page loads (app/translations/zh/js*.json, which base.html
 // gives t() via app/i18n.py js_catalog), and no English is left outside tr().
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ readdirSync(ZH).filter((f) => f.startsWith('js') && f.endsWith('.json')).sort().
 });
 
 // Each block, and how many words it has at least.
-for (const [name, least] of [['experiment.js', 30], ['formulation.js', 25]]) {
+for (const [name, least] of [['experiment.js', 30], ['formulation.js', 25], ['samples.js', 15]]) {
   const file = join(ROOT, 'frontend', 'src', 'blocks', name);
   const source = readFileSync(file, 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
