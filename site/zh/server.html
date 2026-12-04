@@ -79,7 +79,8 @@
       <ol class="steps-list">
         <li><b>有几个人用？</b>只有你自己：<a href="#desktop">A</a>。不止一个人：看第 2 题。</li>
         <li><b>需要在实验室网络以外使用吗？</b>（在家里、用手机流量、在别的院区。连学校 VPN 算在网络以内。）
-          需要：<a href="#tailscale">D</a>；如果有人装不了 Tailscale 应用，选 <a href="#domain">E</a>。不需要：看第 3 题。</li>
+          需要：<a href="#tailscale">D</a>；如果有人装不了 Tailscale 应用，选 <a href="#domain">E</a>。已经在用 B 的实验室也可以给它加上
+          Tailscale（<a href="#lan-tailscale">B，在家访问</a>）。不需要：看第 3 题。</li>
         <li><b>学校 IT 部门能给你一台服务器吗？</b>能：<a href="#campus">C</a>。不能：<a href="#lan">B</a>。</li>
       </ol>
       <div class="table-scroll">
@@ -89,7 +90,7 @@
         </thead>
         <tbody>
           <tr><th><a href="#desktop">A · 单台电脑</a></th><td>只有这台电脑</td><td>$0</td><td>2 分钟</td></tr>
-          <tr><th><a href="#lan">B · 实验室里的 Linux 电脑</a></th><td>实验室或校园网络，以及它的 VPN</td><td>有闲置电脑就是 $0（新买一台小主机，一次性 $300–600）</td><td>1 小时</td></tr>
+          <tr><th><a href="#lan">B · 实验室里的 Linux 电脑</a></th><td>实验室或校园网络，以及它的 VPN（<a href="#lan-tailscale">加上 Tailscale</a> 后在任何地方）</td><td>有闲置电脑就是 $0（新买一台小主机，一次性 $300–600）</td><td>1 小时</td></tr>
           <tr><th><a href="#campus">C · 学校的服务器</a></th><td>校园网络和 VPN</td><td>通常 $0；有些 IT 部门收费</td><td>取决于 IT 部门，之后 30 分钟</td></tr>
           <tr class="rec"><th><a href="#tailscale">D · 云服务器 + Tailscale</a> <span class="pill">推荐</span></th><td>你的实验室，在哪里都能访问；其他人都不能</td><td>$0（Oracle Cloud Always Free + Tailscale 免费套餐），付费服务器大约 $5–7</td><td>1 小时</td></tr>
           <tr><th><a href="#domain">E · 云服务器 + 自己的域名</a></th><td>任何知道网址的人（仍需账号才能登录）</td><td>同 D，另加域名大约 $1（每年 $10–15）</td><td>1–2 小时</td></tr>
@@ -307,6 +308,56 @@ head -1 biomanager-root.crt</pre><button type="button" class="copy-btn" data-cop
         显示 <code>ok</code>，没有证书警告；并且能以管理员身份登录 <code>https://&lt;your-domain&gt;</code>。</p>
       <div class="callout warn"><b>实验室的数据和备份都在同一台电脑上</b>它的硬盘一坏，两样都没了。把 <code>BACKUP_DIR</code>
         放到第二块硬盘上，并打开异地备份（见<a href="#after">运行之后</a>）。</div>
+
+      <h3 id="lan-tailscale">在家或出差时访问：加上 Tailscale</h3>
+      <p>让实验室这台电脑加入你的 Tailscale 网络，并在那里提供它自己在实验室的地址。成员打开 Tailscale 应用后，在任何地方都能用同一个
+        <code>https://&lt;your-domain&gt;</code> 打开它，证书也还是同一张：已经设置好的手机、桌面版和打印好的笼卡都照常可用。
+        在实验室里，一切照旧。</p>
+      <ul class="need">
+        <li>一个 <a href="https://login.tailscale.com/start">Tailscale</a> 账号（最多 6 个用户免费）。成员要加入这个账号的网络：
+          像 D 那样只把这台机器共享出去，不会把它在实验室的地址一起给出去。</li>
+        <li><code>&lt;your-domain&gt;</code> 是 B 第 1 步的 IP 地址，或者在校外也能解析的 DNS 名称。</li>
+      </ul>
+      <ol class="recipe">
+        <li>
+          <p>在实验室这台电脑上安装 Tailscale 并加入，同时提供这台电脑的地址。</p>
+          <div class="cmd"><pre id="b-tailscale">curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --hostname=biomanager --advertise-routes=&lt;lab-ip&gt;/32</pre><button type="button" class="copy-btn" data-copy="b-tailscale">复制</button></div>
+          <p class="fine-left"><code>&lt;lab-ip&gt;</code>：B 第 1 步的固定 IP 地址。<code>/32</code> 表示只有这一台电脑，
+            不包括实验室网络里的其他设备。</p>
+          <p class="see"><b>你应该看到：</b><code>To authenticate, visit: https://login.tailscale.com/a/…</code>。打开这个链接并登录；
+            终端随后显示 <code>Success.</code></p>
+          <p class="ifnot"><b>如果不是：</b><code>tailscale: command not found</code>：安装没有完成。重新运行第一行。</p>
+        </li>
+        <li>
+          <p>在 <a href="https://login.tailscale.com/admin">Tailscale 管理控制台</a>里：<b>Machines → biomanager → ⋯ →
+            Disable key expiry</b>（关闭密钥过期），再 <b>⋯ → Edit route settings</b>，勾选 <code>&lt;lab-ip&gt;/32</code>，点 <b>Save</b>。</p>
+          <p class="see"><b>你应该看到：</b>biomanager 这一行显示 <b>Expiry disabled</b>，并且这条路由已勾选。</p>
+          <p class="ifnot"><b>如果不是：</b>没有路由可勾选：漏了 <code>--advertise-routes</code>。重新运行上一步的
+            <code>sudo tailscale up …</code> 那一行。</p>
+        </li>
+        <li>
+          <p>邀请成员：管理控制台 → <b>Users → Invite users</b>。每个人安装 <a href="https://tailscale.com/download">Tailscale 应用</a>，
+            用邀请登录。Linux 电脑还要运行 <code>sudo tailscale set --accept-routes</code>。</p>
+          <p class="see"><b>你应该看到：</b>在关掉 Wi-Fi、打开 Tailscale 的手机上，<code>https://&lt;your-domain&gt;/healthz</code>
+            显示 <code>ok</code>，没有证书警告。</p>
+          <p class="ifnot"><b>如果不是：</b>没有响应：Tailscale 没打开、登录的是别的账号，或者路由没勾选。找不到这个名称：
+            只有学校的 DNS 认识它。改用 Tailscale 名称（见下文）。</p>
+        </li>
+      </ol>
+      <p><b>或者改用它的 Tailscale 名称</b>，像 D 里的 <code>biomanager.tail1234.ts.net</code>：证书所有设备本来就信任，
+        还能让<a href="#guests">访客从互联网进来</a>。之后 BioManager 只在这个名称上响应，所以每个人都要打开 Tailscale，
+        在实验室里也一样。先让手机和桌面版里等待上传的修改都传上去。做上面前两个 Tailscale 步骤，但不加这条路由，
+        打开 MagicDNS 和 HTTPS（<a href="#tailscale">D</a> 第 8 步），然后在实验室这台电脑上运行：</p>
+      <div class="cmd"><pre id="b-ts-name">cd /opt/biomanager/Biomanager/deploy
+sed -i "s|^DOMAIN=.*|DOMAIN=biomanager.&lt;tailnet&gt;|; s|^TLS=.*|TLS=tailscale|; s|^#COMPOSE_FILE=|COMPOSE_FILE=|" .env
+sudo host/install.sh
+docker compose up -d</pre><button type="button" class="copy-btn" data-copy="b-ts-name">复制</button></div>
+      <p class="fine-left"><code>&lt;tailnet&gt;</code>：管理控制台 DNS 页面上的 <b>Tailnet name</b>，例如 <code>tail1234.ts.net</code>。</p>
+      <p>旧地址从此不再响应，凡是记着它的都要从新地址重新开始：
+        每个桌面版（<b>退出登录</b>，再 <b>打开你的实验室</b>）；每个手机应用（<b>Change server</b>；如果手机打开的是离线副本，
+        就删掉应用重新安装，Android 上改为清除它的存储）；以及用 Google 或 Microsoft 登录（<a href="#sign-in">登记新地址</a>）。
+        应用会拒绝为旧地址打印的笼卡：重新打印笼卡。</p>
     </section>
 
     <!-- ======================================================= C -->

@@ -80,7 +80,8 @@
         <li><b>How many people?</b> Just you: <a href="#desktop">A</a>. More than one: question 2.</li>
         <li><b>Do they need it outside the lab network?</b> (At home, on phones on mobile data, at another site.
           Your campus VPN counts as inside.) Yes: <a href="#tailscale">D</a>, or <a href="#domain">E</a> if some of them
-          can't install the Tailscale app. No: question 3.</li>
+          can't install the Tailscale app. A lab already on B can add Tailscale to it instead
+          (<a href="#lan-tailscale">B, from home</a>). No: question 3.</li>
         <li><b>Does your IT give you a server?</b> Yes: <a href="#campus">C</a>. No: <a href="#lan">B</a>.</li>
       </ol>
       <div class="table-scroll">
@@ -90,7 +91,7 @@
         </thead>
         <tbody>
           <tr><th><a href="#desktop">A · One computer</a></th><td>That computer only</td><td>$0</td><td>2 minutes</td></tr>
-          <tr><th><a href="#lan">B · Linux computer in the lab</a></th><td>The lab or campus network, and its VPN</td><td>$0 with a spare computer (a new small PC is a one-off $300–600)</td><td>1 hour</td></tr>
+          <tr><th><a href="#lan">B · Linux computer in the lab</a></th><td>The lab or campus network, and its VPN (or anywhere, <a href="#lan-tailscale">with Tailscale</a>)</td><td>$0 with a spare computer (a new small PC is a one-off $300–600)</td><td>1 hour</td></tr>
           <tr><th><a href="#campus">C · University server</a></th><td>The campus network and VPN</td><td>Often $0; some IT departments charge</td><td>Depends on IT, then 30 minutes</td></tr>
           <tr class="rec"><th><a href="#tailscale">D · Cloud VM + Tailscale</a> <span class="pill">recommended</span></th><td>Your lab, from anywhere; no one else</td><td>$0 (Oracle Cloud Always Free + Tailscale's free plan), or about $5–7 for a paid VM</td><td>1 hour</td></tr>
           <tr><th><a href="#domain">E · Cloud VM + your own domain</a></th><td>Anyone with the address (they still need an account)</td><td>As D, plus about $1 for the domain ($10–15 a year)</td><td>1–2 hours</td></tr>
@@ -319,6 +320,60 @@ head -1 biomanager-root.crt</pre><button type="button" class="copy-btn" data-cop
         in at <code>https://&lt;your-domain&gt;</code> as the admin.</p>
       <div class="callout warn"><b>One computer holds the lab and its backups</b>If its disk dies, both are gone. Put
         <code>BACKUP_DIR</code> on a second disk and turn on off-site copies (<a href="#after">After it's running</a>).</div>
+
+      <h3 id="lan-tailscale">From home or travelling: add Tailscale</h3>
+      <p>The lab computer joins your Tailscale network and offers its own lab address there. Members with the Tailscale app
+        on then open the same <code>https://&lt;your-domain&gt;</code> from anywhere, with the same certificate: phones,
+        desktop apps and printed cage cards keep working as they are. In the lab, nothing changes.</p>
+      <ul class="need">
+        <li>A <a href="https://login.tailscale.com/start">Tailscale</a> account (free for up to 6 users). Members join it:
+          sharing the one machine, as in D, doesn't pass on its lab address.</li>
+        <li><code>&lt;your-domain&gt;</code> is the IP address from step 1 of B, or a DNS name that also works away from campus.</li>
+      </ul>
+      <ol class="recipe">
+        <li>
+          <p>On the lab computer, install Tailscale and join, offering this computer's address.</p>
+          <div class="cmd"><pre id="b-tailscale">curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --hostname=biomanager --advertise-routes=&lt;lab-ip&gt;/32</pre><button type="button" class="copy-btn" data-copy="b-tailscale">Copy</button></div>
+          <p class="fine-left"><code>&lt;lab-ip&gt;</code>: the fixed IP address from step 1 of B. <code>/32</code> is this
+            one computer, not the rest of the lab network.</p>
+          <p class="see"><b>You should see:</b> <code>To authenticate, visit: https://login.tailscale.com/a/…</code>. Open that
+            link and sign in; the terminal then says <code>Success.</code></p>
+          <p class="ifnot"><b>If not:</b> <code>tailscale: command not found</code>: the install stopped. Run the first line again.</p>
+        </li>
+        <li>
+          <p>In the <a href="https://login.tailscale.com/admin">Tailscale admin console</a>: <b>Machines → biomanager → ⋯ →
+            Disable key expiry</b>, then <b>⋯ → Edit route settings</b>, tick <code>&lt;lab-ip&gt;/32</code> and <b>Save</b>.</p>
+          <p class="see"><b>You should see:</b> <b>Expiry disabled</b> on the biomanager row, and the route ticked.</p>
+          <p class="ifnot"><b>If not:</b> no route to tick: <code>--advertise-routes</code> was left out. Run its
+            <code>sudo tailscale up …</code> line again.</p>
+        </li>
+        <li>
+          <p>Invite the members: admin console → <b>Users → Invite users</b>. Each installs the
+            <a href="https://tailscale.com/download">Tailscale app</a> and signs in with the invite. On a Linux computer, also
+            <code>sudo tailscale set --accept-routes</code>.</p>
+          <p class="see"><b>You should see:</b> on a phone with Wi-Fi off and Tailscale on,
+            <code>https://&lt;your-domain&gt;/healthz</code> shows <code>ok</code> with no certificate warning.</p>
+          <p class="ifnot"><b>If not:</b> no answer: Tailscale is off or signed in to another account, or the route isn't
+            ticked. The name isn't found: only the campus's DNS knows it. Move to the Tailscale name instead (below).</p>
+        </li>
+      </ol>
+      <p><b>Or move it to its Tailscale name</b>, like <code>biomanager.tail1234.ts.net</code> in D: a certificate every
+        device already trusts, and <a href="#guests">guests from the internet</a>. BioManager then answers at that name only,
+        so everyone needs Tailscale on, in the lab too. First let any changes waiting in a phone or desktop app go in. Do
+        the first two Tailscale steps above without the route, turn on MagicDNS and HTTPS (<a href="#tailscale">D</a>,
+        step 8), then on the lab computer:</p>
+      <div class="cmd"><pre id="b-ts-name">cd /opt/biomanager/Biomanager/deploy
+sed -i "s|^DOMAIN=.*|DOMAIN=biomanager.&lt;tailnet&gt;|; s|^TLS=.*|TLS=tailscale|; s|^#COMPOSE_FILE=|COMPOSE_FILE=|" .env
+sudo host/install.sh
+docker compose up -d</pre><button type="button" class="copy-btn" data-copy="b-ts-name">Copy</button></div>
+      <p class="fine-left"><code>&lt;tailnet&gt;</code>: the <b>Tailnet name</b> on the admin console's DNS page, like
+        <code>tail1234.ts.net</code>.</p>
+      <p>The old address stops answering, and everything that kept it starts again from the new one: each desktop app (<b>Sign out</b>, then <b>Open your lab</b>);
+        each phone app (<b>Change server</b>; a phone that opens its offline copy instead needs the app deleted and
+        installed again, or on Android its storage cleared instead); and sign-in with Google or Microsoft
+        (<a href="#sign-in">register the new address</a>). The apps refuse cage cards printed for the old address: print
+        them again.</p>
     </section>
 
     <!-- ======================================================= C -->
