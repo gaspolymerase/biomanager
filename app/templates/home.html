@@ -31,6 +31,29 @@
 
 {% block content %}
 
+{# ---- The year in review, in December and January (app/year_review.py):
+     one line, until this browser closes it for that year. ----------------- #}
+{% if year_ready %}
+<div class="home-year" data-home-year="{{ year_ready }}" hidden>
+  {{ icon('sparkle') }}
+  <span class="home-year-text">{% trans year=year_ready %}<b>{{ year }} in the lab</b> is ready: the year in a few numbers, and a picture of them to share.{% endtrans %}</span>
+  <a class="btn btn-primary" href="{{ url_for('year_in_review', year=year_ready) }}">{{ _('See the year') }}</a>
+  <button type="button" class="btn btn-ghost btn-icon" data-home-year-close aria-label="{{ _('Not now') }}" title="{{ _('Not now') }}">{{ icon('close') }}</button>
+</div>
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    var line = document.querySelector('[data-home-year]');
+    var key = 'biomanager:year:' + line.dataset.homeYear + ':closed';
+    try { if (localStorage.getItem(key)) return; } catch (_) {}
+    line.hidden = false;
+    line.querySelector('[data-home-year-close]').addEventListener('click', function () {
+      line.hidden = true;
+      try { localStorage.setItem(key, '1'); } catch (_) {}
+    });
+  })();
+</script>
+{% endif %}
+
 {# ---- The daily brief: today's work in a few words, from the same agenda
      Timeline draws (home_layouts.daily_brief). ---------------------------- #}
 <section class="home-brief" aria-label="{{ _('Daily brief') }}">

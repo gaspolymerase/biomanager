@@ -36,6 +36,7 @@ pages. Those are in their own modules, which `app.py` imports:
 | `app/home_routes.py` | `/` and Home |
 | `app/records_routes.py` | Search across the databases, CSV import, Batch history, the change log, the old `/orders` and `/samples` |
 | `app/utilities_routes.py` | Utilities: the bench calculators, rotors, lab tools |
+| `app/year_routes.py` | Year in review: a year of the lab, or of one person, in numbers and a picture |
 
 The rest are blueprints, each in its own module. What a page needs
 whatever it is a page of (who is signed in and where they land, how a save
@@ -679,6 +680,47 @@ formulas to a plain character set. On the page `useLabTools` turns each
 into a calculator and a tool in the group `lab`, and `parseFormula` reads
 a formula by hand (numbers, the tool's names, + − * / ^, brackets and a
 fixed list of functions): nothing a lab types is ever run as code.
+
+### Year in review
+
+**Help → Year in review** (`/year`, `/year/<year>`, `?who=me` for the
+person signed in; `app/year_routes.py`, `templates/year.html`) shows a year
+as numbers and a picture of them. `app/year_review.py` counts them, all
+from `audit_log`: a record is added in the year of its `create` row, by
+that row's `changed_by`, unless a later `delete` row names the same record
+(`_made`), so an Undo takes its records out again and the lab's page and a
+person's are the same sums with one more clause. `SHOWN` lists the built-in
+tables with a number of their own; inventories, fly and worm stocks and
+organism databases get a number per database (`_by_database`), where one
+kept private or for a project group is named only on its owner's own page
+and is still in the lab's `total`; `SETUP_TABLES` (racks, boxes, databases,
+fields, people) are in no total. Litters are the cage's (`cage_litters`)
+plus litters of mice no cage litter became. Notebook pages, approved
+proposals and undone batches are not in the history and are counted from
+their own tables. Nothing here reads what a record holds.
+
+The history is stamped in UTC, so the days are read by the hour (`_days`:
+`strftime` on SQLite, `to_char` on PostgreSQL) and each hour put on the
+lab's own day, as `web.local_time` does; `window(year)` is the lab's year
+in the stamps' terms. The page opens on this year, and in January on the
+one just ended (`default_year`); years before the first change, or after
+this one, are 404. A guest gets 403, and Help does not list the page.
+
+The picture is a 1080 × 1350 canvas drawn by `static/year-page.js` from
+the page's JSON block (`year-page-data`: the title, the lab's name, the
+total, every number with its words, the months, two facts, all already in
+the page's language). It is always the same light design, whatever the
+theme, since it leaves the app. Each number on the page is a button
+(`aria-pressed`) that puts it on the picture, six at most. **Save
+picture** is a link with `download` on a blob, which the desktop window
+saves with its Save dialog; **Copy** shows where the browser can write an
+image to the clipboard, **Share picture** where it can share a file. The
+server never makes or keeps the picture.
+
+Home's line (`.home-year`, `templates/home.html`) shows in December and
+January when `year_review.anything_in` the year looked back on, never to a
+guest; closing it is remembered in this browser
+(`biomanager:year:<year>:closed`).
 
 ### Database addresses
 

@@ -1328,6 +1328,24 @@ app's Dock show it, and the app's accent colour follows it. The top of the sideb
 icon and name when an admin has chosen one in **Settings → General → Lab
 icon** (a square PNG, JPEG or WebP picture); otherwise it shows yours.
 
+### 🎁 The year in review
+
+**Help → Year in review** shows a year of the lab as a few numbers: the
+records added, a number for each kind (mice added, litters recorded,
+plasmids added, plates read, notebook pages written, what went into each
+inventory and each database the lab made), how busy each month was, the
+busiest day and the longest run of days with something recorded. **You**
+shows what you added yourself, and earlier years are an arrow away. In
+December and January, Home says in one line that the year is ready.
+
+Beside the numbers is a picture of them to share, in a lab meeting or
+online: pick up to six numbers, leave the lab's name on or off, then **Save
+picture**, **Copy**, or on a phone **Share picture**. The numbers come from
+the change history, so a record deleted or undone afterwards is not counted.
+The page counts records and never shows what is in them, a private database
+is named only on its owner's own page, and the picture is made on your
+computer: nothing leaves the lab unless you share it.
+
 ### 🌏 English or 中文
 
 BioManager is in English and Simplified Chinese. It follows the language a

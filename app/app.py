@@ -1159,6 +1159,11 @@ from . import plasmid_routes  # noqa: E402,F401
 from . import utilities_routes  # noqa: E402,F401
 
 
+# Year in review (Help → Year in review) is in app/year_routes.py; importing
+# it is what registers it.
+from . import year_routes  # noqa: E402,F401
+
+
 # The zebrafish database's pages are in app/zebrafish_routes.py; importing it
 # is what registers them.
 from . import zebrafish_routes  # noqa: E402,F401

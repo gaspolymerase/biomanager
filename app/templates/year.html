@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_heading %}{{ title }}{% endblock %}
+{% block page_subtitle %}{{ _('What you recorded in BioManager this year') if mine else _('What the lab recorded in BioManager this year') }}{% endblock %}
+
+{% block page_shell_class %}shell-page year-page{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='year-page.css') }}?v={{ asset_version('year-page.css') }}">
+{% endblock %}
+
+{% block content %}
+{# The numbers are counted by app/year_review.py; the picture beside them is
+   drawn by static/year-page.js from the JSON block at the end, in this
+   browser, and saved or shared from here. #}
+<div class="page-tabs-row">
+  <nav class="seg page-tabs" aria-label="{{ _('Whose year') }}">
+    <a class="seg-item{% if not mine %} is-active{% endif %}" href="{{ url_for('year_in_review', year=year) }}"
+       {% if not mine %}aria-current="true"{% endif %}>{{ icon('users') }}{{ _('The lab') }}</a>
+    <a class="seg-item{% if mine %} is-active{% endif %}" href="{{ url_for('year_in_review', year=year, who='me') }}"
+       {% if mine %}aria-current="true"{% endif %}>{{ icon('user') }}{{ _('You') }}</a>
+  </nav>
+  <div class="page-tabs-side">
+    {% if earlier %}<a class="btn btn-icon" href="{{ earlier }}" aria-label="{{ _('The year before') }}" title="{{ _('The year before') }}">{{ icon('chevron-left') }}</a>{% endif %}
+    <span class="yr-year">{{ year }}</span>
+    {% if later %}<a class="btn btn-icon" href="{{ later }}" aria-label="{{ _('The year after') }}" title="{{ _('The year after') }}">{{ icon('chevron-right') }}</a>{% endif %}
+  </div>
+</div>
+
+{% if not numbers.total and not numbers.changes %}
+  <section class="yr-empty">
+    <span class="yr-empty-mark">{{ icon('calendar') }}</span>
+    <h2>{{ _('Nothing was recorded in %(year)s.', year=year) }}</h2>
+    <p>{{ _('Once records are added, the year shows here as a few numbers and a picture to share.') }}</p>
+  </section>
+{% else %}
+<div class="yr" data-year>
+  <div class="yr-main">
+    <section class="yr-hero" aria-label="{{ _('The year in one number') }}">
+      <div class="yr-hero-n">{{ '{:,}'.format(numbers.total) }}</div>
+      <div class="yr-hero-label">{{ ngettext('record added', 'records added', numbers.total) }}</div>
+      {% if facts %}
+        <ul class="yr-facts">
+          {% for fact in facts %}<li>{{ fact }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+
+    {% if numbers.stats %}
+    <section aria-labelledby="yr-numbers">
+      <header class="yr-head">
+        <h2 id="yr-numbers">{{ _('The numbers') }}</h2>
+        <p>{{ _('Pick up to six for the picture.') }}</p>
+      </header>
+      <div class="yr-tiles" data-year-tiles>
+        {% for s in numbers.stats %}
+          <button type="button" class="yr-tile" data-key="{{ s.key }}" aria-pressed="false">
+            <span class="yr-tile-icon">{{ icon(s.icon) }}</span>
+            <span class="yr-tile-n">{{ '{:,}'.format(s.n) }}</span>
+            <span class="yr-tile-label">{{ s.label }}</span>
+            <span class="yr-tile-pick" aria-hidden="true">{{ icon('check') }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section aria-labelledby="yr-months">
+      <header class="yr-head">
+        <h2 id="yr-months">{{ _('Month by month') }}</h2>
+        <p>{{ ngettext('%(num)s change in the year', '%(num)s changes in the year', numbers.changes) }}</p>
+      </header>
+      <div class="yr-months" role="img" aria-label="{{ _('Changes in each month') }}">
+        {% for n in numbers.months %}
+          <div class="yr-month" title="{{ months[loop.index0] }}: {{ '{:,}'.format(n) }}">
+            <span class="yr-bar{% if n == peak and n %} is-peak{% endif %}" style="--h: {{ (100 * n / peak)|round(1) }}%"></span>
+            <span class="yr-month-name">{{ months[loop.index0] }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="yr-side" aria-label="{{ _('The picture') }}">
+    <canvas class="yr-card" data-year-card width="1080" height="1350" role="img"
+            aria-label="{{ _('A picture of the year’s numbers') }}"></canvas>
+    {% if not mine and lab_name %}
+      <label class="yr-option"><input type="checkbox" data-year-lab checked> {{ _('Show the lab’s name') }}</label>
+    {% endif %}
+    <div class="yr-actions">
+      <button type="button" class="btn btn-primary btn-lg" data-year-save>{{ icon('download') }} {{ _('Save picture') }}</button>
+      <button type="button" class="btn btn-lg" data-year-copy hidden>{{ icon('copy') }} {{ _('Copy') }}</button>
+      <button type="button" class="btn btn-lg" data-year-share hidden>{{ icon("share") }} {{ _("Share picture") }}</button>
+    </div>
+    <p class="yr-note">{{ icon('lock') }} {{ _('The picture is made on this computer, from counts only. Nothing leaves the lab unless you share it.') }}</p>
+  </aside>
+</div>
+
+<script type="application/json" id="year-page-data">{{ card|tojson }}</script>
+<script src="{{ url_for('static', filename='year-page.js') }}?v={{ asset_version('year-page.js') }}"></script>
+{% endif %}
+{% endblock %}
