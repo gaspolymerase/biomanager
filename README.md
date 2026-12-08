@@ -777,7 +777,8 @@ database has a name of its own (one another database has is refused), so
   (`@mouse 12`, `@antibodies 5`): type **@** and a name (written as it is,
   `anti-β-actin` or `Waf1/Cip1`), a catalogue number or lot, a database's
   name (`@antib` offers Antibodies and lists its records) or a colleague's
-  name, for `@jordan`; the chip shows the
+  name, for `@jordan` (**@** alone lists first what you made or changed in
+  the last 30 days); the chip shows the
   record's name after its number, and its popover shows its lot and place. The record's
   dialog lists the pages that link it (**Used in notebook pages**), so the
   record and the notes point at each other. A colleague's `@name` is shown in
@@ -932,7 +933,12 @@ database has a name of its own (one another database has is refused), so
     when they end.
   - **Daily log**: *Today* at the foot of the sidebar, **Today's log** on
     Home, or **Daily log** in New page opens the day's page (one a day, in
-    Inbox); each quick entry is added with the time.
+    Inbox); each quick entry is added with the time. Its Plan starts with
+    what's on your calendar that day (events, to-dos, experiment and
+    protocol steps, equipment booked) and the lines your last log left
+    unticked. With **Open the notebook on each day’s log** ticked, the
+    first time you open the notebook each day it makes that day's log and
+    opens it.
   - **Meetings and seminars** (kept in the calendar: **New event →
     Meeting**, and **Meetings** in its side panel): a rotation of who
     presents next, notes for each meeting (a notebook page shared with

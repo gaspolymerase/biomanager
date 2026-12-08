@@ -245,14 +245,20 @@
         <li>Type <code>@</code> to link a mouse, plasmid, order or any inventory record — an antibody, a sample, a primer
           (<code>@antibodies 5</code>), found by its name, catalogue number or lot (a lot or catalogue number typed in full, like
           <code>@0012</code>, comes first; names such as <i>anti-β-actin</i> or <i>Waf1/Cip1</i> are found as written), a database by its
-          name (<code>@antib</code> offers <i>Antibodies</i>, and picking it lists its records), or a colleague (<code>@jordan</code>). A
-          colleague is shown in their colour, and hovering the name shows who they are: name, what they do, admin, member or guest,
+          name (<code>@antib</code> offers <i>Antibodies</i>, and picking it lists its records), or a colleague (<code>@jordan</code>).
+          <code>@</code> alone lists first the records you made or changed in the last 30 days, so today's samples and reagents
+          are a key away. A colleague is shown in their colour, and hovering the name shows who they are: name, what they do, admin, member or guest,
           email, project groups, and how long they've been in the lab. They're told they were mentioned, and an action item names
           them. The page and a record then point at each other,
           and the record lists the page under <b>Used in notebook pages</b>. The chip shows the record's name after its number
           (<i>@antibodies 5 · anti-p53</i>). Hover over one for
           its details; clicking it opens the record, and <b>↗</b> (or <kbd>⌘</kbd>/<kbd>Ctrl</kbd>-click) opens it in a new BioManager tab.</li>
-        <li><b>Daily log</b> (<i>Today</i>) and meeting notes: a meeting series is kept in the <a href="calendar.html">calendar</a>
+        <li><b>Daily log</b> (<i>Today</i>): made the first time you open it each day. Its <b>Plan</b> starts with what's on
+          your calendar that day (your events and to-dos, experiment and protocol steps, equipment you booked; a step links to its
+          experiment), then the lines your last log left unticked. Tick <b>Open the notebook on each day’s log</b> under the
+          box at its top that logs a line, and the first time you open the notebook each day it makes that day's log and opens it; after that the
+          notebook opens on its home as before.</li>
+        <li>Meeting notes: a meeting series is kept in the <a href="calendar.html">calendar</a>
           (<b>New event → Meeting</b>), with its presenter rotation; <b>Notes for the next meeting</b> there makes the meeting's page here,
           shared with everyone in it. Action items in any page (<code>- [ ] @name …, due …</code>) go to that person's to-dos, with ⋯ →
           <b>Send @name tasks as to-dos</b>.</li>
@@ -437,7 +443,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 25 min read</p>
+      <p>On this page · 26 min read</p>
       <ol>
         <li class="lvl2"><a href="#pages">Pages</a></li>
         <li class="lvl2"><a href="#reading">Paper notes and Reading</a></li>

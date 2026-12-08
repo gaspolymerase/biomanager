@@ -30,6 +30,17 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "2.15.0": {
+        "new": [
+            "**New recipe** in **Recipes** can make a formulation **By mass**, and a page's **Formulation** block loads and saves the library's.",
+            "A **Samples** block in a page stores what an experiment made in one of the lab's Samples databases.",
+            "A new **Daily log** plans your day from your calendar and from what the last log left unticked.",
+            "Typing **@** alone lists what you made or changed lately first.",
+        ],
+        "changed": [
+            "The loading screen comes up after 0.8 s instead of half a second, and says one of fifty lab lines.",
+        ],
+    },
     "2.14.0": {
         "new": [
             "Typing a primer's sequence the lab already has names that primer under **Sequence**, with whose it is and its box.",
