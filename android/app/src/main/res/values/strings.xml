@@ -15,6 +15,11 @@
     <string name="offline_title">Can\'t reach the lab server</string>
     <string name="retry">Try again</string>
     <string name="change_server">Change server</string>
+    <plurals name="leaving_title">
+        <item quantity="one">%d change made offline hasn\'t reached the lab</item>
+        <item quantity="other">%d changes made offline haven\'t reached the lab</item>
+    </plurals>
+    <string name="leaving_body">%1$s doesn\'t know this phone, so they can\'t go there. They stay on this phone, and go to %2$s if you change back to it.</string>
     <string name="scan">Scan a cage card</string>
     <string name="scan_unavailable">The QR scanner needs Google Play services, which this phone doesn\'t have. Your camera app can scan cage cards instead.</string>
     <string name="scan_other_server">That code is for a different server: %1$s</string>

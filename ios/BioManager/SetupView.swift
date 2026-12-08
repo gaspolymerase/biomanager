@@ -1,15 +1,29 @@
 import SwiftUI
 
 /// Asks for the lab server's address and checks it is a BioManager server before saving it.
+/// As Change server, it can be cancelled, and asks first before leaving changes behind.
 struct SetupView: View {
     var onConnected: (URL) -> Void
+    var onCancel: (() -> Void)? = nil
 
     @State private var address = Server.saved?.absoluteString ?? ""
     @State private var checking = false
     @State private var problem: String?
+    @State private var leaving: Leaving?
     @FocusState private var focused: Bool
 
+    /// Changes waiting for the old server, which the new one can't take.
+    struct Leaving {
+        let to: URL
+        let from: URL
+        let waiting: Int
+    }
+
     var body: some View {
+        NavigationStack { form }
+    }
+
+    private var form: some View {
         ScrollView {
             VStack(spacing: 18) {
                 Image("Logo")
@@ -70,6 +84,31 @@ struct SetupView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear { focused = true }
+        .toolbar {
+            if let onCancel {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+            }
+        }
+        .toolbar(onCancel == nil ? .hidden : .visible, for: .navigationBar)
+        .alert(leaving.map(Self.title) ?? "", isPresented: Binding(get: { leaving != nil }, set: { if !$0 { leaving = nil } }),
+               presenting: leaving) { gone in
+            Button("Change server") { use(gone.to) }
+            Button("Cancel", role: .cancel) {}
+        } message: { gone in
+            Text("\(Self.place(gone.to)) doesn't know this phone, so they can't go there. "
+                 + "They stay on this phone, and go to \(Self.place(gone.from)) if you change back to it.")
+        }
+    }
+
+    /// An address as people read it: its host, and its port when it has one.
+    private static func place(_ url: URL) -> String {
+        guard let host = url.host else { return url.absoluteString }
+        return url.port.map { "\(host):\($0)" } ?? host
+    }
+
+    private static func title(_ gone: Leaving) -> String {
+        gone.waiting == 1 ? "1 change made offline hasn't reached the lab"
+                          : "\(gone.waiting) changes made offline haven't reached the lab"
     }
 
     private func connect() {
@@ -83,13 +122,25 @@ struct SetupView: View {
         Task {
             do {
                 try await Server.probe(url)
-                Server.saved = url
+                // Changes still waiting go along when the new address is the same lab;
+                // otherwise ask before leaving them behind.
+                let waiting = OfflineStore.shared.queue().count
+                if let old = Server.saved, old != url, waiting > 0, !(await OfflineStore.shared.follow(to: url)) {
+                    checking = false
+                    leaving = Leaving(to: url, from: old, waiting: waiting)
+                    return
+                }
                 checking = false
-                onConnected(url)
+                use(url)
             } catch {
                 checking = false
                 problem = error.localizedDescription
             }
         }
+    }
+
+    private func use(_ url: URL) {
+        Server.saved = url
+        onConnected(url)
     }
 }

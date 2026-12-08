@@ -80,13 +80,21 @@ final class OfflineStore {
         return Server.get(context);
     }
 
-    private String key() {
-        String server = server();
+    /** Each server's copy is kept apart, by its address. */
+    private static String key(String server) {
         return server == null ? "lab" : Integer.toHexString(server.hashCode());
     }
 
+    private String key() {
+        return key(server());
+    }
+
+    private File folder(String key) {
+        return new File(new File(context.getFilesDir(), "offline"), key);
+    }
+
     private File folder() {
-        return new File(new File(context.getFilesDir(), "offline"), key());
+        return folder(key());
     }
 
     private SharedPreferences prefs() {
@@ -105,7 +113,11 @@ final class OfflineStore {
     }
 
     private synchronized Object read(String name) {
-        File file = new File(folder(), name + ".json");
+        return read(folder(), name);
+    }
+
+    private static Object read(File dir, String name) {
+        File file = new File(dir, name + ".json");
         if (!file.isFile()) return null;
         try (InputStream in = new FileInputStream(file)) {
             String text = new String(readAll(in), StandardCharsets.UTF_8);
@@ -116,7 +128,10 @@ final class OfflineStore {
     }
 
     private synchronized void write(String name, Object value) {
-        File dir = folder();
+        write(folder(), name, value);
+    }
+
+    private static void write(File dir, String name, Object value) {
         if (!dir.isDirectory() && !dir.mkdirs()) return;
         File part = new File(dir, name + ".part");
         try (OutputStream out = new FileOutputStream(part)) {
@@ -178,7 +193,8 @@ final class OfflineStore {
                 .put("error", state.optString("error", ""))
                 .put("held", state.optInt("held", 0))
                 .put("refused", state.optJSONArray("refused") == null ? new JSONArray() : state.optJSONArray("refused"))
-                .put("online", state.optBoolean("online", false));
+                .put("online", state.optBoolean("online", false))
+                .put("server", server() == null ? "" : server());
     }
 
     /** The bundle's words in the phone's language (assets/js-offline.json). */
@@ -370,6 +386,81 @@ final class OfflineStore {
         }
         JSONObject fresh = call("GET", "/api/sync/snapshot", null, 300);
         if (fresh.optBoolean("ok", false)) write("snapshot", fresh);
+    }
+
+    // ------------------------------------------------------------ the lab at a new address
+    /**
+     * Change server, to `to`, while changes wait. When it is the same lab (it
+     * knows this phone's device token, as this very device: its /api/devices/me),
+     * the copy, what waits and the token move to it, and go there. Otherwise
+     * nothing moves and this answers false: what waits stays on this phone for
+     * the old address. The token is shown only to the address its person typed,
+     * after it answered as BioManager. Off the main thread.
+     */
+    boolean follow(String to) {
+        String from = key(), dest = key(to), token = token();
+        if (from.equals(dest)) return true;
+        if (token == null) return false;
+        // A server error is asked again once: a lab server may answer a device's first
+        // request after five quiet minutes with one (lab_devices.authenticate).
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                HttpURLConnection http = (HttpURLConnection) new URL(to + "/api/devices/me").openConnection();
+                http.setConnectTimeout(15000);
+                http.setReadTimeout(15000);
+                http.setUseCaches(false);
+                http.setRequestProperty("Authorization", "Bearer " + token);
+                http.setRequestProperty("Accept", "application/json");
+                try {
+                    int code = http.getResponseCode();
+                    if (code >= 500) continue;
+                    if (code != 200) return false;
+                    JSONObject answer;
+                    try (InputStream in = http.getInputStream()) {
+                        answer = new JSONObject(new String(readAll(in), StandardCharsets.UTF_8));
+                    }
+                    String device = prefs().getString("device-" + from, null);
+                    String said = answer.optString("device");
+                    if (said.isEmpty() || (device != null && !device.equals(said))) return false;
+                } finally {
+                    http.disconnect();
+                }
+            } catch (IOException | JSONException e) {
+                return false;
+            }
+            move(from, dest);
+            return true;
+        }
+        return false;
+    }
+
+    private synchronized void move(String from, String to) {
+        File source = folder(from), target = folder(to);
+        // Anything a copy kept for the new address still had waiting goes first.
+        JSONArray queue = new JSONArray();
+        for (File dir : new File[] {target, source}) {
+            Object had = read(dir, "queue");
+            for (int i = 0; had instanceof JSONArray && i < ((JSONArray) had).length(); i++) {
+                queue.put(((JSONArray) had).opt(i));
+            }
+        }
+        File[] old = target.listFiles();
+        for (int i = 0; old != null && i < old.length; i++) {
+            //noinspection ResultOfMethodCallIgnored
+            old[i].delete();
+        }
+        //noinspection ResultOfMethodCallIgnored
+        target.delete();
+        //noinspection ResultOfMethodCallIgnored
+        source.renameTo(target);
+        write(target, "queue", queue);
+        SharedPreferences prefs = prefs();
+        prefs.edit()
+                .putString("token-" + to, prefs.getString("token-" + from, null))
+                .putString("device-" + to, prefs.getString("device-" + from, null))
+                .remove("token-" + from)
+                .remove("device-" + from)
+                .apply();
     }
 
     // ------------------------------------------------------------ signing in to sync

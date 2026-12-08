@@ -11,6 +11,7 @@ final class LabPage: ObservableObject {
     @Published var scanForPage = false     // the page (bench mode) asked for the scanner
     @Published var pageHasScan = false     // the page shows a Scan of its own (its phone tab bar)
     @Published var usingOffline = false    // the offline screens, on this phone's copy (OfflineStore)
+    @Published var askedForSetup = false   // the offline screens' Change server
     weak var webView: WKWebView?
 
     /// What the scanner read, handed to the page that asked (window.bmScanned).
@@ -143,6 +144,8 @@ struct LabWebView: UIViewRepresentable {
                         page.usingOffline = false
                         page.load(server)
                     }
+                case "change_server":
+                    await MainActor.run { page.askedForSetup = true }
                 default:
                     ok = false
                     value = ["error": "unknown call"]
