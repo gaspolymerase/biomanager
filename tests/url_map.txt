@@ -331,6 +331,7 @@
 /notebook/api/comments/<int:comment_id>/delete	nb.comment_delete	POST
 /notebook/api/comments/<int:comment_id>/edit	nb.comment_edit	POST
 /notebook/api/comments/<int:comment_id>/resolve	nb.comment_resolve	POST
+/notebook/api/daily-start	nb.daily_start	POST
 /notebook/api/favorites/<int:page_id>/place	nb.favorite_place	POST
 /notebook/api/folders	nb.folder_create	POST
 /notebook/api/folders/<int:folder_id>	nb.folder_rename	POST

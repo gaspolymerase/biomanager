@@ -225,12 +225,16 @@
         <li>输入 <code>@</code> 可以链接小鼠、质粒、订购或任何库存记录——抗体、样本、引物
           （<code>@antibodies 5</code>），按名称、货号或批号查找（完整输入的批号或货号，如
           <code>@0012</code>，排在最前；<i>anti-β-actin</i> 或 <i>Waf1/Cip1</i> 这样的名字按原样就能找到），也可以按名称链接一个数据库
-          （<code>@antib</code> 会提示 <i>Antibodies</i>，选中后列出其中的记录），或者提到同事（<code>@jordan</code>）。同事的名字会显示成他们的颜色，鼠标悬停可以看到这个人的基本信息：姓名、职位、
+          （<code>@antib</code> 会提示 <i>Antibodies</i>，选中后列出其中的记录），或者提到同事（<code>@jordan</code>）。只输入 <code>@</code> 时，先列出你最近 30 天新建或修改的记录，引用今天用到的样本和试剂只要一两下。同事的名字会显示成他们的颜色，鼠标悬停可以看到这个人的基本信息：姓名、职位、
           是管理员、成员还是访客、邮箱、所在的项目组，以及加入实验室多久了。被提到的人会收到通知，待办事项也会写上他们的名字。之后页面和记录互相链接，
           记录会在 <b>引用此记录的实验记录本页面</b> （Used in notebook pages）下列出这个页面。链接标签会在编号后显示记录名称
           （<i>@antibodies 5 · anti-p53</i>）。鼠标悬停可以看到
           详细信息；点击打开记录，<b>↗</b> （或 <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+点击）在新的 BioManager 标签页里打开。</li>
-        <li><b>每日记录</b> （Daily log，<i>Today</i>）和会议记录：会议系列和报告人轮值在 <a href="calendar.html">日历</a> 里管理（<b>新建日程 → 会议</b>）；
+        <li><b>每日日志</b> （Daily log，<i>Today</i>）：每天第一次打开时新建。它的 <b>Plan</b> （计划）里先列出你当天日历上的事：你的日程和待办、
+          实验和实验流程的步骤、预约的仪器（实验步骤链接到它的实验），再加上上一篇日志里没勾掉的事项。
+          勾选页面顶部“记一行”框下面的 <b>每天打开记录本时先进入当天的日志</b> （Open the notebook on each day’s log），
+          每天第一次打开记录本时就会建好当天的日志并打开它；之后打开记录本，仍然是首页。</li>
+        <li>会议记录：会议系列和报告人轮值在 <a href="calendar.html">日历</a> 里管理（<b>新建日程 → 会议</b>）；
           在那里点 <b>下次会议的记录</b> （Notes for the next meeting）会在这里新建这次会议的页面，共享给会议里的每个人。任何页面里的待办事项
           （<code>- [ ] @name …, due …</code>）会发到那个人的待办里——用 ⋯ → <b>把 @name 的事项发为待办</b> （Send @name tasks as to-dos）。</li>
         <li>你连接的 AI 助手可以在今天每日记录的 <b>日志</b> （Log）里加几行，前提是你批准了
@@ -372,7 +376,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="本页内容">
-      <p>本页内容 · 阅读约 18 分钟</p>
+      <p>本页内容 · 阅读约 19 分钟</p>
       <ol>
         <li class="lvl2"><a href="#pages">页面</a></li>
         <li class="lvl2"><a href="#reading">论文笔记和文献</a></li>

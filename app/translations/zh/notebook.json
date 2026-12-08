@@ -258,5 +258,7 @@
   "Fit the page to the window, or back to its paper width": "让页面铺满窗口，或恢复为纸张宽度",
   "Only whoever keeps it can move it.": "只有保存它的人可以移动它。",
   "Already in your Reading:": "你的“文献”里已有：",
-  "From the notebook page “%(title)s”.": "来自实验记录本页面“%(title)s”。"
+  "From the notebook page “%(title)s”.": "来自实验记录本页面“%(title)s”。",
+  "Open the notebook on each day’s log": "每天打开记录本时先进入当天的日志",
+  "The first time you open the notebook each day, it makes that day’s log, with what’s due and what’s left from the last one, and opens it.": "每天第一次打开记录本时，自动建好当天的日志并打开它，计划里已填好当天要做的事和上一篇日志里没勾掉的事项。"
 }

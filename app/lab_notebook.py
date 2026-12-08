@@ -704,10 +704,127 @@ def _daily_page(session, me: str, day: date) -> NotebookPage:
                                  NotebookPageInfo.day == day).limit(1))
     if page is None:
         tab = folder_for(session, me)
-        page = new_page(session, tab, _today_label(day), STARTERS["daily"]["body"], kind="daily", day=day)
+        page = new_page(session, tab, _today_label(day), daily_body(session, me, day), kind="daily", day=day)
         page.entry_date = day
         session.flush()
     return page
+
+
+# ---------------------------------------------------------------- the daily log's Plan (GitHub #181)
+
+DAILY_PLACEHOLDER = "What to get done today"
+PLAN_HEADING = re.compile(r"^#{1,6}\s+plan\s*$", re.I | re.M)
+PLAN_TASK = re.compile(r"[-*] \[([ xX])\] ?(.*)")
+
+
+def unticked_plan(markdown: str) -> list[str]:
+    """A daily log's Plan lines still to do: each unticked task, with the
+    lines indented under it; a ticked one goes with what is under it."""
+    heading = PLAN_HEADING.search(markdown or "")
+    if heading is None:
+        return []
+    rest = markdown[heading.end():]
+    following = re.search(r"^#{1,6}\s", rest, re.M)
+    out, keep = [], False
+    for line in (rest[:following.start()] if following else rest).splitlines():
+        if not line.strip():
+            continue
+        if line[0] in " \t":
+            if keep:
+                out.append(line)
+            continue
+        task = PLAN_TASK.fullmatch(line)
+        keep = bool(task) and task.group(1) == " " and task.group(2).strip() not in ("", DAILY_PLACEHOLDER)
+        if keep:
+            out.append(line)
+    return out
+
+
+def _plan_text(title: str) -> str:
+    return re.sub(r"([\[\]])", r"\\\1", " ".join(str(title or "").split()))
+
+
+def due_today_lines(session, me: str, day: date) -> list[str]:
+    """The day's own things from the calendar as Plan lines: events and
+    to-dos, experiment and protocol steps, equipment booked, fly or supply
+    dates. The whole-day ones first, then by time; each that has a page is
+    a link to it. Not to-dos without a day, done ones or days away."""
+    from .calendar_routes import calendar_items
+    undated = set(session.scalars(select(TaskItem.id).where(
+        TaskItem.owner == me, TaskItem.due_date.is_(None), TaskItem.start_at.is_(None))))
+    whole_day, timed = [], []
+    for item in calendar_items(session, day, day, owner=me, external=False):
+        raw = item.get("raw") or {}
+        if item.get("kind") == "away" or raw.get("done") or (item.get("kind") == "task" and raw.get("rowId") in undated):
+            continue
+        text = _plan_text(item.get("title"))
+        if not text:
+            continue
+        if raw.get("href"):
+            text = f"[{text}]({raw['href']})"
+        start = str(item.get("start") or "")
+        if item.get("isAllday") or start[:10] != day.isoformat():
+            whole_day.append(f"- [ ] {text}")
+        else:
+            timed.append((start, f"- [ ] {start[11:16]} {text}"))
+    return whole_day + [line for _start, line in sorted(timed, key=lambda t: t[0])]
+
+
+def daily_body(session, me: str, day: date) -> str:
+    """A new daily log: its Plan holds what is due that day and the lines
+    left unticked in the last log before it."""
+    try:
+        due = due_today_lines(session, me, day)
+    except Exception:   # the day's log opens whatever the calendar does
+        from flask import current_app
+        current_app.logger.exception("Could not list what is due for the daily log")
+        due = []
+    last = session.scalar(select(NotebookPage)
+                          .join(NotebookTab, NotebookPage.tab_id_fk == NotebookTab.id)
+                          .join(NotebookPageInfo, NotebookPageInfo.page_id_fk == NotebookPage.id)
+                          .where(NotebookTab.owner_username == me, NotebookPageInfo.kind == "daily",
+                                 NotebookPageInfo.day < day)
+                          .order_by(NotebookPageInfo.day.desc()).limit(1))
+    carried = unticked_plan(last.body) if last is not None else []
+    seen = set(due)
+    carried = [line for line in carried if line not in seen]
+    plan = due + carried
+    body = STARTERS["daily"]["body"]
+    return body.replace(f"- [ ] {DAILY_PLACEHOLDER}", "\n".join(plan)) if plan else body
+
+
+def daily_start_key(username: str) -> str:
+    return f"notebook.daily-start.{username}"
+
+
+def opens_on_daily_log(session, username: str) -> bool:
+    """Whether the person has the notebook open on each day's log."""
+    from . import inventory_service
+    return inventory_service.get_setting(session, daily_start_key(username), "") == "1"
+
+
+def daily_log_waiting(session, me: str) -> bool:
+    """The notebook opened with nothing asked for, by someone who keeps a
+    daily log this way, before today's is made: it opens on today's."""
+    if not opens_on_daily_log(session, me):
+        return False
+    return session.scalar(select(NotebookPage.id)
+                          .join(NotebookTab, NotebookPage.tab_id_fk == NotebookTab.id)
+                          .join(NotebookPageInfo, NotebookPageInfo.page_id_fk == NotebookPage.id)
+                          .where(NotebookTab.owner_username == me, NotebookPageInfo.kind == "daily",
+                                 NotebookPageInfo.day == date.today()).limit(1)) is None
+
+
+@bp.post("/api/daily-start")
+def daily_start():
+    """Open the notebook on each day's log, the first time it is opened
+    that day, or not."""
+    from . import inventory_service
+    on = bool(_json_body().get("on"))
+    with SessionLocal() as s:
+        inventory_service.set_setting(s, daily_start_key(_me()), "1" if on else "")
+        s.commit()
+    return jsonify({"ok": True, "on": on})
 
 
 @bp.post("/api/pages/<int:page_id>/sync/compact")
@@ -777,6 +894,8 @@ def page_payload(session, page: NotebookPage, role: str) -> dict:
         "presenter_name": names.get(info.presenter, "") if info and info.presenter else "",
         "series_id": info.series_id if info else None,
         "day": _iso(info.day if info else None),
+        # A daily log: whether its owner has the notebook open on each day's.
+        "daily_start": bool(info and info.kind == "daily" and opens_on_daily_log(session, owner)),
         "edited_by": info.edited_by if info else "",
         "edited_by_name": names.get(info.edited_by, "") if info and info.edited_by else "",
         "gen": info.collab_generation if info else 0,

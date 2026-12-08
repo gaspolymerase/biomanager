@@ -1180,7 +1180,10 @@ id>` redirects there, and the writes stay under `/plasmids/<row id>/…`.
   then names. The unified menu fills from each inventory in turn up to the
   limit, and offers a database whose key or label word starts with the
   query (`type: "database"`; picking it inserts `@<key> ` and keeps the
-  menu open for its records).
+  menu open for its records). A bare `@` lists first what the person made
+  or changed in the last 30 days (`_recent_mentions`, from the audit log's
+  creates and updates of mice, plasmids and inventory items, newest
+  first), then the newest mice, plasmids and orders not among them.
 
 ### Page scripts
 
@@ -2938,6 +2941,19 @@ structure only). Its seventh kind, **Daily log**, hides the rest (`data-not-kind
 form's `data-today-url`, as **Today** does (#182): `page_new` still makes no daily page, since `_daily_page` finds
 the day's log only in the person's own topics and New page may file into a
 topic shared with them, which would then be its owner's.
+
+**The day's Plan** (#181). `daily_body` makes a new daily log's Plan from
+`due_today_lines` (the person's own calendar for the day through
+`calendar_routes.calendar_items(owner=…)`: whole-day items first, then by
+time, each with an `href` as a link; not to-dos without a day, done ones or
+days away) and `unticked_plan` of their last daily log before it (each
+unticked top-level task with the lines indented under it). Nothing due and
+nothing left keeps the starter's line. If the calendar fails, the log still
+opens, with the error logged. **Open the notebook on each day’s log** is the
+`notebook.daily-start.<username>` setting (`/notebook/api/daily-start`);
+with it, `/notebook` with no arguments goes to `/notebook/today` while the
+day has no log (`daily_log_waiting`), so the notebook's home is still one
+click away once it does.
 
 | Table | Holds |
 | --- | --- |
