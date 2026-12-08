@@ -4,6 +4,8 @@
  *   BioDialog.prompt('Name this version:', '').then((text) => …)   // null when cancelled
  *   BioDialog.prompt('Name', '', { checks: [{ name: 'lab', label: 'Share' }] })
  *     .then((answer) => …)   // { value, checks: { lab: true } }, or null
+ *   BioDialog.prompt('Name', '', { choice: { options: [{ value: 'a', label: 'A' }, …], value: 'a' } })
+ *     .then((answer) => …)   // { value, checks: {}, choice: 'a' }, or null
  *   BioDialog.prompt('Name', '', { icons: { choices: ['folder', 'dna'], value: 'dna' } })
  *     .then((answer) => …)   // { value, checks: {}, icon: 'dna' }, or null
  *     (the page loads static/icon-picker.css for the grid)
@@ -76,6 +78,26 @@
         if (c.hint) row.appendChild(el("small", "bio-dialog-hint", c.hint));
         body.appendChild(row);
       });
+      // One of a few kinds under a prompt ({ choice: { label, options:
+      // [{ value, label, hint }], value } }): the answer then carries `choice`.
+      var choice = o.kind === "prompt" && o.choice && o.choice.options && o.choice.options.length ? o.choice : null;
+      if (choice) {
+        var kinds = el("fieldset", "record-wide bio-dialog-choice");
+        if (choice.label) kinds.appendChild(el("legend", null, choice.label));
+        choice.options.forEach(function (c, k) {
+          var row = el("label", "bio-dialog-check");
+          var radio = el("input");
+          radio.type = "radio";
+          radio.name = "bio-dialog-choice";
+          radio.value = c.value;
+          radio.checked = choice.value != null ? c.value === choice.value : k === 0;
+          row.appendChild(radio);
+          row.appendChild(el("span", null, c.label));
+          if (c.hint) row.appendChild(el("small", "bio-dialog-hint", c.hint));
+          kinds.appendChild(row);
+        });
+        body.appendChild(kinds);
+      }
       // An icon to pick under a prompt ({ icons: { choices, value, label } }),
       // drawn as templates/_icon_picker.html draws one: the answer then
       // carries `icon`. With `emoji` (a list) and `uploadUrl`, it also offers
@@ -242,12 +264,16 @@
       }
       form.addEventListener("submit", function (event) {
         event.preventDefault();
-        if (o.kind === "prompt" && (boxes.length || icons)) {
+        if (o.kind === "prompt" && (boxes.length || icons || choice)) {
           var checks = {};
           boxes.forEach(function (c) { checks[c.name] = form.elements[c.name].checked; });
           var picked = form.querySelector('input[name="bio-dialog-icon"]:checked');
           var answer = { value: input.value, checks: checks };
           if (icons) answer.icon = picked ? picked.value : null;
+          if (choice) {
+            var kind = form.querySelector('input[name="bio-dialog-choice"]:checked');
+            answer.choice = kind ? kind.value : null;
+          }
           finish(answer);
         } else finish(o.kind === "prompt" ? input.value : true);
       });

@@ -2903,6 +2903,9 @@
   .bio-dialog-check { @apply flex flex-wrap items-center gap-x-2 text-[13px] text-ink; }
   .bio-dialog-check > input { @apply h-4 w-4; }
   .bio-dialog-hint { @apply basis-full pl-6 text-[12px] text-muted; }
+  /* One of a few kinds under it: New recipe's by volume or by mass. */
+  .bio-dialog-choice { @apply m-0 flex flex-col gap-2 border-0 p-0; }
+  .bio-dialog-choice > legend { @apply mb-1 p-0 text-[12px] font-semibold text-muted; }
   /* Utilities (templates/utilities.html, static/utilities-page.js): a
      search, pinned and recent tools, the groups as cards; a tool open with
      its inputs beside the answer, and the groups as a rail on wide screens. */
