@@ -4,7 +4,7 @@ import SwiftUI
 /// BioManager for iPhone and iPad: a companion for the lab's BioManager server.
 /// The first launch asks for the server's address; after that it opens straight
 /// into BioManager. Change server, on the screen shown when the server
-/// cannot be reached, points it somewhere else.
+/// cannot be reached and on the offline screens, points it somewhere else.
 @main
 struct BioManagerApp: App {
     @State private var server: URL? = Server.saved
@@ -37,7 +37,11 @@ struct BioManagerApp: App {
                     MainView(server: server) { self.server = nil }
                         .id(server)   // a new server starts a fresh page
                 } else {
-                    SetupView { self.server = $0 }
+                    // Change server: Cancel goes back to the server it has.
+                    SetupView(onConnected: { url in
+                        self.server = url
+                        Task { await OfflineStore.shared.sync() }   // what came along from the old address
+                    }, onCancel: Server.saved == nil ? nil : { self.server = Server.saved })
                 }
             }
             .tint(Color.accentColor)

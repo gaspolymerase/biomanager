@@ -38,11 +38,13 @@ struct MainView: View {
                 }
                 .accessibilityLabel("Scan a cage card")
                 // Before walking into a facility with no signal: a fresh copy, or its screens now.
+                // And Change server while the server answers (a lab that moved, or back to one).
                 .contextMenu {
                     Button { getReady() } label: { Label("Get ready for the facility", systemImage: "arrow.down.circle") }
                     Button { if !page.openOffline() { notice = noCopy } } label: {
                         Label("Work offline", systemImage: "wifi.slash")
                     }
+                    Button(action: onChangeServer) { Label("Change server", systemImage: "server.rack") }
                 }
                 .padding(20)
             }
@@ -72,6 +74,12 @@ struct MainView: View {
         }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("OK", role: .cancel) {}
+        }
+        // Change server on the offline screens: a lab that moved is followed from there too.
+        .onChange(of: page.askedForSetup) { wanted in
+            guard wanted else { return }
+            page.askedForSetup = false
+            onChangeServer()
         }
         .onChange(of: page.scanForPage) { wanted in
             guard wanted else { return }

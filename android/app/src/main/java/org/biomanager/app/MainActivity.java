@@ -100,12 +100,16 @@ public class MainActivity extends Activity {
         scanButton = findViewById(R.id.scan);
         scanButton.setOnClickListener(v -> scan(false));
         // Before walking into a facility with no signal: a fresh copy, or its screens now.
+        // And Change server while the server answers (a lab that moved, or back to one).
         scanButton.setOnLongClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, v);
             menu.getMenu().add(0, 1, 0, R.string.get_ready);
             menu.getMenu().add(0, 2, 1, R.string.work_offline);
+            menu.getMenu().add(0, 3, 2, R.string.change_server);
             menu.setOnMenuItemClickListener(item -> {
-                if (item.getItemId() == 1) getReady(); else if (!openOffline()) toast(R.string.no_copy);
+                if (item.getItemId() == 1) getReady();
+                else if (item.getItemId() == 3) changeServer();
+                else if (!openOffline()) toast(R.string.no_copy);
                 return true;
             });
             menu.show();
@@ -312,6 +316,10 @@ public class MainActivity extends Activity {
                         break;
                     case "online":
                         runOnUiThread(() -> web.loadUrl(server + "/"));
+                        break;
+                    case "change_server":
+                        // A lab that moved to a new address is followed from the offline screens too.
+                        runOnUiThread(MainActivity.this::changeServer);
                         break;
                     default:
                         ok = false;

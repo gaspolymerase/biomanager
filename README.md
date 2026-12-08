@@ -1446,7 +1446,8 @@ them, through the pages' own rules, as you. One that clashes with a change
 made meanwhile (the same field, set to something else) waits under **Needs
 your decision** (**Keep mine**, **Keep theirs**, **Edit**); a different
 field is kept along with yours; one the lab refuses is listed with the
-reason.
+reason. If the lab's server moves to a new address, **Sent → Change server**
+on the offline screens follows it, and what waits goes there too.
 
 ---
 
