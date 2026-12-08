@@ -1,4 +1,4 @@
-// The notebook's working blocks — data sheets, recipes, formulations,
+// The notebook's working blocks — data sheets, recipes, formulations, samples,
 // calculators, plates, qPCR, diagrams and equations — as one TipTap node.
 //
 // In Markdown each is a fenced block named by its kind, holding its data
@@ -21,6 +21,7 @@ import { el } from '../util.js';
 import { mountSheet, defaultSheet } from './sheet.js';
 import { mountRecipe, defaultRecipe } from './recipe.js';
 import { mountFormulation, defaultFormulation } from './formulation.js';
+import { mountSamples, defaultSamples } from './samples.js';
 import { mountCalc, defaultCalc, CALC_TYPES } from './calc.js';
 import { mountPlate, defaultPlate } from './plate.js';
 import { mountQpcr, defaultQpcr } from './qpcr.js';
@@ -33,6 +34,7 @@ export const BLOCKS = {
   sheet: { label: 'Data sheet', json: true, mount: mountSheet, make: defaultSheet },
   recipe: { label: 'Buffer recipe', json: true, mount: mountRecipe, make: defaultRecipe },
   formulation: { label: 'Formulation', json: true, mount: mountFormulation, make: defaultFormulation },
+  samples: { label: 'Samples', json: true, mount: mountSamples, make: defaultSamples },
   calc: { label: 'Calculator', json: true, mount: mountCalc, make: () => defaultCalc('dilution') },
   plate: { label: 'Plate reader', json: true, mount: mountPlate, make: defaultPlate },
   qpcr: { label: 'qPCR ΔΔCt', json: true, mount: mountQpcr, make: defaultQpcr },

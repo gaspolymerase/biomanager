@@ -1376,7 +1376,8 @@ def _empty_block(kind: str, raw: str) -> str:
     """A block with its setup kept and its results gone: a data sheet keeps
     its columns and each row's first cell; a plate reader its layout of
     standards and blanks; a qPCR block its reference gene and control; a
-    formulation its chemicals and equivalents."""
+    formulation its chemicals and equivalents; a Samples block where its
+    samples go and each row's name and type, not the records it stored."""
     try:
         data = json.loads(raw)
     except ValueError:
@@ -1399,6 +1400,8 @@ def _empty_block(kind: str, raw: str) -> str:
             if isinstance(c, dict):
                 c.pop("done", None)
                 c.pop("lot", None)
+    elif kind == "samples" and isinstance(data.get("rows"), list):
+        data["rows"] = [{k: r[k] for k in ("name", "type") if k in r} for r in data["rows"] if isinstance(r, dict)]
     else:
         return raw
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -2930,6 +2933,111 @@ def recipe_delete(recipe_id: int):
         s.delete(recipe)
         s.commit()
         return jsonify({"ok": True})
+
+
+# ---------------------------------------------------------------- samples from a page
+
+# A Samples block (GitHub #170) stores what an experiment made as records
+# in a samples inventory, each linked back to the page. The sample's name
+# (its own words, not its Sample ID) goes in a text column the block picks
+# once, or in Notes.
+SAMPLE_NAME_WORDS = ("name", "sample name", "description", "名称", "样品名称", "描述")
+
+
+def _sample_name_fields(mv) -> list[dict]:
+    return ([{"key": f"attr_{f['key']}", "label": i18n.translate_value(f["label"])}
+             for f in mv.fields if f["type"] == "text"]
+            + [{"key": "notes", "label": gettext("Notes")}])
+
+
+@bp.get("/api/sample-inventories")
+def sample_inventories():
+    """The inventories a page's samples can be stored in: Samples, or any
+    with a Source column, as an experiment's samples; each with its types
+    (and the prefix a sample left without an ID is named after) and the
+    columns its name can go in, the likeliest first."""
+    from . import inventory_service as inventories
+    from . import lab
+    with SessionLocal() as s:
+        out = []
+        for module in inventories.list_modules(s):
+            if not lab.can_see(module):
+                continue
+            mv = inventories.view(module)
+            if module.kind != "samples" and not any(f["type"] == "source" for f in mv.fields):
+                continue
+            fields = _sample_name_fields(mv)
+            fields.sort(key=lambda f: f["key"] != "notes" and f["label"].casefold() not in SAMPLE_NAME_WORDS)
+            out.append({"key": module.key, "label": i18n.translate_value(mv.label),
+                        "id_label": i18n.translate_value(mv.name_label),
+                        "types": [{"name": c, "label": i18n.translate_value(c, "inventory"), "prefix": mv.prefix_for(c)}
+                                  for c in mv.categories],
+                        "fields": fields})
+        return jsonify({"ok": True, "inventories": out})
+
+
+@bp.post("/api/pages/<int:page_id>/samples")
+def page_samples(page_id: int):
+    """Store a Samples block's rows ({id, name, type}) in the inventory
+    chosen, each a new record through the inventory's own save code, as an
+    experiment's samples are (experiment_steps.make_samples), so required
+    columns and permissions hold. A Sample ID left empty is named after its
+    type's prefix (T3). The page is each one's source; the block keeps the
+    "@<key> <number>" it answers, so the sample lists the page under Used
+    in notebook pages. A row refused is said, and the others are stored."""
+    from . import inventory_service as inventories
+    from . import lab
+    from .inventory_items import Refused, item_from_form
+    from .models import InventoryItem
+    body = _json_body()
+    rows = body.get("rows") if isinstance(body.get("rows"), list) else []
+    with SessionLocal() as s:
+        page, _role = load_page(s, page_id, need="edit")
+        module = inventories.get_module(s, str(body.get("inventory") or ""))
+        if module is None or not lab.can_see(module):
+            return _fail(gettext("There is no such inventory for the samples."))
+        mv = inventories.view(module)
+        name_field = str(body.get("name_field") or "")
+        if name_field not in {f["key"] for f in _sample_name_fields(mv)}:
+            name_field = "notes"
+        source = next((f for f in mv.fields if f["type"] == "source"), None)
+        dated = next((f for f in mv.fields if f["type"] == "date" and f["key"] in ("collected_on", "collected", "date")), None)
+        title = page.title or gettext("Untitled page")
+        made, problems = [], []
+        for i, row in enumerate(rows[:200]):
+            if not isinstance(row, dict):
+                continue
+            sample_id, name = str(row.get("id") or "").strip()[:200], str(row.get("name") or "").strip()
+            kind = str(row.get("type") or "").strip()[:80]
+            if not (sample_id or name or kind):
+                continue
+            item = InventoryItem(module_id_fk=module.id, number=inventories.next_number(s, module.id), owner=_me(),
+                                 status=mv.statuses[0] if mv.statuses else "")
+            s.add(item)
+            s.flush()
+            note = gettext("From the notebook page “%(title)s”.", title=title)
+            form = {"name": sample_id, "category": kind, "owner": _me(), "notes": note}
+            if name:
+                if name_field == "notes":
+                    form["notes"] = f"{name}\n{note}"
+                else:
+                    form[name_field] = name[:200]
+            if source:
+                form[f"attr_{source['key']}_kind"], form[f"attr_{source['key']}_ref"] = "other", title[:200]
+            if dated:
+                form[f"attr_{dated['key']}"] = date.today().isoformat()
+            savepoint = s.begin_nested()
+            try:
+                item_from_form(s, mv, item, form, creating=True)
+                savepoint.commit()
+                made.append({"row": i, "number": item.number, "name": item.name, "ref": f"@{module.key} {item.number}",
+                             "url": url_for("inventory.module", key=module.key, open=item.id)})
+            except Refused as error:
+                savepoint.rollback()
+                s.delete(item)
+                problems.append({"row": i, "error": str(error)})
+        s.commit()
+        return jsonify({"ok": True, "made": made, "problems": problems, "inventory": i18n.translate_value(mv.label)})
 
 
 # ---------------------------------------------------------------- library folders
