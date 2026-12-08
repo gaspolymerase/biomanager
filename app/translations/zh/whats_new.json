@@ -1,4 +1,9 @@
 {
+  "**New recipe** in **Recipes** can make a formulation **By mass**, and a page's **Formulation** block loads and saves the library's.": "**配方** 里的 **新建配方** 可以选 **按质量**，配一份化学品的配方；页面里的 **配方称量** 模块可以从配方库载入，也可以存进配方库。",
+  "A **Samples** block in a page stores what an experiment made in one of the lab's Samples databases.": "页面里的 **样本** 模块把实验得到的样本存进实验室的某个样本数据库。",
+  "A new **Daily log** plans your day from your calendar and from what the last log left unticked.": "新建的 **每日日志** 会按你的日历和上一篇日志里没勾掉的事项列好当天的计划。",
+  "Typing **@** alone lists what you made or changed lately first.": "只输入 **@** 时，先列出你最近新建或修改的记录。",
+  "The loading screen comes up after 0.8 s instead of half a second, and says one of fifty lab lines.": "加载画面现在 0.8 秒后才出现（以前是半秒），并从五十句实验室短句里随机说一句。",
   "Typing a primer's sequence the lab already has names that primer under **Sequence**, with whose it is and its box.": "输入一条实验室已有的引物序列时，**序列** 下面会写明是哪条引物、谁的、在哪个盒子。",
   "**New plasmid** names the lab's plasmids of the same name, and a DOI already in your **Reading** is named before a second note of it.": "**新建质粒** 会列出实验室里同名的质粒；已在你的 **文献** 里的 DOI，在再建一篇笔记之前会先提示。",
   "A note that a change in an inventory's sheet brings, such as an order past the spending limit, now shows.": "在库存表格里修改时带回的提示（比如订单超出花费上限）现在会显示出来。",
