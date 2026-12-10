@@ -28,9 +28,9 @@ today and asks what you did.
 - **A skill** that teaches the assistant how to work with BioManager: look
   up every record, never guess, send everything as one proposal, give you
   the link.
-- **Nine commands**: *Log today's work from my notes*, *Log from a photo of
+- **Ten commands**: *Log today's work from my notes*, *Log from a photo of
   my notebook, whiteboard or cage card*, *Turn my captures from the bench
-  into records*, *Plan tomorrow from what's due*, *Review the lab this week*,
+  into records*, *Write up a run from its data*, *Plan tomorrow from what's due*, *Review the lab this week*,
   *Design an experiment and set it up*, *Write the methods for an experiment*, *Draft the
   animal-use report for an annual review* and *Write a handover for someone
   leaving the lab*. The numbers in them (animals available, breeding odds,

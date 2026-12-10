@@ -3939,7 +3939,10 @@ approved proposal doesn't take a note back out.
 
 What an assistant gets, standard library only so both servers below share
 it: `INSTRUCTIONS` (resolve every record, ask rather than guess, send one
-proposal, give the review link), `PROMPTS`, and `TOOLS`, each a
+proposal, give the review link), `PROMPTS` (each names only tools and
+actions that exist: `tests/test_proposals_more.py` checks every
+snake_case word; `write_up_run` turns a run's captures into one proposal of
+its page following the protocol, its readouts and samples), and `TOOLS`, each a
 description, an input JSON Schema and a function over `Api` (a small
 urllib client of `/api/v1`): `lab_overview` → `/me`, `/vocabulary` and
 today's part of `/due` (`DUE_TODAY` at most; the person's own first, each

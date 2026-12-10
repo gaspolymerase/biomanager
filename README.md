@@ -856,7 +856,8 @@ database has a name of its own (one another database has is refused), so
     copies the steps as a checklist and records which version was followed.
     An AI assistant can write up a run the same way, from your notes or
     captures, with the capture's files (an instrument's export, a gel
-    photo) kept in the page.
+    photo) kept in the page: its *Write up a run from its data* command
+    also records the readouts on the experiment and the samples taken.
     **Protocols** in the notebook's sidebar opens the lab's protocols as a
     page of their own, as cards with a sketch of their steps and their
     version: search them, open one to read or change it, make one with

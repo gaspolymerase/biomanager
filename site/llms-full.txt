@@ -1991,6 +1991,7 @@ Talk to it as you would to a colleague who keeps the records. The plugin also gi
 |---|---|
 | Log from a photo | A photo of your notebook, the whiteboard or cage cards. It reads the numbers, asks about any it can't read, and proposes. |
 | Process my captures | What you wrote down or photographed at the bench ([below](https://biomanager.org/guide/ai-assistants#captures)) becomes records. |
+| Write up a run | A run you did by one of the lab's protocols becomes its experiment page, from your captures: the protocol's steps, your results and deviations, the instrument's files, the readouts on the experiment and links to every animal, sample and reagent it used, in one proposal ([below](https://biomanager.org/guide/ai-assistants#captures)). |
 | Plan tomorrow | What's due, grouped by room and time, overdue first. |
 | Review the lab this week | The week's checks ([below](https://biomanager.org/guide/ai-assistants#review)), and one proposal for the clean-up. |
 | Design an experiment and set it up | From a question to a planned experiment, with the breeding, to-dos and calendar it needs ([below](https://biomanager.org/guide/ai-assistants#plan)). |

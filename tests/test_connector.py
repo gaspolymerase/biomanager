@@ -68,6 +68,7 @@ class Endpoint(Base):
         self.assertIn("log_today", [p["name"] for p in prompts])
         got = self.rpc(tok, "prompts/get", {"name": "log_today", "arguments": {"notes": "weaned 102"}}).get_json()
         self.assertIn("weaned 102", got["result"]["messages"][0]["content"]["text"])
+        self.assertIn("write_up_run", [p["name"] for p in prompts])
         self.assertEqual(self.rpc(tok, "nonsense/method").get_json()["error"]["code"], -32601)
         self.assertEqual(self.rpc(tok, "tools/call", {"name": "rm_rf"}).get_json()["error"]["code"], -32602)
         bad = self.bare.post("/api/v1/mcp", data="{not json", content_type="application/json",

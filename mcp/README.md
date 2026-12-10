@@ -102,9 +102,9 @@ be more than one, and replies with a link to the proposal. Open it in
 BioManager (or from the bell), read the summary, and press **Approve** or
 **Discard**.
 
-It also comes with nine prompts: *Log today's work from my notes*, *Log
+It also comes with ten prompts: *Log today's work from my notes*, *Log
 from a photo of my notebook, whiteboard or cage card*, *Turn my captures from
-the bench into records*, *Plan tomorrow from what's due*, *Review the lab
+the bench into records*, *Write up a run from its data*, *Plan tomorrow from what's due*, *Review the lab
 this week*, *Design an experiment*, *Write the methods for an experiment*,
 *Draft the animal-use report for an annual review* and *Write a handover for
 someone leaving the lab*.
