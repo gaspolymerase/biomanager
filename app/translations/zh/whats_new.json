@@ -1,4 +1,5 @@
 {
+  "**SDS-PAGE gel** in **Utilities** has **Your own recipe**, for your lab's own stocks: 40 % acrylamide, another Tris, a 4 % stack.": "**工具** 里的 **SDS-PAGE 胶** 多了 **自定义配方**，可以用你们实验室自己的母液：40 % 丙烯酰胺、别的 Tris、4 % 浓缩胶。",
   "**New recipe** in **Recipes** can make a formulation **By mass**, and a page's **Formulation** block loads and saves the library's.": "**配方** 里的 **新建配方** 可以选 **按质量**，配一份化学品的配方；页面里的 **配方称量** 模块可以从配方库载入，也可以存进配方库。",
   "A **Samples** block in a page stores what an experiment made in one of the lab's Samples databases.": "页面里的 **样本** 模块把实验得到的样本存进实验室的某个样本数据库。",
   "A new **Daily log** plans your day from your calendar and from what the last log left unticked.": "新建的 **每日日志** 会按你的日历和上一篇日志里没勾掉的事项列好当天的计划。",
