@@ -92,9 +92,8 @@ conversation intact.
 ```
 
 The panel is on the right, next to the button that opens it; the left is
-BioManager's sidebar. (If "proposals on the left" was meant literally, the
-proposal cards can move to a left column of the Planner; the panel itself
-stays right.)
+BioManager's sidebar. Proposal cards are in the panel, on the right
+(decided 2026-12-10).
 
 ## 1. Whose model
 
@@ -124,8 +123,10 @@ server, or `/api/v1/mcp` with a short-lived Propose-only token for this
 conversation), and reads the CLI's streamed JSON events. Tools are then
 native, not parsed from text, and every tool call arrives as it starts — which
 is what drives the live highlights. Each CLI's flags and event format are
-checked at build time; the driver is small per CLI. Before release, check
-each provider's current terms on driving its CLI from another app.
+checked at build time; the driver is small per CLI. Each person runs their
+own CLI under their own sign-in, for their own work, from an open-source app
+that holds none of their credentials (decided 2026-12-10: no extra terms
+check needed).
 
 A desktop app connected to a lab server works the same way: the CLI runs on
 the person's computer and reaches the lab server through `/api/v1/mcp`.
@@ -145,9 +146,20 @@ OpenAI-compatible endpoint and several an Anthropic-compatible one:
   calls in both). Gemini through its OpenAI-compatible endpoint first, its
   own API only if that falls short.
 - The key belongs to the person. On the desktop app it is kept in the
-  system keychain. On a lab server it is encrypted at rest with the lab key
-  (`app/lab_key.py`), usable only in that person's conversations, never shown
-  again, never in backups' plain text, and deleted with the account.
+  system keychain. **On a lab server it is kept on the server** (decided
+  2026-12-10), safely:
+  - encrypted at rest with `security.encrypt_text`, as Google Calendar
+    tokens are (the server's secret key; never stored or logged in plain text);
+  - write-only: after saving, the page shows only its last four characters
+    and **Replace** / **Remove**; no route ever returns it;
+  - decrypted only in memory for a call made in its owner's own
+    conversation; an admin can't use, read or export it, and a lab admin can
+    only remove everyone's keys at once (Lab setup → AI);
+  - sent only to the provider's own address preset for it (or the base URL
+    its owner typed), over HTTPS;
+  - in the database dump only as cipher text, and the dump is also locked
+    with the lab key (`app/lab_key.py`); deleted with the account;
+  - each use is counted (tokens, time) for its owner, never with the prompt.
 - A conversation shows its token use, so a person paying per token sees it.
 
 ### 1c. A model on this computer or the lab network
@@ -407,13 +419,16 @@ Each step is releasable on its own.
 7. **Profile and memory**.
 8. **Phones**: bottom sheet on the web app; iOS and Android after.
 
+## Decided (2026-12-10)
+
+- The AI panel and its proposal cards are on the right; the Planner for
+  long sessions.
+- API keys on a lab server are kept on the server, encrypted (§1b).
+- Driving a person's own CLI on their own subscription needs no extra terms
+  check (§1a).
+
 ## Open questions
 
-- Does "proposals on the left side" mean the right-hand panel is wrong, or
-  a left column in the Planner? (The plan assumes the panel on the right.)
-- On a lab server, may people's API keys be kept on the server (encrypted),
-  or only in their browser? Browser-only means the tool loop runs in the
-  browser and some providers refuse calls from a web page.
 - Which providers to preset first for labs in China; whether to offer a
   lab-shared local model in the server bundle (`deploy/`).
 - Whether noticing to-dos in the notebook is wanted, or too much.
