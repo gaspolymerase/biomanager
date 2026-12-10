@@ -4280,6 +4280,111 @@
 }
 
 /* ===========================================================================
+   PROJECTS — projects and their folders (templates/projects.html,
+   project_folder.html; app/projects.py): cards for projects and folders,
+   the totals as stat tiles, every experiment in a table whose rows drag
+   onto a folder's card, and a side column for its notes, notebook topic,
+   data folder and orders.
+   =========================================================================== */
+
+@layer components {
+
+  .pj-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3; }
+  .pj-grid-sm { @apply grid-cols-[repeat(auto-fill,minmax(210px,1fr))]; }
+
+  .pj-card {
+    @apply relative flex min-w-0 flex-col gap-1.5 rounded-2xl border border-hairline bg-surface px-4 py-3.5
+           text-ink no-underline shadow-xs transition-all duration-150;
+    transition-timing-function: var(--ease-out-soft);
+  }
+  .pj-card:hover { @apply border-brand-300 text-ink shadow-sm; }
+  .pj-card h3 { @apply m-0 truncate text-[15px] font-semibold; }
+  .pj-card p { @apply m-0 line-clamp-2 text-[13px] leading-snug text-muted; }
+  .pj-card-icon {
+    @apply mb-0.5 inline-flex size-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-700;
+  }
+  .pj-card-icon svg { @apply size-[17px]; }
+  .pj-card-meta { @apply mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-muted; }
+  .pj-card-meta span { @apply inline-flex items-center gap-1; }
+  .pj-card-meta svg { @apply size-[13px] text-sand-400; }
+  .pj-card-by { @apply absolute right-3.5 top-3.5; }
+
+  /* A folder's card while an experiment is dragged over the page. */
+  .pj-dragging .pj-drop { @apply border-dashed border-brand-300; }
+  .pj-drop.is-over { @apply border-solid border-brand-500 bg-brand-50 shadow-sm; }
+
+  .pj-empty { @apply flex flex-col items-center gap-2 py-10 text-center; }
+  .pj-empty h2 { @apply m-0 text-[17px]; }
+  .pj-empty p { @apply m-0 max-w-[460px] text-[13px] leading-snug text-muted; }
+  .pj-empty-icon {
+    @apply mb-1 inline-flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700;
+  }
+  .pj-empty-icon svg { @apply size-6; }
+  .pj-foot { @apply mt-4 text-[12px] text-muted; }
+
+  .pj-crumbs { @apply inline-flex flex-wrap items-center gap-1.5; }
+  .pj-crumbs a { @apply text-muted no-underline; }
+  .pj-crumbs a:hover { @apply text-brand-700; }
+
+  /* A menu that opens from a button in the page's actions. */
+  .pj-menu { @apply relative; }
+  .pj-menu > summary { @apply list-none; }
+  .pj-menu > summary::-webkit-details-marker { display: none; }
+  .pj-menu > summary .icon:last-child { @apply size-3; }
+  .pj-menu form { @apply m-0; }
+
+  .pj-stats { @apply mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5; }
+
+  .pj-layout { @apply grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]; }
+  .pj-main { @apply min-w-0; }
+  .pj-side { @apply grid gap-4; }
+  .pj-side .panel + .panel { @apply mt-0; }
+  .pj-side-head { @apply mb-2.5 flex items-center gap-2 text-[15px] font-semibold; }
+  .pj-side-head svg { @apply size-[15px] text-sand-400; }
+
+  .pj-table td { @apply align-middle; }
+  .pj-table tr[draggable="true"] { cursor: grab; }
+  .pj-table tr.is-dragging { @apply opacity-50; }
+  .pj-exp-name { @apply whitespace-nowrap; }
+  .pj-exp-name a { @apply font-medium text-ink no-underline; }
+  .pj-exp-name a:hover { @apply text-brand-700 underline; }
+  .pj-grip svg { @apply mr-1 size-3 text-sand-300; }
+  .pj-db svg { @apply mr-1 size-[13px] text-sand-400; }
+  .pj-where select { @apply h-6 max-w-[220px] rounded-md border border-hairline bg-transparent px-1.5 text-[12px]; }
+  .pj-num { @apply text-right tabular-nums; }
+
+  .pj-pages, .pj-orders { @apply m-0 grid list-none gap-0 p-0; }
+  .pj-pages li, .pj-orders li {
+    @apply flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-hairline py-1.5 text-[13px];
+  }
+  .pj-pages li:last-child, .pj-orders li:last-child { @apply border-b-0; }
+  .pj-pages a, .pj-orders a { @apply inline-flex min-w-0 items-center gap-1.5 text-ink no-underline; }
+  .pj-pages a:hover, .pj-orders a:hover { @apply text-brand-700; }
+  .pj-pages svg { @apply size-[13px] shrink-0 text-sand-400; }
+  .pj-pages .text-muted { @apply ml-auto text-[12px]; }
+  .pj-orders a { @apply flex-1; }
+  .pj-orders .text-muted { @apply w-full text-[12px]; }
+  .pj-order-cost { @apply font-semibold tabular-nums; }
+
+  .pj-about { @apply min-h-[72px] w-full resize-y; }
+  .pj-about-text { @apply m-0 whitespace-pre-line text-[13px] leading-snug; }
+  .pj-made { @apply mb-0 mt-2 text-[12px] text-muted; }
+  .pj-link { @apply inline-flex items-center gap-1.5 font-medium text-brand-700 no-underline; }
+  .pj-link svg { @apply size-[14px]; }
+  .pj-topic-edit { @apply mt-2.5 grid gap-2; }
+  .pj-path { @apply mb-2 flex items-start gap-1.5; }
+  .pj-path code, .pj-path a { @apply min-w-0 flex-1 break-all rounded-md bg-sand-100 px-2 py-1 text-[12px]; }
+  .pj-file-order { @apply mt-3 flex gap-2; }
+  .pj-file-order select { @apply min-w-0 flex-1; }
+
+  /* The folder an experiment is in, on its card and its page. */
+  .experiment-card-folder { @apply min-w-0 truncate; }
+  .xp-folder-link { @apply inline-flex items-center gap-1 text-muted no-underline; }
+  .xp-folder-link:hover { @apply text-brand-700; }
+  .xp-folder-link svg { @apply size-3; }
+}
+
+/* ===========================================================================
    EXPERIMENTS — cards on the colony page plus the experiment detail view.
    =========================================================================== */
 

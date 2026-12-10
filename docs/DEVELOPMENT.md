@@ -30,6 +30,7 @@ pages. Those are in their own modules, which `app.py` imports:
 | `app/zebrafish_routes.py` | The zebrafish database |
 | `app/plasmid_routes.py` | Plasmids: the sheet, boxes, the detail page and the writes behind it |
 | `app/vendors.py` | The lab's vendors: the list, details, renaming and merging |
+| `app/projects.py` | Projects and their folders: the pages, filing experiments and orders, and a folder's totals |
 | `app/calendar_routes.py` | The calendar's events and to-dos, subscriptions, the Google link; who may see a to-do |
 | `app/notebook_routes.py` | The notebook's tabs, pages, templates, uploads and links between records |
 | `app/account_routes.py` | Signing in and out, Settings, the admin's pages, starting or restoring a lab |
@@ -3229,6 +3230,27 @@ animals it starts with.
 | `experiment_step_records` | one per step and day done: date, who, and per mouse the weight used and the amount and volume given (`mice`, JSON) |
 | `plate_layouts` | a plate layout kept with an experiment: name, format (24/48/96/384), `wells` (JSON: each well's role, `sample` with its animal's key, `blank`, or `standard` with `conc`), `used_at` (the last read onto) |
 | `plate_reads` | a plate read onto a layout and saved as readings: the layout as it was, the day and readout, the choices (`options`), every well's value as exported (`data`), each animal's value (`results`), and the file (`file_path`, an upload) |
+| `project_folders` | a project (`parent_id` null) or a folder in one (revision 0058): name, description, position among the folders beside it, a notebook topic (`notebook_tab_id`), where its files are (`storage_path`, as typed), who made it |
+
+**Projects and folders** (`app/projects.py`, `projects.html`,
+`project_folder.html`, `static/projects-page.js`; ADR 0008). An experiment's
+`folder_id` names the project or folder it is in, and an order's
+`inventory_items.folder_id` the one it is filed in; neither has a foreign
+key, because deleting a folder moves what was in it up a level
+(`projects.delete`, in one audit batch so Undo takes it back). `load_tree()`
+reads every row once into a `Tree` (`path`, `label`, `below`, `walk`), and
+`request_tree()` keeps it for a request: the API's `experiment_json` gives
+each experiment's `folder` (`folder_ref`: id, name, the names and ids from
+its project down). A folder's totals (`contents()`) are for it and every
+folder below it: experiments by status, animals (`experiment_mice` rows, and
+`experiment_subjects` by `start_count`, one where none), the notebook pages
+whose body shows an experiment block or links to an experiment
+(`experiment_ids_in`), those tagged `analysis`, and the orders' cost as
+`order_spending` works it out (spent and asked for). The pickers (New
+experiment's, through `_folder_choice.html`, and the page's **Folder**)
+read the jinja global `project_choices()`. Anyone but a guest makes one;
+`may_change` is its maker, its project's maker or an admin; filing an
+experiment needs `access.can_edit_experiment`.
 
 A `reading` step (`weigh` in the first version) writes the readout when recorded.
 A step may name the inventory item it uses (`reagent_item_id_fk`); a record

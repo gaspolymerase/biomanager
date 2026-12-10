@@ -81,3 +81,13 @@ _Avoid_: public
 **Project group**:
 Some of the lab working on one project, who can be given what is shared with them.
 _Avoid_: team, subgroup
+
+## Keeping work together
+
+**Project**:
+A piece of the lab's work (a grant, a paper, a line of work) that holds folders and, through them, experiments. The lab's, not one person's: anyone may make one. Not who may see what; that is a **Project group**.
+_Avoid_: study, programme, group (for this)
+
+**Folder** (of a project):
+A place in a project, named as the lab likes (an aim, a pilot, a paper's figures); folders hold folders. Each experiment is in exactly one folder or project, or in none.
+_Avoid_: aim, sub-project, category

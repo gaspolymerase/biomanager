@@ -1189,6 +1189,25 @@ database has a name of its own (one another database has is refused), so
       and ⌘1–⌘9 follow it.
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <h4>📁 Projects and folders</h4>
+      <b>Projects</b>, under Workspace in the sidebar, keeps experiments by
+      the work they are for: a project (a grant, a paper, a line of work)
+      holds folders named as you like (<i>Aim 1</i>, <i>Pilot</i>,
+      <i>Reviewer requests</i>), and folders hold folders. Each experiment,
+      on any database's animals, is in one folder; <b>New experiment</b> on a
+      folder's page starts one there, and its page's <b>Folder</b> moves it,
+      as does dragging its row onto a folder. Its animals, readings and
+      notebook pages go with it. A folder's page adds up everything in it
+      and below it: experiments, animals used, the notebook pages that show
+      or link them, analyses (pages tagged <i>analysis</i>, such as a report
+      sent back from BioAnalyst) and what the orders filed in it cost. It
+      also has its notebook topic, where its files are kept, and a note on
+      what it is for. The API lists them (<code>/api/v1/projects</code>) and
+      finds experiments by folder (<code>?folder=</code>).
+    </td>
+  </tr>
 </table>
 
 ### 📥 Coming from Excel

@@ -860,6 +860,10 @@ class Experiment(Base):
     plan_json: Mapped[str] = mapped_column(Text, default="")
     readout_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
     planned_test: Mapped[str] = mapped_column(String(20), default="")
+    # The project or folder it is kept in (ProjectFolder, app/projects.py,
+    # revision 0058); None: in no project. No foreign key: deleting a
+    # folder moves what was in it up to the folder it was in.
+    folder_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
 
     memberships: Mapped[list["ExperimentMouse"]] = relationship(
         back_populates="experiment", cascade="all, delete-orphan"
@@ -879,6 +883,36 @@ class Experiment(Base):
     plate_layouts: Mapped[list["PlateLayout"]] = relationship(
         back_populates="experiment", cascade="all, delete-orphan", order_by="PlateLayout.id",
     )
+
+
+class ProjectFolder(Base):
+    """A project (no parent) or a folder in one (app/projects.py): the
+    lab's experiments kept by the work they are for. A folder holds
+    folders, named as the lab likes (an aim, a pilot, a paper's figures);
+    an experiment is in one of them (Experiment.folder_id), and an order
+    can be filed in one (InventoryItem.folder_id). The lab shares them:
+    anyone may make one; its maker or an admin renames, moves or deletes
+    it, and what was in a deleted one moves up to the folder it was in."""
+    __tablename__ = "project_folders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # The folder it is in; None: a project. No foreign key, as above.
+    parent_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String(120), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    # Its pages in the notebook: a topic (NotebookTab) its page links to.
+    notebook_tab_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Where its files are on the lab's storage, as the lab writes it: a
+    # path on a shared drive, a network share or a link.
+    storage_path: Mapped[str] = mapped_column(String(500), default="")
+    created_by: Mapped[str] = mapped_column(String(80), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    @property
+    def audit_label(self) -> str:
+        return (self.name or "")[:200]
 
 
 class ExperimentDeviation(Base):
@@ -1903,6 +1937,9 @@ class InventoryItem(Base, _JsonAttrs):
     # Shared with one project group (app/groups.py) rather than the lab;
     # empty: the lab. No foreign key: deleting a group clears it here.
     share_group_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    # An order filed in a project or folder (ProjectFolder, app/projects.py,
+    # revision 0058), so the folder's page adds up what it cost.
+    folder_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     quantity: Mapped[str] = mapped_column(String(60), default="")
     unit: Mapped[str] = mapped_column(String(30), default="")
     # "Low at": when the quantity reads as a number and falls to this (same

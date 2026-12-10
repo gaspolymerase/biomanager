@@ -984,9 +984,11 @@ def inventory_update(key: str, number: int):
 # ---------------------------------------------------------------- experiments
 
 def experiment_json(e: Experiment) -> dict:
+    from . import projects
     return {"id": e.id, "name": e.name or "", "database": e.db or "colony", "readout": e.readout or "",
             "status": e.status or "", "owner": e.owner_username or "", "start_date": _day(e.start_date),
-            "end_date": _day(e.end_date), "description": e.description or "", "updated_at": _stamp(e.updated_at)}
+            "end_date": _day(e.end_date), "description": e.description or "", "updated_at": _stamp(e.updated_at),
+            "folder": projects.folder_ref(e.folder_id)}
 
 
 @bp.get("/experiments")
@@ -1001,7 +1003,76 @@ def experiments():
                              ("database", Experiment.db)):
             if request.args.get(name) and not (name == "status" and status == "all"):
                 stmt = stmt.where(column == (status if name == "status" else request.args[name]))
+        # A project or folder, with every folder inside it; "none": in no project.
+        folder = (request.args.get("folder") or "").strip().lower()
+        if folder == "none":
+            stmt = stmt.where(Experiment.folder_id.is_(None))
+        elif folder:
+            from . import projects
+            tree = projects.load_tree(s)
+            if tree.get(folder) is None or not folder.isdigit():
+                abort(404, f"There is no project or folder {folder}.")
+            stmt = stmt.where(Experiment.folder_id.in_(tree.below(int(folder))))
         return _page(s, stmt, Experiment, experiment_json)
+
+
+# ---------------------------------------------------------------- projects and folders (app/projects.py)
+
+def _folder_json(tree, node, row=None) -> dict:
+    from . import projects
+    path = tree.path(node.id)
+    out = {"id": node.id, "name": node.name, "kind": "folder" if node.parent_id else "project",
+           "parent": node.parent_id, "project": path[0].id, "path": [n.name for n in path],
+           "folders": list(node.children),
+           "url": request.host_url.rstrip("/") + url_for("projects.folder", folder_id=node.id)}
+    if row is not None:
+        out.update({"description": row.description or "", "storage_path": row.storage_path or "",
+                    "notebook_topic": row.notebook_tab_id, "made_by": row.created_by or "",
+                    "updated_at": _stamp(row.updated_at or row.created_at)})
+    return out
+
+
+@bp.get("/projects")
+def projects_list():
+    """Every project and folder, each after the one it is in, with how
+    many experiments each holds itself."""
+    from . import projects
+    from .models import ProjectFolder
+    with SessionLocal() as s:
+        tree = projects.load_tree(s)
+        rows = {r.id: r for r in s.scalars(select(ProjectFolder))}
+        counts = projects.direct_counts(s, list(tree.nodes))
+        data = [{**_folder_json(tree, node, rows.get(node.id)), "depth": depth, "experiments": counts.get(node.id, 0)}
+                for node, depth in tree.walk()]
+        return jsonify({"data": data, "next": None})
+
+
+@bp.get("/projects/<int:folder_id>")
+def project(folder_id: int):
+    """A project or folder: the totals for it and every folder inside it
+    (experiments, animals used, notebook pages, analyses, what its orders
+    cost), its folders, and every experiment in it or below with the
+    folder it is in."""
+    from . import projects
+    from .models import ProjectFolder
+    with SessionLocal() as s:
+        tree = projects.load_tree(s)
+        row = s.get(ProjectFolder, folder_id)
+        if row is None or folder_id not in tree.nodes:
+            abort(404, f"There is no project or folder {folder_id}.")
+        inside = projects.contents(s, tree, folder_id)
+        totals = dict(inside["totals"])
+        totals["spent"], totals["asked"] = round(totals["spent"], 2), round(totals["asked"], 2)
+        return jsonify({**_folder_json(tree, tree.nodes[folder_id], row), "totals": totals,
+                        "by_status": inside["by_status"],
+                        "folders": [_folder_json(tree, tree.nodes[i]) for i in tree.nodes[folder_id].children],
+                        "experiments": [{**experiment_json(e), "animals": inside["animals"].get(e.id, 0)}
+                                        for e in sorted(inside["experiments"], key=lambda e: e.id)],
+                        "notebook_pages": [{"id": p["id"], "title": p["title"], "analysis": p["analysis"],
+                                            "experiments": p["experiments"]} for p in inside["pages"] if p["open"]],
+                        "orders": [{"id": o["id"], "number": o["number"], "name": o["name"], "vendor": o["vendor"],
+                                    "status": o["status"], "cost": o["cost"], "database": o["module"]}
+                                   for o in inside["orders"]]})
 
 
 # What the experiment's page needs to offer choices, not facts about the
@@ -1653,8 +1724,10 @@ ENDPOINTS = [
     ("GET", "/api/v1/inventories/{key}/items/{number}", "read", "One item", ()),
     ("POST", "/api/v1/inventories/{key}/items", "write", "Add an item: " + ", ".join(ITEM_VALUES), ()),
     ("PATCH", "/api/v1/inventories/{key}/items/{number}", "write", "Change an item", ()),
-    ("GET", "/api/v1/experiments", "read", "Experiments, in every database", ("status", "owner", "database")),
+    ("GET", "/api/v1/experiments", "read", "Experiments, in every database", ("status", "owner", "database", "folder")),
     ("GET", "/api/v1/experiments/{experiment_id}", "read", "One experiment: animals, readout table, manipulations, the plan kept at Start and the changes from it", ()),
+    ("GET", "/api/v1/projects", "read", "Every project and folder, each after the one it is in", ()),
+    ("GET", "/api/v1/projects/{folder_id}", "read", "A project or folder: totals for it and the folders inside it (experiments, animals, notebook pages, analyses, orders' cost), its folders and experiments", ()),
     ("POST", "/api/v1/experiments/{experiment_id}/readings", "write",
      "Record the readout: {date, values}, or for a readout BioManager works out {date, inputs}", ()),
     ("GET", "/api/v1/notebook/pages/{page_id}", "read",
@@ -1714,7 +1787,7 @@ ENDPOINTS = [
 ]
 NOT_PAGED = {"/", "/me", "/racks", "/resolve", "/vocabulary", "/due", "/actions", "/proposals", "/mcp", "/captures", "/search",
              "/history", "/lineage", "/path", "/availability", "/reorder-forecast", "/lab-checks", "/regimens",
-             "/spending", "/vendors",
+             "/spending", "/vendors", "/projects",
              "/animal-use", "/handover"}
 PARAM_HELP = {
     "limit": "How many a page (default 100, at most 1000)",
@@ -1742,6 +1815,7 @@ PARAM_HELP = {
     "start": "The first day (default: twelve months before end)", "end": "The last day (default today)",
     "protocol": "Only this protocol (as the records write it)",
     "username": "Whose (default you; an admin may ask about anyone)",
+    "folder": "A project's or folder's id (with every folder inside it), or none for those in no project",
 }
 
 

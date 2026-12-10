@@ -282,6 +282,10 @@ app.register_blueprint(lab_icon.bp)
 # The lab's vendors: details, renaming and merging spellings (app/vendors.py).
 from . import vendors  # noqa: E402
 app.register_blueprint(vendors.bp)
+# Projects and their folders: experiments kept by the work they are for (app/projects.py).
+from . import projects  # noqa: E402
+app.register_blueprint(projects.bp)
+app.jinja_env.globals["project_choices"] = projects.picker_choices
 # A sheet's saved views, each person's own (app/sheet_views.py).
 from . import sheet_views  # noqa: E402
 app.register_blueprint(sheet_views.bp)
@@ -612,6 +616,9 @@ NAV_SECTIONS: list[dict] = [
              "endpoint": "calendar", "feature": "calendar"},
             {"key": "notebook", "label": "Notebook", "icon": "notebook", "feature": "notebook",
              "endpoint": "notebook", "match": ("notebook", "notebook_templates", "notebook_library")},
+            {"key": "projects", "label": "Projects", "icon": "folder", "endpoint": "projects.index",
+             "match": ("projects.index", "projects.folder"),
+             "hint": "Experiments, analyses and orders kept by project and folder"},
             {"key": "utilities", "label": "Utilities", "icon": "calculator", "endpoint": "utilities",
              "hint": "Bench calculators and reference data"},
         ],
@@ -655,6 +662,7 @@ TAB_ICON_RULES: list[tuple[str, str]] = [
     ("/home", "home"),
     ("/calendar", "calendar"),
     ("/notebook", "notebook"),
+    ("/projects", "folder"),
     ("/colony", "mouse"),
     ("/colony/experiments", "flask"),
     ("/zebrafish", "fish"),

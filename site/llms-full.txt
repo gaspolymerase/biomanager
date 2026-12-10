@@ -1301,6 +1301,22 @@ From then on, four changes ask for a one-line reason, because each can change wh
 
 - **Add to notebook** makes your notebook page for the experiment, with a live view of its manipulations and readout (`/experiment` adds one to any page; **Freeze a copy** keeps it as it is now).
 
+### Projects and folders
+
+A grant or a paper is many experiments, often on different animals and run by different people. **Projects**, in the sidebar under Workspace, keeps them by the work they are for: a project holds folders you name as you like (*Aim 1*, *Pilot*, *Reviewer requests*, a figure), and folders can hold folders.
+
+- **New project**, then **New folder** on its page. Anyone in the lab may make one; whoever made it, whoever made its project, or an admin may rename, move or delete it (**•••**).
+
+- Each experiment is in one folder, or in no project. **New experiment** on a folder's page starts one there, on the animals of the database you pick; an experiment you already have goes in from its page, under **Folder**. Moving it is dragging its row onto a folder's card, or changing its **Folder**; nothing else needs moving, because its animals, readings and notebook pages go with it.
+
+- A folder's page adds up everything in it and in every folder inside it: **Experiments** (and how many are active), **Animals used**, **Notebook pages** that show or link one of its experiments, **Analyses** (pages tagged *analysis*, such as a report sent back from BioAnalyst), and what its orders cost (**Spent**, and what is still asked for).
+
+- Beside them: **About**, what it is for; its **Notebook topic** (**Make a topic for it** makes one in your notebook, inside the project's topic when that is yours); the **Data folder**, where its files are kept on a shared drive or a link, with a button that copies it; and its **Orders**, where **File an order here** counts an order toward this work.
+
+- Deleting a folder moves its folders and experiments up into the folder it was in. Deleting a project takes its folders with it; its experiments and orders are kept, in no project. Either is one step in **Batch history**, so **Undo** takes it back.
+
+- The API gives the same: `GET /api/v1/projects`, `GET /api/v1/projects/{id}` with the totals, and `?folder=` on `/api/v1/experiments` ([Scripts and the API](https://biomanager.org/guide/scripts-and-api)).
+
 Source: https://biomanager.org/guide/experiments
 
 ---

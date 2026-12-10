@@ -359,6 +359,32 @@
         <li><b>Add to notebook</b> makes your notebook page for the experiment, with a live view of its manipulations and readout
           (<code>/experiment</code> adds one to any page; <b>Freeze a copy</b> keeps it as it is now).</li>
       </ul>
+      <h2 id="projects">Projects and folders</h2>
+      <p>A grant or a paper is many experiments, often on different animals and run by different people. <b>Projects</b>, in
+        the sidebar under Workspace, keeps them by the work they are for: a project holds folders you name as you like
+        (<i>Aim 1</i>, <i>Pilot</i>, <i>Reviewer requests</i>, a figure), and folders can hold folders.</p>
+      <ul>
+        <li><b>New project</b>, then <b>New folder</b> on its page. Anyone in the lab may make one; whoever made it, whoever
+          made its project, or an admin may rename, move or delete it (<b>•••</b>).</li>
+        <li>Each experiment is in one folder, or in no project. <b>New experiment</b> on a folder's page starts one there, on
+          the animals of the database you pick; an experiment you already have goes in from its page, under
+          <b>Folder</b>. Moving it is dragging its row onto a folder's card, or changing its <b>Folder</b>; nothing else needs
+          moving, because its animals, readings and notebook pages go with it.</li>
+        <li>A folder's page adds up everything in it and in every folder inside it: <b>Experiments</b> (and how many are
+          active), <b>Animals used</b>, <b>Notebook pages</b> that show or link one of its experiments, <b>Analyses</b> (pages
+          tagged <i>analysis</i>, such as a report sent back from BioAnalyst), and what its orders cost (<b>Spent</b>, and what
+          is still asked for).</li>
+        <li>Beside them: <b>About</b>, what it is for; its <b>Notebook topic</b> (<b>Make a topic for it</b> makes one in
+          your notebook, inside the project's topic when that is yours); the <b>Data folder</b>, where its files are kept on
+          a shared drive or a link, with a button that copies it; and its <b>Orders</b>, where <b>File an order here</b> counts
+          an order toward this work.</li>
+        <li>Deleting a folder moves its folders and experiments up into the folder it was in. Deleting a project takes its
+          folders with it; its experiments and orders are kept, in no project. Either is one step in <b>Batch history</b>,
+          so <b>Undo</b> takes it back.</li>
+        <li>The API gives the same: <code>GET /api/v1/projects</code>, <code>GET /api/v1/projects/{id}</code> with the
+          totals, and <code>?folder=</code> on <code>/api/v1/experiments</code> (<a href="scripts-and-api.html">Scripts and the
+          API</a>).</li>
+      </ul>
     <!-- /page -->
       <nav class="pager" aria-label="Previous / Next"><a class="prev" href="receive-an-order.html"><small>Previous</small>Receive an order into stock</a><a class="next" href="notebook.html"><small>Next</small>Notebook and utilities</a></nav>
       <div class="helpful" data-pagefind-ignore>
@@ -368,7 +394,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 17 min read</p>
+      <p>On this page · 18 min read</p>
       <ol>
         <li class="lvl2"><a href="#a-week">What this does for your week</a></li>
         <li class="lvl2"><a href="#derived">Readouts worked out from what you measure</a></li>
@@ -379,6 +405,7 @@
         <li class="lvl2"><a href="#welfare">Animals that may need a look</a></li>
         <li class="lvl2"><a href="#planned">Planned experiments, and changes from the plan</a></li>
         <li class="lvl2"><a href="#at-the-bench-and-afterwards">At the bench, and afterwards</a></li>
+        <li class="lvl2"><a href="#projects">Projects and folders</a></li>
       </ol>
     </nav>
 </div>
