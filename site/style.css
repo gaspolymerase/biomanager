@@ -46,7 +46,11 @@
   --radius-control: 8px;  /* buttons, inputs */
   --radius-frame: 14px;   /* screenshot frames */
   --section: clamp(64px, 8vw, 112px);
-  --nav-h: 60px;
+  --nav-h: 62px;          /* the header island's height */
+  --nav-gap: 12px;        /* the space round it */
+  --island: color-mix(in srgb, var(--bg) 40%, transparent);
+  --island-line: rgba(0, 0, 0, 0.08);
+  --island-shine: rgba(255, 255, 255, 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -67,11 +71,13 @@
     --on-accent: #06231e;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 36px rgba(0, 0, 0, 0.45);
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 24px 64px rgba(0, 0, 0, 0.6);
+    --island-line: rgba(255, 255, 255, 0.08);
+    --island-shine: rgba(255, 255, 255, 0.06);
   }
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 20px); }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-gap) + var(--nav-h) + 20px); }
 body {
   margin: 0;
   background: var(--bg);
@@ -118,19 +124,30 @@ p { margin: 0 0 1em; color: var(--fg-2); }
 .center { text-align: center; }
 
 /* ------------------------------------------------------------ the header */
-/* A bar across the top that stays put: the pages, GitHub, the other
-   language and Download. On a phone the pages are a second row that
-   scrolls sideways, so every page is one tap away without a menu. */
+/* An island floating over the top of the page that stays put: the pages,
+   GitHub, the other language and Download. Clear at the very top, a pane of
+   glass once the page scrolls (site.js adds .scrolled). On a phone the pages
+   are a second row that scrolls sideways, so every page is one tap away
+   without a menu. */
 .nav {
-  position: sticky; top: 0; z-index: 20;
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
-  border-bottom: 1px solid var(--line);
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--nav-gap)); z-index: 20;
+  width: calc(100% - 2 * var(--nav-gap)); max-width: 1180px; margin: var(--nav-gap) auto 0;
+  border: 1px solid transparent; border-radius: 22px;
+  transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.nav.scrolled {
+  background: var(--island);
+  -webkit-backdrop-filter: saturate(1.8) blur(12px); backdrop-filter: saturate(1.8) blur(12px);
+  border-color: var(--island-line);
+  box-shadow: inset 0 1px 0 var(--island-shine), 0 8px 30px rgba(0, 0, 0, 0.08);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav { background: var(--bg); }
+  .nav.scrolled { background: color-mix(in srgb, var(--bg) 95%, transparent); }
 }
-.nav .nav-inner { display: flex; align-items: center; gap: 6px; min-height: var(--nav-h); }
+.nav .nav-inner {
+  display: flex; align-items: center; gap: 6px; min-height: calc(var(--nav-h) - 2px);
+  max-width: none; padding: 0 10px 0 20px;
+}
 .brand {
   display: flex; align-items: center; gap: 9px; color: var(--fg);
   font: 600 16px/1 var(--font-display); letter-spacing: -0.02em;
@@ -152,11 +169,11 @@ p { margin: 0 0 1em; color: var(--fg-2); }
 @media (max-width: 1000px) { .nav-gh span { display: none; } }
 @media (max-width: 800px) {
   :root { --nav-h: 100px; }
-  .nav .nav-inner { flex-wrap: wrap; gap: 0 4px; min-height: 0; }
+  .nav .nav-inner { flex-wrap: wrap; gap: 0 4px; min-height: 0; padding: 0 8px 0 16px; }
   .nav .brand { margin-right: auto; min-height: 54px; }
   .nav-gh { display: none; }
   .nav-links {
-    order: 5; flex: 0 0 calc(100% + 32px); margin: 0 -16px; padding: 0 8px 8px;
+    order: 5; flex: 0 0 calc(100% + 24px); margin: 0 -8px 0 -16px; padding: 0 8px 8px;
     overflow-x: auto; scrollbar-width: none;
   }
   .nav-links::-webkit-scrollbar { display: none; }
@@ -193,8 +210,9 @@ p { margin: 0 0 1em; color: var(--fg-2); }
   --hang: clamp(40px, 12vw, 170px);
   position: relative; isolation: isolate; display: flow-root; text-align: center; color: #eef4f2;
   background: #04100e;
-  /* under the header, which is dark glass over it */
-  margin: calc(-1px - var(--nav-h)) 0 var(--hang); padding: calc(var(--nav-h) + clamp(44px, 6.5vw, 92px)) 0 0;
+  /* up under the header island, which floats over it */
+  margin: calc(0px - var(--nav-gap) - var(--nav-h)) 0 var(--hang);
+  padding: calc(var(--nav-gap) + var(--nav-h) + clamp(44px, 6.5vw, 92px)) 0 0;
 }
 .hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 /* Soft light, adrift behind the helix. */
@@ -319,8 +337,8 @@ p { margin: 0 0 1em; color: var(--fg-2); }
 @media (max-width: 640px) {
   .hero-bg::after { background: radial-gradient(100% 280px at 50% 240px, rgba(4, 16, 14, 0.62), transparent 100%); }
 }
-/* Over that band the header is dark too (site.js adds .on-dark while it is). */
-.nav.on-dark { background: rgba(4, 16, 14, 0.72); border-bottom-color: rgba(255, 255, 255, 0.08); }
+/* Over that band the island is dark glass (site.js adds .on-dark while it is). */
+.nav.on-dark { --island: rgba(4, 16, 14, 0.5); --island-line: rgba(255, 255, 255, 0.1); --island-shine: rgba(255, 255, 255, 0.06); }
 .nav.on-dark .brand { color: #fff; }
 .nav.on-dark .nav-links a, .nav.on-dark .nav-gh, .nav.on-dark .lang-link { color: rgba(238, 244, 242, 0.82); }
 .nav.on-dark .nav-links a:hover, .nav.on-dark .nav-gh:hover, .nav.on-dark .lang-link:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
@@ -785,7 +803,7 @@ details li { margin: 8px 0; }
 .guide { display: grid; gap: 40px; padding-top: 40px; padding-bottom: 80px; }
 @media (min-width: 960px) { .guide { grid-template-columns: 230px minmax(0, 1fr); gap: 56px; } }
 .toc { font-size: 14.5px; line-height: 1.45; }
-@media (min-width: 960px) { .toc { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; } }
+@media (min-width: 960px) { .toc { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 112px); overflow: auto; } }
 @media (max-width: 959px) {
   .toc { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; background: var(--bg-band); }
 }
@@ -1001,7 +1019,7 @@ kbd {
 @media (min-width: 980px) { .docs { grid-template-columns: 240px minmax(0, 1fr); gap: 48px; } }
 @media (min-width: 1240px) { .docs { grid-template-columns: 240px minmax(0, 1fr) 200px; max-width: 1320px; } }
 .docs-nav { font-size: 14.5px; }
-@media (min-width: 980px) { .docs-nav { position: sticky; top: 80px; align-self: start; max-height: calc(100vh - 98px); overflow: auto; padding-right: 6px; } }
+@media (min-width: 980px) { .docs-nav { position: sticky; top: 92px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; padding-right: 6px; } }
 .docs-search {
   display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 16px; padding: 9px 10px; cursor: pointer;
   border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg-3); font: 14px var(--font-body);
@@ -1046,7 +1064,7 @@ kbd {
 .trouble { margin-top: 2.4em; padding-top: 0.2em; border-top: 1px solid var(--line); }
 .trouble h3 { font-size: 1.06rem; margin-top: 1.3em; }
 .docs-rail { display: none; font-size: 13.5px; }
-@media (min-width: 1240px) { .docs-rail { display: block; position: sticky; top: 80px; align-self: start; max-height: calc(100vh - 98px); overflow: auto; } }
+@media (min-width: 1240px) { .docs-rail { display: block; position: sticky; top: 92px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; } }
 .docs-rail p { margin: 0 0 8px; font: 600 13px/1.4 var(--font-display); color: var(--fg); }
 .docs-rail ol { list-style: none; margin: 0; padding: 0; border-left: 1.5px solid var(--line); }
 .docs-rail a { display: block; padding: 4px 0 4px 12px; margin-left: -1.5px; border-left: 1.5px solid transparent; color: var(--fg-3); line-height: 1.35; }
