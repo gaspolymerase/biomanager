@@ -74,6 +74,8 @@
 /api/v1/plasmids/<int:plasmid_id>	api.plasmid	GET
 /api/v1/plasmids/<int:plasmid_id>/verify	api.plasmid_verify	POST
 /api/v1/power	api.power	POST
+/api/v1/projects	api.projects_list	GET
+/api/v1/projects/<int:folder_id>	api.project	GET
 /api/v1/proposals	api.proposal_create	POST
 /api/v1/proposals	api.proposal_list	GET
 /api/v1/proposals/<int:proposal_id>	api.proposal_get	GET
@@ -528,6 +530,14 @@
 /plasmids/rows	plasmid_rows	GET
 /plasmids/same-name	plasmids_same_name	GET
 /presence	sheet_views.presence	POST
+/projects	projects.index	GET
+/projects/<int:folder_id>	projects.folder	GET
+/projects/<int:folder_id>/delete	projects.delete_folder	POST
+/projects/<int:folder_id>/move	projects.move_folder	POST
+/projects/<int:folder_id>/notebook-topic	projects.make_topic	POST
+/projects/<int:folder_id>/update	projects.update	POST
+/projects/create	projects.create	POST
+/projects/file	projects.file	POST
 /proposals	proposals.page	GET
 /proposals/<int:proposal_id>/approve	proposals.approve_page	POST
 /proposals/<int:proposal_id>/discard	proposals.discard_page	POST

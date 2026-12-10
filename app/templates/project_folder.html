@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{# A project, or a folder in one (app/projects.py): the totals for it and
+   every folder inside it; its folders; every experiment in it or below, which
+   can be dragged onto a folder; its notebook pages and analyses; where its
+   files are kept; and the orders filed in it. #}
+
+{% block page_title %}{{ node.name }}{% endblock %}
+{% block page_heading %}{{ node.name }}{% endblock %}
+{% block page_subtitle %}
+  <nav class="pj-crumbs" aria-label="{{ _('Where it is') }}">
+    <a href="{{ url_for('projects.index') }}">{{ _('Projects') }}</a>
+    {% for n in path[:-1] %}<span aria-hidden="true">›</span><a href="{{ url_for('projects.folder', folder_id=n.id) }}">{{ n.name }}</a>{% endfor %}
+  </nav>
+{% endblock %}
+{% block page_shell_class %}shell-page-wide{% endblock %}
+
+{% block page_actions %}
+  <span class="sheet-save" data-save-status aria-live="polite"></span>
+  {% if may_make %}
+    <button type="button" class="btn" data-pj-new data-pj-parent="{{ node.id }}"
+            data-pj-ask="{{ _('Name the new folder in %(name)s', name=node.name) }}">{{ icon('folder-plus') }} {{ _('New folder') }}</button>
+    {% if new_links %}
+      <details class="pj-menu">
+        <summary class="btn btn-primary">{{ icon('plus') }} {{ _('New experiment') }} {{ icon('chevron-down') }}</summary>
+        <div class="menu" role="menu">
+          <div class="menu-head"><span class="menu-head-meta">{{ _('On the animals of') }}</span></div>
+          {% for link in new_links %}
+            <a class="menu-item" role="menuitem" href="{{ link.url }}">{{ icon(link.icon) }} {{ link.label|tr }}</a>
+          {% endfor %}
+        </div>
+      </details>
+    {% endif %}
+  {% endif %}
+  {% if may_change %}
+    <details class="pj-menu">
+      <summary class="btn btn-icon" aria-label="{{ _('More') }}" title="{{ _('More') }}">{{ icon('ellipsis') }}</summary>
+      <div class="menu" role="menu">
+        <button type="button" class="menu-item" role="menuitem" data-pj-rename data-pj-ask="{{ _('Rename %(name)s', name=node.name) }}">{{ icon('edit') }} {{ _('Rename') }}</button>
+        {% if node.parent_id %}
+          <button type="button" class="menu-item" role="menuitem" data-pj-move-open>{{ icon('folder') }} {{ _('Move to another folder') }}</button>
+        {% endif %}
+        <div class="menu-rule"></div>
+        <form method="post" action="{{ url_for('projects.delete_folder', folder_id=node.id) }}"
+              data-confirm="{% if node.parent_id %}{{ _('Delete the folder %(name)s? Its folders and experiments move up into %(up)s; no experiment is deleted.', name=node.name, up=path[-2].name) }}{% else %}{{ _('Delete the project %(name)s and its folders? Its experiments and orders are kept, in no project; nothing else is deleted.', name=node.name) }}{% endif %}">
+          <button type="submit" class="menu-item menu-item-danger" role="menuitem">{{ icon('trash') }} {{ _('Delete') }}</button>
+        </form>
+      </div>
+    </details>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% from "_folder_choice.html" import folder_options %}
+<div class="pj" data-pj data-pj-id="{{ node.id }}" data-pj-create="{{ url_for('projects.create') }}"
+     data-pj-update="{{ url_for('projects.update', folder_id=node.id) }}" data-pj-file="{{ url_for('projects.file') }}"
+     data-pj-move="{{ url_for('projects.move_folder', folder_id=node.id) }}">
+
+  {# The totals, for it and every folder inside it. #}
+  <section class="pj-stats" aria-label="{{ _('In this folder and the folders inside it') }}">
+    <a class="stat" href="#pj-experiments">
+      <span class="stat-label">{{ _('Experiments') }}</span>
+      <span class="stat-value">{{ totals.experiments }}</span>
+      <span class="stat-sub">{% if totals.active %}{{ _('%(num)s active', num=totals.active) }}{% else %}{{ _('none active') }}{% endif %}</span>
+    </a>
+    <a class="stat" href="#pj-experiments">
+      <span class="stat-label">{{ _('Animals used') }}</span>
+      <span class="stat-value">{{ totals.animals }}</span>
+      <span class="stat-sub">{{ _('in its experiments') }}</span>
+    </a>
+    <a class="stat" href="#pj-pages">
+      <span class="stat-label">{{ _('Notebook pages') }}</span>
+      <span class="stat-value">{{ totals.pages }}</span>
+      <span class="stat-sub">{{ _('that show or link its experiments') }}</span>
+    </a>
+    <a class="stat" href="#pj-pages">
+      <span class="stat-label">{{ _('Analyses') }}</span>
+      <span class="stat-value">{{ totals.analyses }}</span>
+      <span class="stat-sub">{{ _('pages tagged analysis') }}</span>
+    </a>
+    <a class="stat" href="#pj-orders">
+      <span class="stat-label">{{ _('Spent') }}</span>
+      <span class="stat-value">{{ amount_text(totals.spent, totals.currency) if totals.orders else '–' }}</span>
+      <span class="stat-sub">{% if totals.asked %}{{ _('%(amount)s more asked for', amount=amount_text(totals.asked, totals.currency)) }}{% else %}{{ ngettext('%(num)s order filed here', '%(num)s orders filed here', totals.orders) }}{% endif %}</span>
+    </a>
+  </section>
+
+  <div class="pj-layout">
+    <div class="pj-main">
+      {# Its folders: each a drop target for an experiment's row. #}
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>{{ _('Folders') }}</h2>
+            <p>{{ _('Name them as you like. Drag an experiment onto one to move it there.') }}</p>
+          </div>
+        </div>
+        {% if folders %}
+          <div class="pj-grid pj-grid-sm">
+            {% for f in folders %}
+              <a class="pj-card pj-drop" href="{{ url_for('projects.folder', folder_id=f.id) }}" data-pj-drop="{{ f.id }}">
+                <span class="pj-card-icon">{{ icon('folder') }}</span>
+                <h3>{{ f.name }}</h3>
+                {% if f.description %}<p>{{ f.description }}</p>{% endif %}
+                <span class="pj-card-meta">
+                  <span>{{ ngettext('%(num)s experiment', '%(num)s experiments', f.experiments) }}{% if f.active %} · {{ _('%(num)s active', num=f.active) }}{% endif %}</span>
+                  {% if f.animals %}<span>{{ icon('paw') }} {{ ngettext('%(num)s animal', '%(num)s animals', f.animals) }}</span>{% endif %}
+                  {% if f.folders %}<span>{{ icon('folder') }} {{ ngettext('%(num)s folder', '%(num)s folders', f.folders) }}</span>{% endif %}
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted-inline">{{ _('No folders in it yet.') }}{% if may_make %} {{ _('New folder makes one; folders can hold folders.') }}{% endif %}</p>
+        {% endif %}
+      </section>
+
+      {# Every experiment in it or below, with the folder it is in. #}
+      <section class="panel" id="pj-experiments">
+        <div class="section-head">
+          <div>
+            <h2>{{ _('Experiments') }}</h2>
+            <p>{{ _('Every experiment in this folder and the folders inside it. Each is in one folder; its animals, readings and notebook pages go with it.') }}</p>
+          </div>
+        </div>
+        {% if experiments %}
+          {% if statuses|length > 1 %}
+            <div class="dt-chips mb-3" role="group" aria-label="{{ _('Show experiments') }}">
+              <button type="button" class="dt-chip" data-pj-filter="" aria-pressed="true">{{ _('All') }} <span class="dt-chip-count">{{ experiments|length }}</span></button>
+              {% for st in statuses %}
+                {% set label = st|tr("experiment") %}
+                <button type="button" class="dt-chip" data-pj-filter="{{ st }}" aria-pressed="false">{{ label|capitalize if label == st else label }} <span class="dt-chip-count">{{ by_status[st] }}</span></button>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div class="dt-scroll">
+            <table class="dt pj-table">
+              <thead>
+                <tr>
+                  <th>{{ _('Experiment') }}</th>
+                  <th>{{ _('Folder') }}</th>
+                  <th>{{ _('Status') }}</th>
+                  <th class="pj-num">{{ _('Animals') }}</th>
+                  <th>{{ _('Started') }}</th>
+                  <th>{{ _('Owner') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for e in experiments %}
+                  <tr data-pj-row data-status="{{ e.status }}"{% if e.movable %} draggable="true" data-pj-exp="{{ e.id }}" data-pj-name="{{ e.name }}"{% endif %}>
+                    <td class="pj-exp-name">
+                      {% if e.movable %}<span class="pj-grip" aria-hidden="true">{{ icon('grip') }}</span>{% endif %}
+                      <span class="pj-db" title="{{ e.database|tr }}">{{ icon(e.icon) }}</span>
+                      <a href="{{ e.url }}">{{ e.name }}</a>
+                    </td>
+                    <td class="pj-where">
+                      {% if e.movable %}
+                        <select data-pj-refile="{{ e.id }}" aria-label="{{ _('Folder of %(name)s', name=e.name) }}">
+                          {{ folder_options(file_choices, e.folder_id) }}
+                          <option value="">{{ _('No project') }}</option>
+                        </select>
+                      {% else %}
+                        {{ e.where or _('Here') }}
+                      {% endif %}
+                    </td>
+                    <td><span class="experiment-status-pill" data-status="{{ e.status }}">{{ e.status|tr("experiment") }}</span></td>
+                    <td class="pj-num">{{ e.animals or '' }}</td>
+                    <td class="text-muted">{{ e.start_date|day if e.start_date else '' }}</td>
+                    <td>{{ e.owner | owner_badge if e.owner else '' }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="muted-inline" data-pj-nomatch hidden>{{ _('No experiments with that status.') }}</p>
+        {% else %}
+          <p class="muted-inline">{{ _('No experiments here yet. New experiment starts one in this folder; an experiment you already have goes in from its page, under Folder.') }}</p>
+        {% endif %}
+      </section>
+
+      {# The notebook pages that show or link its experiments. #}
+      <section class="panel" id="pj-pages">
+        <div class="section-head">
+          <div>
+            <h2>{{ _('Notebook pages and analyses') }}</h2>
+            <p>{{ _('Pages that show one of its experiments or link to it, the newest first. An analysis sent from BioAnalyst is one, tagged analysis.') }}</p>
+          </div>
+        </div>
+        {% if pages %}
+          <ul class="pj-pages">
+            {% for p in pages[:40] %}
+              <li>
+                <a href="{{ p.url }}">{{ icon('book-open' if p.analysis else 'file') }} {{ p.title or _('Untitled page') }}</a>
+                {% if p.analysis %}<span class="badge badge-brand">{{ _('analysis') }}</span>{% endif %}
+                <span class="text-muted">{{ p.updated_at|day if p.updated_at else '' }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          {% if pages|length > 40 %}<p class="muted-inline">{{ _('And %(num)s more.', num=pages|length - 40) }}</p>{% endif %}
+        {% else %}
+          <p class="muted-inline">{{ _('None yet. Add to notebook, on an experiment\'s page, starts one.') }}</p>
+        {% endif %}
+        {% if hidden_pages %}<p class="muted-inline">{{ ngettext('%(num)s more page is someone else\'s and not shared with you.', '%(num)s more pages are someone else\'s and not shared with you.', hidden_pages) }}</p>{% endif %}
+      </section>
+    </div>
+
+    <aside class="pj-side">
+      <section class="panel">
+        <h2 class="pj-side-head">{{ icon('note') }} {{ _('About') }}</h2>
+        {% if may_change %}
+          <textarea class="field pj-about" rows="3" data-pj-field="description" placeholder="{{ _('What it is for: the question, the grant, the paper') }}" aria-label="{{ _('About') }}">{{ row.description }}</textarea>
+        {% elif row.description %}
+          <p class="pj-about-text">{{ row.description }}</p>
+        {% else %}
+          <p class="muted-inline">{{ _('Nothing written yet.') }}</p>
+        {% endif %}
+        <p class="pj-made">{{ _('Made by %(who)s', who=row.created_by or '?') }}</p>
+      </section>
+
+      {% if notebook_on %}
+        <section class="panel">
+          <h2 class="pj-side-head">{{ icon('notebook') }} {{ _('Notebook topic') }}</h2>
+          {% if topic and topic.open %}
+            <a class="pj-link" href="{{ topic.url }}">{{ icon('folder') }} {{ topic.title }}</a>
+          {% elif topic %}
+            <p class="muted-inline">{{ _('In %(owner)s’s notebook, not shared with you.', owner=topic.owner) }}</p>
+          {% else %}
+            <p class="muted-inline">{{ _('Its pages can be kept in a topic of their own.') }}</p>
+          {% endif %}
+          {% if may_change %}
+            <div class="pj-topic-edit">
+              {% if not topic %}
+                <form method="post" action="{{ url_for('projects.make_topic', folder_id=node.id) }}">
+                  <button type="submit" class="btn btn-sm">{{ icon('plus') }} {{ _('Make a topic for it') }}</button>
+                </form>
+              {% endif %}
+              {% if my_topics %}
+                <select class="field" data-pj-field="notebook_tab_id" aria-label="{{ _('Link one of your topics') }}">
+                  <option value="">{{ _('Link one of your topics…') if not topic else _('No topic') }}</option>
+                  {% for t in my_topics %}<option value="{{ t.id }}" {% if topic and topic.id == t.id %}selected{% endif %}>{{ t.title|tr }}</option>{% endfor %}
+                </select>
+              {% endif %}
+            </div>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <section class="panel">
+        <h2 class="pj-side-head">{{ icon('box') }} {{ _('Data folder') }}</h2>
+        {% if row.storage_path %}
+          <div class="pj-path">
+            {% if storage_is_link %}<a href="{{ row.storage_path }}" target="_blank" rel="noopener noreferrer">{{ row.storage_path }}</a>
+            {% else %}<code>{{ row.storage_path }}</code>{% endif %}
+            <button type="button" class="btn btn-icon btn-ghost" data-pj-copy="{{ row.storage_path }}" aria-label="{{ _('Copy') }}" title="{{ _('Copy') }}" data-pj-copied="{{ _('Copied') }}">{{ icon('copy') }}</button>
+          </div>
+        {% endif %}
+        {% if may_change %}
+          <input class="field" data-pj-field="storage_path" value="{{ row.storage_path }}"
+                 placeholder="{{ _('Where its files are: a shared drive, a network share or a link') }}" aria-label="{{ _('Data folder') }}">
+        {% elif not row.storage_path %}
+          <p class="muted-inline">{{ _('Not written yet.') }}</p>
+        {% endif %}
+      </section>
+
+      <section class="panel" id="pj-orders">
+        <h2 class="pj-side-head">{{ icon('cart') }} {{ _('Orders') }}</h2>
+        {% if orders %}
+          <ul class="pj-orders">
+            {% for o in orders[:30] %}
+              <li>
+                <a href="{{ o.url }}">#{{ o.number }} {{ o.name }}</a>
+                <span class="pj-order-cost">{{ amount_text(o.cost, money.currency) if o.cost is not none else _('no price') }}</span>
+                <span class="text-muted">{{ o.vendor }}{% if o.vendor and o.status %} · {% endif %}{{ o.status|tr }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          {% if money.unpriced %}<p class="muted-inline">{{ ngettext('%(num)s order has no price, so it isn\'t counted.', '%(num)s orders have no price, so they aren\'t counted.', money.unpriced) }}</p>{% endif %}
+        {% else %}
+          <p class="muted-inline">{{ _('No orders filed here. File one to count what this work costs.') }}</p>
+        {% endif %}
+        {% if fileable_orders %}
+          <form method="post" action="{{ url_for('projects.file') }}" class="pj-file-order">
+            <input type="hidden" name="folder_id" value="{{ node.id }}">
+            <select class="field" name="item_id" required aria-label="{{ _('File an order here') }}">
+              <option value="">{{ _('File an order here…') }}</option>
+              {% for o in fileable_orders %}<option value="{{ o.id }}">{{ o.label }}{% if o.where %} ({{ _('now in %(where)s', where=o.where) }}){% endif %}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm">{{ _('File') }}</button>
+          </form>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+
+  {% if may_change and node.parent_id %}
+    <dialog class="record-dialog" data-pj-move-dialog aria-labelledby="pj-move-title">
+      <form method="post" action="{{ url_for('projects.move_folder', folder_id=node.id) }}">
+        <header class="record-dialog-head">
+          <div>
+            <h3 id="pj-move-title">{{ _('Move %(name)s', name=node.name) }}</h3>
+            <p class="record-dialog-sub">{{ _('Into another folder or project. Everything in it moves with it.') }}</p>
+          </div>
+          <button type="button" class="modal-close" data-pj-move-close aria-label="{{ _('Cancel') }}">{{ icon('close') }}</button>
+        </header>
+        <div class="record-dialog-body">
+          <select class="field" name="parent_id" required aria-label="{{ _('Move into') }}">
+            {{ folder_options(move_choices, node.parent_id) }}
+          </select>
+        </div>
+        <footer class="record-dialog-foot">
+          <button type="button" class="btn" data-pj-move-close>{{ _('Cancel') }}</button>
+          <button type="submit" class="btn btn-primary">{{ _('Move') }}</button>
+        </footer>
+      </form>
+    </dialog>
+  {% endif %}
+</div>
+<script src="{{ url_for('static', filename='projects-page.js') }}?v={{ asset_version('projects-page.js') }}" defer></script>
+{% endblock %}

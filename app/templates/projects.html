@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{# The lab's projects (app/projects.py): each with its folders, experiments
+   and animals counted for it and every folder inside it, and New project. #}
+
+{% block page_title %}{{ _('Projects') }}{% endblock %}
+{% block page_heading %}{{ _('Projects') }}{% endblock %}
+{% block page_subtitle %}{{ _('Experiments kept by the work they are for: a project holds folders you name as you like, and each experiment brings its animals, notebook pages and analyses with it.') }}{% endblock %}
+{% block page_shell_class %}shell-page-wide{% endblock %}
+
+{% block page_actions %}
+  {% if may_make %}
+    <button type="button" class="btn btn-primary" data-pj-new data-pj-parent=""
+            data-pj-ask="{{ _('Name the new project') }}">{{ icon('folder-plus') }} {{ _('New project') }}</button>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div data-pj data-pj-create="{{ url_for('projects.create') }}">
+  {% if projects %}
+    <div class="pj-grid">
+      {% for p in projects %}
+        <a class="pj-card" href="{{ url_for('projects.folder', folder_id=p.id) }}">
+          <span class="pj-card-icon">{{ icon('folder') }}</span>
+          <h3>{{ p.name }}</h3>
+          {% if p.description %}<p>{{ p.description }}</p>{% endif %}
+          <span class="pj-card-meta">
+            <span>{{ ngettext('%(num)s experiment', '%(num)s experiments', p.experiments) }}{% if p.active %} · {{ _('%(num)s active', num=p.active) }}{% endif %}</span>
+            {% if p.animals %}<span>{{ icon('paw') }} {{ ngettext('%(num)s animal', '%(num)s animals', p.animals) }}</span>{% endif %}
+            {% if p.folders %}<span>{{ icon('folder') }} {{ ngettext('%(num)s folder', '%(num)s folders', p.folders) }}</span>{% endif %}
+          </span>
+          {% if p.by %}<span class="pj-card-by">{{ p.by | owner_badge }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="panel pj-empty">
+      <span class="pj-empty-icon">{{ icon('folder') }}</span>
+      <h2>{{ _('No projects yet') }}</h2>
+      <p>{{ _('Make one for a grant, a paper or a line of work. Inside it, make folders named however you like (Aim 1, Pilot, Reviewer requests) and put each experiment in one.') }}</p>
+      {% if may_make %}
+        <button type="button" class="btn btn-primary" data-pj-new data-pj-parent=""
+                data-pj-ask="{{ _('Name the new project') }}">{{ icon('folder-plus') }} {{ _('New project') }}</button>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if unfiled %}
+    <p class="pj-foot">{{ ngettext('%(num)s experiment is in no project yet. Choose its folder on its page, under Folder.', '%(num)s experiments are in no project yet. Choose each one\'s folder on its page, under Folder.', unfiled) }}</p>
+  {% endif %}
+</div>
+<script src="{{ url_for('static', filename='projects-page.js') }}?v={{ asset_version('projects-page.js') }}" defer></script>
+{% endblock %}

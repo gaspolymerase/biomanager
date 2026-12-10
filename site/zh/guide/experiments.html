@@ -316,6 +316,26 @@
         <li><b>添加到实验记录本</b> （Add to notebook）为这个实验建一页你的实验记录，里面实时显示它的处理和观测指标
           （在任何页面里用 <code>/experiment</code> 都能插入一个；<b>冻结副本</b> （Freeze a copy）把它保留为当前的样子）。</li>
       </ul>
+      <h2 id="projects">项目与文件夹</h2>
+      <p>一个基金或一篇论文往往包含许多实验，用到不同的动物，由不同的人来做。侧边栏“工作区”下的 <b>项目</b> （Projects）
+        按研究工作把它们归置在一起：项目里放文件夹，名字随你（<i>目标 1</i>、<i>预实验</i>、<i>审稿意见</i>、某张图），
+        文件夹里还能再放文件夹。</p>
+      <ul>
+        <li>先 <b>新建项目</b> （New project），再在它的页面上 <b>新建文件夹</b> （New folder）。实验室里任何人都可以新建；
+          创建者、所在项目的创建者或管理员可以重命名、移动或删除（<b>•••</b>）。</li>
+        <li>每个实验只在一个文件夹里，或不属于任何项目。在文件夹页面上点 <b>新建实验</b> （New experiment），选好用哪个数据库的动物，
+          就在这个文件夹里新建；已有的实验在它页面上的 <b>文件夹</b> （Folder）里放进来。要移动，把它那一行拖到某个文件夹卡片上，
+          或改它的 <b>文件夹</b>；其他都不用动，它的动物、读数和实验记录页都随它一起。</li>
+        <li>文件夹页面汇总它和其中所有文件夹里的内容：<b>实验</b> （以及其中进行中的数量）、<b>所用动物</b>、显示或链接其实验的 <b>实验记录页</b>、<b>分析</b> （标记为 <i>analysis</i> 的页面，比如从 BioAnalyst 发回的报告），以及订购的花费
+          （<b>已花费</b>，以及仍在申请中的金额）。</li>
+        <li>旁边还有：<b>简介</b>，写明它为什么而做；<b>实验记录本主题</b> （<b>为它新建主题</b> 会在你的实验记录本里新建一个，
+          项目的主题是你的时就建在它里面）；<b>数据文件夹</b>，写明文件存放在共享盘的哪里或一个链接，旁边的按钮可以复制；
+          以及 <b>订购</b>，用 <b>把订购归到这里</b> 把一条订购计入这项工作。</li>
+        <li>删除文件夹时，其中的文件夹和实验会移到上一级。删除项目会一并删除它的文件夹；其中的实验和订购都会保留，只是不再属于任何项目。
+          两者都是 <b>批量操作记录</b> （Batch history）中的一步，<b>撤销</b> （Undo）即可恢复。</li>
+        <li>API 也提供同样的内容：<code>GET /api/v1/projects</code>、带汇总的 <code>GET /api/v1/projects/{id}</code>，以及
+          <code>/api/v1/experiments</code> 的 <code>?folder=</code> （见 <a href="scripts-and-api.html">脚本与 API</a>）。</li>
+      </ul>
     <!-- /page -->
       <nav class="pager" aria-label="上一页 / 下一页"><a class="prev" href="receive-an-order.html"><small>上一页</small>订单到货入库</a><a class="next" href="notebook.html"><small>下一页</small>实验记录本与工具</a></nav>
       <div class="helpful" data-pagefind-ignore>
@@ -325,7 +345,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="本页内容">
-      <p>本页内容 · 阅读约 12 分钟</p>
+      <p>本页内容 · 阅读约 14 分钟</p>
       <ol>
         <li class="lvl2"><a href="#a-week">它对你每周的工作意味着什么</a></li>
         <li class="lvl2"><a href="#derived">由测量值算出的观测指标</a></li>
@@ -336,6 +356,7 @@
         <li class="lvl2"><a href="#welfare">可能需要查看的动物</a></li>
         <li class="lvl2"><a href="#planned">计划中的实验，以及与计划的不同</a></li>
         <li class="lvl2"><a href="#at-the-bench-and-afterwards">在实验台上，以及之后</a></li>
+        <li class="lvl2"><a href="#projects">项目与文件夹</a></li>
       </ol>
     </nav>
 </div>
