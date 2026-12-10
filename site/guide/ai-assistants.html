@@ -142,11 +142,12 @@
     <div class="badges"><span class="badge">Lab server or desktop</span></div>
     <figure class="doc-clip"><div class="window"><video muted loop playsinline preload="none" width="1280" height="786" poster="../assets/clips/assistant.webp" data-clip-src="../assets/clips/assistant"></video></div></figure>
 
-      <p>BioManager has no AI inside it. If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or
+      <p>If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or
         another app that speaks MCP), you can connect it to your lab. Tell it what you did, in your own words or with a photo
         of your notebook (<i>litter in 102 yesterday, 7 pups; moved the two old breeders from 88 to 91; injected day 3 of the
         TMX cohort this morning</i>), and it turns that into records: as one proposal, which you approve in BioManager. It
-        never changes anything itself.</p>
+        never changes anything itself. BioManager is also trying an assistant of its own, inside the app:
+        <a href="#panel">the AI panel</a>, in preview.</p>
 
       <h2 id="connect">Connect an assistant</h2>
       <p>Open <b>Help → Connect an AI assistant</b> (also under <b>Settings → AI assistant &amp; tokens</b>). It shows the ways
@@ -317,6 +318,31 @@
         <li>Only you can approve your proposals, and only signed in to BioManager: no token can. A proposal you leave waits two
           weeks, then expires.</li>
       </ul>
+      <h2 id="panel">The AI panel (preview)</h2>
+      <p>An assistant inside BioManager, beside the page you are on, answered by a model of your own. It is a preview: an
+        admin turns it on in <b>Lab setup → What may members do? → Everyone may use the AI panel (preview)</b>.</p>
+      <ul>
+        <li>The round <b>AI</b> button in the bottom-right corner of every page (or <b>⌘J</b>, <b>Ctrl+J</b>) opens the
+          panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to
+          page. On a phone it comes up from the bottom.</li>
+        <li><b>Your model.</b> In this preview it is a model on your computer or the lab's network: Ollama, LM Studio, vLLM
+          or SGLang. Press the gear in the panel, give the server's address (Ollama's is
+          <code>http://127.0.0.1:11434/v1</code>) and the model's name, and <b>Save and check</b>. Pick a model that can
+          call tools, such as Qwen3 or gpt-oss. Nothing you write, and nothing it reads, leaves the lab; an address outside
+          it is refused.</li>
+        <li><b>Ask about the page, or say what you did.</b> It knows which page you are on. Each record it reads is outlined
+          on the page as it reads it, and listed under the step (<i>Find records</i>, <i>Read a record</i>…); click a name
+          to go to it on the page. <b>Stop</b> ends it after the step it is on.</li>
+        <li><b>It changes nothing itself.</b> It reads only what you may read, and a change comes as a proposal card in the
+          panel, with BioManager's own warnings or the reason it can't be applied. <b>Review and approve</b> opens it under
+          Proposed changes, as for any assistant (<a href="#approving">Approving</a>).</li>
+        <li>Your conversations are yours: no one else, admins included, sees them in the app, and a member's copy of the lab
+          leaves them out. <b>+</b> starts a new one.</li>
+      </ul>
+      <p>Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code) and your
+        own API keys (Anthropic, OpenAI, Gemini, DeepSeek, Qwen, Kimi, GLM and others); approving in the panel; writing
+        straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments
+        you usually run.</p>
     <section class="trouble">
       <h2 id="troubleshooting">Troubleshooting</h2>
       <h3>The assistant can't reach BioManager, or doesn't seem to know it</h3>
@@ -324,6 +350,10 @@
       <h3>Approving says a record changed after the proposal was made</h3>
       <p>Someone (or you) changed it meanwhile, so the proposal may be out of date. <b>Discard</b> it and ask the assistant to
         propose again.</p>
+      <h3>The AI panel says it can't reach the model</h3>
+      <p>Start your model server (for Ollama: open the app, or run <code>ollama serve</code>), check the address under the
+        gear ends in <code>/v1</code>, and that the model's name is one <b>Save and check</b> lists. On a lab server the
+        address is the server's own: <code>127.0.0.1</code> there is the server, not your computer.</p>
       <h3>It worked out a number itself</h3>
       <p>Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions. With
         the plugin it does so on its own.</p>
@@ -337,7 +367,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 12 min read</p>
+      <p>On this page · 14 min read</p>
       <ol>
         <li class="lvl2"><a href="#connect">Connect an assistant</a></li>
         <li class="lvl2"><a href="#use-it">What to say</a></li>
@@ -347,6 +377,7 @@
         <li class="lvl2"><a href="#review">A weekly review</a></li>
         <li class="lvl2"><a href="#write">Write-ups</a></li>
         <li class="lvl2"><a href="#approving">Approving</a></li>
+        <li class="lvl2"><a href="#panel">The AI panel (preview)</a></li>
         <li class="lvl2"><a href="#troubleshooting">Troubleshooting</a></li>
       </ol>
     </nav>
