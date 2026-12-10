@@ -980,7 +980,8 @@ database has a name of its own (one another database has is refused), so
   digests, ligation, HiFi/Gibson, agarose gels), PCR and qPCR (master mixes,
   ΔΔCt from a pasted table of Cts, efficiency, equal RNA input), protein
   (A₂₈₀ with ε from the sequence, BCA/Bradford curves with replicates,
-  equal loading, SDS-PAGE, concentrating and dialysis), cell culture
+  equal loading, SDS-PAGE from the usual stocks or the lab's own,
+  concentrating and dialysis), cell culture
   (counts, seeding, splitting for a day, drug and vehicle including a
   constant-DMSO dose series, transfection and lentivirus packaging, MOI
   and titer, freezing), bacteria (OD₆₀₀, antibiotics, pouring plates), and

@@ -30,6 +30,11 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "2.15.1": {
+        "new": [
+            "**SDS-PAGE gel** in **Utilities** has **Your own recipe**, for your lab's own stocks: 40 % acrylamide, another Tris, a 4 % stack.",
+        ],
+    },
     "2.15.0": {
         "new": [
             "**New recipe** in **Recipes** can make a formulation **By mass**, and a page's **Formulation** block loads and saves the library's.",

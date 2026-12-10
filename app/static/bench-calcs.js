@@ -302,6 +302,37 @@
   const b = (v, key) => v.base[key];
   const opt = (list, labelIndex = 0) => list.map((r, i) => [String(i), t(r[labelIndex])]);
 
+  /* An SDS-PAGE gel (Laemmli): Tris at 0.375 M in the resolving gel and
+     0.125 M in the stacking gel, SDS at 0.1 % in both. `s` is the stocks
+     and how much APS and TEMED a mL of gel takes; GEL_STOCKS is the usual
+     recipe, and a lab with other stocks types its own. R and S: mL of
+     resolving and stacking gel in all. */
+  const GEL_STOCKS = { acr: 30, rtris: 1.5, stris: 1, sds: 10, aps: 10, rtemed: 0.4, stemed: 1 };
+  function gelRecipe(pct, spct, R, S, s) {
+    if (!(pct > 3 && pct <= 20)) return { hint: t('A resolving gel of 4–20 %.') };
+    if (!(spct >= 3 && spct <= 10)) return { hint: t('A stacking gel of 3–10 %.') };
+    if (!Object.values(s).every((x) => ok(x) && x > 0)) return { hint: t('Every stock, and the APS and TEMED a mL.') };
+    if (s.acr <= pct) return { error: t('The acrylamide stock must be stronger than the gel.') };
+    const part = (vol, gel, tris, final, temed) => {
+      const x = { acr: vol * gel / s.acr, tris: vol * final / tris, sds: vol * 0.1 / s.sds, aps: vol * s.aps / 1000, temed: vol * temed / 1000 };
+      return { ...x, water: vol - x.acr - x.tris - x.sds - x.aps - x.temed };
+    };
+    const r = part(R, pct, s.rtris, 0.375, s.rtemed); const k = part(S, spct, s.stris, 0.125, s.stemed);
+    if (r.water < 0 || k.water < 0) return { error: t('These stocks are too weak to fit in the gel’s volume: use stronger ones.') };
+    const ml = (x) => (x < 0.1 ? `${fmt(x * 1000)} µL` : `${fmt(x)} mL`);
+    const molar = (x) => (Number.isInteger(x) ? x.toFixed(1) : fmt(x));   // 1.0 M, as the bottle says
+    return {
+      table: { head: ['', t('Resolving %(pct)s % (%(ml)s mL)', { pct: fmt(pct), ml: fmt(R) }), t('Stacking %(pct)s % (%(ml)s mL)', { pct: fmt(spct), ml: fmt(S) })], rows: [
+        [t('Water'), ml(r.water), ml(k.water)],
+        [t('%(pct)s % acrylamide/bis', { pct: fmt(s.acr) }), ml(r.acr), ml(k.acr)],
+        ['Tris', t('%(volume)s of %(molar)s M pH 8.8', { volume: ml(r.tris), molar: molar(s.rtris) }), t('%(volume)s of %(molar)s M pH 6.8', { volume: ml(k.tris), molar: molar(s.stris) })],
+        [`${fmt(s.sds)} % SDS`, ml(r.sds), ml(k.sds)], [t('10 % APS (fresh)'), ml(r.aps), ml(k.aps)], ['TEMED', ml(r.temed), ml(k.temed)],
+      ] },
+      notes: [t('Add APS and TEMED last, just before pouring; overlay the resolving gel with isopropanol or water.'),
+        t('Resolves about: 8 % 40–200 kDa, 10 % 20–150, 12 % 12–100, 15 % 10–60 kDa.')],
+    };
+  }
+
   const CALCS = [
     /* ================================================= Solutions */
     {
@@ -967,22 +998,32 @@
         { key: 'res', label: t('Resolving gel each (mL)'), value: '5' }, { key: 'stack', label: t('Stacking gel each (mL)'), value: '2' },
       ],
       compute(v) {
-        const pct = n(v, 'pct'); const g = n(v, 'gels') || 1;
-        const R = (n(v, 'res') || 5) * g; const S = (n(v, 'stack') || 2) * g;
-        if (!(pct > 3 && pct <= 20)) return { hint: t('A resolving gel of 4–20 %.') };
-        const acr = R * pct / 30; const tris = R / 4; const sds = R / 100; const aps = R / 100; const temed = R * 0.0004;
-        const sAcr = S * 5 / 30; const sTris = S / 8; const sSds = S / 100; const sAps = S / 100; const sTemed = S * 0.001;
-        const ml = (x) => (x < 0.1 ? `${fmt(x * 1000)} µL` : `${fmt(x)} mL`);
-        return {
-          table: { head: ['', t('Resolving %(pct)s % (%(ml)s mL)', { pct: fmt(pct), ml: fmt(R) }), t('Stacking 5 % (%(ml)s mL)', { ml: fmt(S) })], rows: [
-            [t('Water'), ml(R - acr - tris - sds - aps - temed), ml(S - sAcr - sTris - sSds - sAps - sTemed)],
-            [t('30 % acrylamide/bis'), ml(acr), ml(sAcr)],
-            ['Tris', t('%(volume)s of 1.5 M pH 8.8', { volume: ml(tris) }), t('%(volume)s of 1.0 M pH 6.8', { volume: ml(sTris) })],
-            ['10 % SDS', ml(sds), ml(sSds)], [t('10 % APS (fresh)'), ml(aps), ml(sAps)], ['TEMED', ml(temed), ml(sTemed)],
-          ] },
-          notes: [t('Add APS and TEMED last, just before pouring; overlay the resolving gel with isopropanol or water.'),
-            t('Resolves about: 8 % 40–200 kDa, 10 % 20–150, 12 % 12–100, 15 % 10–60 kDa.')],
-        };
+        const g = n(v, 'gels') || 1;
+        return gelRecipe(n(v, 'pct'), 5, (n(v, 'res') || 5) * g, (n(v, 'stack') || 2) * g, GEL_STOCKS);
+      },
+    },
+    {
+      // The same gel from the lab's own stocks; what is typed stays in this
+      // browser (utilities-page.js), so the stocks are there the next time.
+      id: 'sdspagemine',
+      inputs: [
+        { key: 'pct', label: t('Resolving gel (%)'), value: '12' }, { key: 'spct', label: t('Stacking gel (%)'), value: '5' },
+        { key: 'gels', label: t('Gels'), value: '2' },
+        { key: 'res', label: t('Resolving gel each (mL)'), value: '5' }, { key: 'stack', label: t('Stacking gel each (mL)'), value: '2' },
+        { key: 'acr', label: t('Acrylamide/bis stock (%)'), value: '30' },
+        { key: 'rtris', label: t('Resolving gel Tris stock (M)'), value: '1.5', hint: t('pH 8.8; 0.375 M in the gel.') },
+        { key: 'stris', label: t('Stacking gel Tris stock (M)'), value: '1.0', hint: t('pH 6.8; 0.125 M in the gel.') },
+        { key: 'sds', label: t('SDS stock (%)'), value: '10', hint: t('0.1 % in the gel.') },
+        { key: 'aps', label: t('10 % APS a mL of gel (µL)'), value: '10' },
+        { key: 'rtemed', label: t('TEMED a mL of resolving gel (µL)'), value: '0.4' },
+        { key: 'stemed', label: t('TEMED a mL of stacking gel (µL)'), value: '1' },
+      ],
+      compute(v) {
+        const g = n(v, 'gels') || 1;
+        const s = Object.fromEntries(Object.keys(GEL_STOCKS).map((k) => [k, n(v, k)]));
+        const out = gelRecipe(n(v, 'pct'), n(v, 'spct'), (n(v, 'res') || 5) * g, (n(v, 'stack') || 2) * g, s);
+        if (out.notes) out.notes.push(t('Kept on this device: your stocks are here the next time.'));
+        return out;
       },
     },
     {
@@ -1605,8 +1646,9 @@
     { id: 'loading', group: 'protein', also: ['pcr'], name: t('Equal loading'), does: t('Sample and water so every lane or tube gets the same.'),
       keys: 'western loading lysate laemmli sample buffer lane equal protein normalise normalize rna input cdna rt template ng 上样 等量 归一',
       modes: [mode('loading', t('Protein lanes')), mode('normalise', t('RNA / DNA input'))] },
-    { id: 'sdspage', group: 'protein', name: t('SDS-PAGE gel'), does: t('Resolving and stacking recipe for n gels.'),
-      keys: 'sds page sds-page acrylamide gel resolving stacking western cast tris 配胶 分离胶 浓缩胶', modes: [mode('sdspage')] },
+    { id: 'sdspage', group: 'protein', name: t('SDS-PAGE gel'), does: t('Resolving and stacking recipe for n gels, from the usual stocks or your own.'),
+      keys: 'sds page sds-page acrylamide gel resolving stacking western cast tris custom own stocks 40% 配胶 分离胶 浓缩胶 自定义 母液',
+      modes: [mode('sdspage', t('Usual recipe')), mode('sdspagemine', t('Your own recipe'))] },
     { id: 'concentrate', group: 'protein', name: t('Concentrate & exchange'), does: t('Spin-down volume; what dialysis leaves behind.'),
       keys: 'concentrate amicon spin concentrator dialysis buffer exchange desalting imidazole 浓缩 透析 换液',
       modes: [mode('concentrate', t('Concentrate')), mode('dialysis', t('Dialysis'))] },
