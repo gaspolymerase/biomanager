@@ -47,6 +47,17 @@ const std = B.run('stdcurve', { std: '0 0\n1 2\n2 4\n3 6', unk: 'x 3', fit: 'lin
 assert.equal(std.table.rows[0][2], '1.5');
 // SDS-PAGE 12 %, two 5 mL gels: 4 mL of 30 % acrylamide.
 assert.equal(B.run('sdspage', {}).table.rows[1][1], '4 mL');
+// The lab's own stocks: as they come, the usual recipe; 40 % acrylamide and
+// a 4 % stack from 0.5 M Tris: 3 mL and 0.4 mL of it, 1 mL of the Tris.
+assert.deepEqual(B.run('sdspagemine', {}).table, B.run('sdspage', {}).table);
+assert.equal(B.run('sdspage', {}).table.rows[2][2], '0.5 mL of 1.0 M pH 6.8');
+const mine = B.run('sdspagemine', { acr: '40', spct: '4', stris: '0.5' }).table;
+assert.deepEqual([mine.head[2], mine.rows[1][0], mine.rows[1][1], mine.rows[1][2], mine.rows[2][2]],
+  ['Stacking 4 % (4 mL)', '40 % acrylamide/bis', '3 mL', '0.4 mL', '1 mL of 0.5 M pH 6.8']);
+// A stock weaker than the gel, or stocks that leave no room for water, are refused.
+assert.ok(B.run('sdspagemine', { acr: '10' }).error);
+assert.ok(B.run('sdspagemine', { rtris: '0.4' }).error);
+assert.deepEqual([B.locate('sdspagemine').tool.id, B.locate('sdspagemine').mode], ['sdspage', 1]);
 // Haemocytometer: 212 over 4 squares, ×2: 1.06 × 10⁶ /mL.
 assert.equal(main(B.run('count', {}))[0], '1.06 × 10⁶ /mL');
 // Doubling: 2e5 → 1.6e6 in 72 h is 3 doublings: 24 h.
