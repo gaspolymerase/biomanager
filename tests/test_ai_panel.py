@@ -68,7 +68,10 @@ class TheSwitch(PanelBase):
         self.assertIsNone(state["conversation"])
 
     def test_lab_setup_offers_the_switch(self):
-        self.assertIn("Everyone may use the AI panel (preview)", self.get_ok(self.a, "/setup"))
+        # Lab setup on a first run, Settings → Lab once the lab is set up.
+        page = self.a.get("/setup", follow_redirects=True).get_data(as_text=True)
+        self.assertIn("Everyone may use the AI panel (preview)", page)
+        self.assertIn("Everyone may use the AI panel (preview)", self.get_ok(self.a, "/settings"))
 
     def test_signed_out_gets_nothing(self):
         self.assertEqual(app.test_client().get("/ai/state").status_code, 401)

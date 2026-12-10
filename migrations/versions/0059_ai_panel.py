@@ -8,8 +8,8 @@ import sqlalchemy as sa
 
 from migrations.helpers import add_column, create_index, create_table
 
-revision = "0058_ai_panel"
-down_revision = "0057_audit_log_record_index"
+revision = "0059_ai_panel"
+down_revision = "0058_project_folders"
 branch_labels = None
 depends_on = None
 

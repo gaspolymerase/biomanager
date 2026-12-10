@@ -4210,7 +4210,7 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   writers already put out (`data-cage-row-id`, `data-cage-card`; a mouse
   row's `data-id` with `data-mouse_id`), and adds `ai-reading` for a few
   seconds. A page that wants its records outlined adds `data-ref`.
-- **Tables** (revision `0058_ai_panel`): `ai_conversations` (owner,
+- **Tables** (revision `0059_ai_panel`): `ai_conversations` (owner,
   status idle|running, `stop_requested`), `ai_messages`, `ai_events`;
   `api_tokens.kind`. All three are `lab_copy.ADMIN_ONLY`.
 - **Tests**: `tests/test_ai_panel.py`, with `ScriptedProvider` and the
