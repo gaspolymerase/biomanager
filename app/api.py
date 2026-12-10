@@ -104,7 +104,15 @@ def authenticate() -> None:
         if tok is None or tok.revoked_at is not None or (tok.expires_at is not None and tok.expires_at <= now):
             return
         user = s.get(UserAccount, tok.user_id_fk)
-        if user is None or not may_make_tokens(s, user):
+        if user is None:
+            return
+        if tok.kind == "ai_panel":
+            # The AI panel's own token for one turn (app/ai_agent.py): it works while
+            # the lab has the panel on, whatever members may do with tokens.
+            from . import ai_settings
+            if tok.scope != "propose" or not ai_settings.panel_allowed(s, user):
+                return
+        elif not may_make_tokens(s, user):
             return
         g.api_token = SimpleNamespace(id=tok.id, label=tok.label, scope=tok.scope)
         s.expunge(user)
@@ -1867,7 +1875,7 @@ def settings_card() -> dict | None:
         return None
     with SessionLocal() as s:
         allowed = may_make_tokens(s, user)
-        stmt = select(ApiToken).order_by(ApiToken.created_at.desc())
+        stmt = select(ApiToken).where(ApiToken.kind == "").order_by(ApiToken.created_at.desc())
         if user.role != "admin":
             stmt = stmt.where(ApiToken.user_id_fk == user.id)
         tokens = list(s.scalars(stmt))

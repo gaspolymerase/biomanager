@@ -1973,7 +1973,7 @@ Tell an AI assistant what you did, or ask it to plan; it proposes the records, a
 
 Who and where: Lab server or desktop
 
-BioManager has no AI inside it. If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or another app that speaks MCP), you can connect it to your lab. Tell it what you did, in your own words or with a photo of your notebook (*litter in 102 yesterday, 7 pups; moved the two old breeders from 88 to 91; injected day 3 of the TMX cohort this morning*), and it turns that into records: as one proposal, which you approve in BioManager. It never changes anything itself.
+If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or another app that speaks MCP), you can connect it to your lab. Tell it what you did, in your own words or with a photo of your notebook (*litter in 102 yesterday, 7 pups; moved the two old breeders from 88 to 91; injected day 3 of the TMX cohort this morning*), and it turns that into records: as one proposal, which you approve in BioManager. It never changes anything itself. BioManager is also trying an assistant of its own, inside the app: [the AI panel](https://biomanager.org/guide/ai-assistants#panel), in preview.
 
 ### Connect an assistant
 
@@ -2072,6 +2072,22 @@ A proposal tells you (the bell) and waits under **Proposed changes** in your acc
 
 - Only you can approve your proposals, and only signed in to BioManager: no token can. A proposal you leave waits two weeks, then expires.
 
+### The AI panel (preview)
+
+An assistant inside BioManager, beside the page you are on, answered by a model of your own. It is a preview: an admin turns it on in **Lab setup → What may members do? → Everyone may use the AI panel (preview)**.
+
+- The round **AI** button in the bottom-right corner of every page (or **⌘J**, **Ctrl+J**) opens the panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a phone it comes up from the bottom.
+
+- **Your model.** In this preview it is a model on your computer or the lab's network: Ollama, LM Studio, vLLM or SGLang. Press the gear in the panel, give the server's address (Ollama's is `http://127.0.0.1:11434/v1`) and the model's name, and **Save and check**. Pick a model that can call tools, such as Qwen3 or gpt-oss. Nothing you write, and nothing it reads, leaves the lab; an address outside it is refused.
+
+- **Ask about the page, or say what you did.** It knows which page you are on. Each record it reads is outlined on the page as it reads it, and listed under the step (*Find records*, *Read a record*…); click a name to go to it on the page. **Stop** ends it after the step it is on.
+
+- **It changes nothing itself.** It reads only what you may read, and a change comes as a proposal card in the panel, with BioManager's own warnings or the reason it can't be applied. **Review and approve** opens it under Proposed changes, as for any assistant ([Approving](https://biomanager.org/guide/ai-assistants#approving)).
+
+- Your conversations are yours: no one else, admins included, sees them in the app, and a member's copy of the lab leaves them out. **+** starts a new one.
+
+Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code) and your own API keys (Anthropic, OpenAI, Gemini, DeepSeek, Qwen, Kimi, GLM and others); approving in the panel; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
+
 ### Troubleshooting
 
 #### The assistant can't reach BioManager, or doesn't seem to know it
@@ -2081,6 +2097,10 @@ See [Connect an AI assistant](https://biomanager.org/guide/connect-an-ai-assista
 #### Approving says a record changed after the proposal was made
 
 Someone (or you) changed it meanwhile, so the proposal may be out of date. **Discard** it and ask the assistant to propose again.
+
+#### The AI panel says it can't reach the model
+
+Start your model server (for Ollama: open the app, or run `ollama serve`), check the address under the gear ends in `/v1`, and that the model's name is one **Save and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
 
 #### It worked out a number itself
 

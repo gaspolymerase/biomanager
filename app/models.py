@@ -2291,6 +2291,10 @@ class ApiToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     hint: Mapped[str] = mapped_column(String(16), default="")         # its first characters, to tell tokens apart
     scope: Mapped[str] = mapped_column(String(10), default="read")    # read | write | propose
+    # "" for a token someone made; "ai_panel" for the one the AI panel makes
+    # for a single turn of a conversation and deletes after it (app/ai_agent.py):
+    # not listed in Settings, and it works while the lab has the panel on.
+    kind: Mapped[str] = mapped_column(String(20), default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -2367,6 +2371,51 @@ class Capture(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     proposal_id_fk: Mapped[int | None] = mapped_column(Integer, nullable=True)   # the proposal that used it
     batch_id_fk: Mapped[int | None] = mapped_column(Integer, nullable=True)      # and its batch
+
+
+class AiConversation(Base):
+    """A conversation in the AI panel (app/ai_*.py), its person's own, answered
+    by the model they chose in Settings → AI."""
+    __tablename__ = "ai_conversations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_username: Mapped[str] = mapped_column(String(80), index=True)
+    title: Mapped[str] = mapped_column(String(200), default="")
+    provider: Mapped[str] = mapped_column(String(40), default="")    # "local"
+    model: Mapped[str] = mapped_column(String(120), default="")
+    # idle | running: a turn is being answered in the background
+    status: Mapped[str] = mapped_column(String(20), default="idle")
+    stop_requested: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AiMessage(Base):
+    """One message of a conversation, as the model is sent it: the person's
+    words, the model's reply and the tools it called, and each tool's answer."""
+    __tablename__ = "ai_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id_fk: Mapped[int] = mapped_column(ForeignKey("ai_conversations.id", ondelete="CASCADE"),
+                                                    index=True)
+    role: Mapped[str] = mapped_column(String(20), default="user")    # user | assistant | tool
+    content: Mapped[str] = mapped_column(Text, default="")
+    tool_calls_json: Mapped[str] = mapped_column(Text, default="")   # the assistant's [{id, name, arguments}]
+    tool_call_id: Mapped[str] = mapped_column(String(80), default="")  # a tool message: the call it answers
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AiEvent(Base):
+    """What the AI is doing, as it happens (app/ai_feed.py): the panel reads
+    them in order by id, so every server process sees the same feed."""
+    __tablename__ = "ai_events"
+    __table_args__ = (Index("ix_ai_events_conversation", "conversation_id_fk", "id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id_fk: Mapped[int] = mapped_column(ForeignKey("ai_conversations.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(20), default="")
+    data_json: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
 class UploadOwner(Base):

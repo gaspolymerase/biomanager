@@ -1,0 +1,252 @@
+"""The AI panel in preview (app/ai_*.py): the lab's switch, each person's model,
+a turn through the assistant tools with a scripted model, the feed the
+panel reads, and the one-turn token it acts with."""
+from __future__ import annotations
+
+import io
+import json
+from unittest import mock
+
+from tests.base import AppTestCase, days_ago, execute, one, uniq
+
+from app import api
+from app import ai_agent as agent, ai_feed as feed, ai_providers as providers, ai_settings
+from app.app import app
+
+
+def call(cid, name, **arguments):
+    return {"type": "tool_call", "id": cid, "name": name, "arguments": arguments}
+
+
+def say(text):
+    return [{"type": "text", "delta": part} for part in (text[:5], text[5:])]
+
+
+class PanelBase(AppTestCase):
+    def setUp(self):
+        super().setUp()
+        api.rate.reset()
+        execute("delete from app_settings where key in ('ai_panel', 'members_api_tokens')")
+        execute("insert into app_settings (key, value) values ('ai_panel', 'on')")
+        self.addCleanup(execute, "delete from app_settings where key in ('ai_panel', 'members_api_tokens')")
+        # The turn runs here, not in a thread, so the test can read what it did.
+        runs = mock.patch.object(agent, "start", side_effect=lambda *a: agent.run_turn(*a))
+        runs.start()
+        self.addCleanup(runs.stop)
+
+    def script(self, *replies):
+        p = providers.ScriptedProvider(list(replies))
+        patch = mock.patch.object(providers, "override", p)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return p
+
+    def model(self, client, name="qwen3:8b"):
+        with mock.patch.object(providers.LocalProvider, "models", return_value=[name]):
+            r = client.post("/ai/settings", json={"base_url": "http://127.0.0.1:11434/v1", "model": name})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        return r.get_json()
+
+    def ask(self, client, text, context=None):
+        conv = client.post("/ai/conversations").get_json()["conversation"]
+        r = client.post(f"/ai/conversations/{conv['id']}/messages",
+                        json={"text": text, "context": context or {"path": "/colony", "title": "Mouse colony"}})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        events = client.get(f"/ai/conversations/{conv['id']}/events?since=0").get_json()
+        return conv["id"], events
+
+
+class TheSwitch(PanelBase):
+    def test_off_until_the_lab_turns_it_on(self):
+        execute("delete from app_settings where key='ai_panel'")
+        self.assertEqual(self.m.get("/ai/state").status_code, 403)
+        self.assertNotIn("ai-panel.js", self.get_ok(self.m, "/colony"))
+        execute("insert into app_settings (key, value) values ('ai_panel', 'on')")
+        self.assertIn("ai-panel.js", self.get_ok(self.m, "/colony"))
+        state = self.m.get("/ai/state").get_json()
+        self.assertEqual(state["model"]["base_url"], ai_settings.DEFAULT["base_url"])
+        self.assertIsNone(state["conversation"])
+
+    def test_lab_setup_offers_the_switch(self):
+        self.assertIn("Everyone may use the AI panel (preview)", self.get_ok(self.a, "/setup"))
+
+    def test_signed_out_gets_nothing(self):
+        self.assertEqual(app.test_client().get("/ai/state").status_code, 401)
+
+
+class TheModel(PanelBase):
+    def test_only_a_model_in_the_lab(self):
+        r = self.m.post("/ai/settings", json={"base_url": "https://api.openai.com/v1", "model": "gpt-5"})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("not on this computer or the lab's network", r.get_json()["error"])
+        for bad in ("", "ftp://127.0.0.1/v1", "not a url"):
+            self.assertEqual(self.m.post("/ai/settings", json={"base_url": bad, "model": "x"}).status_code, 400)
+        for good in ("http://127.0.0.1:11434/v1", "http://localhost:1234/v1", "http://10.1.2.3:8000/v1",
+                     "http://192.168.1.20:30000/v1"):
+            ai_settings.check_local(good)
+
+    def test_saved_for_its_person_and_checked(self):
+        out = self.model(self.m, "qwen3:8b")
+        self.assertTrue(out["reachable"])
+        self.assertEqual(out["message"], "")
+        self.assertEqual(self.m.get("/ai/state").get_json()["model"]["model"], "qwen3:8b")
+        self.assertEqual(self.o.get("/ai/state").get_json()["model"]["model"], "")
+        with mock.patch.object(providers.LocalProvider, "models", return_value=["llama3"]):
+            out = self.m.post("/ai/settings", json={"base_url": "http://127.0.0.1:11434/v1",
+                                                    "model": "qwen3:8b"}).get_json()
+        self.assertIn("isn't among", out["message"])
+        with mock.patch.object(providers.LocalProvider, "models",
+                               side_effect=providers.ProviderError("Can't reach the model")):
+            out = self.m.post("/ai/settings", json={"base_url": "http://127.0.0.1:9/v1", "model": "x"}).get_json()
+        self.assertFalse(out["reachable"])
+
+
+class ATurn(PanelBase):
+    def test_reads_through_the_tools_and_the_page_is_told_what(self):
+        code = uniq("88")
+        cage = self.make_cage(self.m, code, purpose="Breeding")
+        model = self.script([call("c1", "resolve", q=f"cage {code}")], say("Cage 88 is a breeding cage."))
+        self.model(self.m)
+        cid, out = self.ask(self.m, f"What is in cage {code}?")
+        kinds = [e["kind"] for e in out["events"]]
+        self.assertEqual(kinds[0], "turn")
+        self.assertEqual(kinds[-1], "end")
+        self.assertEqual(out["events"][-1]["reason"], "done")
+        self.assertEqual(out["status"], "idle")
+        tool = next(e for e in out["events"] if e["kind"] == "tool")
+        self.assertEqual((tool["name"], tool["label"]), ("resolve", "Find records"))
+        done = next(e for e in out["events"] if e["kind"] == "tool_done")
+        self.assertTrue(done["ok"])
+        self.assertIn({"kind": "cage", "id": cage}, [{"kind": r["kind"], "id": r["id"]} for r in done["refs"]])
+        self.assertEqual("".join(e["delta"] for e in out["events"] if e["kind"] == "text"),
+                         "Cage 88 is a breeding cage.")
+        # The model was told the page, the tools and then what resolve found.
+        first, second = model.seen
+        self.assertIn("Mouse colony (/colony)", first[0]["content"])
+        self.assertEqual(second[-1]["role"], "tool")
+        self.assertIn(str(cage), second[-1]["content"])
+        # What was said is kept for the next turn, and drawn when the panel opens again.
+        shown = self.m.get("/ai/state").get_json()["conversation"]
+        self.assertEqual(shown["id"], cid)
+        self.assertEqual([m["role"] for m in shown["messages"]], ["user", "step", "assistant"])
+        # The turn's token is gone, and was never in Settings.
+        self.assertEqual(one("select count(*) from api_tokens where kind='ai_panel'"), 0)
+
+    def test_a_change_is_a_proposal_and_nothing_changes(self):
+        cage = self.make_cage(self.m, uniq("102"), purpose="Breeding")
+        self.script([call("c1", "propose_changes", summary="Litter yesterday", changes=[
+            {"action": "litter_born", "target": {"kind": "cage", "id": cage}, "fields": {"date": days_ago(1)}}])],
+            say("Proposed: litter born yesterday."))
+        self.model(self.m)
+        _cid, out = self.ask(self.m, "Litter in that cage yesterday")
+        prop = next(e for e in out["events"] if e["kind"] == "proposal")
+        self.assertEqual(prop["status"], "pending")
+        self.assertIn("/proposals", prop["review_url"])
+        self.assertIsNone(one("select date_give_birth from mouse_cages where id=?", cage))
+        self.assertEqual(one("select source from proposals where id=?", prop["id"]), "AI panel")
+        self.assertEqual(one("select owner_username from proposals where id=?", prop["id"]), self.member)
+        # Opened again, the panel draws the card with its status now.
+        shown = self.m.get("/ai/state").get_json()["conversation"]["messages"]
+        card = next(m for m in shown if m["role"] == "proposal")
+        self.assertEqual((card["id"], card["status"]), (prop["id"], "pending"))
+        execute("update proposals set status='discarded' where id=?", prop["id"])
+        shown = self.m.get("/ai/state").get_json()["conversation"]["messages"]
+        self.assertEqual(next(m for m in shown if m["role"] == "proposal")["status"], "discarded")
+
+    def test_a_tool_error_goes_back_to_the_model(self):
+        model = self.script([call("c1", "get", path="../settings")], say("Sorry, I can't read that."))
+        self.model(self.m)
+        _cid, out = self.ask(self.m, "read the settings")
+        done = next(e for e in out["events"] if e["kind"] == "tool_done")
+        self.assertFalse(done["ok"])
+        self.assertIn("Read one of", done["error"])
+        self.assertIn("error", model.seen[1][-1]["content"])
+
+    def test_no_model_chosen_says_so(self):
+        execute("delete from app_settings where key=?", f"ai_model:{self.member}")
+        _cid, out = self.ask(self.m, "hello")      # no override: the person's own (empty) model
+        err = next(e for e in out["events"] if e["kind"] == "error")
+        self.assertIn("Choose a model", err["message"])
+        self.assertEqual(out["events"][-1]["reason"], "error")
+
+    def test_stop_ends_it_after_the_current_step(self):
+        self.script([call("c1", "lab_overview"), call("c2", "whats_due")], say("never"))
+        self.model(self.m)
+        real = agent._run_tool
+
+        def then_stop(api_, cid, c):
+            execute("update ai_conversations set stop_requested=? where id=?", True, cid)
+            return real(api_, cid, c)
+
+        with mock.patch.object(agent, "_run_tool", side_effect=then_stop):
+            cid, out = self.ask(self.m, "what's due?")
+        self.assertEqual(out["events"][-1]["reason"], "stopped")
+        self.assertEqual(len([e for e in out["events"] if e["kind"] == "tool"]), 1)
+        # Every call the model made is answered, so the next turn can go on.
+        self.assertEqual(one("select count(*) from ai_messages where conversation_id_fk=? and role='tool'", cid), 2)
+
+    def test_one_turn_at_a_time_and_only_ones_own(self):
+        self.script(say("hi"))
+        self.model(self.m)
+        cid, _out = self.ask(self.m, "hello")
+        self.assertEqual(self.o.get(f"/ai/conversations/{cid}/events").status_code, 404)
+        self.assertEqual(self.o.post(f"/ai/conversations/{cid}/messages", json={"text": "x"}).status_code, 404)
+        execute("update ai_conversations set status='running' where id=?", cid)
+        r = self.m.post(f"/ai/conversations/{cid}/messages", json={"text": "again"})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(self.m.post(f"/ai/conversations/{cid}/messages", json={"text": " "}).status_code, 400)
+
+
+class TheToken(PanelBase):
+    def test_works_while_the_panel_is_on_and_only_proposes(self):
+        execute("insert into app_settings (key, value) values ('members_api_tokens', 'off')")
+        from app.db import SessionLocal
+        user_id = one("select id from users where username=?", self.member)
+        with SessionLocal() as s:
+            _tid, raw = agent._make_token(s, user_id, "qwen3")
+        bare = app.test_client()
+        headers = {"Authorization": f"Bearer {raw}"}
+        self.assertEqual(bare.get("/api/v1/me", headers=headers).status_code, 200)
+        self.assertEqual(bare.post("/api/v1/mice", headers=headers, json={}).status_code, 403)
+        self.assertNotIn("AI panel ·", self.get_ok(self.m, "/settings"))
+        execute("delete from app_settings where key='ai_panel'")
+        self.assertEqual(bare.get("/api/v1/me", headers=headers).status_code, 401)
+
+
+class Pieces(AppTestCase):
+    def test_refs_are_found_in_answers(self):
+        found = feed.refs_in({"matches": [{"ref": {"kind": "cage", "id": 4}, "label": "Cage 88"},
+                                          {"kind": "mouse", "id": 9, "label": "#1043"},
+                                          {"kind": "cage", "id": 4}, {"kind": "x", "id": True}]})
+        self.assertEqual(found, [{"kind": "cage", "id": 4, "label": "Cage 88"},
+                                 {"kind": "mouse", "id": 9, "label": "#1043"}])
+
+    def test_a_local_stream_is_read_into_text_and_whole_tool_calls(self):
+        chunks = [
+            {"choices": [{"delta": {"content": "<think>hm</think>Look"}}]},
+            {"choices": [{"delta": {"content": "ing"}}]},
+            {"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "a", "function": {"name": "resolve",
+                                                                                        "arguments": '{"q": "ca'}}]}}]},
+            {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": 'ge 88"}'}}]}}]},
+            {"choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 3}},
+        ]
+        body = "".join(f"data: {json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
+        stream = io.BytesIO(body.encode())
+        with mock.patch("urllib.request.urlopen", return_value=stream):
+            events = list(providers.LocalProvider("http://127.0.0.1:11434/v1", "qwen3").stream([], []))
+        text = "".join(e["delta"] for e in events if e["type"] == "text")
+        self.assertEqual(providers.strip_thinking(text), "Looking")
+        self.assertIn({"type": "usage", "input": 10, "output": 3}, events)
+        self.assertEqual(events[-1], {"type": "tool_call", "id": "a", "name": "resolve",
+                                      "arguments": {"q": "cage 88"}})
+
+    def test_a_remote_server_is_refused_on_every_call(self):
+        with self.assertRaises(ai_settings.RemoteRefused):
+            list(providers.LocalProvider("https://api.deepseek.com/v1", "deepseek-chat").stream([], []))
+
+    def test_thinking_never_reaches_the_panel(self):
+        w = agent._Writer(0)
+        w.full = "<think>secret"
+        self.assertEqual(w.shown(), "")
+        w.full = "<think>secret</think>Hello <think>more"
+        self.assertEqual(w.shown(), "Hello ")
