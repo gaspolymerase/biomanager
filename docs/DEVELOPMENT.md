@@ -4172,16 +4172,43 @@ page they are looking at. The first slice of `docs/plans/ai-inside.md`;
 off until an admin turns on **Lab setup → What may members do? → Everyone
 may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
 
-- **Modules.** `ai_settings.py` (the switch, `panel_allowed`; each
-  person's model in `app_settings` `ai_model:<username>`; `check_local`
-  refuses an address that isn't loopback, private or link-local, on every
-  call, so nothing leaves the lab in the preview); `ai_providers.py` (one
+- **Modules.** `ai_settings.py` (the switch, `panel_allowed`; `PROVIDERS`;
+  the lab's `ai_models` choice; each person's model in `app_settings`
+  `ai_model:<username>` and their keys in `ai_keys`); `ai_providers.py` (one
   event stream whatever answers: `text` deltas, whole `tool_call`s,
-  `usage`; `LocalProvider` speaks OpenAI-compatible streaming with the
-  standard library; `ScriptedProvider` plays replies given in advance, and
+  `usage`; `OpenAIProvider` for Chat Completions, `LocalProvider` the same
+  checked local on every call, `AnthropicProvider` for the Messages API;
+  `ScriptedProvider` plays replies given in advance, and
   `providers.override` puts one in for tests); `ai_feed.py`; `ai_agent.py`;
   `ai_routes.py` (`/ai/...`); `static/ai-panel.js` and `ai-panel.css`,
-  included by `base.html` when `ai_panel_shown()`.
+  included by `base.html` when `ai_panel_shown()`; Settings → AI panel
+  (`settings.html` `#ai`, `ai_routes.settings_pane`, `static/ai-settings.js`).
+- **Providers** (`ai_settings.PROVIDERS`): `local` (an OpenAI-compatible
+  server; `check_local` refuses an address that isn't loopback, private or
+  link-local); Anthropic, OpenAI, Gemini, xAI, OpenRouter (US); DeepSeek,
+  Qwen, Kimi, GLM, Doubao, MiniMax (China); `other` (any OpenAI-compatible
+  server, https unless it is in the lab). Everything but Anthropic goes
+  through `OpenAIProvider`; `messages` and `tools` are always kept in
+  OpenAI's shape, and `anthropic_request` turns them into the Messages
+  API's (system blocks with `cache_control`, `tool_use` / `tool_result`,
+  turns merged so they alternate, ids made safe). A preset's `base_urls`
+  are the only addresses its key is sent to (the first is the default,
+  the others its own other regions); `check_destination` checks that when
+  the model is saved and again at the start of every turn, along with the
+  lab's choice (`ai_models`: `local`, the default, or `any`). The model
+  list in Settings comes from the provider's own `/models` after saving;
+  `placeholder` is only an example. `stream_options` is dropped and the
+  call made again when a server refuses it. Every call goes through
+  `providers._open`, an opener that refuses redirects, so a key is never
+  carried to another address; tests replace `_open` with recorded streams.
+- **Keys** (`ai_keys`, one per person and provider): `key` is
+  `EncryptedText`, so encrypted at rest and blanked in every lab copy, and
+  the table is `lab_copy.ADMIN_ONLY` too. Write-only: no route returns a
+  key, only `last4` (`ai_routes.model_view`); `key_for_call` decrypts it
+  only for its owner's own turn (and the check after saving) and stamps
+  `last_used_at`. Removed by its owner, with the account when it is
+  disabled (`admin_toggle_disabled`), or all at once by an admin
+  (`POST /ai/lab/remove-keys`, logged). An admin can't read or use one.
 - **A turn** runs in a background thread (`ai_agent.start`), never in the
   request: a lab server's gunicorn has a 60-second timeout and few threads.
   It makes an `api_tokens` row of `kind="ai_panel"`, scope `propose`, for
@@ -4212,9 +4239,11 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   seconds. A page that wants its records outlined adds `data-ref`.
 - **Tables** (revision `0059_ai_panel`): `ai_conversations` (owner,
   status idle|running, `stop_requested`), `ai_messages`, `ai_events`;
-  `api_tokens.kind`. All three are `lab_copy.ADMIN_ONLY`.
+  `api_tokens.kind`; revision `0060_ai_keys`: `ai_keys`. All are
+  `lab_copy.ADMIN_ONLY`.
 - **Tests**: `tests/test_ai_panel.py`, with `ScriptedProvider` and the
-  turn run in the test's own thread.
+  turn run in the test's own thread; `tests/test_ai_keys.py` (keys,
+  destinations, each adapter on a recorded stream, a turn on a key).
 
 ## Feedback and the usage report
 

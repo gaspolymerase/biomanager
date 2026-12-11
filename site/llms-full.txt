@@ -2078,7 +2078,13 @@ An assistant inside BioManager, beside the page you are on, answered by a model 
 
 - The round **AI** button in the bottom-right corner of every page (or **⌘J**, **Ctrl+J**) opens the panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a phone it comes up from the bottom.
 
-- **Your model.** In this preview it is a model on your computer or the lab's network: Ollama, LM Studio, vLLM or SGLang. Press the gear in the panel, give the server's address (Ollama's is `http://127.0.0.1:11434/v1`) and the model's name, and **Save and check**. Pick a model that can call tools, such as Qwen3 or gpt-oss. Nothing you write, and nothing it reads, leaves the lab; an address outside it is refused.
+- **Your model**, in **Settings → AI panel** (the gear in the panel opens it). Choose a **Provider**, paste your own API key, give the model's name and press **Save and check**; the list then shows the models your provider offers. Pick one that can call tools.
+
+- **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`). Nothing you write, and nothing it reads, leaves the lab.
+
+- **US**: Anthropic (Claude), OpenAI, Google Gemini, xAI, OpenRouter. **China**: DeepSeek, Qwen (阿里云百炼), Kimi, GLM (智谱), Doubao (火山方舟), MiniMax; Qwen, Kimi, GLM, Doubao and MiniMax also offer their international region. **Other**: any OpenAI-compatible server, over https.
+
+Under the box where you write, the panel says where your words go (*Goes to DeepSeek (China)*). What you write and the records it reads go to that provider, under your own account and its terms, and you pay for what you use there.
 
 - **Ask about the page, or say what you did.** It knows which page you are on. Each record it reads is outlined on the page as it reads it, and listed under the step (*Find records*, *Read a record*…); click a name to go to it on the page. **Stop** ends it after the step it is on.
 
@@ -2086,7 +2092,15 @@ An assistant inside BioManager, beside the page you are on, answered by a model 
 
 - Your conversations are yours: no one else, admins included, sees them in the app, and a member's copy of the lab leaves them out. **+** starts a new one.
 
-Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code) and your own API keys (Anthropic, OpenAI, Gemini, DeepSeek, Qwen, Kimi, GLM and others); approving in the panel; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
+#### Your API key
+
+- It is kept on the lab's server (or in the desktop app's own database), encrypted with the server's key, and is never shown again: Settings shows only its last four characters, with **Remove**. Paste a new one to replace it.
+
+- Only your own conversations use it, and only to call that provider at its own address; BioManager doesn't follow a redirect elsewhere. It is left out of every copy of the lab, and removed when your account is disabled.
+
+- An admin can't read or use anyone's key. Under **Settings → AI panel → For the whole lab** an admin chooses **Models the lab allows**: **Local only** (the default: nothing leaves the lab) or **Any provider**, and can **Remove them all**, everyone's keys at once.
+
+Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code); approving in the panel; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
 
 ### Troubleshooting
 
@@ -2100,7 +2114,15 @@ Someone (or you) changed it meanwhile, so the proposal may be out of date. **Dis
 
 #### The AI panel says it can't reach the model
 
-Start your model server (for Ollama: open the app, or run `ollama serve`), check the address under the gear ends in `/v1`, and that the model's name is one **Save and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
+For a model in the lab: start your model server (for Ollama: open the app, or run `ollama serve`), check the address in Settings → AI panel ends in `/v1`, and that the model's name is one **Save and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
+
+#### It says the provider refused the key, or is out of credit
+
+Copy the key again from the provider's page (**Get a key** beside the field) and paste it in Settings → AI panel. A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.
+
+#### The provider I want is greyed out
+
+Your lab allows only models in the lab. An admin can choose **Any provider** under Settings → AI panel → For the whole lab.
 
 #### It worked out a number itself
 

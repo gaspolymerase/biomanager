@@ -83,15 +83,10 @@
       '<header class="ai-head">' +
         '<h2>' + icon('sparkle') + esc(t('AI')) + ' <span class="ai-model-chip"></span></h2>' +
         '<button type="button" class="ai-icon-btn" data-ai="new" title="' + esc(t('New conversation')) + '">' + icon('plus') + '</button>' +
-        '<button type="button" class="ai-icon-btn" data-ai="gear" title="' + esc(t('Model')) + '">' + icon('settings') + '</button>' +
+        '<a class="ai-icon-btn" data-ai="gear" href="/settings#ai" title="' + esc(t('Model: Settings → AI panel')) + '">' + icon('settings') + '</a>' +
         '<button type="button" class="ai-icon-btn" data-ai="close" title="' + esc(t('Close (⌘J)')) + '">' + icon('close') + '</button>' +
       '</header>' +
-      '<form class="ai-settings" hidden>' +
-        '<p class="ai-note">' + esc(t('In this preview the AI is a model on this computer or the lab network: nothing you write leaves the lab. Ollama, LM Studio, vLLM and SGLang work; choose a model that can call tools, such as Qwen3 or gpt-oss.')) + '</p>' +
-        '<label>' + esc(t('Server address')) + '<input name="base_url" placeholder="http://127.0.0.1:11434/v1" autocomplete="off"></label>' +
-        '<label>' + esc(t('Model')) + '<input name="model" list="ai-models" placeholder="qwen3:8b" autocomplete="off"><datalist id="ai-models"></datalist></label>' +
-        '<div class="ai-row"><button type="submit" class="ai-send">' + esc(t('Save and check')) + '</button><p class="ai-msg"></p></div>' +
-      '</form>' +
+      '<div class="ai-setup" hidden><p></p><a class="ai-send" href="/settings#ai">' + esc(t('Choose a model')) + '</a></div>' +
       '<div class="ai-log" aria-live="polite"></div>' +
       '<div class="ai-status" hidden><span class="ai-status-text"></span><button type="button" class="ai-stop">' + esc(t('Stop')) + '</button></div>' +
       '<form class="ai-compose">' +
@@ -102,7 +97,7 @@
     document.body.appendChild(panel);
     el.panel = panel;
     el.chip = panel.querySelector('.ai-model-chip');
-    el.settings = panel.querySelector('.ai-settings');
+    el.setup = panel.querySelector('.ai-setup');
     el.log = panel.querySelector('.ai-log');
     el.status = panel.querySelector('.ai-status');
     el.statusText = panel.querySelector('.ai-status-text');
@@ -114,11 +109,6 @@
 
     panel.querySelector('[data-ai="close"]').addEventListener('click', close);
     panel.querySelector('[data-ai="new"]').addEventListener('click', newConversation);
-    panel.querySelector('[data-ai="gear"]').addEventListener('click', function () {
-      el.settings.hidden = !el.settings.hidden;
-      if (!el.settings.hidden) { el.settings.querySelector('input').focus(); }
-    });
-    el.settings.addEventListener('submit', saveSettings);
     el.compose.addEventListener('submit', function (e) { e.preventDefault(); send(el.input.value); });
     el.input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(el.input.value); }
@@ -168,7 +158,6 @@
     return api('GET', '/ai/state').then(function (data) {
       state.model = data.model;
       showModel();
-      if (!data.model || !data.model.model) { el.settings.hidden = false; }
       setConversation(data.conversation);
     }).catch(function (err) { errorLine(err.message); });
   }
@@ -176,33 +165,14 @@
   function showModel() {
     var m = state.model || {};
     el.chip.textContent = m.model ? '· ' + m.model : '';
-    el.settings.elements.base_url.value = m.base_url || '';
-    el.settings.elements.model.value = m.model || '';
-    el.where.textContent = m.model ? t('Stays in the lab') : t('Choose a model first');
-  }
-
-  function saveSettings(e) {
-    e.preventDefault();
-    var msg = el.settings.querySelector('.ai-msg');
-    msg.textContent = t('Checking…');
-    msg.removeAttribute('data-ok');
-    api('POST', '/ai/settings', {
-      base_url: el.settings.elements.base_url.value,
-      model: el.settings.elements.model.value
-    }).then(function (data) {
-      state.model = data.model;
-      showModel();
-      var list = el.settings.querySelector('#ai-models');
-      list.innerHTML = (data.models || []).map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
-      if (!data.reachable) {
-        msg.dataset.ok = '0'; msg.textContent = data.message;
-      } else if (data.message) {
-        msg.dataset.ok = '0'; msg.textContent = data.message + ' ' + t('It has: %(names)s', { names: (data.models || []).slice(0, 6).join(', ') });
-      } else {
-        msg.dataset.ok = '1'; msg.textContent = t('It answers. Ready.');
-        setTimeout(function () { el.settings.hidden = true; }, 900);
-      }
-    }).catch(function (err) { msg.dataset.ok = '0'; msg.textContent = err.message; });
+    el.where.textContent = m.ready && m.destination ? m.destination.text : '';
+    el.where.dataset.region = (m.destination && m.destination.region) || '';
+    // Not ready: say what is missing, with the way to Settings → AI panel.
+    el.setup.hidden = !!m.ready;
+    el.setup.querySelector('p').textContent = !m.model
+      ? t('Choose the model that answers: your own key for Anthropic, OpenAI, DeepSeek, Qwen and others, or a model on this computer or the lab network.')
+      : t('Add your API key for %(name)s to use %(model)s.', { name: (m.label || '').split(' (')[0], model: m.model });
+    el.setup.querySelector('a').textContent = m.model ? t('Add your key') : t('Choose a model');
   }
 
   // ------------------------------------------------------------------ the conversation
@@ -254,9 +224,8 @@
   function send(text) {
     text = (text || '').trim();
     if (!text || state.running) { return; }
-    if (!state.model || !state.model.model) {
-      el.settings.hidden = false;
-      errorLine(t('Choose a model first: the gear above.'));
+    if (!state.model || !state.model.ready) {
+      showModel();
       return;
     }
     var ready = state.conv ? Promise.resolve(state.conv) :
@@ -468,7 +437,8 @@
     var wasOpen = false;
     try { wasOpen = localStorage.getItem(OPEN_KEY) === '1'; } catch (_) { /* storage off */ }
     if (wasOpen) { open(); }
-    window.BioAI = { open: open, close: close, toggle: toggle, outline: outline };
+    window.BioAI = { open: open, close: close, toggle: toggle, outline: outline,
+                     reload: function () { if (isOpen()) { load(); } } };
   }
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }

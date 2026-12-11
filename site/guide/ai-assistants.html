@@ -325,11 +325,20 @@
         <li>The round <b>AI</b> button in the bottom-right corner of every page (or <b>⌘J</b>, <b>Ctrl+J</b>) opens the
           panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to
           page. On a phone it comes up from the bottom.</li>
-        <li><b>Your model.</b> In this preview it is a model on your computer or the lab's network: Ollama, LM Studio, vLLM
-          or SGLang. Press the gear in the panel, give the server's address (Ollama's is
-          <code>http://127.0.0.1:11434/v1</code>) and the model's name, and <b>Save and check</b>. Pick a model that can
-          call tools, such as Qwen3 or gpt-oss. Nothing you write, and nothing it reads, leaves the lab; an address outside
-          it is refused.</li>
+        <li><b>Your model</b>, in <b>Settings → AI panel</b> (the gear in the panel opens it). Choose a <b>Provider</b>,
+          paste your own API key, give the model's name and press <b>Save and check</b>; the list then shows the models your
+          provider offers. Pick one that can call tools.
+          <ul>
+            <li><b>In the lab</b>: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the
+              server's address (Ollama's is <code>http://127.0.0.1:11434/v1</code>). Nothing you write, and nothing it
+              reads, leaves the lab.</li>
+            <li><b>US</b>: Anthropic (Claude), OpenAI, Google Gemini, xAI, OpenRouter. <b>China</b>: DeepSeek, Qwen (阿里云百炼),
+              Kimi, GLM (智谱), Doubao (火山方舟), MiniMax; Qwen, Kimi, GLM, Doubao and MiniMax also offer their
+              international region. <b>Other</b>: any OpenAI-compatible server, over https.</li>
+          </ul>
+          Under the box where you write, the panel says where your words go (<i>Goes to DeepSeek (China)</i>). What you
+          write and the records it reads go to that provider, under your own account and its terms, and you pay for what
+          you use there.</li>
         <li><b>Ask about the page, or say what you did.</b> It knows which page you are on. Each record it reads is outlined
           on the page as it reads it, and listed under the step (<i>Find records</i>, <i>Read a record</i>…); click a name
           to go to it on the page. <b>Stop</b> ends it after the step it is on.</li>
@@ -339,10 +348,20 @@
         <li>Your conversations are yours: no one else, admins included, sees them in the app, and a member's copy of the lab
           leaves them out. <b>+</b> starts a new one.</li>
       </ul>
-      <p>Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code) and your
-        own API keys (Anthropic, OpenAI, Gemini, DeepSeek, Qwen, Kimi, GLM and others); approving in the panel; writing
-        straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments
-        you usually run.</p>
+      <h3 id="panel-keys">Your API key</h3>
+      <ul>
+        <li>It is kept on the lab's server (or in the desktop app's own database), encrypted with the server's key, and is
+          never shown again: Settings shows only its last four characters, with <b>Remove</b>. Paste a new one to replace
+          it.</li>
+        <li>Only your own conversations use it, and only to call that provider at its own address; BioManager doesn't follow
+          a redirect elsewhere. It is left out of every copy of the lab, and removed when your account is disabled.</li>
+        <li>An admin can't read or use anyone's key. Under <b>Settings → AI panel → For the whole lab</b> an admin chooses
+          <b>Models the lab allows</b>: <b>Local only</b> (the default: nothing leaves the lab) or <b>Any provider</b>, and
+          can <b>Remove them all</b>, everyone's keys at once.</li>
+      </ul>
+      <p>Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code);
+        approving in the panel; writing straight into your notebook; planning an experiment from scratch onto the calendar;
+        and remembering the experiments you usually run.</p>
     <section class="trouble">
       <h2 id="troubleshooting">Troubleshooting</h2>
       <h3>The assistant can't reach BioManager, or doesn't seem to know it</h3>
@@ -351,9 +370,16 @@
       <p>Someone (or you) changed it meanwhile, so the proposal may be out of date. <b>Discard</b> it and ask the assistant to
         propose again.</p>
       <h3>The AI panel says it can't reach the model</h3>
-      <p>Start your model server (for Ollama: open the app, or run <code>ollama serve</code>), check the address under the
-        gear ends in <code>/v1</code>, and that the model's name is one <b>Save and check</b> lists. On a lab server the
-        address is the server's own: <code>127.0.0.1</code> there is the server, not your computer.</p>
+      <p>For a model in the lab: start your model server (for Ollama: open the app, or run <code>ollama serve</code>), check
+        the address in Settings → AI panel ends in <code>/v1</code>, and that the model's name is one <b>Save and check</b>
+        lists. On a lab server the address is the server's own: <code>127.0.0.1</code> there is the server, not your
+        computer.</p>
+      <h3>It says the provider refused the key, or is out of credit</h3>
+      <p>Copy the key again from the provider's page (<b>Get a key</b> beside the field) and paste it in Settings → AI panel.
+        A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.</p>
+      <h3>The provider I want is greyed out</h3>
+      <p>Your lab allows only models in the lab. An admin can choose <b>Any provider</b> under Settings → AI panel → For the
+        whole lab.</p>
       <h3>It worked out a number itself</h3>
       <p>Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions. With
         the plugin it does so on its own.</p>
@@ -367,7 +393,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 14 min read</p>
+      <p>On this page · 16 min read</p>
       <ol>
         <li class="lvl2"><a href="#connect">Connect an assistant</a></li>
         <li class="lvl2"><a href="#use-it">What to say</a></li>
@@ -378,6 +404,7 @@
         <li class="lvl2"><a href="#write">Write-ups</a></li>
         <li class="lvl2"><a href="#approving">Approving</a></li>
         <li class="lvl2"><a href="#panel">The AI panel (preview)</a></li>
+        <li class="lvl3"><a href="#panel-keys">Your API key</a></li>
         <li class="lvl2"><a href="#troubleshooting">Troubleshooting</a></li>
       </ol>
     </nav>

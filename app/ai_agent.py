@@ -1,11 +1,11 @@
 """One turn of a conversation in the AI panel, in a background thread.
 
-The model (providers.py) is given BioManager's assistant tools
-(app/assistant_tools.py), the same ones assistant apps get over MCP, and
-each tool calls /api/v1 inside this process with a token made for this
-turn alone: Propose-only, of kind "ai_panel", deleted when the turn ends.
-So the panel's AI reads only what its person may read and changes nothing:
-a change is a proposal its person approves.
+The model (ai_providers.py: the person's own key, or a model in the lab) is
+given BioManager's assistant tools (app/assistant_tools.py), the same ones
+assistant apps get over MCP, and each tool calls /api/v1 inside this process
+with a token made for this turn alone: Propose-only, of kind "ai_panel",
+deleted when the turn ends. So the panel's AI reads only what its person may
+read and changes nothing: a change is a proposal its person approves.
 
 Every step goes to the feed (feed.py) as it happens; the conversation's
 messages are kept (ai_messages) so the next turn has what was said.
@@ -157,9 +157,19 @@ def run_turn(app, conversation_id: int, user_id: int, base_url: str, context: di
         with SessionLocal() as s:
             conv = s.get(AiConversation, conversation_id)
             model = ai_settings.model_settings(s, conv.owner_username)
+            key = ""
+            if providers.override is None:
+                try:
+                    ai_settings.check_destination(s, model["provider"], model["base_url"])
+                except ai_settings.RemoteRefused as e:
+                    raise providers.ProviderError(str(e)) from None
+                if ai_settings.needs_key(model["provider"]) or model["provider"] == "other":
+                    key = ai_settings.key_for_call(s, conv.owner_username, model["provider"])
+                    if not key and ai_settings.needs_key(model["provider"]):
+                        raise providers.ProviderError("Add your API key in Settings → AI panel first.")
             token_id, raw = _make_token(s, user_id, model.get("model", ""))
             messages = [{"role": "system", "content": system_prompt(context)}, *history(s, conversation_id)]
-        provider = providers.for_settings(model)
+        provider = providers.for_settings(model, key)
         with app.app_context():
             api = ThreadApi(app, base_url, raw)
             specs = tool_specs(api)
