@@ -2418,6 +2418,24 @@ class AiEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
+class AiKey(Base):
+    """A person's own API key for a model provider (app/ai_settings.py), one
+    per provider. Encrypted at rest and blanked in every lab copy
+    (EncryptedText); never sent back to a browser, which sees only `last4`.
+    Removed with Remove, when the account is disabled, or by a lab admin for
+    everyone at once."""
+    __tablename__ = "ai_keys"
+    __table_args__ = (UniqueConstraint("owner_username", "provider", name="uq_ai_keys_owner_provider"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_username: Mapped[str] = mapped_column(String(80), index=True)
+    provider: Mapped[str] = mapped_column(String(30), default="")
+    key: Mapped[str] = mapped_column(EncryptedText, default="")
+    last4: Mapped[str] = mapped_column(String(8), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class UploadOwner(Base):
     """What an uploaded file (uploads/<name>) belongs to (app/uploads.py),
     so /static/uploads/<name> is served only to someone who may see it.

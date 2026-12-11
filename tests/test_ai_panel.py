@@ -235,7 +235,7 @@ class Pieces(AppTestCase):
         ]
         body = "".join(f"data: {json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
         stream = io.BytesIO(body.encode())
-        with mock.patch("urllib.request.urlopen", return_value=stream):
+        with mock.patch.object(providers, "_open", return_value=stream):
             events = list(providers.LocalProvider("http://127.0.0.1:11434/v1", "qwen3").stream([], []))
         text = "".join(e["delta"] for e in events if e["type"] == "text")
         self.assertEqual(providers.strip_thinking(text), "Looking")

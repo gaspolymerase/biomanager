@@ -15,6 +15,9 @@
 /ai/conversations/<int:conversation_id>/events	ai.events	GET
 /ai/conversations/<int:conversation_id>/messages	ai.send	POST
 /ai/conversations/<int:conversation_id>/stop	ai.stop	POST
+/ai/keys/remove	ai.remove_key	POST
+/ai/lab	ai.lab_settings	POST
+/ai/lab/remove-keys	ai.lab_remove_keys	POST
 /ai/settings	ai.save_settings	POST
 /ai/state	ai.state	GET
 /api	api_pages.reference	GET
