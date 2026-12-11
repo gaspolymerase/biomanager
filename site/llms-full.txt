@@ -1535,6 +1535,8 @@ Experiments, to-dos and bookings, with the colony's dates filled in for you.
 
 - **Connected calendars** shows Google Calendar and any iCal subscription alongside, read-only.
 
+- **Proposed changes**, once an assistant has proposed something to you: what your pending proposals would put on the calendar, dashed and read-only, until you approve or discard them. Click one to open its proposal ([Proposals in the panel](https://biomanager.org/guide/ai-assistants#panel-proposals)).
+
 - **On your phone**: a private link (just your things, or the whole lab's) for Apple, Google or Outlook Calendar. It updates about every hour. **Make a new link** stops the old one working. Google fetches the link from the internet, so it works only when the server is open to the internet; with no server, use **Mac Calendar**.
 
 - **Mac Calendar**, in the desktop app on a Mac, needs no server. BioManager keeps a calendar called BioManager up to date in the Mac's own Calendar app, and the Mac takes it on to the account it is in, so it shows in Google Calendar or on your iPhone. Click **Allow access** once, choose *Just mine* or *The whole lab calendar* and where it goes, then **Start**.
@@ -2088,9 +2090,19 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - **Ask about the page, or say what you did.** It knows which page you are on. Each record it reads is outlined on the page as it reads it, and listed under the step (*Find records*, *Read a record*…); click a name to go to it on the page. **Stop** ends it after the step it is on.
 
-- **It changes nothing itself.** It reads only what you may read, and a change comes as a proposal card in the panel, with BioManager's own warnings or the reason it can't be applied. **Review and approve** opens it under Proposed changes, as for any assistant ([Approving](https://biomanager.org/guide/ai-assistants#approving)).
+- **It changes nothing itself.** It reads only what you may read, and a change comes as a proposal card in the panel ([below](https://biomanager.org/guide/ai-assistants#panel-proposals)).
 
 - Your conversations are yours: no one else, admins included, sees them in the app, and a member's copy of the lab leaves them out. **+** starts a new one.
+
+#### Proposals in the panel
+
+- A card lists each change, with BioManager's own warnings, or the reason one can't be applied. Under **Will change** are the records it changes; on the page they are outlined, dashed, as the card arrives. Click one to see it again.
+
+- **Approve** makes every change at once, as for any proposal: it is in Batch history, where it can be undone as one. Then **Reload the page to see it**. **Discard** drops it. **Open in Proposed changes** shows it in full, before and after ([Approving](https://biomanager.org/guide/ai-assistants#approving)).
+
+- **Ask for changes**, then say what is wrong (*it was two days ago*): the proposal goes back with your words, and the AI proposes again in its place. The old card says *Replaced by a newer one*.
+
+- On the [Calendar](https://biomanager.org/guide/calendar), what your pending proposals would put there (to-dos, events, bookings, a planned experiment's regimen days) shows dashed, under **Proposed changes**, until you approve or discard it.
 
 #### Your API key
 
@@ -2100,7 +2112,7 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - An admin can't read or use anyone's key. Under **Settings → AI panel → For the whole lab** an admin chooses **Models the lab allows**: **Local only** (the default: nothing leaves the lab) or **Any provider**, and can **Remove them all**, everyone's keys at once.
 
-Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code); approving in the panel; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
+Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code); writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
 
 ### Troubleshooting
 

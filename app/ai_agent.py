@@ -95,6 +95,11 @@ def system_prompt(context: dict | None) -> str:
         picked = context.get("selection") or []
         if picked:
             where += " They have selected: " + ", ".join(str(x)[:60] for x in picked[:30]) + "."
+        revise = context.get("revise")
+        if isinstance(revise, dict) and revise.get("id"):
+            where += (f"\n\nThe person sent proposal #{int(revise['id'])} back from its card: "
+                      f"\"{str(revise.get('reason') or '')[:300]}\". Correct it as they say and send one new proposal "
+                      f"with replaces set to {int(revise['id'])}; keep what they didn't ask to change.")
     return f"{PANEL}\n\n{tools.INSTRUCTIONS}{where}"
 
 
@@ -265,7 +270,12 @@ def _run_tool(api, conversation_id: int, call: dict) -> dict:
               refs=feed.refs_in(result) if ok else [],
               error=str(result.get("error"))[:300] if not ok else "")
     if name == "propose_changes" and isinstance(result, dict) and result.get("id"):
-        feed.emit(conversation_id, "proposal", id=result["id"], status=result.get("status", ""),
-                  summary=result.get("summary", ""), review_url=result.get("review_url", ""),
-                  warnings=result.get("warnings") or [], errors=result.get("errors") or [])
+        from . import proposal_preview
+        from .models import Proposal
+        with SessionLocal() as s:
+            row = s.get(Proposal, result["id"])
+            if row is not None:
+                card = proposal_preview.panel_card(s, row, result.get("review_url", ""))
+                card.pop("role", None)
+                feed.emit(conversation_id, "proposal", **card)
     return result

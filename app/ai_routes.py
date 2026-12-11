@@ -16,9 +16,13 @@ The AI panel, in preview, is these modules (the plan: docs/plans/ai-inside.md):
     POST /ai/settings                       the person's model (provider, base_url, model, key); checks it answers
     POST /ai/keys/remove                    forget the person's key for a provider
     POST /ai/conversations                  a new conversation
-    POST /ai/conversations/<id>/messages    the person's words (text, context): starts a turn
+    POST /ai/conversations/<id>/messages    the person's words (text, context): starts a turn;
+                                            with revise=<proposal id>, they send that proposal
+                                            back as the reason, and the AI proposes again
     GET  /ai/conversations/<id>/events      the feed after ?since=<seq>, and whether it still runs
     POST /ai/conversations/<id>/stop        stop after the current step
+    POST /ai/proposals/<id>/approve         approve one of the person's proposals from its card
+    POST /ai/proposals/<id>/discard         discard it
     POST /ai/lab                            admins: which models the lab allows (local, any)
     POST /ai/lab/remove-keys                admins: remove everyone's keys
 
@@ -36,7 +40,7 @@ from sqlalchemy import select
 from .db import SessionLocal
 from .models import AiConversation, AiMessage, Proposal
 from .i18n import gettext
-from . import ai_agent as agent, ai_feed as feed, ai_providers as providers, ai_settings
+from . import ai_agent as agent, ai_feed as feed, ai_providers as providers, ai_settings, proposal_preview, proposals
 
 bp = Blueprint("ai", __name__, url_prefix="/ai")
 
@@ -104,9 +108,7 @@ def _proposal_card(s, content: str) -> dict | None:
     row = s.get(Proposal, sent["id"])
     if row is None or row.owner_username != g.user.username:
         return None
-    return {"role": "proposal", "id": row.id, "status": row.status, "summary": row.summary,
-            "review_url": sent.get("review_url", ""), "warnings": sent.get("warnings") or [],
-            "errors": sent.get("errors") or []}
+    return proposal_preview.panel_card(s, row, sent.get("review_url", ""))
 
 
 def _conversation(s, conv: AiConversation | None) -> dict | None:
@@ -210,12 +212,20 @@ def send(conversation_id: int):
     body = request.get_json(silent=True) or {}
     text = (body.get("text") or "").strip()[:MAX_TEXT]
     if not text:
-        return _error(400, "Write something first.")
+        return _error(400, gettext("Write something first."))
     context = body.get("context") if isinstance(body.get("context"), dict) else None
     with SessionLocal() as s:
         conv = _own(s, conversation_id)
         if conv.status == "running":
-            return _error(409, "It is still answering; wait, or press Stop.")
+            return _error(409, gettext("It is still answering; wait, or press Stop."))
+        if body.get("revise"):
+            # A reply to a proposal: it goes back with these words as the
+            # reason, and the AI proposes again in its place.
+            try:
+                sent_back = proposals.send_back(s, int(body["revise"]), g.user.username, text)
+            except (ValueError, TypeError, proposals.ProposalError) as e:
+                return _error(400, str(e))
+            context = {**(context or {}), "revise": {"id": sent_back.id, "reason": sent_back.reason}}
         seq = feed.last_seq(s, conv.id)
         feed.forget_before(s, conv.id, seq)
         s.add(AiMessage(conversation_id_fk=conv.id, role="user", content=text))
@@ -250,6 +260,30 @@ def stop(conversation_id: int):
             conv.stop_requested = True
             s.commit()
         return jsonify({"status": conv.status})
+
+
+def _decide(proposal_id: int, how):
+    """Approve or discard one of the person's proposals from its card."""
+    with SessionLocal() as s:
+        try:
+            p = how(s, proposal_id)
+        except proposals.ProposalError as e:
+            row = s.get(Proposal, proposal_id)
+            card = proposal_preview.panel_card(s, row) if row is not None and row.owner_username == g.user.username \
+                else None
+            return jsonify({"error": str(e), "card": card}), 409
+        return jsonify({"card": proposal_preview.panel_card(s, s.get(Proposal, p.id))})
+
+
+@bp.post("/proposals/<int:proposal_id>/approve")
+def approve(proposal_id: int):
+    app = current_app._get_current_object()
+    return _decide(proposal_id, lambda s, pid: proposals.approve(app, s, pid, g.user.username))
+
+
+@bp.post("/proposals/<int:proposal_id>/discard")
+def discard(proposal_id: int):
+    return _decide(proposal_id, lambda s, pid: proposals.discard(s, pid, g.user.username))
 
 
 def settings_pane(s, user) -> dict | None:
