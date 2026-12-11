@@ -20,7 +20,7 @@
   ("bookings", "Equipment", "calendar-clock", true),
   ("away", "Away", "user", true),
   ("subs", "Connected calendars", "rss", true),
-] %}
+] + ([("proposed", "Proposed changes", "sparkle", true)] if has_proposals else []) %}
 
 {# The month, steering and New event float in the title row; the script
    writes the month into the title (static/calendar-page.js). #}

@@ -18,6 +18,8 @@
 /ai/keys/remove	ai.remove_key	POST
 /ai/lab	ai.lab_settings	POST
 /ai/lab/remove-keys	ai.lab_remove_keys	POST
+/ai/proposals/<int:proposal_id>/approve	ai.approve	POST
+/ai/proposals/<int:proposal_id>/discard	ai.discard	POST
 /ai/settings	ai.save_settings	POST
 /ai/state	ai.state	GET
 /api	api_pages.reference	GET
