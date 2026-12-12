@@ -5,7 +5,6 @@
   "The AI panel is off for this lab. Turn it on in Lab setup → What may members do?": "本实验室的 AI 面板已关闭。可在“实验室设置 → 成员可以做什么？”中打开。",
   "Provider": "提供方",
   "In the lab": "实验室内",
-  "US": "美国",
   "Any": "任意",
   "Kept encrypted on this server and never shown again: only its last four characters. Only your own conversations use it.": "加密保存在这台服务器上，之后不再显示，只显示最后四个字符。只有你自己的对话会用到它。",
   "Get a key": "获取密钥",
@@ -35,5 +34,19 @@
   "%(name)s: %(what)s%(group)s, day %(day)s": "%(name)s：%(what)s%(group)s，第 %(day)s 天",
   "step": "步骤",
   "%(name)s: readout, day %(day)s": "%(name)s：读数，第 %(day)s 天",
-  "It is still answering; wait, or press Stop.": "它还在回答；请稍等，或按“停止”。"
+  "It is still answering; wait, or press Stop.": "它还在回答；请稍等，或按“停止”。",
+  "A CLI answers only in the desktop app, on the computer it is installed on. Choose another model in Settings → AI panel.": "CLI 只能在桌面版里、在安装它的那台电脑上回答。请在“设置 → AI 面板”中选择其他模型。",
+  "%(cli)s isn't installed on this computer. Install it (%(how)s), sign in (%(sign_in)s), then check again.": "这台电脑上没有安装 %(cli)s。请先安装（%(how)s）并登录（%(sign_in)s），然后再检查。",
+  "Found %(version)s. It answers as you are signed in to it; if it isn't, the panel says so.": "已找到 %(version)s。它以你登录的身份回答；如果还没登录，面板会告诉你。",
+  "Your subscription, through its CLI on this computer": "你的订阅，通过这台电脑上的 CLI",
+  "not installed": "未安装",
+  "Claude Code, Codex, Gemini CLI and Qwen Code answer on your own subscription in the desktop app, on the computer they are installed on.": "Claude Code、Codex、Gemini CLI 和 Qwen Code 在桌面版里、在安装它们的电脑上用你自己的订阅回答。",
+  "%(cli)s isn't signed in on this computer. Sign in (%(sign_in)s), then check again.": "这台电脑上的 %(cli)s 还没有登录。请先登录（%(sign_in)s），然后再检查。",
+  "Its colours": "它的配色",
+  "Cell is the AI panel’s cell: on the button it breathes, crawls along its dish while it answers, takes in what you send, divides when a proposal arrives, and blebs when something goes wrong.": "元胞是 AI 面板里的细胞：在按钮上它会呼吸，回答时沿着培养皿爬行，你发消息时把它吞进去，提议到达时分裂，出错时起泡。",
+  "Fluorescence": "荧光",
+  "Ink night": "墨夜",
+  "Lab white": "实验室白",
+  "Original green": "原绿",
+  "Coral night": "珊瑚夜"
 }

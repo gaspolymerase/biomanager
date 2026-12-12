@@ -28,6 +28,8 @@ from . import lab
 from .i18n import gettext
 
 KEY = "ai_model:{username}"
+CELL_KEY = "ai_cell:{username}"     # app_settings: the colours of the person's 元胞 (static/ai-cell.js)
+CELL_PALETTES = ("fl", "ink", "lab", "gr", "co")    # the first is the default
 LAB_MODELS = "ai_models"            # app_settings: "local" (the default) or "any"
 DEFAULT = {"provider": "local", "base_url": "http://127.0.0.1:11434/v1", "model": ""}
 
@@ -79,7 +81,17 @@ PROVIDERS = {
                   "MiniMax-M2", "https://platform.minimaxi.com"),
     "other": _p("Other, OpenAI-compatible", "any", "openai", [], "",
                 note="Any server that speaks OpenAI's Chat Completions: its address, a key and a model."),
+    # The person's own CLI on this computer, on their own subscription (app/ai_cli.py).
+    "claude_code": _p("Claude Code (your Claude subscription)", "US", "cli", [], "sonnet",
+                      note="Runs Claude Code on this computer, signed in as you, with only BioManager's tools."),
+    "codex": _p("Codex (your ChatGPT subscription)", "US", "cli", [], "",
+                note="Runs Codex on this computer, signed in as you, with only BioManager's tools."),
+    "gemini_cli": _p("Gemini CLI (your Google account)", "US", "cli", [], "",
+                     note="Runs Gemini CLI on this computer, signed in as you, with only BioManager's tools."),
+    "qwen_code": _p("Qwen Code (your Qwen account)", "China", "cli", [], "",
+                    note="Runs Qwen Code on this computer, signed in as you, with only BioManager's tools."),
 }
+CLI_COMPANY = {"claude_code": "Anthropic", "codex": "OpenAI", "gemini_cli": "Google", "qwen_code": "Qwen"}
 
 
 def panel_on(session) -> bool:
@@ -113,6 +125,20 @@ def set_lab_models(session, value: str) -> str:
 def remove_all_keys(session) -> int:
     from .models import AiKey
     return session.execute(delete(AiKey)).rowcount or 0
+
+
+# ---------------------------------------------------------------- a person's 元胞
+def cell_palette(session, username: str) -> str:
+    from .inventory_service import get_setting
+    value = get_setting(session, CELL_KEY.format(username=username), "")
+    return value if value in CELL_PALETTES else CELL_PALETTES[0]
+
+
+def save_cell_palette(session, username: str, value: str) -> str:
+    from .inventory_service import set_setting
+    value = value if value in CELL_PALETTES else CELL_PALETTES[0]
+    set_setting(session, CELL_KEY.format(username=username), value)
+    return value
 
 
 # ---------------------------------------------------------------- a person's model
@@ -151,8 +177,12 @@ def destination(model: dict) -> dict:
         return {"region": "lab", "name": "", "host": host, "text": gettext("Stays on this computer or the lab network")}
     if provider == "other":
         return {"region": "any", "name": "", "host": host, "text": gettext("Goes to %(host)s", host=host or "?")}
-    name = short_name(provider)
-    where = gettext("the US") if info["region"] == "US" else gettext("China")
+    name = CLI_COMPANY.get(provider) or short_name(provider)
+    where = gettext("US") if info["region"] == "US" else gettext("China")
+    if is_cli(provider):
+        return {"region": info["region"], "name": name, "host": "",
+                "text": gettext("Goes to %(name)s (%(where)s), through %(cli)s on this computer", name=name,
+                                where=where, cli=short_name(provider))}
     return {"region": info["region"], "name": name, "host": host,
             "text": gettext("Goes to %(name)s (%(where)s)", name=name, where=where)}
 
@@ -162,12 +192,19 @@ def short_name(provider: str) -> str:
     return PROVIDERS.get(provider, PROVIDERS["local"])["label"].split(" (")[0]
 
 
+def is_cli(provider: str) -> bool:
+    return PROVIDERS.get(provider, {}).get("adapter") == "cli"
+
+
 def needs_key(provider: str) -> bool:
-    return provider not in ("local", "other")
+    return provider not in ("local", "other") and not is_cli(provider)
 
 
 def ready(session, username: str, model: dict) -> bool:
-    """A model is chosen and, where the provider needs one, there is a key."""
+    """A model is chosen (a CLI has its own) and, where the provider needs
+    one, there is a key."""
+    if is_cli(model.get("provider", "")):
+        return True
     if not model.get("model"):
         return False
     if needs_key(model.get("provider", "local")):
@@ -213,7 +250,9 @@ def check_destination(session, provider: str, base_url: str) -> None:
         return
     u = urlparse(base_url or "")
     allowed = PROVIDERS[provider]["base_urls"]
-    if allowed:
+    if is_cli(provider):
+        pass        # the CLI's own provider, reached by the CLI (ai_cli.py)
+    elif allowed:
         if base_url not in allowed:
             raise RemoteRefused(gettext("%(name)s is reached only at its own address.", name=short_name(provider)))
     else:   # other: any OpenAI-compatible server

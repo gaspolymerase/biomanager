@@ -15,6 +15,7 @@ The AI panel, in preview, is these modules (the plan: docs/plans/ai-inside.md):
     GET  /ai/state                          the panel on opening: the model, the latest conversation
     POST /ai/settings                       the person's model (provider, base_url, model, key); checks it answers
     POST /ai/keys/remove                    forget the person's key for a provider
+    POST /ai/cell                           the colours of the person's 元胞 (palette)
     POST /ai/conversations                  a new conversation
     POST /ai/conversations/<id>/messages    the person's words (text, context): starts a turn;
                                             with revise=<proposal id>, they send that proposal
@@ -40,7 +41,9 @@ from sqlalchemy import select
 from .db import SessionLocal
 from .models import AiConversation, AiMessage, Proposal
 from .i18n import gettext
-from . import ai_agent as agent, ai_feed as feed, ai_providers as providers, ai_settings, proposal_preview, proposals
+from . import devices
+from . import ai_agent as agent, ai_cli, ai_feed as feed, ai_providers as providers, ai_settings
+from . import proposal_preview, proposals
 
 bp = Blueprint("ai", __name__, url_prefix="/ai")
 
@@ -85,11 +88,12 @@ def shown_messages(s, conversation_id: int) -> list[dict]:
         if m.role == "user":
             out.append({"role": "user", "text": m.content})
         elif m.role == "assistant":
+            # As it was written: its words, then the steps it took after them.
+            if m.content:
+                out.append({"role": "assistant", "text": m.content})
             for c in json.loads(m.tool_calls_json or "[]"):
                 names[c.get("id", "")] = c.get("name", "")
                 out.append({"role": "step", "text": agent.tool_label(c.get("name", "")), "name": c.get("name", "")})
-            if m.content:
-                out.append({"role": "assistant", "text": m.content})
         elif m.role == "tool" and names.get(m.tool_call_id) == "propose_changes":
             card = _proposal_card(s, m.content)
             if card:
@@ -134,7 +138,8 @@ def state():
                           .order_by(AiConversation.id.desc()).limit(1))
         if latest is not None:
             latest = _own(s, latest.id)
-        return jsonify({"model": model_view(s, g.user.username), "conversation": _conversation(s, latest)})
+        return jsonify({"model": model_view(s, g.user.username), "conversation": _conversation(s, latest),
+                        "cell": ai_settings.cell_palette(s, g.user.username)})
 
 
 @bp.post("/settings")
@@ -143,6 +148,8 @@ def save_settings():
     one; then ask the provider for its models, to say whether it answers."""
     body = request.get_json(silent=True) or {}
     provider = str(body.get("provider") or "local")
+    if ai_settings.is_cli(provider) and not devices.on_this_computer():
+        return _error(400, gettext("A CLI answers only in the desktop app, on the computer it is installed on. Choose another model in Settings → AI panel."))  # noqa: E501
     with SessionLocal() as s:
         try:
             saved = ai_settings.save_model_settings(s, g.user.username, body.get("base_url", ""),
@@ -153,6 +160,20 @@ def save_settings():
             return _error(400, str(e))
         s.commit()
         view = model_view(s, g.user.username, saved)
+        if ai_settings.is_cli(saved["provider"]):
+            found = ai_cli.status(saved["provider"])
+            info = ai_cli.CLIS[saved["provider"]]
+            if not found["installed"]:
+                return jsonify({"model": view, "reachable": False, "models": [],
+                                "message": gettext("%(cli)s isn't installed on this computer. Install it (%(how)s), sign in (%(sign_in)s), then check again.",  # noqa: E501
+                                                   cli=info["label"], how=info["install"], sign_in=info["sign_in"])})
+            if found.get("signed_in") is False:
+                return jsonify({"model": view, "reachable": False, "models": [],
+                                "message": gettext("%(cli)s isn't signed in on this computer. Sign in (%(sign_in)s), then check again.",  # noqa: E501
+                                                   cli=info["label"], sign_in=info["sign_in"])})
+            return jsonify({"model": view, "reachable": True, "models": [],
+                            "message": gettext("Found %(version)s. It answers as you are signed in to it; if it isn't, the panel says so.",  # noqa: E501
+                                               version=found["version"] or info["label"])})
         if view["needs_key"] and not view["key_last4"]:
             return jsonify({"model": view, "reachable": False, "models": [],
                             "message": gettext("Saved. Add your API key to use it.")})
@@ -168,6 +189,16 @@ def save_settings():
     return jsonify({"model": view, "reachable": True, "models": models[:200],
                     "message": (gettext("“%(model)s” isn't among this provider's models.", model=saved["model"])
                                 if missing else "")})
+
+
+@bp.post("/cell")
+def save_cell():
+    """The colours of the person's 元胞 (Settings → AI panel)."""
+    body = request.get_json(silent=True) or {}
+    with SessionLocal() as s:
+        value = ai_settings.save_cell_palette(s, g.user.username, str(body.get("palette") or ""))
+        s.commit()
+    return jsonify({"cell": value})
 
 
 @bp.post("/keys/remove")
@@ -214,6 +245,8 @@ def send(conversation_id: int):
     if not text:
         return _error(400, gettext("Write something first."))
     context = body.get("context") if isinstance(body.get("context"), dict) else None
+    if context is not None:     # what the page says it is; nothing else of the browser's
+        context = {k: context[k] for k in ("path", "title", "selection") if k in context}
     with SessionLocal() as s:
         conv = _own(s, conversation_id)
         if conv.status == "running":
@@ -230,6 +263,10 @@ def send(conversation_id: int):
         feed.forget_before(s, conv.id, seq)
         s.add(AiMessage(conversation_id_fk=conv.id, role="user", content=text))
         model = ai_settings.model_settings(s, g.user.username)
+        if ai_settings.is_cli(model["provider"]):
+            if not devices.on_this_computer():
+                return _error(400, gettext("A CLI answers only in the desktop app, on the computer it is installed on. Choose another model in Settings → AI panel."))  # noqa: E501
+            context = {**(context or {}), "this_computer": True}
         conv.status, conv.stop_requested = "running", False
         conv.provider, conv.model = model["provider"], model["model"]
         conv.updated_at = datetime.utcnow()
@@ -295,10 +332,24 @@ def settings_pane(s, user) -> dict | None:
         return None
     from .models import AiKey
     from sqlalchemy import func
-    return {"allowed": allowed, "admin": admin, "panel_on": ai_settings.panel_on(s),
+    here = devices.on_this_computer()
+    return {"allowed": allowed, "admin": admin, "panel_on": ai_settings.panel_on(s), "this_computer": here,
+            "clis": {name: {**ai_cli.status(name), **info} for name, info in ai_cli.CLIS.items()} if here else {},
             "model": model_view(s, user.username), "key_hints": ai_settings.key_hints(s, user.username),
             "providers": ai_settings.PROVIDERS, "lab_models": ai_settings.lab_models(s),
+            "cell": ai_settings.cell_palette(s, user.username), "cell_palettes": ai_settings.CELL_PALETTES,
             "keys_in_lab": s.scalar(select(func.count(AiKey.id))) if admin else 0}
+
+
+def cell_palette() -> str:
+    """For base.html: the colours the person's 元胞 is drawn in."""
+    user = g.get("user")
+    if user is None:
+        return ai_settings.CELL_PALETTES[0]
+    if "ai_cell_palette" not in g:
+        with SessionLocal() as s:
+            g.ai_cell_palette = ai_settings.cell_palette(s, user.username)
+    return g.ai_cell_palette
 
 
 def panel_shown() -> bool:
