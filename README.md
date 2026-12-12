@@ -1164,7 +1164,7 @@ database has a name of its own (one another database has is refused), so
   <tr>
     <td valign="top">
       <h4>🤖 Tell an AI assistant what you did</h4>
-      BioManager has no AI inside it, but Claude, ChatGPT, Cursor or another
+      Claude, ChatGPT, Cursor or another
       assistant you already use can connect to your lab (<b>Help → Connect
       an AI assistant</b>). Tell it what you did, in your words or with a
       photo of your notebook, and it sends one proposal: you <b>Approve</b>
@@ -1180,6 +1180,11 @@ database has a name of its own (one another database has is refused), so
       methods with its ARRIVE checklist, the animal-use report for your
       annual review (animals per protocol, counted by BioManager), and a
       handover when someone leaves.
+          <br><br>In preview, an <b>AI panel</b> inside the app: a button in the
+      bottom-right corner opens it beside the page, answered by a model on
+      your computer or the lab's network (Ollama, LM Studio, vLLM). It
+      outlines each record it reads on the page and sends changes as
+      proposals; an admin turns it on in Lab setup.
     </td>
     <td valign="top">
       <h4>↕️ Your sidebar, your order</h4>

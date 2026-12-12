@@ -264,7 +264,10 @@ def write_snapshot(path: Path, user: UserAccount | None = None) -> dict[str, int
 ADMIN_ONLY = ("api_tokens", "lab_copy_keys", "guest_passes", "user_identities", "feedback", "audit_log",
               "proposal_changes", "proposals", "oauth_clients", "oauth_codes", "oauth_grants", "oauth_link_codes",
               # Devices, their sign-ins and what they did offline, and the lab's key.
-              "lab_devices", "device_pairings", "sync_ops", "held_changes", "lab_keys")
+              "lab_devices", "device_pairings", "sync_ops", "held_changes", "lab_keys",
+              # Conversations in the AI panel (app/ai_*.py): each person's own, and not
+              # needed in a copy kept as a backup.
+              "ai_conversations", "ai_messages", "ai_events")
 OWN_ROWS = {"notifications": "recipient_username", "calendar_subscriptions": "owner",
             "google_calendar_links": "owner", "calendar_feeds": "owner", "notebook_templates": "owner_username",
             # Someone's Zotero library, read to make their paper notes (its key is blanked in every copy).

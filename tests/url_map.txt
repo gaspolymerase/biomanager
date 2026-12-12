@@ -11,6 +11,12 @@
 /admin/users/<int:user_id>/disable	admin_toggle_disabled	POST
 /admin/users/<int:user_id>/reset-password	admin_reset_password	POST
 /admin/users/<int:user_id>/role	admin_toggle_role	POST
+/ai/conversations	ai.new_conversation	POST
+/ai/conversations/<int:conversation_id>/events	ai.events	GET
+/ai/conversations/<int:conversation_id>/messages	ai.send	POST
+/ai/conversations/<int:conversation_id>/stop	ai.stop	POST
+/ai/settings	ai.save_settings	POST
+/ai/state	ai.state	GET
 /api	api_pages.reference	GET
 /api/devices/handover/abort	devices.handover_abort	POST
 /api/devices/handover/done	devices.handover_done	POST

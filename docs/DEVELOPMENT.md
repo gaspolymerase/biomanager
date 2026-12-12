@@ -4165,6 +4165,57 @@ redirect.
   setup and the local server's.
 - The four tables are admin-only in a lab copy (`lab_copy.ADMIN_ONLY`).
 
+## The AI panel (preview)
+
+An assistant inside the app, on each person's own model, working on the
+page they are looking at. The first slice of `docs/plans/ai-inside.md`;
+off until an admin turns on **Lab setup → What may members do? → Everyone
+may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
+
+- **Modules.** `ai_settings.py` (the switch, `panel_allowed`; each
+  person's model in `app_settings` `ai_model:<username>`; `check_local`
+  refuses an address that isn't loopback, private or link-local, on every
+  call, so nothing leaves the lab in the preview); `ai_providers.py` (one
+  event stream whatever answers: `text` deltas, whole `tool_call`s,
+  `usage`; `LocalProvider` speaks OpenAI-compatible streaming with the
+  standard library; `ScriptedProvider` plays replies given in advance, and
+  `providers.override` puts one in for tests); `ai_feed.py`; `ai_agent.py`;
+  `ai_routes.py` (`/ai/...`); `static/ai-panel.js` and `ai-panel.css`,
+  included by `base.html` when `ai_panel_shown()`.
+- **A turn** runs in a background thread (`ai_agent.start`), never in the
+  request: a lab server's gunicorn has a 60-second timeout and few threads.
+  It makes an `api_tokens` row of `kind="ai_panel"`, scope `propose`, for
+  this turn alone, and deletes it when the turn ends. The tools are
+  `assistant_tools.TOOLS`, the same as MCP's, each calling `/api/v1` in
+  this process with that token (`ThreadApi`, the request's own address as
+  base so review links are right). So the panel can do nothing the API
+  wouldn't, and a change is a proposal (`source` "AI panel"). Such a token
+  authenticates while the panel is on, whatever `members_api_tokens` says,
+  and Settings' token list leaves it out. At most `MAX_STEPS` model calls;
+  a tool's answer is cut at `TOOL_TEXT_MAX` characters for the model; a
+  model's `<think>…</think>` never reaches the feed or the history.
+- **The feed** is rows in `ai_events`, not memory, because the panel's
+  next request may reach another process. Kinds: `turn`, `text`, `tool`,
+  `tool_done` (with `refs`: the `{kind, id, label}`s in the tool's answer,
+  from `feed.refs_in`), `proposal`, `error`, `usage`, `end`. The panel
+  reads `/ai/conversations/<id>/events?since=<seq>` every 400 ms while a
+  turn runs (short polls: a long poll would hold one of few threads). A
+  new turn deletes the last one's events; `ai_messages` keep what was
+  said (in the model's own format: user, assistant with `tool_calls`,
+  tool), and `/ai/state` draws it again, with each proposal's status now.
+  A turn whose conversation hasn't been touched for `STALE` (a process that
+  died) counts as idle.
+- **Outlines.** `ai-panel.js` finds a ref on the page by
+  `[data-ref="kind:id"]`, or for cages and mice by the attributes their row
+  writers already put out (`data-cage-row-id`, `data-cage-card`; a mouse
+  row's `data-id` with `data-mouse_id`), and adds `ai-reading` for a few
+  seconds. A page that wants its records outlined adds `data-ref`.
+- **Tables** (revision `0059_ai_panel`): `ai_conversations` (owner,
+  status idle|running, `stop_requested`), `ai_messages`, `ai_events`;
+  `api_tokens.kind`. All three are `lab_copy.ADMIN_ONLY`.
+- **Tests**: `tests/test_ai_panel.py`, with `ScriptedProvider` and the
+  turn run in the test's own thread.
+
 ## Feedback and the usage report
 
 `app/feedback.py`, for a pilot (the plan is `docs/PILOT.md`). **Feedback**

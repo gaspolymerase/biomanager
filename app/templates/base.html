@@ -408,6 +408,12 @@
     <script src="{{ url_for('static', filename='record-forms.js') }}?v={{ asset_version('record-forms.js') }}" defer></script>
     <script src="{{ url_for('static', filename='csv-import.js') }}?v={{ asset_version('csv-import.js') }}" defer></script>
     <script src="{{ url_for('static', filename='global-search.js') }}?v={{ asset_version('global-search.js') }}" defer></script>
+    {% if ai_panel_shown() %}
+      {# The AI panel, in preview (app/ai_*.py): the button bottom-right, the panel it opens on the right. #}
+      <link rel="stylesheet" href="{{ url_for('static', filename='ai-panel.css') }}?v={{ asset_version('ai-panel.css') }}">
+      <script src="{{ url_for('static', filename='ai-panel.js') }}?v={{ asset_version('ai-panel.js') }}"
+              data-sprite="{{ url_for('static', filename='icons.svg') }}?v={{ asset_version('icons.svg') }}" defer></script>
+    {% endif %}
     {% block body_end %}{% endblock %}
     {% endfilter %}
   </body>

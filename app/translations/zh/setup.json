@@ -321,5 +321,7 @@
   "Its blank cell takes the value above it": "空白单元格沿用上方的值",
   "Its %(num)s blank cells take the value above them": "%(num)s 个空白单元格沿用上方的值",
   "Weaning day": "断奶日",
-  "BioManager is free. Once a day it sends its makers a few anonymous counts, so they can show that labs rely on it and see which parts to improve first: the version, how many members (as a range) and which databases are on. Never a name, nor anything anyone wrote. <a href=\"%(report)s#heartbeat\" target=\"_blank\" rel=\"noopener\">See exactly what is sent</a>; switch it off any time in Settings → General.": "BioManager 是免费的。它每天向开发者发送几项匿名统计，让他们能说明有实验室在依靠它，并知道该先改进哪些部分：版本、成员人数（一个范围）以及开启了哪些数据库。绝不包括姓名，也不包括任何人写的内容。<a href=\"%(report)s#heartbeat\" target=\"_blank\" rel=\"noopener\">查看发送的确切内容</a>；随时可以在 设置 → 一般 里关闭。"
+  "BioManager is free. Once a day it sends its makers a few anonymous counts, so they can show that labs rely on it and see which parts to improve first: the version, how many members (as a range) and which databases are on. Never a name, nor anything anyone wrote. <a href=\"%(report)s#heartbeat\" target=\"_blank\" rel=\"noopener\">See exactly what is sent</a>; switch it off any time in Settings → General.": "BioManager 是免费的。它每天向开发者发送几项匿名统计，让他们能说明有实验室在依靠它，并知道该先改进哪些部分：版本、成员人数（一个范围）以及开启了哪些数据库。绝不包括姓名，也不包括任何人写的内容。<a href=\"%(report)s#heartbeat\" target=\"_blank\" rel=\"noopener\">查看发送的确切内容</a>；随时可以在 设置 → 一般 里关闭。",
+  "Everyone may use the AI panel (preview)": "所有人都可以使用 AI 面板（预览）",
+  "An AI button on every page that opens a panel beside it, answered by each person's own model (Settings → AI). It reads what they may read and only proposes changes; they approve them.": "每个页面右下角都有一个 AI 按钮，点开后在旁边打开面板，由每个人自己的模型回答（设置 → AI）。它只读取本人有权查看的内容，只提出修改提议，由本人批准。"
 }

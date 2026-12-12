@@ -142,10 +142,11 @@
     <div class="badges"><span class="badge">实验室服务器或桌面版</span></div>
     <figure class="doc-clip"><div class="window"><video muted loop playsinline preload="none" width="1280" height="786" poster="../assets/clips/assistant.webp" data-clip-src="../assets/clips/assistant"></video></div></figure>
 
-      <p>BioManager 里面没有 AI。如果你已经在用某个助手（Claude、ChatGPT、Codex、Cursor、Cherry Studio 或其他支持 MCP 的应用），
+      <p>如果你已经在用某个助手（Claude、ChatGPT、Codex、Cursor、Cherry Studio 或其他支持 MCP 的应用），
         可以把它连到你的实验室。用你自己的话、或者拍一张实验记录本的照片告诉它你做了什么（<i>102 号笼昨天产仔，7 只；
         把两只老繁殖鼠从 88 号笼移到 91 号笼；今天早上给 TMX 组打了第 3 天的针</i>），它会把这些变成记录：作为一个提议，
-        由你在 BioManager 里批准。它自己什么都不会改。</p>
+        由你在 BioManager 里批准。它自己什么都不会改。BioManager 也在试一个装在应用里的助手：
+        <a href="#panel">AI 面板</a>（预览）。</p>
 
       <h2 id="connect">连接助手</h2>
       <p>打开 <b>帮助 → 连接 AI 助手</b>（也在 <b>设置 → AI 助手与令牌</b> 里）。它会列出连接你的 BioManager 的几种方式，地址已经填好。
@@ -264,8 +265,29 @@
         <li>如果提议之后它涉及的某条记录被改过，或者某处修改已经无法完成，就什么都不会应用，页面会说明是哪条记录、为什么。</li>
         <li>只有你本人能批准你的提议，而且必须登录 BioManager：任何令牌都不能批准。放着不管的提议会等两周，然后过期。</li>
       </ul>
+      <h2 id="panel">AI 面板（预览）</h2>
+      <p>一个装在 BioManager 里的助手，就在你正在看的页面旁边，由你自己的模型回答。目前是预览：由管理员在 <b>实验室设置 → 成员可以做什么？ → 所有人都可以使用 AI 面板（预览）</b> 里打开。</p>
+      <ul>
+        <li>每个页面右下角的圆形 <b>AI</b> 按钮（或 <b>⌘J</b>、<b>Ctrl+J</b>）会在右侧打开面板，页面会让出位置。
+          换页时面板保持打开，对话也还在。在手机上，它从底部升起。</li>
+        <li><b>你的模型。</b> 预览版中，模型运行在你的电脑或实验室网络上：Ollama、LM Studio、vLLM 或 SGLang。
+          点面板里的齿轮，填入服务器地址（Ollama 是 <code>http://127.0.0.1:11434/v1</code>）和模型名称，然后 <b>保存并检查</b>。请选择能调用工具的模型，例如 Qwen3 或 gpt-oss。你写的内容、它读到的内容都不会离开实验室；
+          实验室以外的地址会被拒绝。</li>
+        <li><b>问问这个页面，或者说说你做了什么。</b> 它知道你在哪个页面。它读到的每条记录都会在页面上实时标出来，
+          并列在对应步骤下（<i>查找记录</i>、<i>读取记录</i>……）；点名称可以跳到页面上的那条记录。<b>停止</b> 会在当前这一步完成后结束。</li>
+        <li><b>它自己什么都不改。</b> 它只读取你有权查看的内容；修改会以提议卡片的形式出现在面板里，附带 BioManager
+          自己的警告，或者无法执行的原因。<b>查看并批准</b> 会在“修改提议”里打开它，和其他助手一样（见 <a href="#approving">批准</a>）。</li>
+        <li>你的对话只属于你：应用里其他人（包括管理员）都看不到，成员保存的实验室副本也不包含它们。<b>+</b> 开始新的对话。</li>
+      </ul>
+      <p>接下来会依次加入：用你自己的订阅（Claude Code、Codex、Gemini CLI、Qwen Code）和你自己的 API 密钥（Anthropic、OpenAI、
+        Gemini、DeepSeek、通义千问、Kimi、智谱 GLM 等）；在面板里直接批准；直接写进你的实验记录本；从零开始规划实验并排进日历；
+        记住你常做的实验。</p>
     <section class="trouble">
       <h2 id="troubleshooting">疑难解答</h2>
+      <h3>AI 面板说连不上模型</h3>
+      <p>先启动你的模型服务（Ollama：打开应用，或运行 <code>ollama serve</code>），确认齿轮里的地址以 <code>/v1</code> 结尾，
+        并且模型名称是 <b>保存并检查</b> 列出的其中一个。在实验室服务器上，地址是服务器自己的：那里的 <code>127.0.0.1</code>
+        指服务器，不是你的电脑。</p>
       <h3>助手连不上 BioManager，或者好像不认识它</h3>
       <p>见 <a href="connect-an-ai-assistant.html#troubleshooting">连接 AI 助手</a>。</p>
       <h3>批准时说提议之后某条记录被改过</h3>
@@ -282,7 +304,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="本页内容">
-      <p>本页内容 · 阅读约 9 分钟</p>
+      <p>本页内容 · 阅读约 11 分钟</p>
       <ol>
         <li class="lvl2"><a href="#connect">连接助手</a></li>
         <li class="lvl2"><a href="#use-it">可以怎么说</a></li>
@@ -292,6 +314,7 @@
         <li class="lvl2"><a href="#review">每周检查</a></li>
         <li class="lvl2"><a href="#write">撰写</a></li>
         <li class="lvl2"><a href="#approving">批准</a></li>
+        <li class="lvl2"><a href="#panel">AI 面板（预览）</a></li>
         <li class="lvl2"><a href="#troubleshooting">疑难解答</a></li>
       </ol>
     </nav>
