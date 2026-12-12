@@ -114,7 +114,7 @@ def authenticate() -> None:
                 return
         elif not may_make_tokens(s, user):
             return
-        g.api_token = SimpleNamespace(id=tok.id, label=tok.label, scope=tok.scope)
+        g.api_token = SimpleNamespace(id=tok.id, label=tok.label, scope=tok.scope, kind=tok.kind or "")
         s.expunge(user)
         s.execute(update(ApiToken).where(ApiToken.id == tok.id)
                   .values(last_used_at=now, uses=ApiToken.uses + 1))

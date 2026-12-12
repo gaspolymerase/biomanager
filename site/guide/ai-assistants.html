@@ -322,13 +322,26 @@
       <p>An assistant inside BioManager, beside the page you are on, answered by a model of your own. It is a preview: an
         admin turns it on in <b>Lab setup → What may members do? → Everyone may use the AI panel (preview)</b>.</p>
       <ul>
-        <li>The round <b>AI</b> button in the bottom-right corner of every page (or <b>⌘J</b>, <b>Ctrl+J</b>) opens the
-          panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to
-          page. On a phone it comes up from the bottom.</li>
+        <li>The round button in the bottom-right corner of every page (or <b>⌘J</b>, <b>Ctrl+J</b>) opens the panel on
+          the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a
+          phone it comes up from the bottom.</li>
+        <li>On the button lives <b>Cell</b> (元胞), the panel's own cell in a round dish, drawn in pixels. At rest it
+          breathes and now and then does something of its own: a filopodium probes, it drinks or sends out a vesicle,
+          looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points,
+          and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides
+          when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose
+          in <b>Settings → AI panel</b> (fluorescence unless you choose). With reduced motion on in your system's
+          settings, it only breathes.</li>
         <li><b>Your model</b>, in <b>Settings → AI panel</b> (the gear in the panel opens it). Choose a <b>Provider</b>,
           paste your own API key, give the model's name and press <b>Save and check</b>; the list then shows the models your
           provider offers. Pick one that can call tools.
           <ul>
+            <li><b>Your subscription</b>, in the desktop app: <b>Claude Code</b> (a Claude plan), <b>Codex</b> (a ChatGPT
+              plan), <b>Gemini CLI</b> (your Google account) or <b>Qwen Code</b> (your Qwen account), installed and signed
+              in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no
+              shell, no files): only BioManager's, the same ones as an <a href="connect-an-ai-assistant.html">assistant
+              app</a>, for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to
+              install one that isn't.</li>
             <li><b>In the lab</b>: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the
               server's address (Ollama's is <code>http://127.0.0.1:11434/v1</code>). Nothing you write, and nothing it
               reads, leaves the lab.</li>
@@ -372,9 +385,9 @@
           <b>Models the lab allows</b>: <b>Local only</b> (the default: nothing leaves the lab) or <b>Any provider</b>, and
           can <b>Remove them all</b>, everyone's keys at once.</li>
       </ul>
-      <p>Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code);
-        writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the
-        experiments you usually run.</p>
+      <p>Still to come, in this order: your own CLI when the desktop app works on a lab server; writing straight into your
+        notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually
+        run.</p>
     <section class="trouble">
       <h2 id="troubleshooting">Troubleshooting</h2>
       <h3>The assistant can't reach BioManager, or doesn't seem to know it</h3>
@@ -387,6 +400,11 @@
         the address in Settings → AI panel ends in <code>/v1</code>, and that the model's name is one <b>Save and check</b>
         lists. On a lab server the address is the server's own: <code>127.0.0.1</code> there is the server, not your
         computer.</p>
+      <h3>Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in</h3>
+      <p>They are offered only in the desktop app, in its own lab on the computer they are installed on, and only once an
+        admin allows <b>Any provider</b>. Install the one you want (Settings shows the command), open a terminal, run it
+        once and sign in (for example <code>claude</code>, then <code>/login</code>), then press <b>Save and check</b>
+        again.</p>
       <h3>It says the provider refused the key, or is out of credit</h3>
       <p>Copy the key again from the provider's page (<b>Get a key</b> beside the field) and paste it in Settings → AI panel.
         A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.</p>
@@ -406,7 +424,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 17 min read</p>
+      <p>On this page · 18 min read</p>
       <ol>
         <li class="lvl2"><a href="#connect">Connect an assistant</a></li>
         <li class="lvl2"><a href="#use-it">What to say</a></li>

@@ -22,7 +22,7 @@ from sqlalchemy import delete, select
 from . import assistant_tools as tools
 from .db import SessionLocal
 from .models import AiConversation, AiMessage, ApiToken
-from . import ai_feed as feed, ai_providers as providers, ai_settings
+from . import ai_cli, ai_feed as feed, ai_providers as providers, ai_settings
 
 MAX_STEPS = 12               # model calls in one turn
 TOOL_TEXT_MAX = 12000        # characters of a tool's answer the model is sent
@@ -168,17 +168,26 @@ def run_turn(app, conversation_id: int, user_id: int, base_url: str, context: di
                     ai_settings.check_destination(s, model["provider"], model["base_url"])
                 except ai_settings.RemoteRefused as e:
                     raise providers.ProviderError(str(e)) from None
+                if ai_cli.is_cli(model["provider"]) and not (context or {}).get("this_computer"):
+                    raise providers.ProviderError("A CLI answers only in the desktop app on its own computer.")
                 if ai_settings.needs_key(model["provider"]) or model["provider"] == "other":
                     key = ai_settings.key_for_call(s, conv.owner_username, model["provider"])
                     if not key and ai_settings.needs_key(model["provider"]):
                         raise providers.ProviderError("Add your API key in Settings → AI panel first.")
             token_id, raw = _make_token(s, user_id, model.get("model", ""))
             messages = [{"role": "system", "content": system_prompt(context)}, *history(s, conversation_id)]
-        provider = providers.for_settings(model, key)
-        with app.app_context():
-            api = ThreadApi(app, base_url, raw)
-            specs = tool_specs(api)
-            reason = _loop(api, provider, conversation_id, messages, specs)
+        if ai_cli.is_cli(model["provider"]) or isinstance(providers.override, ai_cli.CliProvider):
+            # The person's own CLI: it calls BioManager's tools itself, over MCP.
+            provider = providers.override or ai_cli.CliProvider(
+                model["provider"], model.get("model", ""), base_url.rstrip("/") + "/api/v1/mcp", raw,
+                stopping=lambda: _stopping(conversation_id))
+            reason = _cli_loop(provider, conversation_id, messages)
+        else:
+            provider = providers.for_settings(model, key)
+            with app.app_context():
+                api = ThreadApi(app, base_url, raw)
+                specs = tool_specs(api)
+                reason = _loop(api, provider, conversation_id, messages, specs)
     except providers.ProviderError as e:
         feed.emit(conversation_id, "error", message=str(e))
         reason = "error"
@@ -252,19 +261,15 @@ def _answer_skipped(conversation_id: int, messages: list[dict], calls: list[dict
         messages.append({"role": "tool", "tool_call_id": c["id"], "content": '{"error": "Stopped by the person."}'})
 
 
-def _run_tool(api, conversation_id: int, call: dict) -> dict:
-    name, args = call["name"], dict(call.get("arguments") or {})
-    feed.emit(conversation_id, "tool", call=call["id"], name=name, label=tool_label(name),
-              refs=feed.refs_in(args))
-    if name not in tools.TOOLS:
-        result = {"error": f"There is no tool called {name!r}."}
-    else:
-        if name == "propose_changes":
-            args["_source"] = "AI panel"
-        args.pop("_unreadable", None)
-        result = tools.call_tool(api, name, args)
-    if isinstance(result, dict):
-        result.pop("_content", None)        # a capture's photo: not for a text-only model
+def _tool_started(conversation_id: int, call: dict) -> None:
+    feed.emit(conversation_id, "tool", call=call["id"], name=call["name"], label=tool_label(call["name"]),
+              refs=feed.refs_in(call.get("arguments") or {}))
+
+
+def _tool_done(conversation_id: int, call: dict, result) -> None:
+    """What a tool answered, to the feed: the records in it, and a
+    proposal's card."""
+    name = call["name"]
     ok = not (isinstance(result, dict) and "error" in result)
     feed.emit(conversation_id, "tool_done", call=call["id"], name=name, ok=ok,
               refs=feed.refs_in(result) if ok else [],
@@ -278,4 +283,60 @@ def _run_tool(api, conversation_id: int, call: dict) -> dict:
                 card = proposal_preview.panel_card(s, row, result.get("review_url", ""))
                 card.pop("role", None)
                 feed.emit(conversation_id, "proposal", **card)
+
+
+def _run_tool(api, conversation_id: int, call: dict) -> dict:
+    name, args = call["name"], dict(call.get("arguments") or {})
+    _tool_started(conversation_id, call)
+    if name not in tools.TOOLS:
+        result = {"error": f"There is no tool called {name!r}."}
+    else:
+        if name == "propose_changes":
+            args["_source"] = "AI panel"
+        args.pop("_unreadable", None)
+        result = tools.call_tool(api, name, args)
+    if isinstance(result, dict):
+        result.pop("_content", None)        # a capture's photo: not for a text-only model
+    _tool_done(conversation_id, call, result)
     return result
+
+
+def _cli_loop(provider, conversation_id: int, messages: list[dict]) -> str:
+    """A turn of the person's own CLI (ai_cli.py): it calls the tools itself,
+    over MCP, and says what it did; each step goes to the feed and is kept
+    as the direct loop keeps them, so the next turn and the panel read the
+    same conversation."""
+    writer = _Writer(conversation_id)
+    calls: dict[str, dict] = {}
+    for ev in provider.stream(messages, None):
+        kind = ev["type"]
+        if kind == "text":
+            writer.add(ev["delta"])
+        elif kind == "tool_call":
+            writer.flush()
+            call = {"id": ev["id"] or f"call_{len(calls)}", "name": ev["name"], "arguments": ev.get("arguments") or {}}
+            calls[call["id"]] = call
+            _save(conversation_id, role="assistant", content=providers.strip_thinking(writer.full).strip(),
+                  tool_calls_json=json.dumps([call]))
+            writer = _Writer(conversation_id)
+            _tool_started(conversation_id, call)
+        elif kind == "tool_result":
+            call = calls.get(ev["id"]) or {"id": ev["id"], "name": "", "arguments": {}}
+            content = ev.get("content") or ""
+            try:
+                result = json.loads(content)
+            except ValueError:
+                result = {"text": content} if ev.get("ok", True) else {"error": content[:300]}
+            if not ev.get("ok", True) and not (isinstance(result, dict) and "error" in result):
+                result = {"error": content[:300]}
+            if len(content) > TOOL_TEXT_MAX:
+                content = content[:TOOL_TEXT_MAX] + " …(cut)"
+            _save(conversation_id, role="tool", content=content, tool_call_id=call["id"])
+            _tool_done(conversation_id, call, result)
+        elif kind == "usage":
+            feed.emit(conversation_id, "usage", input=ev.get("input", 0), output=ev.get("output", 0))
+    writer.flush()
+    text = providers.strip_thinking(writer.full).strip()
+    if text:
+        _save(conversation_id, role="assistant", content=text)
+    return "stopped" if _stopping(conversation_id) else "done"

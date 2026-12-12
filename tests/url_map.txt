@@ -11,6 +11,7 @@
 /admin/users/<int:user_id>/disable	admin_toggle_disabled	POST
 /admin/users/<int:user_id>/reset-password	admin_reset_password	POST
 /admin/users/<int:user_id>/role	admin_toggle_role	POST
+/ai/cell	ai.save_cell	POST
 /ai/conversations	ai.new_conversation	POST
 /ai/conversations/<int:conversation_id>/events	ai.events	GET
 /ai/conversations/<int:conversation_id>/messages	ai.send	POST

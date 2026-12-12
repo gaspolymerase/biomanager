@@ -93,6 +93,8 @@ def _call(params: dict) -> dict:
     if name == "propose_changes":
         # Proposals are signed with the connection's name ("Claude").
         args["_source"] = (g.api_token.label or "AI assistant") if g.get("api_token") else "AI assistant"
+        if getattr(g.get("api_token"), "kind", "") == "ai_panel":
+            args["_source"] = "AI panel"        # a CLI in the AI panel (app/ai_cli.py), as its own turns are
     out = tools.call_tool(_api(), name, args)
     # A tool may add MCP content of its own after the text: get_capture's
     # photo, as {"type": "image", "data", "mimeType"} (assistant_tools).

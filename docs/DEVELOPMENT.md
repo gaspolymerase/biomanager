@@ -4246,6 +4246,45 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   turn's system prompt asking for one new proposal with `replaces`; the
   new card marks the old one superseded. The panel fires `bioai:proposals`
   on `window` whenever a proposal arrives or is decided.
+- **CLIs on the person's own subscription** (`ai_cli.py`): Claude Code,
+  Codex, Gemini CLI, Qwen Code (`CLIS`; providers of adapter `cli` in
+  `ai_settings.PROVIDERS`). Offered, saved and run only when
+  `devices.on_this_computer()` (the desktop app's own window): the route
+  checks it and adds `this_computer` to the turn's context, which a page
+  can't send (the context is cut to path, title and selection); and only
+  when the lab allows `any`. `find` looks on the PATH and where CLIs are
+  usually installed (a desktop app opened from the Finder has a short
+  PATH); `status` runs `--version`, kept a minute. A turn
+  (`ai_agent._cli_loop`) starts the CLI headless in an empty temporary
+  folder, in its own process group (Stop ends the group, `_Run`), with no
+  built-in tools and only BioManager's MCP server (`/api/v1/mcp` in this
+  process, with the turn's Propose-only token; written to a 0600 file, or
+  passed in the environment, never on the command line), the panel's
+  instructions, and the conversation so far as a transcript on stdin
+  (`prompt_for`). Each driver turns its CLI's stream into `text`,
+  `tool_call`, `tool_result` and `usage`; the loop saves and feeds them as
+  the direct loop does. A proposal over MCP from a panel token is signed
+  "AI panel" (`g.api_token.kind`).
+- **元胞 (Cell), on the button** (`static/ai-cell.js`). `createSim` is the
+  cell with no drawing: a 30 × 30 grid of pixel roles (membrane, cytoplasm,
+  nucleus, nucleolus, organelles, adhesions, food) filled each step from
+  distance fields (a round cell, and a crawling one along the glass whose
+  thickness profile `T(s)` runs from rear to front; the two are blended to
+  go between them). At rest it picks one of `REST` every second or two;
+  thinking (`state('think')`) it crawls (adhesions form behind the
+  advancing front, the rearmost lets go once it is stretched, leaving a
+  fading footprint) and picks among `THINK`; `event()` plays `EVENTS`
+  from rest, thinking waiting for it. Reduced motion (`calm`): it only
+  breathes. `mount` draws one on a canvas at about 30 frames a second;
+  `ai-panel.js` mounts one on the button and one in the title (each paused
+  while the other shows), sets thinking with `setRunning`, and plays
+  `phago` on sending, `div` on a pending proposal, `err` on a feed error.
+  Colours: `PALETTES` (the same keys as `ai_settings.CELL_PALETTES`; the
+  first is the default), each person's in app_settings `ai_cell:<username>`
+  (`POST /ai/cell`, `data-cell` on the panel's script tag). Its name is
+  translated under the context "AI panel" (`AI panel::Cell`), so a lab's
+  own "Cell" stays as typed. `tests/js/cell.check.mjs` runs every motion
+  in Node.
 - **Calendar previews.** `/calendar/events.json`, and only it (never a
   phone feed, a copy or `calendar_items`), adds
   `proposal_preview.calendar_items`: the dated things in the person's own
@@ -4268,7 +4307,10 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   turn run in the test's own thread; `tests/test_ai_keys.py` (keys,
   destinations, each adapter on a recorded stream, a turn on a key);
   `tests/test_ai_proposals.py` (cards, approving and discarding there,
-  asking for changes, calendar previews).
+  asking for changes, calendar previews); `tests/test_ai_cell.py` (元胞's colours,
+  and its motions in Node); `tests/test_ai_cli.py` (where a CLI
+  is offered, each driver on recorded events, the command lines, a real
+  process stopped).
 
 ## Feedback and the usage report
 

@@ -1182,10 +1182,11 @@ database has a name of its own (one another database has is refused), so
       handover when someone leaves.
           <br><br>In preview, an <b>AI panel</b> inside the app: a button in the
       bottom-right corner opens it beside the page, answered by your own
-      model: your API key for Anthropic, OpenAI, Gemini, DeepSeek, Qwen,
-      Kimi, GLM, Doubao or MiniMax (kept encrypted on the lab's server), or
-      a model on your computer or the lab's network (Ollama, LM Studio,
-      vLLM). It outlines each record it reads on the page and sends changes
+      model: Claude Code, Codex, Gemini CLI or Qwen Code on your own
+      subscription (in the desktop app), your API key for Anthropic,
+      OpenAI, Gemini, DeepSeek, Qwen, Kimi, GLM, Doubao or MiniMax (kept
+      encrypted on the lab's server), or a model on your computer or the
+      lab's network (Ollama, LM Studio, vLLM). It outlines each record it reads on the page and sends changes
       as proposals; an admin turns it on in Lab setup.
     </td>
     <td valign="top">

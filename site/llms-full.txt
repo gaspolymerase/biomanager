@@ -2078,9 +2078,13 @@ A proposal tells you (the bell) and waits under **Proposed changes** in your acc
 
 An assistant inside BioManager, beside the page you are on, answered by a model of your own. It is a preview: an admin turns it on in **Lab setup → What may members do? → Everyone may use the AI panel (preview)**.
 
-- The round **AI** button in the bottom-right corner of every page (or **⌘J**, **Ctrl+J**) opens the panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a phone it comes up from the bottom.
+- The round button in the bottom-right corner of every page (or **⌘J**, **Ctrl+J**) opens the panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a phone it comes up from the bottom.
+
+- On the button lives **Cell** (元胞), the panel's own cell in a round dish, drawn in pixels. At rest it breathes and now and then does something of its own: a filopodium probes, it drinks or sends out a vesicle, looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points, and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose in **Settings → AI panel** (fluorescence unless you choose). With reduced motion on in your system's settings, it only breathes.
 
 - **Your model**, in **Settings → AI panel** (the gear in the panel opens it). Choose a **Provider**, paste your own API key, give the model's name and press **Save and check**; the list then shows the models your provider offers. Pick one that can call tools.
+
+- **Your subscription**, in the desktop app: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (your Google account) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't.
 
 - **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`). Nothing you write, and nothing it reads, leaves the lab.
 
@@ -2112,7 +2116,7 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - An admin can't read or use anyone's key. Under **Settings → AI panel → For the whole lab** an admin chooses **Models the lab allows**: **Local only** (the default: nothing leaves the lab) or **Any provider**, and can **Remove them all**, everyone's keys at once.
 
-Still to come, in this order: models on your own subscription (Claude Code, Codex, Gemini CLI, Qwen Code); writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
+Still to come, in this order: your own CLI when the desktop app works on a lab server; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
 
 ### Troubleshooting
 
@@ -2127,6 +2131,10 @@ Someone (or you) changed it meanwhile, so the proposal may be out of date. **Dis
 #### The AI panel says it can't reach the model
 
 For a model in the lab: start your model server (for Ollama: open the app, or run `ollama serve`), check the address in Settings → AI panel ends in `/v1`, and that the model's name is one **Save and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
+
+#### Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in
+
+They are offered only in the desktop app, in its own lab on the computer they are installed on, and only once an admin allows **Any provider**. Install the one you want (Settings shows the command), open a terminal, run it once and sign in (for example `claude`, then `/login`), then press **Save and check** again.
 
 #### It says the provider refused the key, or is out of credit
 
