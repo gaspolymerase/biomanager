@@ -4232,6 +4232,29 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   tool), and `/ai/state` draws it again, with each proposal's status now.
   A turn whose conversation hasn't been touched for `STALE` (a process that
   died) counts as idle.
+- **Proposals in the panel** (`proposal_preview.py`). A card is
+  `panel_card`: each change (summary, ok, errors, warnings), `replaces`, and
+  `will_change`, the references of the records the preview changed or
+  deleted (from each change's `records_json`, by table: `actions.KINDS`'
+  models plus a few more), outlined dashed (`ai-will-change`) when it
+  arrives. The `proposal` feed event carries the whole card.
+  `POST /ai/proposals/<id>/approve` and `/discard` call `proposals.approve`
+  and `discard` as the signed-in person, and answer the card as it is now
+  (409 with the reason and the card when refused; no card for someone
+  else's). A message with `revise=<id>` sends that proposal back
+  (`proposals.send_back`, its words the reason) and puts a line in the
+  turn's system prompt asking for one new proposal with `replaces`; the
+  new card marks the old one superseded. The panel fires `bioai:proposals`
+  on `window` whenever a proposal arrives or is decided.
+- **Calendar previews.** `/calendar/events.json`, and only it (never a
+  phone feed, a copy or `calendar_items`), adds
+  `proposal_preview.calendar_items`: the dated things in the person's own
+  pending proposals, from each change's request (`task_new`,
+  `calendar_event_new`, `equipment_booking_new`; `experiment_new` with a
+  `start_date`: each regimen day and the readout day), as read-only items
+  of kind `proposed`, drawn dashed in the AI's tint under a **Proposed
+  changes** layer (shown once the person has any proposal), opening their
+  proposal. `calendar-page.js` fetches again on `bioai:proposals`.
 - **Outlines.** `ai-panel.js` finds a ref on the page by
   `[data-ref="kind:id"]`, or for cages and mice by the attributes their row
   writers already put out (`data-cage-row-id`, `data-cage-card`; a mouse
@@ -4243,7 +4266,9 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   `lab_copy.ADMIN_ONLY`.
 - **Tests**: `tests/test_ai_panel.py`, with `ScriptedProvider` and the
   turn run in the test's own thread; `tests/test_ai_keys.py` (keys,
-  destinations, each adapter on a recorded stream, a turn on a key).
+  destinations, each adapter on a recorded stream, a turn on a key);
+  `tests/test_ai_proposals.py` (cards, approving and discarding there,
+  asking for changes, calendar previews).
 
 ## Feedback and the usage report
 

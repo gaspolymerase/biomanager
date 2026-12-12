@@ -31,5 +31,9 @@
   "A server outside the lab must be reached over https, so the key is never sent in the clear.": "实验室以外的服务器必须通过 https 访问，这样密钥就不会以明文发送。",
   "Your lab allows only models on this computer or the lab network. An admin can change this in Settings → AI panel.": "你的实验室只允许使用本机或实验室网络上的模型。管理员可以在“设置 → AI 面板”中修改。",
   "Choose the provider this key is for.": "请选择这个密钥对应的提供方。",
-  "That doesn't look like an API key: copy it again from the provider's page.": "这看起来不像 API 密钥：请从提供方的页面重新复制。"
+  "That doesn't look like an API key: copy it again from the provider's page.": "这看起来不像 API 密钥：请从提供方的页面重新复制。",
+  "%(name)s: %(what)s%(group)s, day %(day)s": "%(name)s：%(what)s%(group)s，第 %(day)s 天",
+  "step": "步骤",
+  "%(name)s: readout, day %(day)s": "%(name)s：读数，第 %(day)s 天",
+  "It is still answering; wait, or press Stop.": "它还在回答；请稍等，或按“停止”。"
 }

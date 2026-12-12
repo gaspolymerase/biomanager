@@ -63,7 +63,9 @@ def calendar():
                 .order_by(Experiment.name))],
             "colors": lab_calendar.COLORS,
         }
-    return render_template("calendar.html", cal_data=cal_data)
+        from . import proposals
+        has_proposals = proposals.has_any(db_session, g.user.username)
+    return render_template("calendar.html", cal_data=cal_data, has_proposals=has_proposals)
 
 
 def _serialize_calendar_event(e: CalendarEvent) -> dict:
@@ -258,7 +260,13 @@ def calendar_events_json():
             return None
 
     with SessionLocal() as db_session:
-        items = calendar_items(db_session, _day(request.args.get("start")), _day(request.args.get("end")))
+        start, end = _day(request.args.get("start")), _day(request.args.get("end"))
+        items = calendar_items(db_session, start, end)
+        # What the person's pending proposals would put here (app/proposal_preview.py):
+        # on their own page only, never in a feed or a copy.
+        from . import proposal_preview
+        items += proposal_preview.calendar_items(db_session, g.user.username, start or date.today() - timedelta(days=400),
+                                                 end or date.today() + timedelta(days=400))
         features = lab.request_features()
         cover = lab_calendar.cover_report(
             db_session, features, zebrafish_home_summary() if features.get("zebrafish", True) else None)

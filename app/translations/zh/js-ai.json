@@ -61,5 +61,17 @@
   "Removed.": "已移除。",
   "Remove every API key kept on this server, everyone’s? Each person adds theirs again to go on using the AI panel.": "移除这台服务器上保存的所有人的 API 密钥？每个人需要重新添加自己的密钥，才能继续使用 AI 面板。",
   "%(n)s keys removed.": "已移除 %(n)s 个密钥。",
-  "Add your key": "添加密钥"
+  "Add your key": "添加密钥",
+  "BioManager can't apply it as it is: ask for changes, or discard it.": "BioManager 无法按原样执行：请提出修改，或丢弃它。",
+  "Approving…": "正在批准…",
+  "Ask for changes": "提出修改",
+  "Being approved…": "正在批准…",
+  "Changing proposal #%(id)s": "修改提议 #%(id)s",
+  "Open in Proposed changes": "在“修改提议”中打开",
+  "Reload the page to see it": "重新载入页面查看",
+  "Sent back for changes": "已退回修改",
+  "What should change?": "要改什么？",
+  "Will change:": "将修改：",
+  "You asked: %(reason)s": "你的要求：%(reason)s",
+  "Proposed, not approved yet": "提议中，尚未批准"
 }

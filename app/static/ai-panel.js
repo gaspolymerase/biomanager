@@ -20,7 +20,8 @@
   var me = document.currentScript;
   var sprite = (me && me.getAttribute('data-sprite')) || '/static/icons.svg';
 
-  var state = { conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {} };
+  var state = { conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {},
+                revise: null };
   var el = {};
 
   // ------------------------------------------------------------------ helpers
@@ -90,7 +91,8 @@
       '<div class="ai-log" aria-live="polite"></div>' +
       '<div class="ai-status" hidden><span class="ai-status-text"></span><button type="button" class="ai-stop">' + esc(t('Stop')) + '</button></div>' +
       '<form class="ai-compose">' +
-        '<div class="ai-context"><span class="ai-chip"></span></div>' +
+        '<div class="ai-context"><span class="ai-chip"></span>' +
+          '<span class="ai-chip ai-revise" hidden><span></span><button type="button" aria-label="' + esc(t('Cancel')) + '">×</button></span></div>' +
         '<textarea rows="2" placeholder="' + esc(t('Ask about this page, or tell it what you did…')) + '"></textarea>' +
         '<div class="ai-row"><span class="ai-where"></span><button type="submit" class="ai-send">' + esc(t('Send')) + '</button></div>' +
       '</form>';
@@ -106,6 +108,8 @@
     el.send = el.compose.querySelector('.ai-send');
     el.where = el.compose.querySelector('.ai-where');
     el.context = el.compose.querySelector('.ai-context .ai-chip');
+    el.reviseChip = el.compose.querySelector('.ai-revise');
+    el.reviseChip.querySelector('button').addEventListener('click', function () { revise(null); });
 
     panel.querySelector('[data-ai="close"]').addEventListener('click', close);
     panel.querySelector('[data-ai="new"]').addEventListener('click', newConversation);
@@ -177,6 +181,7 @@
 
   // ------------------------------------------------------------------ the conversation
   function setConversation(conv) {
+    if (state.revise && el.reviseChip) { revise(null); }
     state.conv = conv;
     state.reply = null;
     state.steps = {};
@@ -238,9 +243,21 @@
       el.input.value = '';
       setRunning(true);
       state.reply = null;
-      return api('POST', '/ai/conversations/' + conv.id + '/messages', { text: text, context: pageContext() });
+      var body = { text: text, context: pageContext() };
+      if (state.revise) { body.revise = state.revise.id; }
+      return api('POST', '/ai/conversations/' + conv.id + '/messages', body);
     }).then(function (data) {
-      if (data) { poll(); }
+      if (data) {
+        if (state.revise) {
+          var old = el.log.querySelector('.ai-proposal[data-id="' + state.revise.id + '"]');
+          if (old && old.bioCard) {
+            proposalCard(Object.assign({}, old.bioCard, { status: 'sent_back', reason: text, will_change: [] }), false);
+          }
+          revise(null);
+          told();
+        }
+        poll();
+      }
     }).catch(function (err) { setRunning(false); errorLine(err.message); });
   }
 
@@ -304,7 +321,7 @@
       outline(ev.refs);
       el.statusText.textContent = t('Thinking…');
     } else if (ev.kind === 'proposal') {
-      proposalCard(ev);
+      proposalCard(ev, true);
     } else if (ev.kind === 'error') {
       errorLine(ev.message);
     } else if (ev.kind === 'end') {
@@ -339,7 +356,7 @@
     if (call) { state.steps[call] = d; }
     return d;
   }
-  function chips(step, refs) {
+  function chips(step, refs, will) {
     (refs || []).slice(0, 8).forEach(function (r) {
       var key = r.kind + ':' + r.id;
       if (r.label) { state.labels[key] = r.label; }
@@ -356,34 +373,119 @@
         var now = findOnPage(r);
         if (now.length) {
           now[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
-          outline([r]);
+          if (will) { willChange([r]); } else { outline([r]); }
         }
       });
       step.appendChild(c);
     });
   }
-  function proposalCard(ev) {
-    var card = document.createElement('div');
+  // A proposal the AI sent (app/proposal_preview.py panel_card): each change,
+  // what BioManager said of it, and Approve, Discard or Ask for changes right
+  // here. Its records are outlined on the page, dashed, as "will change".
+  var DECIDED = function () {
+    return { approved: t('Approved'), discarded: t('Discarded'), superseded: t('Replaced by a newer one'),
+             expired: t('Expired'), sent_back: t('Sent back for changes'), applying: t('Being approved…') };
+  };
+  function words(x) {
+    if (typeof x === 'string') { return x; }
+    if (x && Array.isArray(x.errors)) { return x.errors.map(words).join(' '); }
+    return (x && (x.message || x.error)) || JSON.stringify(x);
+  }
+  function proposalCard(ev, live) {
+    var card = el.log.querySelector('.ai-proposal[data-id="' + ev.id + '"]') || document.createElement('div');
     card.className = 'ai-proposal';
-    var warnings = (ev.warnings || []).map(function (w) {
-      return '<p class="ai-warn">⚠ ' + esc(typeof w === 'string' ? w : (w.message || JSON.stringify(w))) + '</p>';
+    card.dataset.id = ev.id;
+    card.bioCard = ev;
+    card.dataset.status = ev.status || '';
+    var open = ev.status === 'pending' || ev.status === 'invalid';
+    var changes = (ev.changes || []).map(function (c) {
+      var mark = !c.ok ? '✕' : ((c.warnings || []).length ? '⚠' : '•');
+      return '<li data-ok="' + (c.ok ? '1' : '0') + '"><span class="ai-mark">' + mark + '</span>' + esc(c.summary || '') +
+        (c.ok ? '' : (c.errors || []).slice(0, 2).map(function (e) { return '<span class="ai-err">' + esc(words(e)) + '</span>'; }).join('')) +
+        ((c.warnings || []).length ? (c.warnings || []).slice(0, 2).map(function (w) { return '<span class="ai-warn">' + esc(words(w)) + '</span>'; }).join('') : '') +
+        '</li>';
     }).join('');
-    function words(x) {
-      if (typeof x === 'string') { return x; }
-      if (x && Array.isArray(x.errors)) { return x.errors.map(words).join(' '); }
-      return (x && (x.message || x.error)) || JSON.stringify(x);
+    var bad = (ev.errors || []).length > 0;
+    var decided = DECIDED()[ev.status];
+    card.innerHTML =
+      '<h3>' + esc(t('Proposal #%(id)s', { id: ev.id })) + (decided ? ' · <span class="ai-status-word">' + esc(decided) + '</span>' : '') + '</h3>' +
+      '<p>' + esc(ev.summary || '') + '</p>' +
+      (changes ? '<ul class="ai-changes">' + changes + '</ul>' : '') +
+      (bad && open ? '<p class="ai-warn">' + esc(t("BioManager can't apply it as it is: ask for changes, or discard it.")) + '</p>' : '') +
+      (ev.status === 'sent_back' && ev.reason ? '<p class="ai-reason">' + esc(t('You asked: %(reason)s', { reason: ev.reason })) + '</p>' : '') +
+      '<div class="ai-will"></div>' +
+      '<p class="ai-card-msg" role="status"></p>' +
+      (open ? '<div class="ai-card-actions">' +
+        (bad ? '' : '<button type="button" class="ai-send" data-do="approve">' + esc(t('Approve')) + '</button>') +
+        '<button type="button" class="ai-ghost" data-do="revise">' + esc(t('Ask for changes')) + '</button>' +
+        '<button type="button" class="ai-ghost" data-do="discard">' + esc(t('Discard')) + '</button>' +
+        (ev.review_url ? '<a class="ai-review" href="' + esc(ev.review_url) + '">' + esc(t('Open in Proposed changes')) + '</a>' : '') +
+        '</div>' : '') +
+      (ev.status === 'approved' ? '<div class="ai-card-actions"><button type="button" class="ai-ghost" data-do="reload">' +
+        esc(t('Reload the page to see it')) + '</button></div>' : '');
+    var will = card.querySelector('.ai-will');
+    if (open && (ev.will_change || []).length) {
+      var label = document.createElement('span');
+      label.className = 'ai-will-label';
+      label.textContent = t('Will change:');
+      will.appendChild(label);
+      chips(will, ev.will_change, true);
     }
-    var errors = (ev.errors || []).map(words).filter(Boolean);
-    var decided = { approved: t('Approved'), discarded: t('Discarded'), superseded: t('Replaced by a newer one'),
-                    expired: t('Expired') }[ev.status];
-    card.innerHTML = '<h3>' + esc(t('Proposal #%(id)s', { id: ev.id })) + (decided ? ' · ' + esc(decided) : '') + '</h3>' +
-      '<p>' + esc(ev.summary || '') + '</p>' + warnings +
-      (errors.length ? '<p class="ai-warn">' + esc(t("BioManager can't apply it as it is:")) + '</p>' +
-        errors.slice(0, 4).map(function (e) { return '<p class="ai-err">' + esc(e) + '</p>'; }).join('') : '') +
-      (ev.review_url && ev.status === 'pending'
-        ? '<a class="ai-review" href="' + esc(ev.review_url) + '">' + esc(t('Review and approve')) + '</a>' : '');
-    el.log.appendChild(card);
-    if (el.fab && ev.status === 'pending') { el.fab.dataset.waiting = '1'; }
+    card.querySelectorAll('[data-do]').forEach(function (b) {
+      b.addEventListener('click', function () { act(card, ev, b.dataset.do); });
+    });
+    if (!card.parentNode) { el.log.appendChild(card); }
+    if (ev.replaces) { superseded(ev.replaces); }
+    // As it arrives, and when the panel opens on a page with what it will change.
+    if (open) { willChange(ev.will_change); }
+    if (live) { told(); }
+    waiting();
+  }
+  function superseded(id) {
+    var old = el.log.querySelector('.ai-proposal[data-id="' + id + '"]');
+    if (!old || old.dataset.status === 'superseded') { return; }
+    old.dataset.status = 'superseded';
+    old.querySelectorAll('.ai-card-actions, .ai-will').forEach(function (n) { n.remove(); });
+    var h = old.querySelector('h3');
+    var word = h.querySelector('.ai-status-word');
+    if (word) { word.textContent = t('Replaced by a newer one'); }
+    else { h.insertAdjacentHTML('beforeend', ' · <span class="ai-status-word">' + esc(t('Replaced by a newer one')) + '</span>'); }
+  }
+  function waiting() {
+    if (el.fab) { el.fab.dataset.waiting = el.log.querySelector('.ai-proposal[data-status="pending"]') ? '1' : ''; }
+  }
+  // The calendar (static/calendar-page.js) draws what pending proposals would put there.
+  function told() {
+    try { window.dispatchEvent(new CustomEvent('bioai:proposals')); } catch (_) { /* old browser */ }
+  }
+  function act(card, ev, what) {
+    var msg = card.querySelector('.ai-card-msg');
+    if (what === 'reload') { location.reload(); return; }
+    if (what === 'revise') { revise(ev); return; }
+    card.querySelectorAll('[data-do]').forEach(function (b) { b.disabled = true; });
+    msg.textContent = what === 'approve' ? t('Approving…') : '';
+    api('POST', '/ai/proposals/' + ev.id + '/' + what).then(function (data) {
+      proposalCard(data.card, false);
+      if (state.revise && state.revise.id === ev.id) { revise(null); }
+      told();
+    }).catch(function (err) {
+      card.querySelectorAll('[data-do]').forEach(function (b) { b.disabled = false; });
+      msg.dataset.ok = '0';
+      msg.textContent = err.message;
+    });
+  }
+  // Ask for changes: the next words sent go with the proposal as the reason
+  // it went back, and the AI proposes again in its place.
+  function revise(ev) {
+    state.revise = ev ? { id: ev.id } : null;
+    el.reviseChip.hidden = !ev;
+    if (ev) {
+      el.reviseChip.querySelector('span').textContent = t('Changing proposal #%(id)s', { id: ev.id });
+      el.input.placeholder = t('What should change?');
+      el.input.focus();
+    } else {
+      el.input.placeholder = t('Ask about this page, or tell it what you did…');
+    }
   }
   function errorLine(text) {
     var d = document.createElement('div');
@@ -411,6 +513,14 @@
         return !n.closest('.ai-panel');
       });
     } catch (_) { return []; }
+  }
+  function willChange(refs) {
+    (refs || []).forEach(function (r) {
+      findOnPage(r).forEach(function (n) {
+        n.classList.add('ai-will-change');
+        setTimeout(function () { n.classList.remove('ai-will-change'); }, 6000);
+      });
+    });
   }
   function outline(refs) {
     (refs || []).forEach(function (r) {
