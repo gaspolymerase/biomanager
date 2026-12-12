@@ -38,14 +38,17 @@ def will_change(session, p: Proposal) -> list[dict]:
     seen, out = set(), []
     rows = session.scalars(select(ProposalChange).where(ProposalChange.proposal_id_fk == p.id)
                            .order_by(ProposalChange.position))
-    for c in rows:
-        for r in json.loads(c.records_json or "[]"):
-            kind = kinds.get(r.get("table", ""))
-            rid = r.get("id")
-            if not kind or r.get("action") == "create" or not isinstance(rid, int) or (kind, rid) in seen:
-                continue
-            seen.add((kind, rid))
-            out.append({"kind": kind, "id": rid, "label": str(r.get("label") or f"#{rid}")[:80]})
+    records = [r for c in rows for r in json.loads(c.records_json or "[]")]
+    # A record the proposal makes, then fills in (a plasmid and its
+    # sequence), was only in the preview: its id may be someone else's later.
+    made = {(r.get("table"), r.get("id")) for r in records if r.get("action") == "create"}
+    for r in records:
+        kind = kinds.get(r.get("table", ""))
+        rid = r.get("id")
+        if not kind or (r.get("table"), rid) in made or not isinstance(rid, int) or (kind, rid) in seen:
+            continue
+        seen.add((kind, rid))
+        out.append({"kind": kind, "id": rid, "label": str(r.get("label") or f"#{rid}")[:80]})
     return out
 
 
