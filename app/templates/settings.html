@@ -409,9 +409,16 @@
         <label class="set-row">
           <span class="set-label"><b>{{ _('Provider') }}</b><small data-ai-note></small></span>
           <select name="provider">
+            <optgroup label="{{ _('Your subscription, through its CLI on this computer') }}">
+              {% for key, p in ai.providers.items() if p.adapter == 'cli' %}
+                {% set cli = ai.clis.get(key, {}) %}
+                <option value="{{ key }}" {% if key == ai.model.provider %}selected{% endif %}
+                        {% if not ai.this_computer or ai.lab_models != 'any' or not cli.installed %}disabled{% endif %}>{{ p.label|tr }}{% if ai.this_computer and not cli.installed %} · {{ _('not installed') }}{% endif %}</option>
+              {% endfor %}
+            </optgroup>
             {% for region, heading in [('lab', _('In the lab')), ('US', _('US')), ('China', _('China')), ('any', _('Any'))] %}
               <optgroup label="{{ heading }}">
-                {% for key, p in ai.providers.items() if p.region == region %}
+                {% for key, p in ai.providers.items() if p.region == region and p.adapter != 'cli' %}
                   <option value="{{ key }}" {% if key == ai.model.provider %}selected{% endif %}
                           {% if ai.lab_models != 'any' and region not in ('lab', 'any') %}disabled{% endif %}>{{ p.label|tr }}</option>
                 {% endfor %}
@@ -445,7 +452,24 @@
         </div>
         <p class="ai-settings-msg" data-ai-msg role="status"></p>
       </form>
-      <script type="application/json" id="ai-settings-data">{{ {'providers': ai.providers, 'keys': ai.key_hints}|tojson }}</script>
+      {% if not ai.this_computer %}<p class="ai-settings-msg">{{ _('Claude Code, Codex, Gemini CLI and Qwen Code answer on your own subscription in the desktop app, on the computer they are installed on.') }}</p>{% endif %}
+      <div class="set-title">{{ 'Cell'|tr('AI panel') }}</div>
+      <div class="set-group" data-ai-cell>
+        <div class="set-row">
+          <span class="set-label"><b>{{ _('Its colours') }}</b>
+            <small>{{ _('Cell is the AI panel’s cell: on the button it breathes, crawls along its dish while it answers, takes in what you send, divides when a proposal arrives, and blebs when something goes wrong.') }}</small></span>
+        </div>
+        <div class="ai-cell-choices" role="radiogroup" aria-label="{{ _('Its colours') }}">
+          {% for key in ai.cell_palettes %}
+            <label class="ai-cell-choice">
+              <input type="radio" name="cell" value="{{ key }}" {% if key == ai.cell %}checked{% endif %}>
+              <canvas data-cell-preview="{{ key }}" aria-hidden="true"></canvas>
+              <span>{{ {'fl': _('Fluorescence'), 'ink': _('Ink night'), 'lab': _('Lab white'), 'gr': _('Original green'), 'co': _('Coral night')}[key] }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      <script type="application/json" id="ai-settings-data">{{ {'providers': ai.providers, 'keys': ai.key_hints, 'clis': ai.clis}|tojson }}</script>
       {% endif %}
 
       {% if ai.admin %}
@@ -1123,5 +1147,5 @@
 {% block body_end %}
 <script src="{{ url_for('static', filename='settings-page.js') }}?v={{ asset_version('settings-page.js') }}"></script>
 {% if ai and not ai_panel_shown() %}<link rel="stylesheet" href="{{ url_for('static', filename='ai-panel.css') }}?v={{ asset_version('ai-panel.css') }}">{% endif %}
-{% if ai %}<script src="{{ url_for('static', filename='ai-settings.js') }}?v={{ asset_version('ai-settings.js') }}"></script>{% endif %}
+{% if ai %}<script src="{{ url_for('static', filename='ai-settings.js') }}?v={{ asset_version('ai-settings.js') }}" defer></script>{% endif %}
 {% endblock %}

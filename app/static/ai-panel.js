@@ -19,6 +19,12 @@
   };
   var me = document.currentScript;
   var sprite = (me && me.getAttribute('data-sprite')) || '/static/icons.svg';
+  // 元胞, the panel's cell (static/ai-cell.js), in the person's own colours.
+  var cellPalette = (me && me.getAttribute('data-cell')) || 'fl';
+  var cells = { fab: null, head: null };
+  // Its name, keyed apart so a lab's own "Cell" (a field, a column) is never translated as it.
+  var NAME = t('AI panel::Cell') === 'AI panel::Cell' ? 'Cell' : t('AI panel::Cell');
+  function eachCell(fn) { [cells.fab, cells.head].forEach(function (c) { if (c) { fn(c); } }); }
 
   var state = { conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {},
                 revise: null };
@@ -69,20 +75,21 @@
     var fab = document.createElement('button');
     fab.type = 'button';
     fab.className = 'ai-fab';
-    fab.setAttribute('aria-label', t('AI (⌘J)'));
-    fab.title = t('AI (⌘J)');
-    fab.innerHTML = icon('sparkle');
+    fab.setAttribute('aria-label', t('Cell (⌘J)'));
+    fab.title = t('Cell (⌘J)');
+    fab.innerHTML = window.BioCell ? '<canvas aria-hidden="true"></canvas>' : icon('sparkle');
     fab.addEventListener('click', toggle);
     document.body.appendChild(fab);
     el.fab = fab;
 
     var panel = document.createElement('aside');
     panel.className = 'ai-panel';
-    panel.setAttribute('aria-label', t('AI'));
+    panel.setAttribute('aria-label', NAME);
     panel.innerHTML =
       '<div class="ai-resize" aria-hidden="true"></div>' +
       '<header class="ai-head">' +
-        '<h2>' + icon('sparkle') + esc(t('AI')) + ' <span class="ai-model-chip"></span></h2>' +
+        '<h2>' + (window.BioCell ? '<canvas class="ai-head-cell" aria-hidden="true"></canvas>' : icon('sparkle')) +
+          esc(NAME) + ' <span class="ai-model-chip"></span></h2>' +
         '<button type="button" class="ai-icon-btn" data-ai="new" title="' + esc(t('New conversation')) + '">' + icon('plus') + '</button>' +
         '<a class="ai-icon-btn" data-ai="gear" href="/settings#ai" title="' + esc(t('Model: Settings → AI panel')) + '">' + icon('settings') + '</a>' +
         '<button type="button" class="ai-icon-btn" data-ai="close" title="' + esc(t('Close (⌘J)')) + '">' + icon('close') + '</button>' +
@@ -122,6 +129,30 @@
 
     var width = parseInt(localStorage.getItem(WIDTH_KEY) || '', 10);
     if (width >= 340 && width <= 720) { document.documentElement.style.setProperty('--ai-w', width + 'px'); }
+    buildCells();
+  }
+
+  // The button's cell moves while the panel is closed, the title's while it is
+  // open; it reaches towards the pointer over the button.
+  function buildCells() {
+    if (!window.BioCell) { return; }
+    cells.fab = window.BioCell.mount(el.fab.querySelector('canvas'), { palette: cellPalette });
+    el.fab.classList.add('has-cell');
+    cells.head = window.BioCell.mount(el.panel.querySelector('.ai-head-cell'), { palette: cellPalette, grid: 20 });
+    cells.head.pause();
+    el.fab.style.background = window.BioCell.PALETTES[cellPalette] ? window.BioCell.PALETTES[cellPalette].bg : '';
+    el.fab.addEventListener('pointermove', function (e) { cells.fab.pointAt(e.clientX, e.clientY); });
+    el.fab.addEventListener('pointerleave', function () { cells.fab.point(null); });
+  }
+  function cellsShown(open) {
+    if (!cells.fab) { return; }
+    if (open) { cells.fab.pause(); cells.head.resume(); } else { cells.head.pause(); cells.fab.resume(); }
+  }
+  function setPalette(key) {
+    if (!window.BioCell || !window.BioCell.PALETTES[key]) { return; }
+    cellPalette = key;
+    eachCell(function (c) { c.palette(key); });
+    el.fab.style.background = window.BioCell.PALETTES[key].bg;
   }
 
   function resizer(handle) {
@@ -149,12 +180,14 @@
   function open() {
     document.body.classList.add('ai-open');
     remember(true);
+    cellsShown(true);
     el.context.textContent = pageContext().title || location.pathname;
     load().then(function () { el.input.focus(); });
   }
   function close() {
     document.body.classList.remove('ai-open');
     remember(false);
+    cellsShown(false);
   }
   function toggle() { if (isOpen()) { close(); } else { open(); } }
 
@@ -240,6 +273,7 @@
       var hint = el.log.querySelector('.ai-empty');
       if (hint) { hint.remove(); }
       userLine(text);
+      eachCell(function (c) { c.event('phago'); });     // it takes in what was sent
       el.input.value = '';
       setRunning(true);
       state.reply = null;
@@ -272,6 +306,7 @@
     el.send.disabled = on;
     el.status.hidden = !on;
     if (el.fab) { el.fab.dataset.busy = on ? '1' : ''; }
+    eachCell(function (c) { c.state(on ? 'think' : 'rest'); });     // 元胞 crawls while it answers
     if (on && !el.statusText.textContent) { el.statusText.textContent = t('Thinking…'); }
     if (!on) { el.statusText.textContent = ''; }
   }
@@ -322,8 +357,10 @@
       el.statusText.textContent = t('Thinking…');
     } else if (ev.kind === 'proposal') {
       proposalCard(ev, true);
+      if (ev.status === 'pending') { eachCell(function (c) { c.event('div'); }); }   // a proposal is born
     } else if (ev.kind === 'error') {
       errorLine(ev.message);
+      eachCell(function (c) { c.event('err'); });
     } else if (ev.kind === 'end') {
       state.reply = null;
       setRunning(false);
@@ -547,7 +584,7 @@
     var wasOpen = false;
     try { wasOpen = localStorage.getItem(OPEN_KEY) === '1'; } catch (_) { /* storage off */ }
     if (wasOpen) { open(); }
-    window.BioAI = { open: open, close: close, toggle: toggle, outline: outline,
+    window.BioAI = { open: open, close: close, toggle: toggle, outline: outline, palette: setPalette,
                      reload: function () { if (isOpen()) { load(); } } };
   }
 
