@@ -4310,7 +4310,13 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   asking for changes, calendar previews); `tests/test_ai_cell.py` (元胞's colours,
   and its motions in Node); `tests/test_ai_cli.py` (where a CLI
   is offered, each driver on recorded events, the command lines, a real
-  process stopped).
+  process stopped); `tests/test_ai_scenarios.py` (the panel and the
+  database: every test of the actions runs again with its changes
+  proposed, drawn as a card and approved as the panel does, so every kind
+  of change is checked through it; undo, a record changed after the
+  proposal, two proposals on one record, a second Approve; an older lab's
+  database upgraded to the panel's revisions). A new action needs a test
+  that applies it, in a module `HARVESTED` lists, or the scenarios fail.
 
 ## Feedback and the usage report
 
