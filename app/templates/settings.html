@@ -58,6 +58,7 @@
     {{ pane_link('notifications', 'bell', _('Notifications')) }}
     {% set show_assistant = api_tokens_card() or proposals_pending is not none or not current_user.expires_at %}
     {% if show_assistant %}{{ pane_link('assistant', 'sparkle', _('AI assistant & tokens')) }}{% endif %}
+    {% if ai %}{{ pane_link('ai', 'panel-right', _('AI panel'), sub=(ai.model.model if ai.model.ready else _('Choose a model'))) }}{% endif %}
     {{ pane_link('data', 'archive', _('Your data')) }}
     <div class="set-group-head">{{ _('Lab') }}</div>
     {% if lab_data %}
@@ -394,6 +395,77 @@
         </div>
       {% endif %}
       {% include "api/_card.html" %}
+    </section>
+    {% endif %}
+
+    {# ---------------------------------------------------------------- AI panel (app/ai_settings.py, static/ai-settings.js) #}
+    {% if ai %}
+    <section class="set-pane" id="ai" data-pane="ai">
+      {{ pane_head('panel-right', _('AI panel'), _('The model that answers in the AI panel: yours, on your own key or subscription, or one in the lab.')) }}
+      {% if not ai.allowed %}
+        <p class="set-readonly">{% if ai.panel_on %}{{ _('Guests and people waiting for approval can’t use the AI panel.') }}{% else %}{{ _('The AI panel is off for this lab. Turn it on in Lab setup → What may members do?') }}{% endif %}</p>
+      {% else %}
+      <form class="set-group" data-ai-settings data-allowed="{{ ai.lab_models }}">
+        <label class="set-row">
+          <span class="set-label"><b>{{ _('Provider') }}</b><small data-ai-note></small></span>
+          <select name="provider">
+            {% for region, heading in [('lab', _('In the lab')), ('US', _('US')), ('China', _('China')), ('any', _('Any'))] %}
+              <optgroup label="{{ heading }}">
+                {% for key, p in ai.providers.items() if p.region == region %}
+                  <option value="{{ key }}" {% if key == ai.model.provider %}selected{% endif %}
+                          {% if ai.lab_models != 'any' and region not in ('lab', 'any') %}disabled{% endif %}>{{ p.label|tr }}</option>
+                {% endfor %}
+              </optgroup>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="set-row" data-ai-field="base_url">
+          <span class="set-label"><b>{{ _('Address') }}</b><small data-ai-base-hint></small></span>
+          <input name="base_url" value="{{ ai.model.base_url }}" autocomplete="off" spellcheck="false">
+          <select name="base_choice" hidden></select>
+        </label>
+        <div class="set-row" data-ai-field="key">
+          <label class="set-label" for="ai-key"><b>{{ _('API key') }}</b>
+            <small>{{ _('Kept encrypted on this server and never shown again: only its last four characters. Only your own conversations use it.') }}
+              <a href="#" target="_blank" rel="noopener noreferrer" data-ai-key-link hidden>{{ _('Get a key') }}</a></small></label>
+          <span class="ai-key-field">
+            <input id="ai-key" name="key" type="password" autocomplete="off" spellcheck="false" data-ai-key-input>
+            <button type="button" class="btn btn-sm" data-ai-key-remove hidden>{{ _('Remove') }}</button>
+          </span>
+        </div>
+        <label class="set-row">
+          <span class="set-label"><b>{{ _('Model') }}</b><small>{{ _('Choose one that can call tools. After you save, the list shows what your provider offers.') }}</small></span>
+          <input name="model" value="{{ ai.model.model }}" list="ai-model-list" autocomplete="off" spellcheck="false">
+          <datalist id="ai-model-list"></datalist>
+        </label>
+        <div class="set-row">
+          <span class="set-label"><b data-ai-where>{{ ai.model.destination.text }}</b>
+            <small>{{ _('What you write in the panel and the records it reads go there.') }}</small></span>
+          <button type="submit" class="btn btn-primary btn-sm">{{ _('Save and check') }}</button>
+        </div>
+        <p class="ai-settings-msg" data-ai-msg role="status"></p>
+      </form>
+      <script type="application/json" id="ai-settings-data">{{ {'providers': ai.providers, 'keys': ai.key_hints}|tojson }}</script>
+      {% endif %}
+
+      {% if ai.admin %}
+        <div class="set-title">{{ _('For the whole lab') }}</div>
+        <div class="set-group" data-ai-lab>
+          <label class="set-row">
+            <span class="set-label"><b>{{ _('Models the lab allows') }}</b>
+              <small>{{ _('Some institutions forbid sending records to some providers. Local only: models on this computer or the lab network, so nothing leaves the lab.') }}</small></span>
+            <select name="models" data-ai-lab-models>
+              <option value="local" {% if ai.lab_models != 'any' %}selected{% endif %}>{{ _('Local only') }}</option>
+              <option value="any" {% if ai.lab_models == 'any' %}selected{% endif %}>{{ _('Any provider') }}</option>
+            </select>
+          </label>
+          <div class="set-row">
+            <span class="set-label"><b>{{ _('Everyone’s API keys') }}</b>
+              <small>{{ ngettext('%(num)s key is kept for this lab’s people. An admin can’t read or use them, only remove them all.', '%(num)s keys are kept for this lab’s people. An admin can’t read or use them, only remove them all.', ai.keys_in_lab) }}</small></span>
+            <button type="button" class="btn btn-sm btn-danger" data-ai-remove-all {% if not ai.keys_in_lab %}disabled{% endif %}>{{ _('Remove them all') }}</button>
+          </div>
+        </div>
+      {% endif %}
     </section>
     {% endif %}
 
@@ -1050,4 +1122,6 @@
 
 {% block body_end %}
 <script src="{{ url_for('static', filename='settings-page.js') }}?v={{ asset_version('settings-page.js') }}"></script>
+{% if ai and not ai_panel_shown() %}<link rel="stylesheet" href="{{ url_for('static', filename='ai-panel.css') }}?v={{ asset_version('ai-panel.css') }}">{% endif %}
+{% if ai %}<script src="{{ url_for('static', filename='ai-settings.js') }}?v={{ asset_version('ai-settings.js') }}"></script>{% endif %}
 {% endblock %}

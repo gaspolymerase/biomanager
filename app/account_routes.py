@@ -231,11 +231,13 @@ def settings():
         lab_data = settings_lab.panes(db_session) if not g.user.expires_at else None
         updates = server_updates.state(db_session) if g.user.role == "admin" else None
         heartbeat = telemetry.status(db_session) if lab_data else None
+        from . import ai_routes
+        ai_pane = ai_routes.settings_pane(db_session, g.user)
     from . import whats_new
     from .stocks import PRESETS as STOCK_PRESETS
     return render_template(
         "settings.html",
-        lab_data=lab_data, updates=updates, heartbeat=heartbeat, version_info=whats_new.version_info(), lab_features=lab.FEATURES, stock_choices=lab.STOCK_CHOICES,
+        lab_data=lab_data, ai=ai_pane, updates=updates, heartbeat=heartbeat, version_info=whats_new.version_info(), lab_features=lab.FEATURES, stock_choices=lab.STOCK_CHOICES,
         inventory_choices=lab.INVENTORY_CHOICES, member_permissions=lab.MEMBER_PERMISSIONS,
         date_styles=lab.DATE_STYLES, timezones=lab.timezone_names(), server_timezone=lab.server_timezone(),
         wean_offset_days=weaning_offset(), roles=access.ROLES, group_switches=project_groups.SWITCHES,
@@ -558,6 +560,8 @@ def admin_toggle_disabled(user_id: int):
             for key in db_session.scalars(select(LabCopyKey).where(LabCopyKey.user_id_fk == target.id,
                                                                      LabCopyKey.revoked_at.is_(None))):
                 key.revoked_at = datetime.utcnow()      # their computers' copy keys too
+            from . import ai_settings
+            ai_settings.remove_keys_of(db_session, target.username)    # and their own AI providers' keys
         db_session.commit()
         flash(gettext("%(user)s disabled.", user=target.username) if target.disabled
               else gettext("%(user)s enabled.", user=target.username), "success")

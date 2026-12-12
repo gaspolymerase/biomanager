@@ -1,24 +1,29 @@
-"""/ai/...: what the AI panel (static/ai-panel.js) asks the server.
+"""/ai/...: what the AI panel (static/ai-panel.js) and Settings → AI panel
+(static/ai-settings.js) ask the server.
 
 The AI panel, in preview, is these modules (the plan: docs/plans/ai-inside.md):
 
-    ai_settings.py   whether the lab has the panel on; each person's model
-    ai_providers.py  the model: an OpenAI-compatible server on this computer or
-                     the lab network (Ollama, LM Studio, vLLM, SGLang), streamed
+    ai_settings.py   whether the lab has the panel on and which models it allows;
+                     each person's model and their own API keys (encrypted)
+    ai_providers.py  the model, streamed: Anthropic's API, OpenAI-compatible APIs
+                     (OpenAI, Gemini, DeepSeek, Qwen, Kimi, GLM…), a local server
     ai_feed.py       what the AI is doing, as events the panel reads in order
     ai_agent.py      one turn: the model and the assistant tools
                      (app/assistant_tools.py), in a background thread
     ai_routes.py     this: conversations, messages, the feed, the settings
 
     GET  /ai/state                          the panel on opening: the model, the latest conversation
-    POST /ai/settings                       the person's model (base_url, model); checks it answers
+    POST /ai/settings                       the person's model (provider, base_url, model, key); checks it answers
+    POST /ai/keys/remove                    forget the person's key for a provider
     POST /ai/conversations                  a new conversation
     POST /ai/conversations/<id>/messages    the person's words (text, context): starts a turn
     GET  /ai/conversations/<id>/events      the feed after ?since=<seq>, and whether it still runs
     POST /ai/conversations/<id>/stop        stop after the current step
+    POST /ai/lab                            admins: which models the lab allows (local, any)
+    POST /ai/lab/remove-keys                admins: remove everyone's keys
 
-Everything here is the signed-in person's own, and only while the lab has
-the panel on (Lab setup).
+Everything but /ai/lab is the signed-in person's own, and only while the lab
+has the panel on (Lab setup). No route ever returns a key: only its last four.
 """
 from __future__ import annotations
 
@@ -30,6 +35,7 @@ from sqlalchemy import select
 
 from .db import SessionLocal
 from .models import AiConversation, AiMessage, Proposal
+from .i18n import gettext
 from . import ai_agent as agent, ai_feed as feed, ai_providers as providers, ai_settings
 
 bp = Blueprint("ai", __name__, url_prefix="/ai")
@@ -46,6 +52,8 @@ def _error(status: int, message: str):
 def _gate():
     if g.get("user") is None:
         return _error(401, "Sign in first.")
+    if request.path.startswith("/ai/lab"):
+        return None if g.user.role == "admin" else _error(403, gettext("Only an admin changes this for the lab."))
     with SessionLocal() as s:
         if not ai_settings.panel_allowed(s, g.user):
             return _error(403, "The AI panel is off for this lab (Lab setup → What may members do?).")
@@ -108,6 +116,15 @@ def _conversation(s, conv: AiConversation | None) -> dict | None:
             "messages": shown_messages(s, conv.id)}
 
 
+def model_view(s, username: str, model: dict | None = None) -> dict:
+    """The person's model as a browser may see it: no key, only its last four."""
+    model = model or ai_settings.model_settings(s, username)
+    info = ai_settings.PROVIDERS[model["provider"]]
+    return {**model, "label": info["label"], "destination": ai_settings.destination(model),
+            "ready": ai_settings.ready(s, username, model), "needs_key": ai_settings.needs_key(model["provider"]),
+            "key_last4": ai_settings.key_hint(s, username, model["provider"])}
+
+
 @bp.get("/state")
 def state():
     with SessionLocal() as s:
@@ -115,27 +132,67 @@ def state():
                           .order_by(AiConversation.id.desc()).limit(1))
         if latest is not None:
             latest = _own(s, latest.id)
-        return jsonify({"model": ai_settings.model_settings(s, g.user.username),
-                        "conversation": _conversation(s, latest)})
+        return jsonify({"model": model_view(s, g.user.username), "conversation": _conversation(s, latest)})
 
 
 @bp.post("/settings")
 def save_settings():
+    """Save the person's model, and their key for its provider if they gave
+    one; then ask the provider for its models, to say whether it answers."""
     body = request.get_json(silent=True) or {}
+    provider = str(body.get("provider") or "local")
     with SessionLocal() as s:
         try:
             saved = ai_settings.save_model_settings(s, g.user.username, body.get("base_url", ""),
-                                                    body.get("model", ""))
+                                                    body.get("model", ""), provider)
+            if body.get("key"):
+                ai_settings.save_key(s, g.user.username, saved["provider"], str(body["key"]))
         except ai_settings.RemoteRefused as e:
             return _error(400, str(e))
         s.commit()
+        view = model_view(s, g.user.username, saved)
+        if view["needs_key"] and not view["key_last4"]:
+            return jsonify({"model": view, "reachable": False, "models": [],
+                            "message": gettext("Saved. Add your API key to use it.")})
+        key = ai_settings.key_for_call(s, g.user.username, saved["provider"]) if saved["provider"] != "local" else ""
+        s.commit()
     try:
-        models = providers.LocalProvider(saved["base_url"], saved["model"]).models()
+        models = providers.for_settings(saved, key).models()
     except providers.ProviderError as e:
-        return jsonify({"model": saved, "reachable": False, "message": str(e), "models": []})
-    missing = bool(saved["model"]) and saved["model"] not in models
-    return jsonify({"model": saved, "reachable": True, "models": models,
-                    "message": (f"“{saved['model']}” isn't among this server's models." if missing else "")})
+        return jsonify({"model": view, "reachable": False, "message": str(e), "models": []})
+    finally:
+        key = ""
+    missing = bool(saved["model"]) and bool(models) and saved["model"] not in models
+    return jsonify({"model": view, "reachable": True, "models": models[:200],
+                    "message": (gettext("“%(model)s” isn't among this provider's models.", model=saved["model"])
+                                if missing else "")})
+
+
+@bp.post("/keys/remove")
+def remove_key():
+    body = request.get_json(silent=True) or {}
+    with SessionLocal() as s:
+        removed = ai_settings.remove_key(s, g.user.username, str(body.get("provider") or ""))
+        s.commit()
+        return jsonify({"removed": removed, "model": model_view(s, g.user.username)})
+
+
+@bp.post("/lab")
+def lab_settings():
+    body = request.get_json(silent=True) or {}
+    with SessionLocal() as s:
+        value = ai_settings.set_lab_models(s, str(body.get("models") or ""))
+        s.commit()
+    return jsonify({"models": value})
+
+
+@bp.post("/lab/remove-keys")
+def lab_remove_keys():
+    with SessionLocal() as s:
+        n = ai_settings.remove_all_keys(s)
+        s.commit()
+    current_app.logger.info("AI keys: %s removed every key (%s)", g.user.username, n)
+    return jsonify({"removed": n})
 
 
 @bp.post("/conversations")
@@ -193,6 +250,21 @@ def stop(conversation_id: int):
             conv.stop_requested = True
             s.commit()
         return jsonify({"status": conv.status})
+
+
+def settings_pane(s, user) -> dict | None:
+    """Settings → AI panel, or None where it isn't shown: for whoever may use
+    the panel, and for admins always (the lab's choices are theirs)."""
+    allowed = ai_settings.panel_allowed(s, user)
+    admin = user.role == "admin"
+    if not allowed and not admin:
+        return None
+    from .models import AiKey
+    from sqlalchemy import func
+    return {"allowed": allowed, "admin": admin, "panel_on": ai_settings.panel_on(s),
+            "model": model_view(s, user.username), "key_hints": ai_settings.key_hints(s, user.username),
+            "providers": ai_settings.PROVIDERS, "lab_models": ai_settings.lab_models(s),
+            "keys_in_lab": s.scalar(select(func.count(AiKey.id))) if admin else 0}
 
 
 def panel_shown() -> bool:

@@ -110,28 +110,27 @@ body.ai-open .ai-panel { transform: none; }
 .ai-icon-btn:hover { background: var(--color-recess); color: var(--color-ink); }
 .ai-icon-btn .icon { width: 16px; height: 16px; }
 
-/* ---- Settings (the gear) --------------------------------------------------- */
-.ai-settings {
+/* ---- Not ready yet: the way to Settings → AI panel ------------------------ */
+.ai-setup {
   display: grid;
   gap: 8px;
+  justify-items: start;
   padding: 12px 16px 14px;
   border-bottom: 0.5px solid var(--color-hairline);
   background: var(--color-recess);
 }
-.ai-settings label { display: grid; gap: 3px; font-size: 12px; color: var(--color-muted); }
-.ai-settings input {
-  font: inherit;
-  font-size: 13px;
-  padding: 6px 8px;
-  border: 0.5px solid var(--color-hairline);
-  border-radius: 8px;
-  color: var(--color-ink);
-  background: var(--color-surface);
-}
-.ai-settings .ai-note { font-size: 11px; color: var(--color-muted); margin: 0; }
-.ai-settings .ai-msg { font-size: 12px; margin: 0; }
-.ai-settings .ai-msg[data-ok="0"] { color: var(--color-danger-600, #c0392b); }
-.ai-settings .ai-msg[data-ok="1"] { color: var(--color-brand-700); }
+.ai-setup p { margin: 0; font-size: 12px; color: var(--color-muted); }
+a.ai-send, a.ai-icon-btn { text-decoration: none; }
+a.ai-send { display: inline-flex; align-items: center; }
+.ai-where[data-region="US"], .ai-where[data-region="China"], .ai-where[data-region="any"] { color: var(--color-ink); }
+
+/* ---- Settings → AI panel (templates/settings.html, static/ai-settings.js) -- */
+.ai-key-field { display: flex; gap: 6px; align-items: center; }
+.ai-key-field input { min-width: 0; }
+.ai-settings-msg { margin: 0; padding: 0 14px 10px; font-size: 12px; color: var(--color-muted); }
+.ai-settings-msg:empty { display: none; }
+.ai-settings-msg[data-ok="0"] { color: var(--color-danger-600, #c0392b); }
+.ai-settings-msg[data-ok="1"] { color: var(--color-brand-700); }
 .ai-row { display: flex; gap: 8px; align-items: center; }
 
 /* ---- The conversation ------------------------------------------------------ */

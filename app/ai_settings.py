@@ -1,25 +1,85 @@
 """Whether the lab has the AI panel on (Lab setup → What may members do?),
-and each person's model (app_settings "ai_model:<username>").
+which models the lab allows (Settings → AI panel, for the whole lab), each
+person's model (app_settings "ai_model:<username>") and their own API keys
+(ai_keys, encrypted).
 
-A model is an OpenAI-compatible server on this computer or the lab network:
-anything else is refused (check_local), so in this preview nothing the
-person types or the AI reads leaves the lab.
+A model is one of PROVIDERS: a server on this computer or the lab network
+("local"), a provider's own API with the person's own key (Anthropic,
+OpenAI, DeepSeek, Qwen…), or any OpenAI-compatible server ("other").
+
+Keys are write-only: saved encrypted (models.EncryptedText, blanked in every
+lab copy), read back only to make a call in their owner's own conversation,
+sent only to the address their provider is preset with (or, for "other",
+the one its owner typed), and never returned to a browser, which sees the
+last four characters. A lab admin can't read them, only remove everyone's at
+once (remove_all_keys).
 """
 from __future__ import annotations
 
 import ipaddress
 import json
 import socket
+from datetime import datetime
 from urllib.parse import urlparse
 
+from sqlalchemy import delete, select
+
 from . import lab
+from .i18n import gettext
 
 KEY = "ai_model:{username}"
+LAB_MODELS = "ai_models"            # app_settings: "local" (the default) or "any"
 DEFAULT = {"provider": "local", "base_url": "http://127.0.0.1:11434/v1", "model": ""}
 
 
 class RemoteRefused(ValueError):
     pass
+
+
+def _p(label, region, adapter, base_urls, models="", key_url="", note=""):
+    return {"label": label, "region": region, "adapter": adapter, "base_urls": base_urls,
+            "placeholder": models, "key_url": key_url, "note": note}
+
+
+# Where a person's model can be. `region` says where what they write goes
+# ("lab": nowhere outside the lab). `base_urls`: the only addresses a key for
+# that provider is ever sent to (the first is the default; the others are the
+# same provider's other regions). The model list comes from the provider
+# itself once the key is saved; `placeholder` is only an example.
+PROVIDERS = {
+    "local": _p("A model on this computer or the lab network", "lab", "openai", [],
+                "qwen3:8b", note="Ollama, LM Studio, vLLM, SGLang or llama.cpp: nothing leaves the lab."),
+    "anthropic": _p("Anthropic (Claude)", "US", "anthropic", ["https://api.anthropic.com/v1"],
+                    "claude-sonnet-5-5", "https://console.anthropic.com/settings/keys"),
+    "openai": _p("OpenAI", "US", "openai", ["https://api.openai.com/v1"],
+                 "gpt-5", "https://platform.openai.com/api-keys"),
+    "gemini": _p("Google Gemini", "US", "openai", ["https://generativelanguage.googleapis.com/v1beta/openai"],
+                 "gemini-2.5-flash", "https://aistudio.google.com/apikey"),
+    "xai": _p("xAI (Grok)", "US", "openai", ["https://api.x.ai/v1"], "grok-4", "https://console.x.ai"),
+    "openrouter": _p("OpenRouter", "US", "openai", ["https://openrouter.ai/api/v1"],
+                     "anthropic/claude-sonnet-4.5", "https://openrouter.ai/keys",
+                     note="One key for many providers' models; OpenRouter passes what you write on to the one you choose."),
+    "deepseek": _p("DeepSeek", "China", "openai", ["https://api.deepseek.com/v1"],
+                   "deepseek-chat", "https://platform.deepseek.com/api_keys"),
+    "qwen": _p("Qwen (Alibaba Cloud Model Studio, 阿里云百炼)", "China", "openai",
+               ["https://dashscope.aliyuncs.com/compatible-mode/v1",
+                "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"],
+               "qwen-plus", "https://bailian.console.aliyun.com"),
+    "kimi": _p("Kimi (Moonshot AI, 月之暗面)", "China", "openai",
+               ["https://api.moonshot.cn/v1", "https://api.moonshot.ai/v1"],
+               "kimi-k2-0905-preview", "https://platform.moonshot.cn"),
+    "glm": _p("GLM (Zhipu AI, 智谱)", "China", "openai",
+              ["https://open.bigmodel.cn/api/paas/v4", "https://api.z.ai/api/paas/v4"],
+              "glm-4.6", "https://open.bigmodel.cn"),
+    "doubao": _p("Doubao (Volcano Engine Ark, 火山方舟)", "China", "openai",
+                 ["https://ark.cn-beijing.volces.com/api/v3", "https://ark.ap-southeast.bytepluses.com/api/v3"],
+                 "doubao-seed-1-6-250615", "https://console.volcengine.com/ark",
+                 note="Give the model's name or your endpoint's ID (ep-…) from the Ark console."),
+    "minimax": _p("MiniMax", "China", "openai", ["https://api.minimaxi.com/v1", "https://api.minimax.io/v1"],
+                  "MiniMax-M2", "https://platform.minimaxi.com"),
+    "other": _p("Other, OpenAI-compatible", "any", "openai", [], "",
+                note="Any server that speaks OpenAI's Chat Completions: its address, a key and a model."),
+}
 
 
 def panel_on(session) -> bool:
@@ -34,25 +94,88 @@ def panel_allowed(session, user) -> bool:
     return panel_on(session)
 
 
+# ---------------------------------------------------------------- the whole lab
+def lab_models(session) -> str:
+    """"local": only models on this computer or the lab network; "any": the
+    providers' own APIs too. Local unless an admin chose otherwise, since some
+    institutions forbid sending records to some providers."""
+    from .inventory_service import get_setting
+    return "any" if get_setting(session, LAB_MODELS, "") == "any" else "local"
+
+
+def set_lab_models(session, value: str) -> str:
+    from .inventory_service import set_setting
+    value = "any" if value == "any" else "local"
+    set_setting(session, LAB_MODELS, value)
+    return value
+
+
+def remove_all_keys(session) -> int:
+    from .models import AiKey
+    return session.execute(delete(AiKey)).rowcount or 0
+
+
+# ---------------------------------------------------------------- a person's model
 def model_settings(session, username: str) -> dict:
     from .inventory_service import get_setting
     try:
         saved = json.loads(get_setting(session, KEY.format(username=username), "") or "{}")
     except ValueError:
         saved = {}
-    return {**DEFAULT, **{k: str(v) for k, v in saved.items() if k in DEFAULT}}
+    value = {**DEFAULT, **{k: str(v) for k, v in saved.items() if k in DEFAULT}}
+    if value["provider"] not in PROVIDERS:
+        value = dict(DEFAULT)
+    return value
 
 
-def save_model_settings(session, username: str, base_url: str, model: str) -> dict:
+def save_model_settings(session, username: str, base_url: str, model: str, provider: str = "local") -> dict:
     from .inventory_service import set_setting
+    provider = provider if provider in PROVIDERS else "local"
     base_url = (base_url or "").strip().rstrip("/")[:300]
     model = (model or "").strip()[:120]
-    check_local(base_url)
-    value = {"provider": "local", "base_url": base_url, "model": model}
+    if PROVIDERS[provider]["base_urls"] and not base_url:
+        base_url = PROVIDERS[provider]["base_urls"][0]
+    check_destination(session, provider, base_url)
+    value = {"provider": provider, "base_url": base_url, "model": model}
     set_setting(session, KEY.format(username=username), json.dumps(value))
     return value
 
 
+def destination(model: dict) -> dict:
+    """Where what the person writes goes with this model: region "lab"
+    (nowhere outside the lab), "US", "China", or "any" (the host named)."""
+    provider = model.get("provider", "local")
+    info = PROVIDERS.get(provider, PROVIDERS["local"])
+    host = urlparse(model.get("base_url") or "").hostname or ""
+    if provider == "local" or (provider == "other" and host and _private(host)):
+        return {"region": "lab", "name": "", "host": host, "text": gettext("Stays on this computer or the lab network")}
+    if provider == "other":
+        return {"region": "any", "name": "", "host": host, "text": gettext("Goes to %(host)s", host=host or "?")}
+    name = short_name(provider)
+    where = gettext("the US") if info["region"] == "US" else gettext("China")
+    return {"region": info["region"], "name": name, "host": host,
+            "text": gettext("Goes to %(name)s (%(where)s)", name=name, where=where)}
+
+
+def short_name(provider: str) -> str:
+    """"Anthropic", "Qwen": the provider's name without what follows it."""
+    return PROVIDERS.get(provider, PROVIDERS["local"])["label"].split(" (")[0]
+
+
+def needs_key(provider: str) -> bool:
+    return provider not in ("local", "other")
+
+
+def ready(session, username: str, model: dict) -> bool:
+    """A model is chosen and, where the provider needs one, there is a key."""
+    if not model.get("model"):
+        return False
+    if needs_key(model.get("provider", "local")):
+        return bool(key_hint(session, username, model["provider"]))
+    return True
+
+
+# ---------------------------------------------------------------- where a call may go
 def _private(host: str) -> bool:
     try:
         infos = socket.getaddrinfo(host, None)
@@ -74,7 +197,81 @@ def check_local(base_url: str) -> None:
     """Refuse a model that isn't on this computer or the lab's own network."""
     u = urlparse(base_url or "")
     if u.scheme not in ("http", "https") or not u.hostname:
-        raise RemoteRefused("Give the model's address, such as http://127.0.0.1:11434/v1 (Ollama).")
+        raise RemoteRefused(gettext("Give the model's address, such as http://127.0.0.1:11434/v1 (Ollama)."))
     if not _private(u.hostname):
-        raise RemoteRefused(f"{u.hostname} is not on this computer or the lab's network. In this preview the model "
-                            "must run here or on the lab network (Ollama, LM Studio, vLLM, SGLang).")
+        raise RemoteRefused(gettext("%(host)s is not on this computer or the lab's network. Choose its provider instead, or run the model here or on the lab network (Ollama, LM Studio, vLLM, SGLang).",  # noqa: E501
+                                    host=u.hostname))
+
+
+def check_destination(session, provider: str, base_url: str) -> None:
+    """Refuse an address the person's words and key must not go to: checked
+    when the model is saved and again before every call."""
+    if provider not in PROVIDERS:
+        raise RemoteRefused(gettext("Choose a provider."))
+    if provider == "local":
+        check_local(base_url)
+        return
+    u = urlparse(base_url or "")
+    allowed = PROVIDERS[provider]["base_urls"]
+    if allowed:
+        if base_url not in allowed:
+            raise RemoteRefused(gettext("%(name)s is reached only at its own address.", name=short_name(provider)))
+    else:   # other: any OpenAI-compatible server
+        if u.scheme not in ("http", "https") or not u.hostname:
+            raise RemoteRefused(gettext("Give the server's address, such as https://api.example.com/v1."))
+        if _private(u.hostname):
+            return
+        if u.scheme != "https":
+            raise RemoteRefused(gettext("A server outside the lab must be reached over https, so the key is never sent in the clear."))  # noqa: E501
+    if lab_models(session) != "any":
+        raise RemoteRefused(gettext("Your lab allows only models on this computer or the lab network. An admin can change this in Settings → AI panel."))  # noqa: E501
+
+
+# ---------------------------------------------------------------- keys (write-only)
+def save_key(session, username: str, provider: str, raw: str) -> str:
+    """Keep the person's key for this provider, encrypted. Returns its last four."""
+    from .models import AiKey
+    raw = "".join((raw or "").split())
+    if provider not in PROVIDERS or provider == "local":
+        raise RemoteRefused(gettext("Choose the provider this key is for."))
+    if len(raw) < 8 or len(raw) > 400:
+        raise RemoteRefused(gettext("That doesn't look like an API key: copy it again from the provider's page."))
+    row = session.scalar(select(AiKey).where(AiKey.owner_username == username, AiKey.provider == provider))
+    if row is None:
+        row = AiKey(owner_username=username, provider=provider)
+        session.add(row)
+    row.key, row.last4, row.created_at, row.last_used_at = raw, raw[-4:], datetime.utcnow(), None
+    return row.last4
+
+
+def remove_key(session, username: str, provider: str) -> bool:
+    from .models import AiKey
+    return bool(session.execute(delete(AiKey).where(AiKey.owner_username == username,
+                                                    AiKey.provider == provider)).rowcount)
+
+
+def remove_keys_of(session, username: str) -> None:
+    from .models import AiKey
+    session.execute(delete(AiKey).where(AiKey.owner_username == username))
+
+
+def key_hints(session, username: str) -> dict[str, str]:
+    """{provider: last four characters} of the person's saved keys."""
+    from .models import AiKey
+    return {row.provider: row.last4 for row in
+            session.scalars(select(AiKey).where(AiKey.owner_username == username))}
+
+
+def key_hint(session, username: str, provider: str) -> str:
+    return key_hints(session, username).get(provider, "")
+
+
+def key_for_call(session, username: str, provider: str) -> str:
+    """The key itself, for a call in its owner's own conversation: only
+    ai_agent.run_turn and the check after saving ask for it."""
+    from .models import AiKey
+    row = session.scalar(select(AiKey).where(AiKey.owner_username == username, AiKey.provider == provider))
+    if row is None:
+        return ""
+    row.last_used_at = datetime.utcnow()
+    return row.key or ""
