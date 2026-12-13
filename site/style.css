@@ -1061,6 +1061,8 @@ kbd {
 .doc-clip { margin: 8px 0 28px; }
 .doc-clip .window { border-radius: 12px; }
 .doc-clip video { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 786; background: var(--bg-band); }
+.doc-clip video[width="1440"] { aspect-ratio: 1440 / 900; }
+.doc-clip figcaption { margin-top: 8px; font-size: 13px; color: var(--fg-3); }
 .trouble { margin-top: 2.4em; padding-top: 0.2em; border-top: 1px solid var(--line); }
 .trouble h3 { font-size: 1.06rem; margin-top: 1.3em; }
 .docs-rail { display: none; font-size: 13.5px; }

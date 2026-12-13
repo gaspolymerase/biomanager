@@ -2838,6 +2838,81 @@
   .whats-new-section h5 { @apply mb-1 text-[12px] font-semibold text-muted; }
   .whats-new-section ul { @apply grid list-disc gap-1 pl-5; }
   .whats-new-section b { @apply font-semibold text-ink; }
+
+  /* A release with a feature of its own (app/whats_new.py "hero"): its video
+     on a stage, chapters that fill as it plays, then the words. */
+  dialog.whats-new-hero {
+    @apply flex flex-col overflow-hidden;
+    width: min(860px, calc(100vw - 2rem));
+    max-height: 92dvh;
+  }
+  dialog.whats-new-hero:not([open]) { display: none; }
+  .wn-stage {
+    @apply relative px-6 pb-3 pt-6;
+    background:
+      radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--color-brand-300) 38%, transparent), transparent 62%),
+      radial-gradient(80% 120% at 100% 0%, color-mix(in oklab, #7dd3fc 30%, transparent), transparent 60%),
+      var(--color-recess);
+  }
+  .wn-close { @apply absolute right-3 top-3 z-10; }
+  .wn-scroll { @apply min-h-0 flex-1 overflow-y-auto; }
+  .wn-head { @apply mx-auto mb-4 pr-8; width: min(100%, calc(56dvh * 1.6)); }
+  .wn-window {
+    @apply relative m-0 mx-auto overflow-hidden rounded-[14px] bg-surface;
+    width: min(100%, calc(56dvh * 1.6));
+    aspect-ratio: 1440 / 900;
+    box-shadow: 0 0 0 0.5px var(--glass-rim), 0 18px 48px -12px rgb(15 40 36 / 0.35), 0 4px 12px -4px rgb(15 40 36 / 0.18);
+  }
+  .wn-video { @apply block size-full cursor-pointer object-cover; }
+  .wn-play {
+    @apply absolute bottom-3 right-3 grid size-9 place-items-center rounded-full border-0 text-white;
+    background: rgb(17 24 39 / 0.62);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: opacity .2s, transform .2s;
+  }
+  .wn-play span { width: 0; height: 0; margin-left: 3px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
+  .wn-playing .wn-play { opacity: 0; }
+  .wn-window:hover .wn-play, .wn-play:focus-visible { opacity: 1; }
+  .wn-playing .wn-play span { margin-left: 0; width: 11px; height: 13px; border-width: 0 4px; border-color: currentColor; }
+  .whats-new-hero:not(.wn-playing) .wn-play { @apply size-14; transform: none; }
+  .whats-new-hero:not(.wn-playing) .wn-play span { border-width: 10px 0 10px 16px; margin-left: 5px; }
+  .wn-chapters { @apply mx-auto mt-3 flex list-none gap-1.5 p-0; width: min(100%, calc(56dvh * 1.6)); }
+  .wn-chapters li { @apply min-w-0 flex-1; }
+  .wn-chapters button {
+    @apply flex w-full flex-col gap-1.5 rounded-lg border-0 bg-transparent px-1 py-1 text-left text-[12px] font-medium text-muted;
+    transition: color .15s;
+  }
+  .wn-chapters button:hover, .wn-chapters button.is-on { @apply text-ink; }
+  .wn-chapters span { @apply truncate; }
+  .wn-chapters i { @apply block h-[3px] overflow-hidden rounded-full; background: color-mix(in oklab, var(--color-ink) 12%, transparent); }
+  .wn-chapters b { @apply block h-full rounded-full bg-brand-600; width: calc(var(--wn-part, 0) * 100%); }
+  .wn-caption { @apply mx-auto mt-1 mb-0 text-[11px] text-muted; width: min(100%, calc(56dvh * 1.6)); }
+  .wn-body { @apply gap-5 overflow-visible px-6 pb-6 pt-5; }
+  .wn-body > * { @apply mx-auto; width: min(100%, calc(56dvh * 1.6)); }
+  .wn-eyebrow { @apply mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-brand-700; }
+  .wn-eyebrow svg { @apply size-3.5; }
+  .wn-version { @apply ml-auto font-medium text-muted; }
+  .wn-head h3 { @apply text-[28px] font-semibold leading-tight tracking-[-0.025em] text-ink; }
+  .wn-foot { @apply shrink-0; }
+  .wn-lede { @apply my-0 text-[15px] leading-relaxed text-ink-soft; }
+  .wn-points { @apply my-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-3; }
+  .wn-points li { @apply flex flex-col gap-1 rounded-2xl border border-hairline/70 p-3.5 text-[12px] leading-snug text-muted; }
+  .wn-points b { @apply text-[13px] font-semibold text-ink; }
+  .wn-point-icon { @apply mb-1 grid size-7 place-items-center rounded-full bg-brand-50 text-brand-700; }
+  .wn-point-icon svg { @apply size-4; }
+  .wn-also { @apply grid gap-3 border-t border-hairline/60 pt-4 text-[13px] leading-snug text-ink-soft; }
+  .wn-also h4 { @apply text-[13px] font-semibold text-ink; }
+  .wn-foot .wn-all { @apply mr-auto gap-1; }
+  .wn-foot .wn-all svg { @apply size-3.5; }
+  .wn-foot .btn-primary { @apply gap-1.5; }
+  .wn-foot .btn-primary svg { @apply size-4; }
+  .wn-foot kbd { @apply ml-1 border-white/30 bg-white/15 text-current; }
+  @media (max-width: 640px) {
+    .wn-foot { @apply flex-wrap; }
+    .record-dialog-foot.wn-foot .wn-all { @apply order-last mr-0 w-full flex-none justify-center; }
+    .wn-foot .btn-primary { @apply flex-1 justify-center; }
+    .wn-foot kbd { @apply hidden; }
+  }
   /* BioDialog (static/dialogs.js): the app's confirm, prompt and alert. */
   .bio-dialog-body { @apply gap-2.5; }
   .bio-dialog-text { @apply m-0 whitespace-pre-line text-[13px] leading-snug text-ink-soft; }

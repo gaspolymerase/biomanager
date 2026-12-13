@@ -5,6 +5,10 @@ from __future__ import annotations
 
 import io
 import json
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
 from unittest import mock
 
 from tests.base import AppTestCase, days_ago, execute, one, uniq
@@ -258,3 +262,40 @@ class Pieces(AppTestCase):
         self.assertEqual(w.shown(), "")
         w.full = "<think>secret</think>Hello <think>more"
         self.assertEqual(w.shown(), "Hello ")
+
+
+@unittest.skipUnless(shutil.which("node"), "needs Node")
+class AReplyOnThePage(unittest.TestCase):
+    """A model's Markdown, as the panel shows it: paragraphs, lists, headings
+    and tables (tests/js/ai-text.check.mjs runs ai-panel.js's own rich())."""
+
+    def test_tables_headings_and_lists_are_drawn_and_everything_is_escaped(self):
+        root = Path(__file__).resolve().parent.parent
+        r = subprocess.run(["node", str(root / "tests" / "js" / "ai-text.check.mjs")], capture_output=True,
+                           text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr or r.stdout)
+
+
+
+class ItsInstructions(unittest.TestCase):
+    def test_the_panel_says_the_card_is_where_to_approve_not_a_link(self):
+        prompt = agent.system_prompt({})
+        self.assertIn("don't give them the review link", prompt)
+        self.assertNotIn("giving them the review link", prompt)
+        self.assertTrue(agent.ThreadApi.in_panel)
+
+
+    def test_every_step_the_panel_shows_has_its_chinese(self):
+        # A step's label is written in a background thread, in English; the
+        # panel says it in the page's language (static/ai-panel.js, t()).
+        from app.mcp_http import TITLES
+        zh = json.loads((Path(__file__).resolve().parent.parent / "app/translations/zh/js-ai.json").read_text())
+        self.assertEqual([title for title in TITLES.values() if title not in zh], [])
+
+    def test_the_lab_overview_outlines_no_record(self):
+        result = {"due_today": [{"ref": {"kind": "cage", "id": 2}}, {"kind": "inventory_item", "id": 71}]}
+        with mock.patch.object(feed, "emit") as emit:
+            agent._tool_done(1, {"id": "c1", "name": "lab_overview"}, result)
+            agent._tool_done(1, {"id": "c2", "name": "whats_due"}, result)
+        self.assertEqual(emit.call_args_list[0].kwargs["refs"], [])
+        self.assertEqual(len(emit.call_args_list[1].kwargs["refs"]), 2)

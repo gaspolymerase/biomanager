@@ -39,21 +39,50 @@
     return '<svg class="icon" aria-hidden="true"><use href="' + sprite + '#' + name + '"></use></svg>';
   }
   var esc = window.BioHtml.escape;     // static/html.js, loaded before every page script
-  // A reply as a few paragraphs and lists: **bold**, `code`, "- " items. Escaped first.
+  // A reply as paragraphs, lists, headings and tables: **bold**, `code`, "- " items,
+  // "## " headings, "| a | b |" rows (a "|---|" line under the first makes it the
+  // header). Escaped first. Checked in Node: tests/js/ai-text.check.mjs.
   function rich(text) {
-    var out = [], list = null;
+    var out = [], list = null, table = null;
+    function cells(row) {
+      return row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); });
+    }
+    function flush() {
+      if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; }
+      if (table) {
+        var head = table.head ? '<thead><tr>' + table.head.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead>' : '';
+        var body = table.rows.map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+        }).join('');
+        out.push('<div class="ai-table"><table>' + head + '<tbody>' + body + '</tbody></table></div>');
+        table = null;
+      }
+    }
     esc(text).split(/\n/).forEach(function (line) {
       var inline = line.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+      if (/^\s*\|.*\|\s*$/.test(inline)) {
+        if (list) { flush(); }
+        if (/^\s*\|(\s*:?-{2,}:?\s*\|)+\s*$/.test(inline)) {
+          if (table && !table.head && table.rows.length === 1) { table.head = table.rows.pop(); }
+          return;
+        }
+        if (!table) { table = { head: null, rows: [] }; }
+        table.rows.push(cells(inline));
+        return;
+      }
       var item = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(inline);
       if (item) {
+        if (table) { flush(); }
         if (!list) { list = []; }
         list.push('<li>' + item[1] + '</li>');
         return;
       }
-      if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; }
+      flush();
+      var heading = /^\s*#{1,6}\s+(.*)$/.exec(inline);
+      if (heading) { out.push('<p class="ai-h">' + heading[1] + '</p>'); return; }
       if (inline.trim()) { out.push('<p>' + inline + '</p>'); }
     });
-    if (list) { out.push('<ul>' + list.join('') + '</ul>'); }
+    flush();
     return out.join('');
   }
   function api(method, url, body) {
@@ -445,7 +474,7 @@
     } else if (ev.kind === 'tool') {
       state.reply = null;
       stepLine(ev.call, ev.label || ev.name, 'running', ev.refs);
-      el.statusText.textContent = (ev.label || ev.name) + '…';
+      el.statusText.textContent = t(ev.label || ev.name) + '…';
       outline(ev.refs);
     } else if (ev.kind === 'tool_done') {
       var step = state.steps[ev.call];
@@ -494,7 +523,7 @@
     var d = document.createElement('div');
     d.className = 'ai-step';
     d.dataset.state = st;
-    d.innerHTML = '<span class="ai-step-mark">' + (st === 'running' ? '●' : '✓') + '</span><span>' + esc(label) + '</span>';
+    d.innerHTML = '<span class="ai-step-mark">' + (st === 'running' ? '●' : '✓') + '</span><span>' + esc(t(label)) + '</span>';
     if (refs) { chips(d, refs); }
     el.log.appendChild(d);
     if (call) { state.steps[call] = d; }

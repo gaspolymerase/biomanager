@@ -128,7 +128,7 @@ def handle(message) -> dict | None:
                 "protocolVersion": asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],
                 "capabilities": {"tools": {"listChanged": False}, "prompts": {"listChanged": False}},
                 "serverInfo": {"name": "BioManager", "title": "BioManager", "version": app_version()},
-                "instructions": tools.INSTRUCTIONS})
+                "instructions": tools.instructions()})
         if method == "ping":
             return _result(msg_id, {})
         if method == "tools/list":
