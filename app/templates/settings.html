@@ -453,11 +453,11 @@
         <p class="ai-settings-msg" data-ai-msg role="status"></p>
       </form>
       {% if not ai.this_computer %}<p class="ai-settings-msg">{{ _('Claude Code, Codex, Gemini CLI and Qwen Code answer on your own subscription in the desktop app, on the computer they are installed on.') }}</p>{% endif %}
-      <div class="set-title">{{ 'Cell'|tr('AI panel') }}</div>
+      <div class="set-title">{{ _('Cyto') }}</div>
       <div class="set-group" data-ai-cell>
         <div class="set-row">
           <span class="set-label"><b>{{ _('Its colours') }}</b>
-            <small>{{ _('Cell is the AI panel’s cell: on the button it breathes, crawls along its dish while it answers, takes in what you send, divides when a proposal arrives, and blebs when something goes wrong.') }}</small></span>
+            <small>{{ _('Cyto is the AI panel’s cell: on the button it breathes, crawls along its dish while it answers, takes in what you send, divides when a proposal arrives, and blebs when something goes wrong.') }}</small></span>
         </div>
         <div class="ai-cell-choices" role="radiogroup" aria-label="{{ _('Its colours') }}">
           {% for key in ai.cell_palettes %}
