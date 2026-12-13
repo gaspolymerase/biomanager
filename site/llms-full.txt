@@ -2111,6 +2111,14 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - On the [Calendar](https://biomanager.org/guide/calendar), what your pending proposals would put there (to-dos, events, bookings, a planned experiment's regimen days) shows dashed, under **Proposed changes**, until you approve or discard it.
 
+#### Past conversations
+
+- The clock button at the top of the panel opens **History**: your conversations, newest first. Click one to go on with it; **+** starts a new one. History lists only your own.
+
+- A conversation is deleted 90 days after your last message in it, with everything said. History shows the day. To hold on to one, press its pin: **Keep it**. Press the pin again to let it go.
+
+- The bin deletes one now. The proposals it made stay, in **Proposed changes** and, once approved, in Batch history.
+
 #### Your API key
 
 - It is kept on the lab's server (or in the desktop app's own database), encrypted with the server's key, and is never shown again: Settings shows only its last four characters, with **Remove**. Paste a new one to replace it.

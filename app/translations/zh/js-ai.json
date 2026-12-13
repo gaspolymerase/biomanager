@@ -88,5 +88,17 @@
   "Its own default, or one it knows (e.g. %(model)s)": "它自己的默认模型，或它认识的模型（例如 %(model)s）",
   "Found %(version)s, not signed in: %(how)s": "已找到 %(version)s，但未登录：%(how)s",
   "Cyto (⌘J)": "元胞（⌘J）",
-  "Cyto": "元胞"
+  "Cyto": "元胞",
+  "History": "历史",
+  "Back": "返回",
+  "Loading…": "加载中…",
+  "No conversations yet.": "还没有对话。",
+  "Untitled": "未命名",
+  "Kept": "已保留",
+  "Deleted on %(day)s": "将于 %(day)s 删除",
+  "Keep it": "保留",
+  "Kept: press to let it expire": "已保留：点击后到期自动删除",
+  "Delete": "删除",
+  "A conversation you don’t keep is deleted %(days)s days after its last message. The proposals it made stay in Proposed changes.": "没有保留的对话会在最后一条消息 %(days)s 天后删除。它提出的提议仍留在“修改提议”中。",
+  "Delete “%(title)s”? Its messages go for good; the proposals it made stay.": "删除“%(title)s”？其中的消息将永久删除；它提出的提议会保留。"
 }

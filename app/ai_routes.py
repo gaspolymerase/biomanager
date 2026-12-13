@@ -10,13 +10,18 @@ The AI panel, in preview, is these modules (the plan: docs/plans/ai-inside.md):
     ai_feed.py       what the AI is doing, as events the panel reads in order
     ai_agent.py      one turn: the model and the assistant tools
                      (app/assistant_tools.py), in a background thread
+    ai_history.py    History: past conversations, kept or deleted after 90 days
     ai_routes.py     this: conversations, messages, the feed, the settings
 
     GET  /ai/state                          the panel on opening: the model, the latest conversation
     POST /ai/settings                       the person's model (provider, base_url, model, key); checks it answers
     POST /ai/keys/remove                    forget the person's key for a provider
     POST /ai/cell                           the colours of the person's 元胞 (palette)
+    GET  /ai/conversations                  History: the person's conversations, newest first
     POST /ai/conversations                  a new conversation
+    GET  /ai/conversations/<id>             one of them, to open again
+    POST /ai/conversations/<id>/keep        keep it (kept=true) or let it expire again (kept=false)
+    POST /ai/conversations/<id>/delete      delete it now, with its messages
     POST /ai/conversations/<id>/messages    the person's words (text, context): starts a turn;
                                             with revise=<proposal id>, they send that proposal
                                             back as the reason, and the AI proposes again
@@ -42,7 +47,7 @@ from .db import SessionLocal
 from .models import AiConversation, AiMessage, Proposal
 from .i18n import gettext
 from . import devices
-from . import ai_agent as agent, ai_cli, ai_feed as feed, ai_providers as providers, ai_settings
+from . import ai_agent as agent, ai_cli, ai_feed as feed, ai_history, ai_providers as providers, ai_settings
 from . import proposal_preview, proposals
 
 bp = Blueprint("ai", __name__, url_prefix="/ai")
@@ -119,7 +124,7 @@ def _conversation(s, conv: AiConversation | None) -> dict | None:
     if conv is None:
         return None
     return {"id": conv.id, "title": conv.title, "status": conv.status, "seq": feed.last_seq(s, conv.id),
-            "messages": shown_messages(s, conv.id)}
+            "kept": bool(conv.kept), "expires": ai_history.expires_on(conv), "messages": shown_messages(s, conv.id)}
 
 
 def model_view(s, username: str, model: dict | None = None) -> dict:
@@ -134,6 +139,8 @@ def model_view(s, username: str, model: dict | None = None) -> dict:
 @bp.get("/state")
 def state():
     with SessionLocal() as s:
+        if ai_history.purge(s):
+            s.commit()
         latest = s.scalar(select(AiConversation).where(AiConversation.owner_username == g.user.username)
                           .order_by(AiConversation.id.desc()).limit(1))
         if latest is not None:
@@ -226,6 +233,42 @@ def lab_remove_keys():
         s.commit()
     current_app.logger.info("AI keys: %s removed every key (%s)", g.user.username, n)
     return jsonify({"removed": n})
+
+
+@bp.get("/conversations")
+def history():
+    with SessionLocal() as s:
+        if ai_history.purge(s):
+            s.commit()
+        return jsonify({"conversations": ai_history.listing(s, g.user.username),
+                        "days": ai_history.EXPIRES.days})
+
+
+@bp.get("/conversations/<int:conversation_id>")
+def open_conversation(conversation_id: int):
+    with SessionLocal() as s:
+        return jsonify({"conversation": _conversation(s, _own(s, conversation_id))})
+
+
+@bp.post("/conversations/<int:conversation_id>/keep")
+def keep(conversation_id: int):
+    body = request.get_json(silent=True) or {}
+    with SessionLocal() as s:
+        conv = _own(s, conversation_id)
+        ai_history.keep(s, conv, body.get("kept") is not False)
+        s.commit()
+        return jsonify({"kept": bool(conv.kept), "expires": ai_history.expires_on(conv)})
+
+
+@bp.post("/conversations/<int:conversation_id>/delete")
+def delete_conversation(conversation_id: int):
+    with SessionLocal() as s:
+        conv = _own(s, conversation_id)
+        if conv.status == "running":
+            return _error(409, gettext("It is still answering; wait, or press Stop."))
+        ai_history.remove(s, [conv.id])
+        s.commit()
+    return jsonify({"deleted": True})
 
 
 @bp.post("/conversations")

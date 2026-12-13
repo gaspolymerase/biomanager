@@ -4209,7 +4209,7 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   checked local on every call, `AnthropicProvider` for the Messages API;
   `ScriptedProvider` plays replies given in advance, and
   `providers.override` puts one in for tests); `ai_feed.py`; `ai_agent.py`;
-  `ai_routes.py` (`/ai/...`); `static/ai-panel.js` and `ai-panel.css`,
+  `ai_history.py` (History); `ai_routes.py` (`/ai/...`); `static/ai-panel.js` and `ai-panel.css`,
   included by `base.html` when `ai_panel_shown()`; Settings → AI panel
   (`settings.html` `#ai`, `ai_routes.settings_pane`, `static/ai-settings.js`).
 - **Providers** (`ai_settings.PROVIDERS`): `local` (an OpenAI-compatible
@@ -4328,9 +4328,21 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   writers already put out (`data-cage-row-id`, `data-cage-card`; a mouse
   row's `data-id` with `data-mouse_id`), and adds `ai-reading` for a few
   seconds. A page that wants its records outlined adds `data-ref`.
+- **History** (`ai_history.py`, the panel's clock button): the person's
+  conversations with at least one message, newest first
+  (`GET /ai/conversations`), opened again (`GET /ai/conversations/<id>`),
+  kept (`/keep`, `kept=false` to let it go again) or deleted (`/delete`,
+  refused while it answers). One not kept is deleted `EXPIRES` (90 days)
+  after its `updated_at`, the person's last message, with its messages and
+  events, deleted by hand rather than by `ondelete` (a SQLite lab may not
+  enforce foreign keys); its proposals stay. `purge()` runs when the panel
+  opens or History is listed, and on anyone's first page of the day
+  (`lab_routes.remind_once_a_day`), so a person who never comes back still
+  loses theirs.
 - **Tables** (revision `0059_ai_panel`): `ai_conversations` (owner,
   status idle|running, `stop_requested`), `ai_messages`, `ai_events`;
-  `api_tokens.kind`; revision `0060_ai_keys`: `ai_keys`. All are
+  `api_tokens.kind`; revision `0060_ai_keys`: `ai_keys`; revision
+  `0061_ai_history`: `ai_conversations.kept`. All are
   `lab_copy.ADMIN_ONLY`.
 - **Tests**: `tests/test_ai_panel.py`, with `ScriptedProvider` and the
   turn run in the test's own thread; `tests/test_ai_keys.py` (keys,
@@ -4344,7 +4356,9 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   proposed, drawn as a card and approved as the panel does, so every kind
   of change is checked through it; undo, a record changed after the
   proposal, two proposals on one record, a second Approve; an older lab's
-  database upgraded to the panel's revisions). A new action needs a test
+  database upgraded to the panel's revisions); `tests/test_ai_history.py`
+  (History: listing, opening, keeping, deleting, and expiry, including for
+  someone who never opens the panel again). A new action needs a test
   that applies it, in a module `HARVESTED` lists, or the scenarios fail.
 
 ## Feedback and the usage report

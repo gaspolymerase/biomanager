@@ -2375,7 +2375,8 @@ class Capture(Base):
 
 class AiConversation(Base):
     """A conversation in the AI panel (app/ai_*.py), its person's own, answered
-    by the model they chose in Settings → AI."""
+    by the model they chose in Settings → AI, and found again in the panel's
+    History until they delete it or it expires."""
     __tablename__ = "ai_conversations"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -2386,6 +2387,9 @@ class AiConversation(Base):
     # idle | running: a turn is being answered in the background
     status: Mapped[str] = mapped_column(String(20), default="idle")
     stop_requested: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Kept by its person (History): else it is deleted EXPIRES after its last
+    # message (app/ai_history.py).
+    kept: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 

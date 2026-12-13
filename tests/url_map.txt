@@ -12,8 +12,12 @@
 /admin/users/<int:user_id>/reset-password	admin_reset_password	POST
 /admin/users/<int:user_id>/role	admin_toggle_role	POST
 /ai/cell	ai.save_cell	POST
+/ai/conversations	ai.history	GET
 /ai/conversations	ai.new_conversation	POST
+/ai/conversations/<int:conversation_id>	ai.open_conversation	GET
+/ai/conversations/<int:conversation_id>/delete	ai.delete_conversation	POST
 /ai/conversations/<int:conversation_id>/events	ai.events	GET
+/ai/conversations/<int:conversation_id>/keep	ai.keep	POST
 /ai/conversations/<int:conversation_id>/messages	ai.send	POST
 /ai/conversations/<int:conversation_id>/stop	ai.stop	POST
 /ai/keys/remove	ai.remove_key	POST

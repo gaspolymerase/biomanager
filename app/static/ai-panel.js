@@ -7,7 +7,11 @@
    (localStorage), the conversation on the server (/ai/state).
 
    The feed (/ai/conversations/<id>/events?since=) is read every POLL_MS
-   while an answer runs; its events are app/ai_feed.py's. */
+   while an answer runs; its events are app/ai_feed.py's.
+
+   History lists the person's past conversations (/ai/conversations), to open
+   again, keep, or delete; one not kept goes 90 days after its last message
+   (app/ai_history.py). */
 (function () {
   'use strict';
 
@@ -27,7 +31,7 @@
   function eachCell(fn) { [cells.fab, cells.head].forEach(function (c) { if (c) { fn(c); } }); }
 
   var state = { conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {},
-                revise: null };
+                revise: null, history: false };
   var el = {};
 
   // ------------------------------------------------------------------ helpers
@@ -90,12 +94,14 @@
       '<header class="ai-head">' +
         '<h2>' + (window.BioCell ? '<canvas class="ai-head-cell" aria-hidden="true"></canvas>' : icon('sparkle')) +
           esc(NAME) + ' <span class="ai-model-chip"></span></h2>' +
+        '<button type="button" class="ai-icon-btn" data-ai="history" aria-pressed="false" title="' + esc(t('History')) + '">' + icon('history') + '</button>' +
         '<button type="button" class="ai-icon-btn" data-ai="new" title="' + esc(t('New conversation')) + '">' + icon('plus') + '</button>' +
         '<a class="ai-icon-btn" data-ai="gear" href="/settings#ai" title="' + esc(t('Model: Settings → AI panel')) + '">' + icon('settings') + '</a>' +
         '<button type="button" class="ai-icon-btn" data-ai="close" title="' + esc(t('Close (⌘J)')) + '">' + icon('close') + '</button>' +
       '</header>' +
       '<div class="ai-setup" hidden><p></p><a class="ai-send" href="/settings#ai">' + esc(t('Choose a model')) + '</a></div>' +
       '<div class="ai-log" aria-live="polite"></div>' +
+      '<div class="ai-history" hidden></div>' +
       '<div class="ai-status" hidden><span class="ai-status-text"></span><button type="button" class="ai-stop">' + esc(t('Stop')) + '</button></div>' +
       '<form class="ai-compose">' +
         '<div class="ai-context"><span class="ai-chip"></span>' +
@@ -108,6 +114,8 @@
     el.chip = panel.querySelector('.ai-model-chip');
     el.setup = panel.querySelector('.ai-setup');
     el.log = panel.querySelector('.ai-log');
+    el.history = panel.querySelector('.ai-history');
+    el.historyBtn = panel.querySelector('[data-ai="history"]');
     el.status = panel.querySelector('.ai-status');
     el.statusText = panel.querySelector('.ai-status-text');
     el.compose = panel.querySelector('.ai-compose');
@@ -120,6 +128,7 @@
 
     panel.querySelector('[data-ai="close"]').addEventListener('click', close);
     panel.querySelector('[data-ai="new"]').addEventListener('click', newConversation);
+    el.historyBtn.addEventListener('click', function () { showHistory(!state.history); });
     el.compose.addEventListener('submit', function (e) { e.preventDefault(); send(el.input.value); });
     el.input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(el.input.value); }
@@ -214,6 +223,7 @@
 
   // ------------------------------------------------------------------ the conversation
   function setConversation(conv) {
+    if (state.history) { showHistory(false); }
     if (state.revise && el.reviseChip) { revise(null); }
     state.conv = conv;
     state.reply = null;
@@ -304,7 +314,7 @@
   function setRunning(on) {
     state.running = on;
     el.send.disabled = on;
-    el.status.hidden = !on;
+    el.status.hidden = !on || state.history;
     if (el.fab) { el.fab.dataset.busy = on ? '1' : ''; }
     eachCell(function (c) { c.state(on ? 'think' : 'rest'); });     // 元胞 crawls while it answers
     if (on && !el.statusText.textContent) { el.statusText.textContent = t('Thinking…'); }
@@ -325,6 +335,103 @@
         state.polling = setTimeout(function () { setRunning(false); }, POLL_MS);
       }
     }).catch(function () { state.polling = setTimeout(poll, POLL_MS * 4); });
+  }
+
+  // ------------------------------------------------------------------ History
+  // In place of the conversation: the person's past ones, newest first.
+  function showHistory(on) {
+    state.history = on;
+    el.history.hidden = !on;
+    el.log.hidden = on;
+    el.compose.hidden = on;
+    el.status.hidden = on || !state.running;
+    el.historyBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) { loadHistory(); } else { el.history.innerHTML = ''; }
+  }
+  function loadHistory() {
+    el.history.innerHTML = '<p class="ai-hist-note">' + esc(t('Loading…')) + '</p>';
+    api('GET', '/ai/conversations').then(function (data) {
+      if (state.history) { drawHistory(data.conversations || [], data.days || 90); }
+    }).catch(function (err) {
+      el.history.innerHTML = '<p class="ai-error">' + esc(err.message) + '</p>';
+    });
+  }
+  var LANG = document.documentElement.lang || undefined;
+  function when(iso) {      // a UTC time from the server, in this browser's own time
+    var d = new Date(iso + 'Z');
+    return isNaN(d) ? iso : d.toLocaleString(LANG, { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function day(iso) {
+    var d = new Date(iso + 'T00:00:00Z');
+    return isNaN(d) ? iso : d.toLocaleDateString(LANG, { dateStyle: 'medium', timeZone: 'UTC' });
+  }
+  function drawHistory(list, days) {
+    el.history.innerHTML =
+      '<div class="ai-hist-head"><button type="button" class="ai-hist-back">' + icon('chevron-left') +
+        esc(t('Back')) + '</button><h3>' + esc(t('History')) + '</h3></div>' +
+      '<ul class="ai-hist-list"></ul>' +
+      '<p class="ai-hist-note">' + esc(t('A conversation you don’t keep is deleted %(days)s days after its last message. The proposals it made stay in Proposed changes.', { days: days })) + '</p>';
+    el.history.querySelector('.ai-hist-back').addEventListener('click', function () { showHistory(false); });
+    var ul = el.history.querySelector('.ai-hist-list');
+    if (!list.length) {
+      ul.insertAdjacentHTML('beforeend', '<li class="ai-hist-empty">' + esc(t('No conversations yet.')) + '</li>');
+    }
+    list.forEach(function (c) { ul.appendChild(historyRow(c)); });
+  }
+  function historyRow(c) {
+    var li = document.createElement('li');
+    li.className = 'ai-hist-row';
+    li.dataset.id = c.id;
+    if (state.conv && state.conv.id === c.id) { li.dataset.current = '1'; }
+    li.innerHTML =
+      '<button type="button" class="ai-hist-open"><span class="ai-hist-title"></span><span class="ai-hist-meta"></span></button>' +
+      '<button type="button" class="ai-icon-btn" data-do="keep">' + icon('pin') + '</button>' +
+      '<button type="button" class="ai-icon-btn" data-do="delete" title="' + esc(t('Delete')) + '" aria-label="' + esc(t('Delete')) + '">' + icon('trash') + '</button>';
+    li.querySelector('.ai-hist-title').textContent = c.title || t('Untitled');
+    function meta() {
+      li.dataset.kept = c.kept ? '1' : '';
+      li.querySelector('.ai-hist-meta').textContent = when(c.updated) + ' · ' +
+        (c.kept ? t('Kept') : t('Deleted on %(day)s', { day: day(c.expires) }));
+      var keep = li.querySelector('[data-do="keep"]');
+      keep.setAttribute('aria-pressed', c.kept ? 'true' : 'false');
+      keep.title = c.kept ? t('Kept: press to let it expire') : t('Keep it');
+      keep.setAttribute('aria-label', keep.title);
+    }
+    meta();
+    li.querySelector('.ai-hist-open').addEventListener('click', function () {
+      api('GET', '/ai/conversations/' + c.id).then(function (data) {
+        clearTimeout(state.polling);
+        setConversation(data.conversation);
+        el.input.focus();
+      }).catch(function (err) { errorLine(err.message); showHistory(false); });
+    });
+    li.querySelector('[data-do="keep"]').addEventListener('click', function () {
+      api('POST', '/ai/conversations/' + c.id + '/keep', { kept: !c.kept }).then(function (data) {
+        c.kept = data.kept;
+        c.expires = data.expires;
+        meta();
+      }).catch(function (err) { window.BioDialog.alert(err.message); });
+    });
+    li.querySelector('[data-do="delete"]').addEventListener('click', function () {
+      var ask = t('Delete “%(title)s”? Its messages go for good; the proposals it made stay.', { title: c.title || t('Untitled') });
+      window.BioDialog.confirm(ask, { danger: true, okLabel: t('Delete') }).then(function (ok) {
+        if (!ok) { return; }
+        api('POST', '/ai/conversations/' + c.id + '/delete').then(function () {
+          li.remove();
+          if (state.conv && state.conv.id === c.id) {     // Back then shows a fresh start
+            state.conv = null;
+            state.seq = 0;
+            el.log.innerHTML = '';
+            empty();
+          }
+          var ul = el.history.querySelector('.ai-hist-list');
+          if (ul && !ul.children.length) {
+            ul.insertAdjacentHTML('beforeend', '<li class="ai-hist-empty">' + esc(t('No conversations yet.')) + '</li>');
+          }
+        }).catch(function (err) { window.BioDialog.alert(err.message); });
+      });
+    });
+    return li;
   }
 
   // ------------------------------------------------------------------ the feed's events
