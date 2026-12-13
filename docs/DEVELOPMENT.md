@@ -4294,7 +4294,7 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   `tool_call`, `tool_result` and `usage`; the loop saves and feeds them as
   the direct loop does. A proposal over MCP from a panel token is signed
   "AI panel" (`g.api_token.kind`).
-- **元胞 (Cell), on the button** (`static/ai-cell.js`). `createSim` is the
+- **元胞 (Cyto), on the button** (`static/ai-cell.js`). `createSim` is the
   cell with no drawing: a 30 × 30 grid of pixel roles (membrane, cytoplasm,
   nucleus, nucleolus, organelles, adhesions, food) filled each step from
   distance fields (a round cell, and a crawling one along the glass whose
@@ -4311,8 +4311,8 @@ may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
   Colours: `PALETTES` (the same keys as `ai_settings.CELL_PALETTES`; the
   first is the default), each person's in app_settings `ai_cell:<username>`
   (`POST /ai/cell`, `data-cell` on the panel's script tag). Its name is
-  translated under the context "AI panel" (`AI panel::Cell`), so a lab's
-  own "Cell" stays as typed. `tests/js/cell.check.mjs` runs every motion
+  Cyto in English (cyto-, of the cell), 元胞 in Chinese: a word of its own,
+  so a lab's own "Cell" (a field, a column) stays as typed. `tests/js/cell.check.mjs` runs every motion
   in Node.
 - **Calendar previews.** `/calendar/events.json`, and only it (never a
   phone feed, a copy or `calendar_items`), adds

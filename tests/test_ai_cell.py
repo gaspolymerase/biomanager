@@ -66,8 +66,9 @@ class TheCell(Base):
         from app import i18n
         with app.test_request_context(headers={"Accept-Language": "zh-CN"}):
             self.assertEqual(app.jinja_env.from_string("{{ v|tr }}").render(v="Cell"), "Cell")
-            self.assertEqual(app.jinja_env.from_string("{{ 'Cell'|tr('AI panel') }}").render(), "元胞")
-            self.assertEqual(i18n.js_catalog().get("AI panel::Cell"), "元胞")
+            self.assertEqual(app.jinja_env.from_string("{{ _('Cyto') }}").render(), "元胞")
+            self.assertEqual(i18n.js_catalog().get("Cyto"), "元胞")
+            self.assertEqual(i18n.js_catalog().get("Cyto (⌘J)"), "元胞（⌘J）")
             self.assertNotIn("Cell", i18n.js_catalog())
 
     def test_signed_out_it_cannot_be_set(self):

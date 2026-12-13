@@ -43,10 +43,11 @@
   "Claude Code, Codex, Gemini CLI and Qwen Code answer on your own subscription in the desktop app, on the computer they are installed on.": "Claude Code、Codex、Gemini CLI 和 Qwen Code 在桌面版里、在安装它们的电脑上用你自己的订阅回答。",
   "%(cli)s isn't signed in on this computer. Sign in (%(sign_in)s), then check again.": "这台电脑上的 %(cli)s 还没有登录。请先登录（%(sign_in)s），然后再检查。",
   "Its colours": "它的配色",
-  "Cell is the AI panel’s cell: on the button it breathes, crawls along its dish while it answers, takes in what you send, divides when a proposal arrives, and blebs when something goes wrong.": "元胞是 AI 面板里的细胞：在按钮上它会呼吸，回答时沿着培养皿爬行，你发消息时把它吞进去，提议到达时分裂，出错时起泡。",
+  "Cyto is the AI panel’s cell: on the button it breathes, crawls along its dish while it answers, takes in what you send, divides when a proposal arrives, and blebs when something goes wrong.": "元胞是 AI 面板里的细胞：在按钮上它会呼吸，回答时沿着培养皿爬行，你发消息时把它吞进去，提议到达时分裂，出错时起泡。",
   "Fluorescence": "荧光",
   "Ink night": "墨夜",
   "Lab white": "实验室白",
   "Original green": "原绿",
-  "Coral night": "珊瑚夜"
+  "Coral night": "珊瑚夜",
+  "Cyto": "元胞"
 }

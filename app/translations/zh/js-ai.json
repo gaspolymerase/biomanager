@@ -87,6 +87,6 @@
   "Goes to %(name)s (%(where)s), through %(cli)s on this computer": "通过这台电脑上的 %(cli)s 发送到 %(name)s（%(where)s）",
   "Its own default, or one it knows (e.g. %(model)s)": "它自己的默认模型，或它认识的模型（例如 %(model)s）",
   "Found %(version)s, not signed in: %(how)s": "已找到 %(version)s，但未登录：%(how)s",
-  "Cell (⌘J)": "元胞（⌘J）",
-  "AI panel::Cell": "元胞"
+  "Cyto (⌘J)": "元胞（⌘J）",
+  "Cyto": "元胞"
 }

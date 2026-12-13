@@ -22,8 +22,8 @@
   // 元胞, the panel's cell (static/ai-cell.js), in the person's own colours.
   var cellPalette = (me && me.getAttribute('data-cell')) || 'fl';
   var cells = { fab: null, head: null };
-  // Its name, keyed apart so a lab's own "Cell" (a field, a column) is never translated as it.
-  var NAME = t('AI panel::Cell') === 'AI panel::Cell' ? 'Cell' : t('AI panel::Cell');
+  // Its name: Cyto in English (cyto-, of the cell), 元胞 in Chinese.
+  var NAME = t('Cyto');
   function eachCell(fn) { [cells.fab, cells.head].forEach(function (c) { if (c) { fn(c); } }); }
 
   var state = { conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {},
@@ -75,8 +75,8 @@
     var fab = document.createElement('button');
     fab.type = 'button';
     fab.className = 'ai-fab';
-    fab.setAttribute('aria-label', t('Cell (⌘J)'));
-    fab.title = t('Cell (⌘J)');
+    fab.setAttribute('aria-label', t('Cyto (⌘J)'));
+    fab.title = t('Cyto (⌘J)');
     fab.innerHTML = window.BioCell ? '<canvas aria-hidden="true"></canvas>' : icon('sparkle');
     fab.addEventListener('click', toggle);
     document.body.appendChild(fab);
