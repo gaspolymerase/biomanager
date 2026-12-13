@@ -2117,7 +2117,7 @@ Ask about the page you are on, or say what you did in your own words (*litter in
 
 In **Settings → AI panel** (the gear in the panel opens it), choose a **Provider**, paste your own API key if it needs one, give the model's name and press **Save and check**; the list then shows the models your provider offers. Pick one that can call tools.
 
-- **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`). Nothing you write, and nothing it reads, leaves the lab.
+- **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`), and its key if it asks for one (vLLM started with `--api-key`, LM Studio with authentication on). Nothing you write, and nothing it reads, leaves the lab.
 
 - **Your subscription**, in the desktop app: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (your Google account) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't.
 

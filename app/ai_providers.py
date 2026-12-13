@@ -357,7 +357,7 @@ def for_settings(model: dict, key: str = ""):
     provider = model.get("provider", "local")
     info = settings.PROVIDERS.get(provider, settings.PROVIDERS["local"])
     if provider == "local":
-        return LocalProvider(model.get("base_url", ""), model.get("model", ""))
+        return LocalProvider(model.get("base_url", ""), model.get("model", ""), key)
     label = info["label"].split(" (")[0] if provider != "other" else "The model's server"
     if info["adapter"] == "anthropic":
         return AnthropicProvider(model.get("base_url", ""), model.get("model", ""), key, label)

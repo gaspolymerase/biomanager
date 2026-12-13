@@ -4219,7 +4219,8 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   (`settings.html` `#ai`, `ai_routes.settings_pane`, `static/ai-settings.js`).
 - **Providers** (`ai_settings.PROVIDERS`): `local` (an OpenAI-compatible
   server; `check_local` refuses an address that isn't loopback, private or
-  link-local); Anthropic, OpenAI, Gemini, xAI, OpenRouter (US); DeepSeek,
+  link-local; a key is optional, for a server started with one such as
+  vLLM's `--api-key`, kept in `ai_keys` like any other); Anthropic, OpenAI, Gemini, xAI, OpenRouter (US); DeepSeek,
   Qwen, Kimi, GLM, Doubao, MiniMax (China); `other` (any OpenAI-compatible
   server, https unless it is in the lab). Everything but Anthropic goes
   through `OpenAIProvider`; `messages` and `tools` are always kept in

@@ -184,7 +184,7 @@ def save_settings():
         if view["needs_key"] and not view["key_last4"]:
             return jsonify({"model": view, "reachable": False, "models": [],
                             "message": gettext("Saved. Add your API key to use it.")})
-        key = ai_settings.key_for_call(s, g.user.username, saved["provider"]) if saved["provider"] != "local" else ""
+        key = ai_settings.key_for_call(s, g.user.username, saved["provider"])
         s.commit()
     try:
         models = providers.for_settings(saved, key).models()

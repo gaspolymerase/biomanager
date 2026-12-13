@@ -347,3 +347,39 @@ class ATurnOnAKey(KeysBase):
         self.assertEqual(one("select count(*) from ai_messages m join ai_conversations c on c.id = m.conversation_id_fk "
                              "where c.id=? and m.content like ?", conv["id"], f"%{KEY}%"), 0)
         self.assertIsNotNone(one("select last_used_at from ai_keys where owner_username=?", self.member))
+
+
+class AKeyForAServerInTheLab(KeysBase):
+    """A model server on the lab network may ask for a key (vLLM's --api-key,
+    LM Studio's authentication): the in-the-lab choice takes one, optional,
+    kept like any other, and sends it only to that server."""
+
+    def test_optional_kept_and_sent_with_every_call(self):
+        lab_key = "lab-vllm-key-0123456789"
+        fake = self.calls(models_answer("qwen4-35b-a3b"))
+        r = self.save(self.m, provider="local", model="qwen4-35b-a3b", key=lab_key,
+                      base_url="http://10.1.29.1:8000/v1")
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        self.assertTrue(r.get_json()["reachable"])
+        self.assertEqual(r.get_json()["model"]["key_last4"], "6789")
+        self.assertEqual(fake.header(0, "Authorization"), f"Bearer {lab_key}")
+        reply = sse([{"choices": [{"delta": {"content": "Nothing is due."}}]}])
+        fake = self.calls(reply)
+        conv = self.m.post("/ai/conversations").get_json()["conversation"]
+        self.m.post(f"/ai/conversations/{conv['id']}/messages", json={"text": "What's due?"})
+        out = self.m.get(f"/ai/conversations/{conv['id']}/events?since=0").get_json()
+        self.assertEqual(out["events"][-1]["reason"], "done", out["events"])
+        self.assertEqual(fake.header(0, "Authorization"), f"Bearer {lab_key}")
+        self.assertNotIn(lab_key, json.dumps(self.m.get("/ai/state").get_json()))
+
+    def test_none_is_needed(self):
+        fake = self.calls(models_answer("qwen3:8b"))
+        r = self.save(self.m, provider="local", model="qwen3:8b", key="", base_url="http://127.0.0.1:11434/v1")
+        self.assertTrue(r.get_json()["model"]["ready"])
+        self.assertEqual(fake.header(0, "Authorization"), "Bearer local")     # the placeholder, as before
+
+    def test_still_only_a_private_address(self):
+        r = self.save(self.m, provider="local", model="m", key="lab-vllm-key-0123456789",
+                      base_url="https://api.openai.com/v1")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(one("select count(*) from ai_keys where owner_username=?", self.member), 0)

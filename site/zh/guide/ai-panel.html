@@ -152,7 +152,7 @@
       <h2 id="model">选择你的模型</h2>
       <p>在 <b>设置 → AI 面板</b> 里（面板里的齿轮会打开它）选好 <b>提供方</b>，需要的话粘贴你自己的 API 密钥，填上模型名称，然后点 <b>保存并检查</b>；列表随后会显示提供方提供的模型。请选择能调用工具的模型。</p>
       <ul>
-        <li><b>实验室内</b>：运行在你的电脑或实验室网络上的模型（Ollama、LM Studio、vLLM、SGLang）。填入服务器地址（Ollama 是 <code>http://127.0.0.1:11434/v1</code>）。你写的内容、它读到的内容都不会离开实验室。</li>
+        <li><b>实验室内</b>：运行在你的电脑或实验室网络上的模型（Ollama、LM Studio、vLLM、SGLang）。填入服务器地址（Ollama 是 <code>http://127.0.0.1:11434/v1</code>）；如果服务器需要密钥（vLLM 用 <code>--api-key</code> 启动，或 LM Studio 打开了身份验证），也填上密钥。你写的内容、它读到的内容都不会离开实验室。</li>
         <li><b>你的订阅</b>，在桌面版里：<b>Claude Code</b>（Claude 套餐）、<b>Codex</b>（ChatGPT 套餐）、<b>Gemini CLI</b>（你的 Google 账户）或 <b>Qwen Code</b>（你的通义千问账户），需已在这台电脑上安装并登录。每次回答时 BioManager 都会在一个空文件夹里运行它，不给它任何自带工具（不能运行命令，也不能读写文件），只给它 BioManager 的工具，和 <a href="connect-an-ai-assistant.html">助手应用</a> 用的一样，只用于这一次回答。BioManager 看不到你的登录信息。设置里会显示每个是否已安装，没装的也会告诉你怎么安装。</li>
         <li><b>你自己的 API 密钥</b>。<b>美国</b>：Anthropic（Claude）、OpenAI、Google Gemini、xAI、OpenRouter。<b>中国</b>：DeepSeek、通义千问（阿里云百炼）、Kimi（月之暗面）、GLM（智谱）、豆包（火山方舟）、MiniMax；通义千问、Kimi、GLM、豆包和 MiniMax 也可以选国际区域。<b>其他</b>：任何兼容 OpenAI 接口的服务器，须通过 https 访问。</li>
       </ul>

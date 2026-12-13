@@ -91,8 +91,8 @@
           ? t('Ollama: http://127.0.0.1:11434/v1 · LM Studio: http://127.0.0.1:1234/v1')
           : t('Its OpenAI-compatible address, ending in /v1 or the like.');
       }
-      // The key: needed for a provider's API, optional for another server, none for a local one.
-      keyRow.hidden = p === 'local' || isCli(p);
+      // The key: needed for a provider's API, optional for a server of the lab's own or another, none for a CLI.
+      keyRow.hidden = isCli(p);
       keyInput.value = '';
       keyInput.placeholder = keys[p] ? t('Saved: ends in %(last4)s. Type a new one to replace it.', { last4: keys[p] })
         : (needsKey(p) ? t('Paste your key') : t('If the server asks for one'));

@@ -170,7 +170,7 @@ def run_turn(app, conversation_id: int, user_id: int, base_url: str, context: di
                     raise providers.ProviderError(str(e)) from None
                 if ai_cli.is_cli(model["provider"]) and not (context or {}).get("this_computer"):
                     raise providers.ProviderError("A CLI answers only in the desktop app on its own computer.")
-                if ai_settings.needs_key(model["provider"]) or model["provider"] == "other":
+                if ai_settings.needs_key(model["provider"]) or model["provider"] in ("other", "local"):
                     key = ai_settings.key_for_call(s, conv.owner_username, model["provider"])
                     if not key and ai_settings.needs_key(model["provider"]):
                         raise providers.ProviderError("Add your API key in Settings → AI panel first.")
