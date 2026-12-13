@@ -8,9 +8,11 @@
       {# A release with a feature of its own: its video, recorded in the app, with chapters to jump to. #}
       {% set zh = current_language() == 'zh' %}
       {% set video = 'whats-new/' ~ hero.video ~ ('.zh' if zh else '') %}
-      <div class="wn-scroll">
-      <div class="wn-stage">
-        <button type="button" class="modal-close wn-close" data-whats-new-done aria-label="{{ _('Close') }}">{{ icon('close') }}</button>
+      {# Three pages side by side, turned left and right (a swipe, the arrow keys
+         or the buttons below): the video, what it means, then the rest of the release. #}
+      <button type="button" class="modal-close wn-close" data-whats-new-done aria-label="{{ _('Close') }}">{{ icon('close') }}</button>
+      <div class="wn-pages" data-wn-pages>
+      <section class="wn-page wn-stage" aria-roledescription="slide">
         <header class="wn-head">
           <p class="wn-eyebrow">{{ icon('sparkle') }}<span>{{ hero.eyebrow|tr }}</span><span class="wn-version">BioManager {{ notes[0].version }}</span></p>
           <h3 id="whats-new-title">{{ hero.title|tr }}</h3>
@@ -30,40 +32,49 @@
           {% endfor %}
         </ol>
         <p class="wn-caption">{{ hero.caption|tr }}</p>
-      </div>
-      <div class="record-dialog-body wn-body">
-        <p class="wn-lede">{{ hero.lede|tr }}</p>
-        <ul class="wn-points">
-          {% for glyph, title, line in hero.points %}
-            <li><span class="wn-point-icon">{{ icon(glyph) }}</span><b>{{ title|tr }}</b><span>{{ line|tr }}</span></li>
+      </section>
+      <section class="wn-page" aria-roledescription="slide">
+        <div class="wn-sheet">
+          <p class="wn-eyebrow">{{ icon('sparkle') }}<span>{{ hero.title|tr }}</span></p>
+          <h4 class="wn-lede">{{ hero.lede|tr }}</h4>
+          <ul class="wn-points">
+            {% for glyph, title, line in hero.points %}
+              <li><span class="wn-point-icon">{{ icon(glyph) }}</span><b>{{ title|tr }}</b><span>{{ line|tr }}</span></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+      <section class="wn-page" aria-roledescription="slide">
+        <div class="wn-sheet wn-also">
+          <p class="wn-eyebrow">{{ icon('sparkle') }}<span>BioManager {{ notes[0].version }}</span></p>
+          <h4 class="wn-page-title">{{ _('Also in %(version)s', version=notes[0].version) }}</h4>
+          {% for title, lines in notes[0].sections %}
+            <div class="whats-new-section">
+              <h5>{{ title|tr }}</h5>
+              <ul>{% for line in lines %}<li>{{ whats_new_rich(line) }}</li>{% endfor %}</ul>
+            </div>
           {% endfor %}
-        </ul>
-        {% if notes[0].sections %}
-          <section class="wn-also">
-            <h4>{{ _('Also in %(version)s', version=notes[0].version) }}</h4>
-            {% for title, lines in notes[0].sections %}
+          {% for note in notes[1:] %}
+            <h4 class="whats-new-version">{{ note.version }}</h4>
+            {% for title, lines in note.sections %}
               <div class="whats-new-section">
                 <h5>{{ title|tr }}</h5>
                 <ul>{% for line in lines %}<li>{{ whats_new_rich(line) }}</li>{% endfor %}</ul>
               </div>
             {% endfor %}
-          </section>
-        {% endif %}
-        {% for note in notes[1:] %}
-          <h4 class="whats-new-version">{{ note.version }}</h4>
-          {% for title, lines in note.sections %}
-            <section class="whats-new-section">
-              <h5>{{ title|tr }}</h5>
-              <ul>{% for line in lines %}<li>{{ whats_new_rich(line) }}</li>{% endfor %}</ul>
-            </section>
           {% endfor %}
-        {% endfor %}
-      </div>
+          <a class="wn-all" href="{{ notes[0].url }}" target="_blank" rel="noopener">{{ _('Everything in %(version)s', version=notes[0].version) }}{{ icon('external') }}</a>
+        </div>
+      </section>
       </div>
       <footer class="record-dialog-foot wn-foot">
-        <a class="btn btn-ghost wn-all" href="{{ notes[0].url }}" target="_blank" rel="noopener">{{ _('Everything in %(version)s', version=notes[0].version) }}{{ icon('external') }}</a>
-        <button type="button" class="btn btn-ghost" data-whats-new-done>{{ _('Got it') }}</button>
-        <button type="button" class="btn btn-primary" data-whats-new-done data-wn-try hidden>{{ icon('sparkle') }}{{ _('Open the AI panel') }}<kbd>⌘J</kbd></button>
+        <div class="wn-dots" role="group" aria-label="{{ _('Pages') }}">
+          {% for n in range(1, 4) %}<button type="button" data-wn-dot aria-label="{{ _('Page %(number)s', number=n) }}"></button>{% endfor %}
+        </div>
+        <button type="button" class="btn btn-ghost wn-back" data-wn-back aria-label="{{ _('Back') }}">{{ icon('chevron-left') }}</button>
+        <button type="button" class="btn btn-primary wn-next" data-wn-next>{{ _('Next') }}{{ icon('chevron-right') }}</button>
+        <button type="button" class="btn btn-ghost wn-last" data-whats-new-done hidden>{{ _('Got it') }}</button>
+        <button type="button" class="btn btn-primary wn-last" data-whats-new-done data-wn-try hidden>{{ icon('sparkle') }}{{ _('Open the AI panel') }}<kbd>⌘J</kbd></button>
       </footer>
     {% else %}
     <header class="record-dialog-head">
@@ -115,6 +126,7 @@
       // A release's video: it plays while the dialog is open (not for someone who
       // asked for less motion, who presses play), and its chapters follow it.
       var video = dialog.querySelector('.wn-video');
+      var tryIt = dialog.querySelector('[data-wn-try]');
       var play = dialog.querySelector('[data-wn-play]');
       var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var chapters = Array.prototype.slice.call(dialog.querySelectorAll('[data-wn-at]'));
@@ -148,14 +160,55 @@
         });
         dialog.addEventListener('close', function () { video.pause(); });
       }
+      // The pages: a row that snaps, so a swipe or a trackpad turns them too.
+      var track = dialog.querySelector('[data-wn-pages]');
+      var pages = track ? Array.prototype.slice.call(track.children) : [];
+      var dots = Array.prototype.slice.call(dialog.querySelectorAll('[data-wn-dot]'));
+      var page = 0;
+      function shown(i) {
+        page = i;
+        dialog.dataset.wnPage = String(i);
+        var last = i === pages.length - 1;
+        dialog.querySelector('[data-wn-next]').hidden = last;
+        dialog.querySelectorAll('.wn-last').forEach(function (b) { b.hidden = !last || (b === tryIt && !document.querySelector('.ai-fab')); });
+        pages.forEach(function (p, n) { p.inert = n !== i; });
+        dots.forEach(function (d, n) { d.setAttribute('aria-current', n === i ? 'step' : 'false'); });
+        if (video) {
+          if (i === 0 && !still && dialog.open) { video.play().catch(showPlaying); }
+          else if (i !== 0) { video.pause(); }
+        }
+      }
+      function turn(i, instant) {
+        if (!track) return;
+        i = Math.max(0, Math.min(pages.length - 1, i));
+        track.scrollTo({ left: i * track.clientWidth, behavior: instant || still ? 'auto' : 'smooth' });
+        if (i !== page) { shown(i); }
+      }
+      if (track) {
+        var settle;
+        track.addEventListener('scroll', function () {
+          clearTimeout(settle);
+          settle = setTimeout(function () {
+            var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+            if (i !== page) { shown(i); }
+          }, 90);
+        }, { passive: true });
+        dialog.querySelector('[data-wn-next]').addEventListener('click', function () { turn(page + 1); });
+        dialog.querySelector('[data-wn-back]').addEventListener('click', function () { turn(page - 1); });
+        dots.forEach(function (d, n) { d.addEventListener('click', function () { turn(n); }); });
+        dialog.addEventListener('keydown', function (event) {
+          if (event.altKey || event.metaKey || event.ctrlKey) return;
+          if (event.key === 'ArrowRight') { event.preventDefault(); turn(page + 1); }
+          if (event.key === 'ArrowLeft') { event.preventDefault(); turn(page - 1); }
+        });
+      }
       function opened() {
+        if (track) { turn(0, true); shown(0); }
         if (video && !still) { video.play().catch(showPlaying); }
         follow();
       }
       // "Open the AI panel": only where the panel is (its round button is on the page).
-      var tryIt = dialog.querySelector('[data-wn-try]');
       if (tryIt) {
-        tryIt.hidden = !document.querySelector('.ai-fab');
         tryIt.addEventListener('click', function () {
           var fab = document.querySelector('.ai-fab');
           if (fab && !document.body.classList.contains('ai-open')) { fab.click(); }
@@ -164,14 +217,12 @@
       document.addEventListener('click', function (event) {
         if (event.target.closest && event.target.closest('[data-whats-new-open]')) {
           event.preventDefault();
-          if (tryIt) { tryIt.hidden = !document.querySelector('.ai-fab'); }
           dialog.showModal();
           opened();
         }
       });
       if (dialog.dataset.openNow === '1') {
         window.addEventListener('load', function () {
-          if (tryIt) { tryIt.hidden = !document.querySelector('.ai-fab'); }
           dialog.showModal();
           opened();
         });

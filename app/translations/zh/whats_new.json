@@ -309,5 +309,9 @@
   "Open the AI panel": "打开 AI 面板",
   "Play": "播放",
   "Pause": "暂停",
-  "Chapters": "章节"
+  "Chapters": "章节",
+  "Pages": "页面",
+  "Page %(number)s": "第 %(number)s 页",
+  "Back": "返回",
+  "Next": "下一步"
 }

@@ -128,6 +128,11 @@ class ThePopup(AppTestCase):
             self.assertIn("<b>Projects</b>", html)
             self.assertIn('<h4 class="whats-new-version">2.15.1</h4>', html)  # a skipped version, after it
             self.assertIn("data-wn-try", html)
+            # Three pages side by side, turned left and right: the video, what it means, the rest.
+            self.assertEqual(html.count('<section class="wn-page'), 3)
+            self.assertEqual(html.count("<button type=\"button\" data-wn-dot"), 3)
+            self.assertIn("data-wn-next>", html)
+            self.assertIn("data-wn-back ", html)
             self.c.post("/language", data={"language": "zh"})
             html = self.get_ok(self.c, "/home")
             self.c.post("/language", data={"language": "en"})
