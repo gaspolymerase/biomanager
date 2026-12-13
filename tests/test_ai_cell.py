@@ -34,7 +34,7 @@ class TheCell(Base):
         self.assertRegex(page, r'ai-panel\.js[^>]*data-cell="fl"')
         # Before the panel's own script, which draws it.
         self.assertLess(page.index("ai-cell.js"), page.index("ai-panel.js"))
-        execute("delete from app_settings where key='ai_panel'")
+        execute("update app_settings set value='off' where key='ai_panel'")
         self.assertNotIn("ai-cell.js", self.get_ok(self.m, "/colony"))
 
     def test_each_person_chooses_its_colours(self):

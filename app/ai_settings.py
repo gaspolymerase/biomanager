@@ -1,4 +1,4 @@
-"""Whether the lab has the AI panel on (Lab setup → What may members do?),
+"""Whether the lab has the AI panel on (Settings → People & access; on by default),
 which models the lab allows (Settings → AI panel, for the whole lab), each
 person's model (app_settings "ai_model:<username>") and their own API keys
 (ai_keys, encrypted).

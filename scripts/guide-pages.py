@@ -92,6 +92,7 @@ PAGES = [
     ]),
     (("AI assistants", "AI 助手"), [
         ("ai-assistants", "AI assistants", "AI 助手"),
+        ("ai-panel", "The AI panel", "AI 面板"),
         ("connect-an-ai-assistant", "Connect an AI assistant", "连接 AI 助手"),
     ]),
     (("Help", "帮助"), [

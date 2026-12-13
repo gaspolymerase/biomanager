@@ -1,6 +1,8 @@
 # Plan: AI inside BioManager (3.0)
 
-Status: proposed, 2026-12-10. Nothing built yet.
+Status: steps 1–3 of *Order of work* built for 3.0 (PRs 201–207: settings and
+models, the panel, proposals in the panel, History); the rest is still to
+come. Proposed 2026-12-10.
 
 This reverses one line of `ai-assistants.md` ("BioManager gets no AI inside
 it"). Everything that plan built stays and becomes the foundation: the action
@@ -8,7 +10,7 @@ catalogue, proposals, the Propose-only token, `app/assistant_tools.py` and the
 MCP server. What changes is that the person no longer has to leave
 BioManager for another app: the assistant lives in the window, on the
 person's **own** subscription or computer, and works on the page they are
-looking at. The decision gets an ADR (`docs/adr/0008-ai-inside-on-the-persons-own-model.md`).
+looking at. The decision is an ADR (`docs/adr/0009-ai-inside-on-the-persons-own-model.md`).
 
 Borrowed from BioAnalyst (`~/Code/bioanalyst`): who runs the model
 (`benchanalyst/providers.py`: local / Claude Code / Codex, the app never

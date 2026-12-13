@@ -1,7 +1,7 @@
 """/ai/...: what the AI panel (static/ai-panel.js) and Settings → AI panel
 (static/ai-settings.js) ask the server.
 
-The AI panel, in preview, is these modules (the plan: docs/plans/ai-inside.md):
+The AI panel is these modules (the plan: docs/plans/ai-inside.md):
 
     ai_settings.py   whether the lab has the panel on and which models it allows;
                      each person's model and their own API keys (encrypted)
@@ -68,7 +68,7 @@ def _gate():
         return None if g.user.role == "admin" else _error(403, gettext("Only an admin changes this for the lab."))
     with SessionLocal() as s:
         if not ai_settings.panel_allowed(s, g.user):
-            return _error(403, "The AI panel is off for this lab (Lab setup → What may members do?).")
+            return _error(403, "The AI panel is off for this lab (Settings → People & access).")
     return None
 
 

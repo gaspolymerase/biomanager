@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The AI panel — BioManager user guide</title>
+  <meta name="description" content="An assistant inside BioManager, beside the page you are on, answered by a model of your own: it reads what you may read, and a change comes as a proposal you approve.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1413" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://biomanager.org/guide/ai-panel">
+  <link rel="alternate" hreflang="en" href="https://biomanager.org/guide/ai-panel">
+  <link rel="alternate" hreflang="zh-CN" href="https://biomanager.org/zh/guide/ai-panel">
+  <link rel="alternate" hreflang="x-default" href="https://biomanager.org/guide/ai-panel">
+  <script>try{if(!localStorage.getItem('bm-lang')&&/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))location.replace('../zh/guide/ai-panel.html'+location.hash)}catch(e){}</script>
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BioManager">
+  <meta property="og:url" content="https://biomanager.org/guide/ai-panel">
+  <meta property="og:title" content="The AI panel — BioManager user guide">
+  <meta property="og:description" content="An assistant inside BioManager, beside the page you are on, answered by a model of your own: it reads what you may read, and a change comes as a proposal you approve.">
+  <meta property="og:image" content="https://biomanager.org/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css?v=762e8d7c4f">
+</head>
+<body class="docs-page">
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28">BioManager</a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="../features.html">Features</a>
+      <a href="../server.html">Run it for your lab</a>
+      <a href="../guide.html" aria-current="page">User guide</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/gaspolymerase/biomanager" aria-label="BioManager on GitHub"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#github"/></svg><span>GitHub</span></a>
+    <a class="lang-link" href="../zh/guide/ai-panel.html" hreflang="zh-CN" lang="zh-CN" data-lang="zh">中文</a>
+    <a class="btn btn-small btn-primary" href="../download.html">Download</a>
+  </div>
+</header>
+
+<div class="wrap docs">
+  <aside class="docs-nav" aria-label="Contents">
+    <button type="button" class="docs-search" data-search data-pagefind="../pagefind/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Search the guide</span><kbd>/</kbd>
+    </button>
+    <details class="docs-toc" open>
+      <summary>Contents</summary>
+      <ol>
+        <li class="docs-group"><span>Get started</span>
+          <ol>
+            <li><a href="../guide.html">Guide home</a></li>
+            <li><a href="what-it-is.html">What BioManager is</a></li>
+            <li><a href="coming-from-excel.html">Coming from Excel</a></li>
+            <li><a href="install.html">Install and set up</a></li>
+            <li><a href="try-it-first.html">Try it first</a></li>
+            <li><a href="bring-your-lab-in.html">Bring your lab in</a></li>
+            <li><a href="import-from-excel.html">Import from Excel</a></li>
+            <li><a href="home-page.html">Home</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Everyday skills</span>
+          <ol>
+            <li><a href="sheets.html">Working in a sheet</a></li>
+            <li><a href="many-at-once.html">Many at once</a></li>
+            <li><a href="finding-things.html">Finding things</a></li>
+            <li><a href="undo-and-history.html">Undo and history</a></li>
+            <li><a href="notifications.html">Notifications</a></li>
+            <li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Your mouse colony</span>
+          <ol>
+            <li><a href="mouse-colony.html">Mouse colony</a></li>
+            <li><a href="record-a-litter.html">Record a litter</a></li>
+            <li><a href="genotype-a-litter.html">Genotype a litter</a></li>
+            <li><a href="wean-a-litter.html">Wean a litter</a></li>
+            <li><a href="print-cage-cards.html">Print cage cards</a></li>
+            <li><a href="phones-and-cage-cards.html">At the bench: phones and cage cards</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Fish, flies, plants and more</span>
+          <ol>
+            <li><a href="zebrafish.html">Zebrafish</a></li>
+            <li><a href="flies-and-worms.html">Flies and worms</a></li>
+            <li><a href="plants.html">Plants and field crops</a></li>
+            <li><a href="any-organism.html">Any other organism</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Molecular biology</span>
+          <ol>
+            <li><a href="plasmids.html">Plasmids, primers and stocks</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Samples and ordering</span>
+          <ol>
+            <li><a href="samples-and-orders.html">Samples, reagents, antibodies, viruses</a></li>
+            <li><a href="receive-an-order.html">Receive an order into stock</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Experiments and the notebook</span>
+          <ol>
+            <li><a href="experiments.html">Experiments</a></li>
+            <li><a href="notebook.html">Notebook and utilities</a></li>
+            <li><a href="sign-a-notebook-page.html">Sign a notebook page</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Planning the week</span>
+          <ol>
+            <li><a href="calendar.html">Calendar</a></li>
+            <li><a href="book-equipment.html">Book equipment</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Working as a lab</span>
+          <ol>
+            <li><a href="who-can-do-what.html">Who can do what</a></li>
+            <li><a href="project-groups.html">Project groups</a></li>
+            <li><a href="people-and-guests.html">People and guests</a></li>
+            <li><a href="invite-someone.html">Invite someone to the lab</a></li>
+            <li><a href="lab-setup.html">Lab setup</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Your data</span>
+          <ol>
+            <li><a href="your-data.html">Your data and backups</a></li>
+            <li><a href="restore-a-backup.html">Restore a backup</a></li>
+            <li><a href="scripts-and-api.html">Scripts and the API</a></li>
+          </ol></li>
+        <li class="docs-group"><span>AI assistants</span>
+          <ol>
+            <li><a href="ai-assistants.html">AI assistants</a></li>
+            <li><a href="ai-panel.html" aria-current="page">The AI panel</a></li>
+            <li><a href="connect-an-ai-assistant.html">Connect an AI assistant</a></li>
+          </ol></li>
+        <li class="docs-group"><span>Help</span>
+          <ol>
+            <li><a href="troubleshooting.html">Troubleshooting</a></li>
+            <li><a href="feedback.html">Feedback</a></li>
+          </ol></li>
+      </ol>
+    </details>
+  </aside>
+  <main class="docs-main" data-pagefind-body>
+    <!-- page -->
+    <h1>The AI panel</h1>
+    <p class="summary">An assistant inside BioManager, beside the page you are on, answered by a model of your own: it reads what you may read, and a change comes as a proposal you approve.</p>
+    <div class="badges"><span class="badge">Lab server or desktop</span></div>
+
+      <p>Ask about the page you are on, or say what you did in your own words (<i>litter in 102 yesterday, 7 pups</i>), and
+        the AI panel turns it into records: as a proposal, approved right there in the panel. It is on in every lab unless an
+        admin turns it off. Until you choose a model it answers nothing, and a lab allows only models on its own computers
+        until an admin allows others (<a href="#admins">For admins</a>). If you already use an assistant app (Claude,
+        ChatGPT, Codex, Cursor…), you can connect that instead, or as well: <a href="ai-assistants.html">AI
+        assistants</a>.</p>
+
+      <h2 id="open">Open it</h2>
+      <ul>
+        <li>The round button in the bottom-right corner of every page (or <b>⌘J</b>, <b>Ctrl+J</b>) opens the panel on
+          the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a
+          phone it comes up from the bottom.</li>
+        <li>On the button lives <b>Cyto</b> (元胞), the panel's own cell in a round dish, drawn in pixels. At rest it
+          breathes and now and then does something of its own: a filopodium probes, it drinks or sends out a vesicle,
+          looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points,
+          and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides
+          when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose
+          in <b>Settings → AI panel</b> (fluorescence unless you choose). With reduced motion on in your system's
+          settings, it only breathes.</li>
+      </ul>
+
+      <h2 id="model">Choose your model</h2>
+      <p>In <b>Settings → AI panel</b> (the gear in the panel opens it), choose a <b>Provider</b>, paste your own API key
+        if it needs one, give the model's name and press <b>Save and check</b>; the list then shows the models your
+        provider offers. Pick one that can call tools.</p>
+      <ul>
+        <li><b>In the lab</b>: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the
+          server's address (Ollama's is <code>http://127.0.0.1:11434/v1</code>). Nothing you write, and nothing it
+          reads, leaves the lab.</li>
+        <li><b>Your subscription</b>, in the desktop app: <b>Claude Code</b> (a Claude plan), <b>Codex</b> (a ChatGPT
+          plan), <b>Gemini CLI</b> (your Google account) or <b>Qwen Code</b> (your Qwen account), installed and signed
+          in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no
+          shell, no files): only BioManager's, the same ones as an <a href="connect-an-ai-assistant.html">assistant
+          app</a>, for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to
+          install one that isn't.</li>
+        <li><b>Your own API key</b>. <b>US</b>: Anthropic (Claude), OpenAI, Google Gemini, xAI, OpenRouter.
+          <b>China</b>: DeepSeek, Qwen (阿里云百炼), Kimi, GLM (智谱), Doubao (火山方舟), MiniMax; Qwen, Kimi, GLM, Doubao
+          and MiniMax also offer their international region. <b>Other</b>: any OpenAI-compatible server, over
+          https.</li>
+      </ul>
+      <p>Under the box where you write, the panel says where your words go (<i>Goes to DeepSeek (China)</i>). What you
+        write and the records it reads go to that provider, under your own account and its terms, and you pay for what
+        you use there.</p>
+
+      <h2 id="ask">Ask, or say what you did</h2>
+      <ul>
+        <li>It knows which page you are on. Each record it reads is outlined on the page as it reads it, and listed under
+          the step (<i>Find records</i>, <i>Read a record</i>…); click a name to go to it on the page. <b>Stop</b> ends it
+          after the step it is on.</li>
+        <li>It works out numbers with BioManager's own tools (animals per group, breeding plans, groups, what is due),
+          and says the assumptions.</li>
+        <li><b>It changes nothing itself.</b> It reads only what you may read, and a change comes as a proposal card in the
+          panel (<a href="#panel-proposals">below</a>).</li>
+        <li><b>+</b> starts a new conversation.</li>
+      </ul>
+
+      <h2 id="panel-proposals">Proposals in the panel</h2>
+      <ul>
+        <li>A card lists each change, with BioManager's own warnings, or the reason one can't be applied. Under <b>Will
+          change</b> are the records it changes; on the page they are outlined, dashed, as the card arrives. Click one to
+          see it again.</li>
+        <li><b>Approve</b> makes every change at once, as for any proposal: it is in Batch history, where it can be undone as
+          one. Then <b>Reload the page to see it</b>. <b>Discard</b> drops it. <b>Open in Proposed changes</b> shows it
+          in full, before and after (<a href="ai-assistants.html#approving">Approving</a>).</li>
+        <li><b>Ask for changes</b>, then say what is wrong (<i>it was two days ago</i>): the proposal goes back with your words,
+          and the AI proposes again in its place. The old card says <i>Replaced by a newer one</i>.</li>
+        <li>On the <a href="calendar.html">Calendar</a>, what your pending proposals would put there (to-dos, events,
+          bookings, a planned experiment's regimen days) shows dashed, under <b>Proposed changes</b>, until you approve or
+          discard it.</li>
+        <li>If one of its records changed after the proposal was made, nothing is applied and the card says so: discard it
+          and ask again.</li>
+      </ul>
+
+      <h2 id="panel-history">Past conversations</h2>
+      <ul>
+        <li>The clock button at the top of the panel opens <b>History</b>: your conversations, newest first. Click one to
+          go on with it. History lists only your own.</li>
+        <li>A conversation is deleted 90 days after your last message in it, with everything said. History shows the day.
+          To hold on to one, press its pin: <b>Keep it</b>. Press the pin again to let it go.</li>
+        <li>The bin deletes one now. The proposals it made stay, in <b>Proposed changes</b> and, once approved, in Batch
+          history.</li>
+        <li>Conversations are kept on the lab's server only: no copy of the lab holds them, an admin's included, and the
+          server's backups leave them out.</li>
+      </ul>
+
+      <h2 id="panel-keys">Your API key</h2>
+      <ul>
+        <li>It is kept on the lab's server (or in the desktop app's own database), encrypted with the server's key, and is
+          never shown again: Settings shows only its last four characters, with <b>Remove</b>. Paste a new one to replace
+          it.</li>
+        <li>Only your own conversations use it, and only to call that provider at its own address; BioManager doesn't follow
+          a redirect elsewhere. It is left out of every copy of the lab, and removed when your account is disabled.</li>
+      </ul>
+
+      <h2 id="admins">For admins</h2>
+      <ul>
+        <li><b>On or off</b>: <b>Settings → People &amp; access → Everyone may use the AI panel</b> (on a first run, <b>Lab setup →
+          What may members do?</b>). Off, no one sees the button. Guests and accounts waiting for approval never do.</li>
+        <li><b>Models the lab allows</b>, under <b>Settings → AI panel → For the whole lab</b>: <b>Local only</b> (the
+          default: nothing leaves the lab) or <b>Any provider</b>, which lets each person use their own key or, in the
+          desktop app, their own subscription.</li>
+        <li>An admin can't read or use anyone's key or see anyone's conversations. <b>Remove them all</b> removes everyone's
+          keys at once; each person adds theirs again.</li>
+      </ul>
+      <p>Still to come, in this order: your own CLI when the desktop app works on a lab server; writing straight into your
+        notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually
+        run.</p>
+    <section class="trouble">
+      <h2 id="troubleshooting">Troubleshooting</h2>
+      <h3>There is no AI button</h3>
+      <p>An admin has turned the panel off for the lab (<a href="#admins">For admins</a>), or you are signed in as a guest.
+        It isn't shown on printed pages or cage cards.</p>
+      <h3>The AI panel says it can't reach the model</h3>
+      <p>For a model in the lab: start your model server (for Ollama: open the app, or run <code>ollama serve</code>), check
+        the address in Settings → AI panel ends in <code>/v1</code>, and that the model's name is one <b>Save and check</b>
+        lists. On a lab server the address is the server's own: <code>127.0.0.1</code> there is the server, not your
+        computer.</p>
+      <h3>Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in</h3>
+      <p>They are offered only in the desktop app, in its own lab on the computer they are installed on, and only once an
+        admin allows <b>Any provider</b>. Install the one you want (Settings shows the command), open a terminal, run it
+        once and sign in (for example <code>claude</code>, then <code>/login</code>), then press <b>Save and check</b>
+        again.</p>
+      <h3>It says the provider refused the key, or is out of credit</h3>
+      <p>Copy the key again from the provider's page (<b>Get a key</b> beside the field) and paste it in Settings → AI panel.
+        A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.</p>
+      <h3>The provider I want is greyed out</h3>
+      <p>Your lab allows only models in the lab. An admin can choose <b>Any provider</b> under Settings → AI panel → For the
+        whole lab.</p>
+      <h3>It worked out a number itself</h3>
+      <p>Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions.</p>
+    </section>
+    <!-- /page -->
+      <nav class="pager" aria-label="Previous / Next"><a class="prev" href="ai-assistants.html"><small>Previous</small>AI assistants</a><a class="next" href="connect-an-ai-assistant.html"><small>Next</small>Connect an AI assistant</a></nav>
+      <div class="helpful" data-pagefind-ignore>
+        <span>Was this page helpful?</span>
+        <button type="button" data-helpful="yes" aria-pressed="false">Yes</button>
+        <a class="btn btn-small" data-helpful="no" href="https://github.com/gaspolymerase/biomanager/issues/new?title=Guide: The%20AI%20panel&amp;body=Page: https://biomanager.org/guide/ai-panel%0A%0AWhat%20was%20unclear%20or%20missing:" target="_blank" rel="noopener">No</a>
+      </div>
+  </main>
+  <nav class="docs-rail" aria-label="On this page">
+      <p>On this page · 8 min read</p>
+      <ol>
+        <li class="lvl2"><a href="#open">Open it</a></li>
+        <li class="lvl2"><a href="#model">Choose your model</a></li>
+        <li class="lvl2"><a href="#ask">Ask, or say what you did</a></li>
+        <li class="lvl2"><a href="#panel-proposals">Proposals in the panel</a></li>
+        <li class="lvl2"><a href="#panel-history">Past conversations</a></li>
+        <li class="lvl2"><a href="#panel-keys">Your API key</a></li>
+        <li class="lvl2"><a href="#admins">For admins</a></li>
+        <li class="lvl2"><a href="#troubleshooting">Troubleshooting</a></li>
+      </ol>
+    </nav>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-about">
+        <div class="brand"><img src="../assets/icon.svg" alt="" width="22" height="22">BioManager</div>
+        <p>BioManager is free and open source. If it helps your lab, a star on GitHub helps other labs find it; an issue there tells us what to fix or build next.</p>
+        <div class="footer-btns">
+          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager"><svg class="star" width="16" height="16" aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#star"/></svg>Star on GitHub</a>
+          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager/issues/new/choose"><svg width="16" height="16" aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#github"/></svg>Send feedback</a>
+        </div>
+      </div>
+      <nav class="footer-cols" aria-label="Site map">
+        <div>
+          <p class="footer-h">Product</p>
+          <ul>
+            <li><a href="../features.html">Features</a></li>
+            <li><a href="../download.html">Download</a></li>
+            <li><a href="../server.html">Run it for your lab</a></li>
+            <li><a href="https://github.com/gaspolymerase/biomanager/releases">All releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-h">Learn</p>
+          <ul>
+            <li><a href="../guide.html">User guide</a></li>
+            <li><a href="../guide/try-it-first.html">Try it first</a></li>
+            <li><a href="../guide/coming-from-excel.html">Coming from Excel</a></li>
+            <li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-h">Project</p>
+          <ul>
+            <li><a href="https://github.com/gaspolymerase/biomanager">Source on GitHub</a></li>
+            <li><a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT licence</a></li>
+            <li><a href="../privacy.html">Privacy</a></li>
+            <li><a href="../terms.html">Terms</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <p class="footer-legal">Released under the <a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT licence</a>. Icons from <a href="https://lucide.dev">Lucide</a> (ISC licence), with the lab's own drawn for BioManager. Text in <a href="https://vercel.com/font">Geist</a> (SIL Open Font Licence). The people and records in the screenshots and clips are made up.</p>
+  </div>
+</footer>
+<script src="../site.js?v=cf9389eeb2"></script>
+</body>
+</html>

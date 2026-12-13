@@ -409,7 +409,7 @@
     <script src="{{ url_for('static', filename='csv-import.js') }}?v={{ asset_version('csv-import.js') }}" defer></script>
     <script src="{{ url_for('static', filename='global-search.js') }}?v={{ asset_version('global-search.js') }}" defer></script>
     {% if ai_panel_shown() %}
-      {# The AI panel, in preview (app/ai_*.py): the button bottom-right, the panel it opens on the right. #}
+      {# The AI panel (app/ai_*.py): the button bottom-right, the panel it opens on the right. #}
       <link rel="stylesheet" href="{{ url_for('static', filename='ai-panel.css') }}?v={{ asset_version('ai-panel.css') }}">
       <script src="{{ url_for('static', filename='ai-cell.js') }}?v={{ asset_version('ai-cell.js') }}" defer></script>
       <script src="{{ url_for('static', filename='ai-panel.js') }}?v={{ asset_version('ai-panel.js') }}"

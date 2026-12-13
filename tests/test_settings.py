@@ -12,7 +12,8 @@ class SettingsWindowTests(AppTestCase):
         html = self.get_ok(self.m, "/settings")
         links = re.findall(r'data-pane-link="([a-z]+)"', html)
         panes = re.findall(r'data-pane="([a-z]+)"', html)
-        self.assertEqual(links, ["profile", "appearance", "notifications", "assistant", "data",
+        # "ai": Settings → AI panel, on unless the lab turns the panel off.
+        self.assertEqual(links, ["profile", "appearance", "notifications", "assistant", "ai", "data",
                                  "stats", "general", "databases", "people", "devices", "version", "history"])
         self.assertEqual(panes, links)
         self.assertIn('placeholder="Search settings"', html)

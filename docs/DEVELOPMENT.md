@@ -4194,12 +4194,17 @@ redirect.
   setup and the local server's.
 - The four tables are admin-only in a lab copy (`lab_copy.ADMIN_ONLY`).
 
-## The AI panel (preview)
+## The AI panel
 
 An assistant inside the app, on each person's own model, working on the
-page they are looking at. The first slice of `docs/plans/ai-inside.md`;
-off until an admin turns on **Lab setup → What may members do? → Everyone
-may use the AI panel (preview)** (`lab.MEMBER_PERMISSIONS["ai_panel"]`).
+page they are looking at: the 3.0 part of `docs/plans/ai-inside.md`, decided
+in `docs/adr/0009-ai-inside-on-the-persons-own-model.md`. On unless an admin
+turns off **Lab setup → What may members do? → Everyone may use the AI
+panel** (`lab.MEMBER_PERMISSIONS["ai_panel"]`, default on from 3.0), with
+models in the lab only (`ai_models` "local") until an admin allows others.
+The guide is `site/guide/ai-panel.html`. Conversations are in no copy of the
+lab (`lab_copy.NEVER_COPIED`) nor the server's backups
+(`deploy/backup/backup.sh`'s `--exclude-table-data`).
 
 - **Modules.** `ai_settings.py` (the switch, `panel_allowed`; `PROVIDERS`;
   the lab's `ai_models` choice; each person's model in `app_settings`

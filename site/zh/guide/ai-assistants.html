@@ -124,6 +124,7 @@
         <li class="docs-group"><span>AI 助手</span>
           <ol>
             <li><a href="ai-assistants.html" aria-current="page">AI 助手</a></li>
+            <li><a href="ai-panel.html">AI 面板</a></li>
             <li><a href="connect-an-ai-assistant.html">连接 AI 助手</a></li>
           </ol></li>
         <li class="docs-group"><span>帮助</span>
@@ -145,8 +146,8 @@
       <p>如果你已经在用某个助手（Claude、ChatGPT、Codex、Cursor、Cherry Studio 或其他支持 MCP 的应用），
         可以把它连到你的实验室。用你自己的话、或者拍一张实验记录本的照片告诉它你做了什么（<i>102 号笼昨天产仔，7 只；
         把两只老繁殖鼠从 88 号笼移到 91 号笼；今天早上给 TMX 组打了第 3 天的针</i>），它会把这些变成记录：作为一个提议，
-        由你在 BioManager 里批准。它自己什么都不会改。BioManager 也在试一个装在应用里的助手：
-        <a href="#panel">AI 面板</a>（预览）。</p>
+        由你在 BioManager 里批准。它自己什么都不会改。BioManager 也有一个装在应用里的助手：
+        <a href="ai-panel.html">AI 面板</a>。</p>
 
       <h2 id="connect">连接助手</h2>
       <p>打开 <b>帮助 → 连接 AI 助手</b>（也在 <b>设置 → AI 助手与令牌</b> 里）。它会列出连接你的 BioManager 的几种方式，地址已经填好。
@@ -273,54 +274,10 @@
         <li>如果提议之后它涉及的某条记录被改过，或者某处修改已经无法完成，就什么都不会应用，页面会说明是哪条记录、为什么。</li>
         <li>只有你本人能批准你的提议，而且必须登录 BioManager：任何令牌都不能批准。放着不管的提议会等两周，然后过期。</li>
       </ul>
-      <h2 id="panel">AI 面板（预览）</h2>
-      <p>一个装在 BioManager 里的助手，就在你正在看的页面旁边，由你自己的模型回答。目前是预览：由管理员在 <b>实验室设置 → 成员可以做什么？ → 所有人都可以使用 AI 面板（预览）</b> 里打开。</p>
-      <ul>
-        <li>每个页面右下角的圆形按钮（或 <b>⌘J</b>、<b>Ctrl+J</b>）会在右侧打开面板，页面会让出位置。
-          换页时面板保持打开，对话也还在。在手机上，它从底部升起。</li>
-        <li>按钮上住着 <b>元胞</b>，面板自己的细胞，待在一个圆形培养皿里，用像素画成。静止时它会呼吸，时不时做点自己的事：伸丝状伪足探测、胞饮或胞吐、张望、伸懒腰、膜皱褶。回答时它沿着培养皿壁靠粘附点爬行，有时掉头、横穿培养皿，或伸丝搜索。你发消息时它把消息吞进去，提议到达时分裂，出错时起泡并变红。它的配色可以在 <b>设置 → AI 面板</b> 里选（默认荧光）。如果系统设置里开了“减少动态效果”，它只会呼吸。</li>
-        <li><b>你的模型</b> 在 <b>设置 → AI 面板</b> 里选择（面板里的齿轮会打开它）。选好 <b>提供方</b>，粘贴你自己的 API 密钥，填上模型名称，然后点 <b>保存并检查</b>；列表随后会显示提供方提供的模型。请选择能调用工具的模型。
-          <ul>
-            <li><b>你的订阅</b>，在桌面版里：<b>Claude Code</b>（Claude 套餐）、<b>Codex</b>（ChatGPT 套餐）、<b>Gemini CLI</b>（你的 Google 账户）或 <b>Qwen Code</b>（你的通义千问账户），需已在这台电脑上安装并登录。每次回答时 BioManager 都会在一个空文件夹里运行它，不给它任何自带工具（不能运行命令，也不能读写文件），只给它 BioManager 的工具，和 <a href="connect-an-ai-assistant.html">助手应用</a> 用的一样，只用于这一次回答。BioManager 看不到你的登录信息。设置里会显示每个是否已安装，没装的也会告诉你怎么安装。</li>
-            <li><b>实验室内</b>：运行在你的电脑或实验室网络上的模型（Ollama、LM Studio、vLLM、SGLang）。填入服务器地址（Ollama 是 <code>http://127.0.0.1:11434/v1</code>）。你写的内容、它读到的内容都不会离开实验室。</li>
-            <li><b>美国</b>：Anthropic（Claude）、OpenAI、Google Gemini、xAI、OpenRouter。<b>中国</b>：DeepSeek、通义千问（阿里云百炼）、Kimi（月之暗面）、GLM（智谱）、豆包（火山方舟）、MiniMax；通义千问、Kimi、GLM、豆包和 MiniMax 也可以选国际区域。<b>其他</b>：任何兼容 OpenAI 接口的服务器，须通过 https 访问。</li>
-          </ul>
-          面板里输入框下方会写明你的内容发送到哪里（<i>发送到 DeepSeek（中国）</i>）。你写的内容和它读取的记录会发送给这个提供方，用的是你自己的账户、遵守它的条款，费用也由你在那里支付。</li>
-        <li><b>问问这个页面，或者说说你做了什么。</b> 它知道你在哪个页面。它读到的每条记录都会在页面上实时标出来，
-          并列在对应步骤下（<i>查找记录</i>、<i>读取记录</i>……）；点名称可以跳到页面上的那条记录。<b>停止</b> 会在当前这一步完成后结束。</li>
-        <li><b>它自己什么都不改。</b> 它只读取你有权查看的内容；修改会以提议卡片的形式出现在面板里（见 <a href="#panel-proposals">下文</a>）。</li>
-        <li>你的对话只属于你：应用里其他人（包括管理员）都看不到，成员保存的实验室副本也不包含它们。<b>+</b> 开始新的对话。</li>
-      </ul>
-      <h3 id="panel-proposals">面板里的提议</h3>
-      <ul>
-        <li>卡片会列出每一项修改，附带 BioManager 自己的警告，或者某项无法执行的原因。<b>将修改</b> 下面是它要改的记录；卡片出现时，页面上的这些记录会用虚线标出来。点一下可以再看一次。</li>
-        <li><b>批准</b> 会一次完成所有修改，和其他提议一样：它会记在批量历史里，可以整体撤销。之后点 <b>重新载入页面查看</b>。<b>丢弃</b> 会放弃它。<b>在“修改提议”中打开</b> 会显示完整内容和修改前后（见 <a href="#approving">批准</a>）。</li>
-        <li>点 <b>提出修改</b>，再说哪里不对（<i>是两天前，不是昨天</i>）：提议会带着你的话退回，AI 会重新提议来替代它。旧卡片会显示 <i>已被新的提议取代</i>。</li>
-        <li>在 <a href="calendar.html">日历</a> 上，你待批准的提议会放进去的内容（待办、事件、仪器预约、计划实验的给药日）会以虚线显示在 <b>修改提议</b> 下，直到你批准或丢弃它。</li>
-      </ul>
-      <h3 id="panel-history">以前的对话</h3>
-      <ul>
-        <li>面板顶部的时钟按钮会打开 <b>历史</b>：你的对话，最新的在前。点一个就能接着聊；<b>+</b> 开始新对话。历史里只有你自己的对话。</li>
-        <li>对话会在你最后一条消息 90 天后连同全部内容一起删除，历史里会显示删除日期。想留下某个对话，就点它的图钉：<b>保留</b>。再点一次图钉，它就会照常到期删除。</li>
-        <li>点垃圾桶会立刻删除它。它提出的提议会保留在 <b>修改提议</b> 里，批准后也会记在批量历史中。</li>
-      </ul>
-      <h3 id="panel-keys">你的 API 密钥</h3>
-      <ul>
-        <li>它保存在实验室服务器上（桌面版则在应用自己的数据库里），用服务器的密钥加密，之后不再显示：设置里只显示最后四个字符，旁边有 <b>移除</b>。粘贴新的密钥即可替换。</li>
-        <li>只有你自己的对话会用到它，而且只会发往这个提供方自己的地址；BioManager 不会跟随跳转到别处。实验室的任何副本都不包含它，你的账户被停用时它也会被删除。</li>
-        <li>管理员无法查看或使用任何人的密钥。在 <b>设置 → AI 面板 → 整个实验室</b> 里，管理员可以选择 <b>实验室允许的模型</b>：<b>仅限本地</b>（默认，内容不会离开实验室）或 <b>任意提供方</b>，也可以 <b>全部移除</b> 所有人的密钥。</li>
-      </ul>
-      <p>接下来会依次加入：桌面版连接实验室服务器时也能用你自己的 CLI；直接写进你的实验记录本；从零开始规划实验并排进日历；记住你常做的实验。</p>
+      <h2 id="panel">AI 面板</h2>
+      <p>BioManager 里也有一个助手：每个页面右下角的圆形按钮会在页面旁边打开一个面板，由你自己的模型回答（你电脑或实验室网络上的模型、你自己的 API 密钥，或者在桌面版里用你自己的 Claude、ChatGPT、Google 或通义千问订阅）。它和助手应用用的是同一套工具，也和助手应用一样只会提议；你就在面板里批准它的提议。怎样选模型、内容发送到哪里、管理员能决定什么，见 <a href="ai-panel.html">AI 面板</a>。</p>
     <section class="trouble">
       <h2 id="troubleshooting">疑难解答</h2>
-      <h3>AI 面板说连不上模型</h3>
-      <p>如果用的是实验室内的模型：先启动你的模型服务（Ollama：打开应用，或运行 <code>ollama serve</code>），确认“设置 → AI 面板”里的地址以 <code>/v1</code> 结尾，并且模型名称是 <b>保存并检查</b> 列出的其中一个。在实验室服务器上，地址是服务器自己的：那里的 <code>127.0.0.1</code> 指服务器，不是你的电脑。</p>
-      <h3>没有 Claude Code、Codex、Gemini CLI 或 Qwen Code 可选，或者它说没有登录</h3>
-      <p>它们只在桌面版里、在安装它们的那台电脑上的本机实验室中提供，而且需要管理员允许 <b>任意提供方</b>。先安装你要用的那个（设置里会给出命令），打开终端运行一次并登录（例如运行 <code>claude</code>，再输入 <code>/login</code>），然后再点 <b>保存并检查</b>。</p>
-      <h3>它说提供方拒绝了密钥，或者余额不足</h3>
-      <p>从提供方的页面重新复制密钥（输入框旁边的 <b>获取密钥</b>），再粘贴到“设置 → AI 面板”。429 表示请求太多，或者那个账户没有余额了：去那里充值，或者等一分钟再试。</p>
-      <h3>我想用的提供方是灰色的</h3>
-      <p>你的实验室只允许使用实验室内的模型。管理员可以在“设置 → AI 面板 → 整个实验室”里选择 <b>任意提供方</b>。</p>
       <h3>助手连不上 BioManager，或者好像不认识它</h3>
       <p>见 <a href="connect-an-ai-assistant.html#troubleshooting">连接 AI 助手</a>。</p>
       <h3>批准时说提议之后某条记录被改过</h3>
@@ -329,7 +286,7 @@
       <p>请它用 BioManager 的工具来算（繁殖计划、每组需要多少只、分组），并说明假设。装了插件的话它会自己这样做。</p>
     </section>
     <!-- /page -->
-      <nav class="pager" aria-label="上一页 / 下一页"><a class="prev" href="scripts-and-api.html"><small>上一页</small>脚本与 API</a><a class="next" href="connect-an-ai-assistant.html"><small>下一页</small>连接 AI 助手</a></nav>
+      <nav class="pager" aria-label="上一页 / 下一页"><a class="prev" href="scripts-and-api.html"><small>上一页</small>脚本与 API</a><a class="next" href="ai-panel.html"><small>下一页</small>AI 面板</a></nav>
       <div class="helpful" data-pagefind-ignore>
         <span>这一页对你有帮助吗？</span>
         <button type="button" data-helpful="yes" aria-pressed="false">有</button>
@@ -337,7 +294,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="本页内容">
-      <p>本页内容 · 阅读约 14 分钟</p>
+      <p>本页内容 · 阅读约 11 分钟</p>
       <ol>
         <li class="lvl2"><a href="#connect">连接助手</a></li>
         <li class="lvl2"><a href="#use-it">可以怎么说</a></li>
@@ -347,10 +304,7 @@
         <li class="lvl2"><a href="#review">每周检查</a></li>
         <li class="lvl2"><a href="#write">撰写</a></li>
         <li class="lvl2"><a href="#approving">批准</a></li>
-        <li class="lvl2"><a href="#panel">AI 面板（预览）</a></li>
-        <li class="lvl3"><a href="#panel-proposals">面板里的提议</a></li>
-        <li class="lvl3"><a href="#panel-history">以前的对话</a></li>
-        <li class="lvl3"><a href="#panel-keys">你的 API 密钥</a></li>
+        <li class="lvl2"><a href="#panel">AI 面板</a></li>
         <li class="lvl2"><a href="#troubleshooting">疑难解答</a></li>
       </ol>
     </nav>

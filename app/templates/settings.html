@@ -403,7 +403,7 @@
     <section class="set-pane" id="ai" data-pane="ai">
       {{ pane_head('panel-right', _('AI panel'), _('The model that answers in the AI panel: yours, on your own key or subscription, or one in the lab.')) }}
       {% if not ai.allowed %}
-        <p class="set-readonly">{% if ai.panel_on %}{{ _('Guests and people waiting for approval can’t use the AI panel.') }}{% else %}{{ _('The AI panel is off for this lab. Turn it on in Lab setup → What may members do?') }}{% endif %}</p>
+        <p class="set-readonly">{% if ai.panel_on %}{{ _('Guests and people waiting for approval can’t use the AI panel.') }}{% else %}{{ _('The AI panel is off for this lab. Turn it on in Settings → People & access.') }}{% endif %}</p>
       {% else %}
       <form class="set-group" data-ai-settings data-allowed="{{ ai.lab_models }}">
         <label class="set-row">
