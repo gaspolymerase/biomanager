@@ -1535,7 +1535,7 @@ Experiments, to-dos and bookings, with the colony's dates filled in for you.
 
 - **Connected calendars** shows Google Calendar and any iCal subscription alongside, read-only.
 
-- **Proposed changes**, once an assistant has proposed something to you: what your pending proposals would put on the calendar, dashed and read-only, until you approve or discard them. Click one to open its proposal ([Proposals in the panel](https://biomanager.org/guide/ai-assistants#panel-proposals)).
+- **Proposed changes**, once an assistant has proposed something to you: what your pending proposals would put on the calendar, dashed and read-only, until you approve or discard them. Click one to open its proposal ([Proposals in the panel](https://biomanager.org/guide/ai-panel#panel-proposals)).
 
 - **On your phone**: a private link (just your things, or the whole lab's) for Apple, Google or Outlook Calendar. It updates about every hour. **Make a new link** stops the old one working. Google fetches the link from the internet, so it works only when the server is open to the internet; with no server, use **Mac Calendar**.
 
@@ -1877,7 +1877,7 @@ Every computer, phone and browser you are signed in on is one of your devices, l
 
 ### What BioManager sends its makers
 
-Your records never leave your computer or your lab's server. BioManager is free, and a few anonymous counts are how its makers can show that labs rely on it and see which parts to improve first. Each installation sends one short message a day, with counts only:
+Your records never leave your computer or your lab's server, except where you send them yourself: a calendar or email you connect, or an AI model outside the lab that you choose ([The AI panel](https://biomanager.org/guide/ai-panel#model)). None of it goes to BioManager's makers. BioManager is free, and a few anonymous counts are how its makers can show that labs rely on it and see which parts to improve first. Each installation sends one short message a day, with counts only:
 
 - the version, whether it is the desktop app or a server, the operating system and the kind of database;
 
@@ -1975,7 +1975,7 @@ Tell an AI assistant what you did, or ask it to plan; it proposes the records, a
 
 Who and where: Lab server or desktop
 
-If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or another app that speaks MCP), you can connect it to your lab. Tell it what you did, in your own words or with a photo of your notebook (*litter in 102 yesterday, 7 pups; moved the two old breeders from 88 to 91; injected day 3 of the TMX cohort this morning*), and it turns that into records: as one proposal, which you approve in BioManager. It never changes anything itself. BioManager is also trying an assistant of its own, inside the app: [the AI panel](https://biomanager.org/guide/ai-assistants#panel), in preview.
+If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or another app that speaks MCP), you can connect it to your lab. Tell it what you did, in your own words or with a photo of your notebook (*litter in 102 yesterday, 7 pups; moved the two old breeders from 88 to 91; injected day 3 of the TMX cohort this morning*), and it turns that into records: as one proposal, which you approve in BioManager. It never changes anything itself. BioManager also has an assistant of its own, inside the app: [the AI panel](https://biomanager.org/guide/ai-panel).
 
 ### Connect an assistant
 
@@ -2077,57 +2077,9 @@ A proposal tells you (the bell) and waits under **Proposed changes** in your acc
 
 - Only you can approve your proposals, and only signed in to BioManager: no token can. A proposal you leave waits two weeks, then expires.
 
-### The AI panel (preview)
+### The AI panel
 
-An assistant inside BioManager, beside the page you are on, answered by a model of your own. It is a preview: an admin turns it on in **Lab setup → What may members do? → Everyone may use the AI panel (preview)**.
-
-- The round button in the bottom-right corner of every page (or **⌘J**, **Ctrl+J**) opens the panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a phone it comes up from the bottom.
-
-- On the button lives **Cyto** (元胞), the panel's own cell in a round dish, drawn in pixels. At rest it breathes and now and then does something of its own: a filopodium probes, it drinks or sends out a vesicle, looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points, and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose in **Settings → AI panel** (fluorescence unless you choose). With reduced motion on in your system's settings, it only breathes.
-
-- **Your model**, in **Settings → AI panel** (the gear in the panel opens it). Choose a **Provider**, paste your own API key, give the model's name and press **Save and check**; the list then shows the models your provider offers. Pick one that can call tools.
-
-- **Your subscription**, in the desktop app: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (your Google account) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't.
-
-- **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`). Nothing you write, and nothing it reads, leaves the lab.
-
-- **US**: Anthropic (Claude), OpenAI, Google Gemini, xAI, OpenRouter. **China**: DeepSeek, Qwen (阿里云百炼), Kimi, GLM (智谱), Doubao (火山方舟), MiniMax; Qwen, Kimi, GLM, Doubao and MiniMax also offer their international region. **Other**: any OpenAI-compatible server, over https.
-
-Under the box where you write, the panel says where your words go (*Goes to DeepSeek (China)*). What you write and the records it reads go to that provider, under your own account and its terms, and you pay for what you use there.
-
-- **Ask about the page, or say what you did.** It knows which page you are on. Each record it reads is outlined on the page as it reads it, and listed under the step (*Find records*, *Read a record*…); click a name to go to it on the page. **Stop** ends it after the step it is on.
-
-- **It changes nothing itself.** It reads only what you may read, and a change comes as a proposal card in the panel ([below](https://biomanager.org/guide/ai-assistants#panel-proposals)).
-
-- Your conversations are yours: no one else, admins included, sees them in the app, and a member's copy of the lab leaves them out. **+** starts a new one.
-
-#### Proposals in the panel
-
-- A card lists each change, with BioManager's own warnings, or the reason one can't be applied. Under **Will change** are the records it changes; on the page they are outlined, dashed, as the card arrives. Click one to see it again.
-
-- **Approve** makes every change at once, as for any proposal: it is in Batch history, where it can be undone as one. Then **Reload the page to see it**. **Discard** drops it. **Open in Proposed changes** shows it in full, before and after ([Approving](https://biomanager.org/guide/ai-assistants#approving)).
-
-- **Ask for changes**, then say what is wrong (*it was two days ago*): the proposal goes back with your words, and the AI proposes again in its place. The old card says *Replaced by a newer one*.
-
-- On the [Calendar](https://biomanager.org/guide/calendar), what your pending proposals would put there (to-dos, events, bookings, a planned experiment's regimen days) shows dashed, under **Proposed changes**, until you approve or discard it.
-
-#### Past conversations
-
-- The clock button at the top of the panel opens **History**: your conversations, newest first. Click one to go on with it; **+** starts a new one. History lists only your own.
-
-- A conversation is deleted 90 days after your last message in it, with everything said. History shows the day. To hold on to one, press its pin: **Keep it**. Press the pin again to let it go.
-
-- The bin deletes one now. The proposals it made stay, in **Proposed changes** and, once approved, in Batch history.
-
-#### Your API key
-
-- It is kept on the lab's server (or in the desktop app's own database), encrypted with the server's key, and is never shown again: Settings shows only its last four characters, with **Remove**. Paste a new one to replace it.
-
-- Only your own conversations use it, and only to call that provider at its own address; BioManager doesn't follow a redirect elsewhere. It is left out of every copy of the lab, and removed when your account is disabled.
-
-- An admin can't read or use anyone's key. Under **Settings → AI panel → For the whole lab** an admin chooses **Models the lab allows**: **Local only** (the default: nothing leaves the lab) or **Any provider**, and can **Remove them all**, everyone's keys at once.
-
-Still to come, in this order: your own CLI when the desktop app works on a lab server; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
+BioManager also has an assistant inside the app: a round button in the bottom-right corner of every page opens a panel beside the page, answered by a model of your own (one on your computer or the lab's network, your own API key, or in the desktop app your own Claude, ChatGPT, Google or Qwen subscription). It uses the same tools as an assistant app and, like one, only proposes; you approve its proposals right there in the panel. How to choose a model, what it sends where, and what an admin decides: [The AI panel](https://biomanager.org/guide/ai-panel).
 
 ### Troubleshooting
 
@@ -2138,6 +2090,94 @@ See [Connect an AI assistant](https://biomanager.org/guide/connect-an-ai-assista
 #### Approving says a record changed after the proposal was made
 
 Someone (or you) changed it meanwhile, so the proposal may be out of date. **Discard** it and ask the assistant to propose again.
+
+#### It worked out a number itself
+
+Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions. With the plugin it does so on its own.
+
+Source: https://biomanager.org/guide/ai-assistants
+
+---
+
+## The AI panel
+
+An assistant inside BioManager, beside the page you are on, answered by a model of your own: it reads what you may read, and a change comes as a proposal you approve.
+
+Who and where: Lab server or desktop
+
+Ask about the page you are on, or say what you did in your own words (*litter in 102 yesterday, 7 pups*), and the AI panel turns it into records: as a proposal, approved right there in the panel. It is on in every lab unless an admin turns it off. Until you choose a model it answers nothing, and a lab allows only models on its own computers until an admin allows others ([For admins](https://biomanager.org/guide/ai-panel#admins)). If you already use an assistant app (Claude, ChatGPT, Codex, Cursor…), you can connect that instead, or as well: [AI assistants](https://biomanager.org/guide/ai-assistants).
+
+### Open it
+
+- The round button in the bottom-right corner of every page (or **⌘J**, **Ctrl+J**) opens the panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a phone it comes up from the bottom.
+
+- On the button lives **Cyto** (元胞), the panel's own cell in a round dish, drawn in pixels. At rest it breathes and now and then does something of its own: a filopodium probes, it drinks or sends out a vesicle, looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points, and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose in **Settings → AI panel** (fluorescence unless you choose). With reduced motion on in your system's settings, it only breathes.
+
+### Choose your model
+
+In **Settings → AI panel** (the gear in the panel opens it), choose a **Provider**, paste your own API key if it needs one, give the model's name and press **Save and check**; the list then shows the models your provider offers. Pick one that can call tools.
+
+- **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`), and its key if it asks for one (vLLM started with `--api-key`, LM Studio with authentication on). Nothing you write, and nothing it reads, leaves the lab.
+
+- **Your subscription**, in the desktop app: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (your Google account) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't.
+
+- **Your own API key**. **US**: Anthropic (Claude), OpenAI, Google Gemini, xAI, OpenRouter. **China**: DeepSeek, Qwen (阿里云百炼), Kimi, GLM (智谱), Doubao (火山方舟), MiniMax; Qwen, Kimi, GLM, Doubao and MiniMax also offer their international region. **Other**: any OpenAI-compatible server, over https.
+
+Under the box where you write, the panel says where your words go (*Goes to DeepSeek (China)*). What you write and the records it reads go to that provider, under your own account and its terms, and you pay for what you use there.
+
+### Ask, or say what you did
+
+- It knows which page you are on. Each record it reads is outlined on the page as it reads it, and listed under the step (*Find records*, *Read a record*…); click a name to go to it on the page. **Stop** ends it after the step it is on.
+
+- It works out numbers with BioManager's own tools (animals per group, breeding plans, groups, what is due), and says the assumptions.
+
+- **It changes nothing itself.** It reads only what you may read, and a change comes as a proposal card in the panel ([below](https://biomanager.org/guide/ai-panel#panel-proposals)).
+
+- **+** starts a new conversation.
+
+### Proposals in the panel
+
+- A card lists each change, with BioManager's own warnings, or the reason one can't be applied. Under **Will change** are the records it changes; on the page they are outlined, dashed, as the card arrives. Click one to see it again.
+
+- **Approve** makes every change at once, as for any proposal: it is in Batch history, where it can be undone as one. Then **Reload the page to see it**. **Discard** drops it. **Open in Proposed changes** shows it in full, before and after ([Approving](https://biomanager.org/guide/ai-assistants#approving)).
+
+- **Ask for changes**, then say what is wrong (*it was two days ago*): the proposal goes back with your words, and the AI proposes again in its place. The old card says *Replaced by a newer one*.
+
+- On the [Calendar](https://biomanager.org/guide/calendar), what your pending proposals would put there (to-dos, events, bookings, a planned experiment's regimen days) shows dashed, under **Proposed changes**, until you approve or discard it.
+
+- If one of its records changed after the proposal was made, nothing is applied and the card says so: discard it and ask again.
+
+### Past conversations
+
+- The clock button at the top of the panel opens **History**: your conversations, newest first. Click one to go on with it. History lists only your own.
+
+- A conversation is deleted 90 days after your last message in it, with everything said. History shows the day. To hold on to one, press its pin: **Keep it**. Press the pin again to let it go.
+
+- The bin deletes one now. The proposals it made stay, in **Proposed changes** and, once approved, in Batch history.
+
+- Conversations are kept on the lab's server only: no copy of the lab holds them, an admin's included, and the server's backups leave them out.
+
+### Your API key
+
+- It is kept on the lab's server (or in the desktop app's own database), encrypted with the server's key, and is never shown again: Settings shows only its last four characters, with **Remove**. Paste a new one to replace it.
+
+- Only your own conversations use it, and only to call that provider at its own address; BioManager doesn't follow a redirect elsewhere. It is left out of every copy of the lab, and removed when your account is disabled.
+
+### For admins
+
+- **On or off**: **Settings → People & access → Everyone may use the AI panel** (on a first run, **Lab setup → What may members do?**). Off, no one sees the button. Guests and accounts waiting for approval never do.
+
+- **Models the lab allows**, under **Settings → AI panel → For the whole lab**: **Local only** (the default: nothing leaves the lab) or **Any provider**, which lets each person use their own key or, in the desktop app, their own subscription.
+
+- An admin can't read or use anyone's key or see anyone's conversations. **Remove them all** removes everyone's keys at once; each person adds theirs again.
+
+Still to come, in this order: your own CLI when the desktop app works on a lab server; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
+
+### Troubleshooting
+
+#### There is no AI button
+
+An admin has turned the panel off for the lab ([For admins](https://biomanager.org/guide/ai-panel#admins)), or you are signed in as a guest. It isn't shown on printed pages or cage cards.
 
 #### The AI panel says it can't reach the model
 
@@ -2157,9 +2197,9 @@ Your lab allows only models in the lab. An admin can choose **Any provider** und
 
 #### It worked out a number itself
 
-Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions. With the plugin it does so on its own.
+Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions.
 
-Source: https://biomanager.org/guide/ai-assistants
+Source: https://biomanager.org/guide/ai-panel
 
 ---
 

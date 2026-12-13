@@ -1,4 +1,4 @@
-"""Whether the lab has the AI panel on (Lab setup → What may members do?),
+"""Whether the lab has the AI panel on (Settings → People & access; on by default),
 which models the lab allows (Settings → AI panel, for the whole lab), each
 person's model (app_settings "ai_model:<username>") and their own API keys
 (ai_keys, encrypted).
@@ -271,7 +271,9 @@ def save_key(session, username: str, provider: str, raw: str) -> str:
     """Keep the person's key for this provider, encrypted. Returns its last four."""
     from .models import AiKey
     raw = "".join((raw or "").split())
-    if provider not in PROVIDERS or provider == "local":
+    # "local" too: a model server on the lab network may ask for one (vLLM's
+    # --api-key, LM Studio's authentication); it only ever goes to that private address.
+    if provider not in PROVIDERS or is_cli(provider):
         raise RemoteRefused(gettext("Choose the provider this key is for."))
     if len(raw) < 8 or len(raw) > 400:
         raise RemoteRefused(gettext("That doesn't look like an API key: copy it again from the provider's page."))

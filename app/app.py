@@ -324,7 +324,7 @@ app.register_blueprint(lab_proposals.bp)
 # Captures: what someone wrote down or photographed at the bench, for an assistant (app/captures.py).
 from . import captures as lab_captures  # noqa: E402
 app.register_blueprint(lab_captures.bp)
-# The AI panel, in preview: an assistant inside the app on each person's own model (app/ai_*.py).
+# The AI panel: an assistant inside the app on each person's own model (app/ai_*.py).
 from . import ai_routes  # noqa: E402
 app.register_blueprint(ai_routes.bp)
 app.jinja_env.globals["ai_panel_shown"] = ai_routes.panel_shown

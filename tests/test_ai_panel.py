@@ -1,4 +1,4 @@
-"""The AI panel in preview (app/ai_*.py): the lab's switch, each person's model,
+"""The AI panel (app/ai_*.py): the lab's switch, each person's model,
 a turn through the assistant tools with a scripted model, the feed the
 panel reads, and the one-turn token it acts with."""
 from __future__ import annotations
@@ -12,6 +12,7 @@ from tests.base import AppTestCase, days_ago, execute, one, uniq
 from app import api
 from app import ai_agent as agent, ai_feed as feed, ai_providers as providers, ai_settings
 from app.app import app
+from app.db import SessionLocal
 
 
 def call(cid, name, **arguments):
@@ -57,21 +58,25 @@ class PanelBase(AppTestCase):
 
 
 class TheSwitch(PanelBase):
-    def test_off_until_the_lab_turns_it_on(self):
-        execute("delete from app_settings where key='ai_panel'")
-        self.assertEqual(self.m.get("/ai/state").status_code, 403)
-        self.assertNotIn("ai-panel.js", self.get_ok(self.m, "/colony"))
-        execute("insert into app_settings (key, value) values ('ai_panel', 'on')")
+    def test_on_unless_the_lab_turns_it_off(self):
+        execute("delete from app_settings where key='ai_panel'")     # a lab that never chose: on, from 3.0
         self.assertIn("ai-panel.js", self.get_ok(self.m, "/colony"))
         state = self.m.get("/ai/state").get_json()
         self.assertEqual(state["model"]["base_url"], ai_settings.DEFAULT["base_url"])
         self.assertIsNone(state["conversation"])
+        execute("delete from app_settings where key='ai_models'")
+        with SessionLocal() as s:
+            self.assertEqual(ai_settings.lab_models(s), "local")     # and only models in the lab
+        execute("insert into app_settings (key, value) values ('ai_panel', 'off')")
+        self.assertEqual(self.m.get("/ai/state").status_code, 403)
+        self.assertNotIn("ai-panel.js", self.get_ok(self.m, "/colony"))
 
     def test_lab_setup_offers_the_switch(self):
         # Lab setup on a first run, Settings → Lab once the lab is set up.
         page = self.a.get("/setup", follow_redirects=True).get_data(as_text=True)
-        self.assertIn("Everyone may use the AI panel (preview)", page)
-        self.assertIn("Everyone may use the AI panel (preview)", self.get_ok(self.a, "/settings"))
+        self.assertIn("Everyone may use the AI panel", page)
+        self.assertNotIn("(preview)", page)
+        self.assertIn("Everyone may use the AI panel", self.get_ok(self.a, "/settings"))
 
     def test_signed_out_gets_nothing(self):
         self.assertEqual(app.test_client().get("/ai/state").status_code, 401)
@@ -212,7 +217,7 @@ class TheToken(PanelBase):
         self.assertEqual(bare.get("/api/v1/me", headers=headers).status_code, 200)
         self.assertEqual(bare.post("/api/v1/mice", headers=headers, json={}).status_code, 403)
         self.assertNotIn("AI panel ·", self.get_ok(self.m, "/settings"))
-        execute("delete from app_settings where key='ai_panel'")
+        execute("update app_settings set value='off' where key='ai_panel'")
         self.assertEqual(bare.get("/api/v1/me", headers=headers).status_code, 401)
 
 

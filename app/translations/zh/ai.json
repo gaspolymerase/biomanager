@@ -2,7 +2,7 @@
   "AI panel": "AI 面板",
   "The model that answers in the AI panel: yours, on your own key or subscription, or one in the lab.": "在 AI 面板里回答你的模型：用你自己的密钥或订阅，或者实验室里的模型。",
   "Guests and people waiting for approval can’t use the AI panel.": "访客和等待批准的人不能使用 AI 面板。",
-  "The AI panel is off for this lab. Turn it on in Lab setup → What may members do?": "本实验室的 AI 面板已关闭。可在“实验室设置 → 成员可以做什么？”中打开。",
+  "The AI panel is off for this lab. Turn it on in Settings → People & access.": "本实验室的 AI 面板已关闭。可在“设置 → 人员与权限”中打开。",
   "Provider": "提供方",
   "In the lab": "实验室内",
   "Any": "任意",

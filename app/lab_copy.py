@@ -237,6 +237,8 @@ def write_snapshot(path: Path, user: UserAccount | None = None) -> dict[str, int
                 if src.dialect.name == "sqlite":
                     src.exec_driver_sql("BEGIN")    # pysqlite only begins before a write
                 for table in Base.metadata.sorted_tables:
+                    if table.name in NEVER_COPIED:
+                        continue
                     secret = [c.name for c in table.columns if isinstance(c.type, EncryptedText)]
                     result = src.execution_options(stream_results=True).execute(select(table))
                     while True:
@@ -256,6 +258,11 @@ def write_snapshot(path: Path, user: UserAccount | None = None) -> dict[str, int
         target.dispose()
     return counts
 
+
+# What no copy holds, an admin's either: conversations in the AI panel are
+# their person's own, and kept on the lab's server only (deploy/backup/backup.sh
+# leaves them out of its backups too). A copy has the tables, empty.
+NEVER_COPIED = ("ai_conversations", "ai_messages", "ai_events")
 
 # What a member's copy leaves out (write_snapshot). Everything else is the
 # lab's shared records, which every member sees in the app anyway.

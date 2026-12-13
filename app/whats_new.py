@@ -30,6 +30,20 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.0.0": {
+        "new": [
+            "The **AI panel**: the round button in the corner of every page (**⌘J**) opens an assistant beside the page. Ask it, or say what you did, and approve what it proposes right there.",
+            "It answers on your own model, chosen in **Settings → AI panel**: one in the lab, your own API key, or Claude Code, Codex, Gemini CLI or Qwen Code in the desktop app.",
+            "**History** in the panel keeps your conversations for 90 days, or for good if you **Keep** one.",
+            "**Projects** keeps experiments in folders by the work they are for, with each folder's totals.",
+        ],
+        "changed": [
+            "The AI panel is on unless an admin turns it off, and allows only models in the lab until an admin allows others.",
+        ],
+        "fixed": [
+            "The usage report counts a Sunday evening west of UTC in its own week.",
+        ],
+    },
     "2.15.1": {
         "new": [
             "**SDS-PAGE gel** in **Utilities** has **Your own recipe**, for your lab's own stocks: 40 % acrylamide, another Tris, a 4 % stack.",

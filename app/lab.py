@@ -91,9 +91,12 @@ MEMBER_PERMISSIONS = {
     "members_api_tokens": ("Members may make API tokens",
                            "A token lets a script, a balance or another tool read the lab's records, or change them, "
                            "as that person. Admins always may.", True),
-    "ai_panel": ("Everyone may use the AI panel (preview)",
+    # On from 3.0: until someone chooses a model it answers nothing, and the lab
+    # allows only models on its own computers (ai_settings.lab_models) until an
+    # admin allows others.
+    "ai_panel": ("Everyone may use the AI panel",
                  "An AI button on every page that opens a panel beside it, answered by each person's own model "
-                 "(Settings → AI). It reads what they may read and only proposes changes; they approve them.", False),
+                 "(Settings → AI). It reads what they may read and only proposes changes; they approve them.", True),
 }
 
 SETUP_DONE_KEY = "lab_setup_done"

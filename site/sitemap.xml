@@ -543,6 +543,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://biomanager.org/guide/ai-assistants"/>
   </url>
   <url>
+    <loc>https://biomanager.org/guide/ai-panel</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://biomanager.org/guide/ai-panel"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://biomanager.org/zh/guide/ai-panel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://biomanager.org/guide/ai-panel"/>
+  </url>
+  <url>
+    <loc>https://biomanager.org/zh/guide/ai-panel</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://biomanager.org/guide/ai-panel"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://biomanager.org/zh/guide/ai-panel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://biomanager.org/guide/ai-panel"/>
+  </url>
+  <url>
     <loc>https://biomanager.org/guide/connect-an-ai-assistant</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://biomanager.org/guide/connect-an-ai-assistant"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://biomanager.org/zh/guide/connect-an-ai-assistant"/>
