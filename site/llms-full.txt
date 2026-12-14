@@ -2119,7 +2119,7 @@ In **Settings → AI panel** (the gear in the panel opens it), choose a **Provid
 
 - **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`), and its key if it asks for one (vLLM started with `--api-key`, LM Studio with authentication on). Nothing you write, and nothing it reads, leaves the lab.
 
-- **Your subscription**, in the desktop app: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (your Google account) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't.
+- **Your subscription**, in the desktop app: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (a Gemini API key or a Google Cloud project) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't.
 
 - **Your own API key**. **US**: Anthropic (Claude), OpenAI, Google Gemini, xAI, OpenRouter. **China**: DeepSeek, Qwen (阿里云百炼), Kimi, GLM (智谱), Doubao (火山方舟), MiniMax; Qwen, Kimi, GLM, Doubao and MiniMax also offer their international region. **Other**: any OpenAI-compatible server, over https.
 
@@ -2185,7 +2185,7 @@ For a model in the lab: start your model server (for Ollama: open the app, or ru
 
 #### Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in
 
-They are offered only in the desktop app, in its own lab on the computer they are installed on, and only once an admin allows **Any provider**. Install the one you want (Settings shows the command), open a terminal, run it once and sign in (for example `claude`, then `/login`), then press **Save and check** again.
+They are offered only in the desktop app, in its own lab on the computer they are installed on, and only once an admin allows **Any provider**. Install the one you want (Settings shows the command), open a terminal, run it once and sign in (for example `claude`, then `/login`), then press **Save and check** again. Gemini CLI no longer answers on a personal Google sign-in (Google ended it): when you run `gemini`, choose a Gemini API key (from Google AI Studio) or Vertex AI.
 
 #### It says the provider refused the key, or is out of credit
 

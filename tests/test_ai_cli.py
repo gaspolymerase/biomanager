@@ -302,6 +302,33 @@ class TheCommandLine(Base):
         self.assertTrue(run.stopped)
         self.assertFalse(run.failed)
 
+    def test_a_cli_that_fails_at_once_says_why(self):
+        # Found in a real run: Gemini CLI printed its reason and exited 1 at
+        # once, and the panel said only "Gemini CLI stopped (exit 1):".
+        folder = Path(self.enterContext(__import__("tempfile").TemporaryDirectory()))
+        script = folder / "fake-gemini"
+        # Its last words come just after it exits (here from a child still
+        # holding its stderr), so the panel has to wait for them.
+        script.write_text("#!/bin/sh\necho 'Warning: 256-color support not detected.' >&2\n"
+                          "( sleep 0.5; echo 'An unexpected critical error occurred: quota gone' >&2;"
+                          " echo 'If you are using a Google Cloud account, set GOOGLE_CLOUD_PROJECT.' >&2 ) >/dev/null &\n"
+                          "exit 1\n")
+        script.chmod(0o755)
+        with mock.patch.object(ai_cli, "find", return_value=str(script)):
+            with self.assertRaises(providers.ProviderError) as e:
+                list(ai_cli.CliProvider("gemini_cli").stream([{"role": "user", "content": "x"}]))
+        self.assertEqual(str(e.exception), "Gemini CLI stopped (exit 1): "
+                         "An unexpected critical error occurred: quota gone")
+
+    def test_gemini_on_a_personal_google_sign_in_says_what_to_do(self):
+        said = ("Warning: 256-color support not detected.\nAn unexpected critical error occurred: This client is no "
+                "longer supported for Gemini Code Assist for individuals. To continue using Gemini, please migrate.")
+        why = ai_cli._stopped("gemini_cli", "Gemini CLI", 1, said)
+        self.assertIn("personal Google sign-in", why)
+        self.assertIn("API key", why)
+        self.assertEqual(ai_cli._stopped("codex", "Codex", 2, ""), "Codex stopped (exit 2).")
+        self.assertEqual(ai_cli._stopped("codex", "Codex", 2, "one\nlast line\n"), "Codex stopped (exit 2): last line")
+
     def test_tool_names_are_biomanagers_own(self):
         for raw in ("mcp__biomanager__resolve", "biomanager__resolve", "biomanager.resolve", "resolve"):
             self.assertEqual(ai_cli._tool_name(raw), "resolve")
@@ -376,6 +403,29 @@ class TheOtherClis(Base):
             list(ai_cli.qwen_events(iter([result(True, "No auth type is selected", "error_during_execution")])))
         self.assertIn("Qwen Code isn't signed in", str(e.exception))
 
+    def test_qwen_codes_wrapped_tools_are_biomanagers_own(self):
+        # Qwen Code 0.30 reaches MCP tools through two of its own: tool_search
+        # loads them, tool_call calls one by name; and it gives each answer
+        # twice, once compact and once spaced. The panel sees the tool itself
+        # (a proposal's card needs its name) and the answer once.
+        proposal = {"id": 7, "review_url": "/proposals/7"}
+        doubled = json.dumps(proposal, separators=(",", ":")) + "\n" + json.dumps(proposal)
+        events = [assistant({"type": "tool_use", "id": "s1", "name": "tool_search",
+                             "input": {"query": "select:mcp__biomanager__propose_changes"}}),
+                  {"type": "user", "message": {"content": [
+                      {"type": "tool_result", "tool_use_id": "s1", "content": "Reviewed 1 tool(s)"}]}},
+                  assistant({"type": "tool_use", "id": "c1", "name": "tool_call",
+                             "input": {"name": "mcp__biomanager__propose_changes", "arguments": {"summary": "w"}}}),
+                  {"type": "user", "message": {"content": [
+                      {"type": "tool_result", "tool_use_id": "c1", "content": doubled}]}},
+                  result()]
+        out = list(ai_cli.qwen_events(iter(events)))
+        self.assertEqual(out[0], {"type": "tool_call", "id": "c1", "name": "propose_changes",
+                                  "arguments": {"summary": "w"}})
+        self.assertEqual(out[1]["type"], "tool_result")
+        self.assertEqual(json.loads(out[1]["content"]), proposal)
+        self.assertEqual([o["type"] for o in out], ["tool_call", "tool_result", "usage"])
+
     def test_their_command_lines_give_only_biomanager_and_no_token_in_them(self):
         folder = Path(self.enterContext(__import__("tempfile").TemporaryDirectory()))
         url = "http://127.0.0.1:5000/api/v1/mcp"
@@ -393,10 +443,12 @@ class TheOtherClis(Base):
         self.assertNotIn("tok-secret", " ".join(gemini))
         self.assertIn("--skip-trust", gemini)
         self.assertEqual(gemini[gemini.index("-e") + 1], "none")
-        settings = json.loads((folder / "settings.json").read_text())
+        # In the turn's own folder (Gemini CLI skips a system settings file
+        # outside a folder root owns): read as the workspace's, trusted by --skip-trust.
+        settings = json.loads((folder / ".gemini" / "settings.json").read_text())
         self.assertEqual(settings["tools"], {"core": []})
         self.assertEqual(settings["mcpServers"]["biomanager"]["headers"], {"Authorization": "Bearer tok-secret"})
-        self.assertEqual(stat.S_IMODE(os.stat(folder / "settings.json").st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(os.stat(folder / ".gemini" / "settings.json").st_mode), 0o600)
         qwen = ai_cli._qwen_command("/bin/qwen", folder, url, "tok-secret", "s", "")
         self.assertNotIn("tok-secret", " ".join(qwen))
         self.assertEqual(qwen[qwen.index("--approval-mode") + 1], "default")
