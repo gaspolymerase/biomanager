@@ -176,6 +176,17 @@ class EachActionDoesWhatThePageDoes(AppTestCase):
                     "fields": {"grams": 23.5, "date": days_ago(1)}})
         self.assertEqual(one("select grams from mouse_weights where mouse_id_fk=?", mouse), 23.5)
 
+    def test_a_target_written_with_its_kind_as_a_model_may_write_it(self):
+        mouse = self.make_mouse(self.m, self.member)
+        self.apply({"action": "mouse_weight", "target": f"mouse {number(mouse)}",
+                    "fields": {"grams": 21.4, "date": days_ago(2)}})
+        self.apply({"action": "mouse_weight", "target": f"Mouse #{number(mouse)}",
+                    "fields": {"grams": 21.6, "date": days_ago(1)}})
+        self.assertEqual(count("mouse_weights", "mouse_id_fk=?", mouse), 2)
+        out = actions.run(app, self.member, [{"action": "mouse_weight", "target": "mouse 99999999",
+                                              "fields": {"grams": 1}}], apply=False)
+        self.assertEqual(out.changes[0].errors, ["There is no mouse 99999999."])
+
     def test_move_mice(self):
         cage = self.make_cage(self.m, purpose="Breeding")
         a, b = self.make_mouse(self.m, self.member), self.make_mouse(self.m, self.member)

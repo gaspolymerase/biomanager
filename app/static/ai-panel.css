@@ -175,8 +175,14 @@ a.ai-send { display: inline-flex; align-items: center; }
 }
 .ai-reply { line-height: 1.55; overflow-wrap: anywhere; }
 .ai-reply p { margin: 0 0 6px; }
-.ai-reply ul { margin: 0 0 6px; padding-left: 18px; }
+.ai-reply ul { margin: 0 0 6px; padding-left: 18px; list-style: disc; }
 .ai-reply code { font-size: 12px; padding: 0 3px; border-radius: 4px; background: var(--color-recess); }
+.ai-reply .ai-h { font-weight: 600; margin-top: 8px; }
+.ai-reply .ai-table { margin: 2px 0 8px; overflow-x: auto; border: 1px solid var(--color-hairline); border-radius: 8px; }
+.ai-reply table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 1.4; overflow-wrap: normal; }
+.ai-reply th, .ai-reply td { padding: 5px 8px; text-align: left; white-space: nowrap; }
+.ai-reply th { font-weight: 600; color: var(--color-muted); background: var(--color-recess); }
+.ai-reply tbody tr + tr td { border-top: 1px solid var(--color-hairline); }
 .ai-step {
   display: flex;
   flex-wrap: wrap;

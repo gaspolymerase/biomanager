@@ -409,9 +409,25 @@ def _codex_command(path: str, folder: Path, mcp_url: str, _token: str, _system: 
             "-c", f'mcp_servers.{SERVER}.bearer_token_env_var="BIOMANAGER_MCP_TOKEN"',
             "-c", f'mcp_servers.{SERVER}.default_tools_approval_mode="approve"',
             "-c", f"mcp_servers.{SERVER}.required=true"]
+    model = model or _codex_own_model()
     if model:
         args += ["-m", model]
     return args + ["-"]
+
+
+def _codex_own_model() -> str:
+    """The model the person chose in Codex itself (`model` in its
+    config.toml). --ignore-user-config leaves out their servers and tools, but
+    also this choice, and Codex's own default may not be one their account can
+    use (a ChatGPT account can't use every model), so it is passed again."""
+    import tomllib
+    home = Path(os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
+    try:
+        with open(home / "config.toml", "rb") as f:
+            model = tomllib.load(f).get("model")
+    except (OSError, ValueError):
+        return ""
+    return model.strip()[:120] if isinstance(model, str) else ""
 
 
 def _gemini_command(path: str, folder: Path, mcp_url: str, token: str, _system: str, model: str) -> list[str]:

@@ -28,6 +28,7 @@ MAX_STEPS = 12               # model calls in one turn
 TOOL_TEXT_MAX = 12000        # characters of a tool's answer the model is sent
 FLUSH_EVERY = 0.2            # seconds between text events while it writes
 TOKEN_HOURS = 2
+OVERVIEWS = {"lab_overview", "list_actions"}   # tools whose answer outlines no record on the page
 
 PANEL = """\
 You are the AI panel inside BioManager, beside the page the person is looking at. Keep replies short and \
@@ -39,6 +40,8 @@ line what you proposed."""
 
 class ThreadApi(tools.Api):
     """/api/v1 inside this process, from a background thread."""
+
+    in_panel = True      # lab_overview's how_to_work: the panel's own (assistant_tools.instructions)
 
     def __init__(self, app, base_url: str, token: str):
         super().__init__(base_url, token)
@@ -100,7 +103,7 @@ def system_prompt(context: dict | None) -> str:
             where += (f"\n\nThe person sent proposal #{int(revise['id'])} back from its card: "
                       f"\"{str(revise.get('reason') or '')[:300]}\". Correct it as they say and send one new proposal "
                       f"with replaces set to {int(revise['id'])}; keep what they didn't ask to change.")
-    return f"{PANEL}\n\n{tools.INSTRUCTIONS}{where}"
+    return f"{PANEL}\n\n{tools.PANEL_INSTRUCTIONS}{where}"
 
 
 def _make_token(session, user_id: int, model: str) -> tuple[int, str]:
@@ -271,8 +274,9 @@ def _tool_done(conversation_id: int, call: dict, result) -> None:
     proposal's card."""
     name = call["name"]
     ok = not (isinstance(result, dict) and "error" in result)
+    # The lab's overview names records only in passing (what is due today), unlabelled: the step names none.
     feed.emit(conversation_id, "tool_done", call=call["id"], name=name, ok=ok,
-              refs=feed.refs_in(result) if ok else [],
+              refs=feed.refs_in(result) if ok and name not in OVERVIEWS else [],
               error=str(result.get("error"))[:300] if not ok else "")
     if name == "propose_changes" and isinstance(result, dict) and result.get("id"):
         from . import proposal_preview

@@ -403,6 +403,25 @@ class TheOtherClis(Base):
         self.assertEqual(qwen[qwen.index("--core-tools") + 1], "mcp__biomanager")
         self.assertEqual(json.loads((folder / "mcp.json").read_text())["mcpServers"]["biomanager"]["httpUrl"], url)
 
+    def test_codex_keeps_the_model_chosen_in_codex_itself(self):
+        # Found in a real run: with --ignore-user-config Codex fell back to its
+        # own default, which a ChatGPT account can't use ("not supported when
+        # using Codex with a ChatGPT account").
+        folder = Path(self.enterContext(__import__("tempfile").TemporaryDirectory()))
+        home = folder / "codex-home"
+        home.mkdir()
+        (home / "config.toml").write_text('model = "gpt-chosen"\n[mcp_servers.other]\nurl = "x"\n')
+        with mock.patch.dict(os.environ, {"CODEX_HOME": str(home)}):
+            codex = ai_cli._codex_command("/bin/codex", folder, "http://127.0.0.1/mcp", "t", "s", "")
+            self.assertEqual(codex[-3:], ["-m", "gpt-chosen", "-"])
+            self.assertIn("--ignore-user-config", codex)              # their other servers stay out
+            codex = ai_cli._codex_command("/bin/codex", folder, "http://127.0.0.1/mcp", "t", "s", "gpt-set-here")
+            self.assertEqual(codex[-3:], ["-m", "gpt-set-here", "-"])  # the one set in BioManager wins
+            (home / "config.toml").write_text("not [toml")
+            self.assertNotIn("-m", ai_cli._codex_command("/bin/codex", folder, "u", "t", "s", ""))
+        with mock.patch.dict(os.environ, {"CODEX_HOME": str(folder / "none")}):
+            self.assertNotIn("-m", ai_cli._codex_command("/bin/codex", folder, "u", "t", "s", ""))
+
     def test_signed_in_is_asked_without_spending_quota_and_keeps_only_yes_or_no(self):
         with mock.patch.object(ai_cli, "_quiet", return_value=(0, '{"loggedIn": true, "email": "x@example.org"}')):
             self.assertIs(ai_cli.signed_in("claude_code", "/bin/claude"), True)

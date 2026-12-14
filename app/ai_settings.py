@@ -48,28 +48,30 @@ def _p(label, region, adapter, base_urls, models="", key_url="", note=""):
 # that provider is ever sent to (the first is the default; the others are the
 # same provider's other regions). The model list comes from the provider
 # itself once the key is saved; `placeholder` is only an example.
+# Each provider's suggested model, as its own docs recommend it (checked 2026-12-13); the person can
+# type any other. DeepSeek, GLM, Doubao and MiniMax were not re-checked then.
 PROVIDERS = {
     "local": _p("A model on this computer or the lab network", "lab", "openai", [],
                 "qwen3:8b", note="Ollama, LM Studio, vLLM, SGLang or llama.cpp: nothing leaves the lab."),
     "anthropic": _p("Anthropic (Claude)", "US", "anthropic", ["https://api.anthropic.com/v1"],
                     "claude-sonnet-5-5", "https://console.anthropic.com/settings/keys"),
     "openai": _p("OpenAI", "US", "openai", ["https://api.openai.com/v1"],
-                 "gpt-5", "https://platform.openai.com/api-keys"),
+                 "gpt-6.2-sol", "https://platform.openai.com/api-keys"),
     "gemini": _p("Google Gemini", "US", "openai", ["https://generativelanguage.googleapis.com/v1beta/openai"],
-                 "gemini-2.5-flash", "https://aistudio.google.com/apikey"),
-    "xai": _p("xAI (Grok)", "US", "openai", ["https://api.x.ai/v1"], "grok-4", "https://console.x.ai"),
+                 "gemini-4-hydrogen", "https://aistudio.google.com/apikey"),
+    "xai": _p("xAI (Grok)", "US", "openai", ["https://api.x.ai/v1"], "grok-4.7", "https://console.x.ai"),
     "openrouter": _p("OpenRouter", "US", "openai", ["https://openrouter.ai/api/v1"],
-                     "anthropic/claude-sonnet-4.5", "https://openrouter.ai/keys",
+                     "anthropic/claude-sonnet-5.5", "https://openrouter.ai/keys",
                      note="One key for many providers' models; OpenRouter passes what you write on to the one you choose."),
     "deepseek": _p("DeepSeek", "China", "openai", ["https://api.deepseek.com/v1"],
                    "deepseek-chat", "https://platform.deepseek.com/api_keys"),
     "qwen": _p("Qwen (Alibaba Cloud Model Studio, 阿里云百炼)", "China", "openai",
                ["https://dashscope.aliyuncs.com/compatible-mode/v1",
                 "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"],
-               "qwen-plus", "https://bailian.console.aliyun.com"),
+               "qwen3.7-plus", "https://bailian.console.aliyun.com"),
     "kimi": _p("Kimi (Moonshot AI, 月之暗面)", "China", "openai",
                ["https://api.moonshot.cn/v1", "https://api.moonshot.ai/v1"],
-               "kimi-k2-0905-preview", "https://platform.moonshot.cn"),
+               "kimi-k3", "https://platform.moonshot.cn"),
     "glm": _p("GLM (Zhipu AI, 智谱)", "China", "openai",
               ["https://open.bigmodel.cn/api/paas/v4", "https://api.z.ai/api/paas/v4"],
               "glm-4.6", "https://open.bigmodel.cn"),

@@ -254,6 +254,11 @@ def find(s, kind: str, ref):
         else:
             found = [s.scalar(select(model).where(getattr(model, column) == code))]
     found = [r for r in found if r is not None]
+    if not found and isinstance(ref, str):
+        # "mouse 15" or "cage #106" for a mouse or a cage, as a model may write it.
+        words = kind.replace("_", " ") + " "
+        if ref.strip().lower().startswith(words) and ref.strip()[len(words):].strip():
+            return find(s, kind, ref.strip()[len(words):].strip())
     if len(found) > 1:
         raise ActionError(gettext("%(ref)s could be several %(kind)s records; name it by its reference from resolve.",
                                   ref=_show(ref), kind=kind.replace("_", " ")))

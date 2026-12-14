@@ -5225,7 +5225,14 @@ above the list of files on the release page. Its few-line summary goes in
 `tests/test_whats_new.py` fails until the newest release notes have one.
 Each person sees it once after the update (`users.whats_new_seen`, revision
 0016; a new account is stamped when its welcome tour ends), and Help →
-What's new opens it again. A server knows its version from the `VERSION`
+What's new opens it again. A release with a feature of its own gives its
+note a `hero`: the dialog then opens on a video of the feature recorded live
+in the app (`app/static/whats-new/<version>.mp4` and `.zh.mp4`, with `.webp`
+posters, made by `scripts/whats-new-video.py`, which records a fresh demo lab
+on a real model and prints each chapter's start), chapters that fill as it
+plays and jump when pressed, a lede and three points; the note's lines follow
+under *Also in*. A test checks both videos are there and every word has its
+Chinese. A server knows its version from the `VERSION`
 file the release workflow writes into the image (`BIOMANAGER_VERSION`
 build arg); a build from source says `server` and shows none.
 The website names the version too (`<b data-version>` on the Download page

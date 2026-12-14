@@ -69,6 +69,26 @@ protocol for a review (animal_use), what someone leaving looks after (handover).
 numbers with the \
 assumptions it states, and say so when it can't answer rather than estimating."""
 
+# In the AI panel a proposal shows as a card the person approves right there (app/ai_agent.py, and a CLI's
+# turns through /api/v1/mcp with the panel's token), so step 5 says so instead of giving the review link.
+_REVIEW_STEP = ("5. End by telling the person what you proposed and giving them the review link: nothing has "
+                "changed until they press Approve there.")
+assert _REVIEW_STEP in INSTRUCTIONS
+PANEL_INSTRUCTIONS = INSTRUCTIONS.replace(_REVIEW_STEP, (
+    "5. End by saying in a line what you proposed. It shows in the AI panel as a card under your message, and "
+    "nothing changes until the person presses Approve on it, so don't give them the review link."))
+
+
+def instructions(api=None) -> str:
+    """How to work, for whoever asks: the AI panel's own turns (an Api with
+    in_panel) and a CLI in the panel (the request's ai_panel token) get the
+    panel's step 5."""
+    from flask import g, has_request_context
+    if getattr(api, "in_panel", False) or (has_request_context()
+                                           and getattr(g.get("api_token"), "kind", "") == "ai_panel"):
+        return PANEL_INSTRUCTIONS
+    return INSTRUCTIONS
+
 
 class ApiError(Exception):
     pass
@@ -139,7 +159,7 @@ def lab_overview(api: Api) -> dict:
     # half overdue first.
     due.sort(key=lambda i: (not i["mine"], i.get("status") != "overdue"))
     return {"you": me, "lab": api.request("GET", "vocabulary"), "due_today": due[:DUE_TODAY],
-            "due_today_more": max(0, len(due) - DUE_TODAY), "how_to_work": INSTRUCTIONS}
+            "due_today_more": max(0, len(due) - DUE_TODAY), "how_to_work": instructions(api)}
 
 
 def resolve(api: Api, q: str, kinds: str = "") -> list:

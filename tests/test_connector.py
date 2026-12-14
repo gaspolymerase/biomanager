@@ -29,6 +29,20 @@ class Endpoint(Base):
                 **({"params": params} if params is not None else {})}
         return self.bare.post("/api/v1/mcp", json=body, headers={"Authorization": f"Bearer {token}"}, **kw)
 
+    def test_a_cli_in_the_ai_panel_is_told_of_the_card_not_the_review_link(self):
+        label = uniq("AI panel · ")
+        panel = self.token(self.m, scope="propose", label=label)
+        execute("update api_tokens set kind = 'ai_panel' where label = ?", label)
+        self.addCleanup(execute, "delete from api_tokens where label = ?", label)
+        told = self.rpc(panel, "initialize", {"protocolVersion": "2025-06-18"}).get_json()["result"]["instructions"]
+        self.assertIn("don't give them the review link", told)
+        self.assertNotIn("giving them the review link", told)
+        overview = self.rpc(panel, "tools/call", {"name": "lab_overview", "arguments": {}}).get_json()["result"]
+        self.assertIn("don't give them the review link", overview["structuredContent"]["how_to_work"])
+        claude = self.token(self.m, scope="propose", label="Claude")
+        told = self.rpc(claude, "initialize", {"protocolVersion": "2025-06-18"}).get_json()["result"]["instructions"]
+        self.assertIn("giving them the review link", told)
+
     def test_without_a_token_it_says_where_to_sign_in(self):
         r = self.bare.post("/api/v1/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize"})
         self.assertEqual(r.status_code, 401)

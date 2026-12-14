@@ -2838,6 +2838,102 @@
   .whats-new-section h5 { @apply mb-1 text-[12px] font-semibold text-muted; }
   .whats-new-section ul { @apply grid list-disc gap-1 pl-5; }
   .whats-new-section b { @apply font-semibold text-ink; }
+
+  /* A release with a feature of its own (app/whats_new.py "hero"): three pages
+     side by side that turn left and right, on one stage. Its video, with chapters
+     that fill as it plays; what it means; then the rest of the release. */
+  dialog.whats-new-hero {
+    @apply flex flex-col overflow-hidden;
+    width: min(860px, calc(100vw - 2rem));
+    max-height: 92dvh;
+  }
+  dialog.whats-new-hero:not([open]) { display: none; }
+  .wn-close { @apply absolute right-3 top-3 z-10; }
+  .wn-pages {
+    @apply flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    background:
+      radial-gradient(70% 90% at 0% 0%, color-mix(in oklab, var(--color-brand-300) 38%, transparent), transparent 62%),
+      radial-gradient(60% 90% at 100% 0%, color-mix(in oklab, #7dd3fc 30%, transparent), transparent 60%),
+      var(--color-recess);
+  }
+  .wn-pages::-webkit-scrollbar { display: none; }
+  .wn-page {
+    @apply flex min-w-full flex-col overflow-y-auto px-6 pb-4 pt-6;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .wn-head, .wn-window, .wn-chapters, .wn-caption, .wn-sheet { @apply mx-auto; width: min(100%, calc(56dvh * 1.6)); }
+  .wn-head { @apply mb-4 pr-8; }
+  .wn-eyebrow { @apply mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-brand-700; }
+  .wn-eyebrow svg { @apply size-3.5; }
+  .wn-version { @apply ml-auto font-medium text-muted; }
+  .wn-head h3 { @apply text-[28px] font-semibold leading-tight tracking-[-0.025em] text-ink; }
+  .wn-window {
+    @apply relative my-0 overflow-hidden rounded-[14px] bg-surface;
+    aspect-ratio: 1440 / 900;
+    box-shadow: 0 0 0 0.5px var(--glass-rim), 0 18px 48px -12px rgb(15 40 36 / 0.35), 0 4px 12px -4px rgb(15 40 36 / 0.18);
+  }
+  .wn-video { @apply block size-full cursor-pointer object-cover; }
+  .wn-play {
+    @apply absolute bottom-3 right-3 grid size-9 place-items-center rounded-full border-0 text-white;
+    background: rgb(17 24 39 / 0.62);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: opacity .2s, transform .2s;
+  }
+  .wn-play span { width: 0; height: 0; margin-left: 3px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
+  .wn-playing .wn-play { opacity: 0; }
+  .wn-window:hover .wn-play, .wn-play:focus-visible { opacity: 1; }
+  .wn-playing .wn-play span { margin-left: 0; width: 11px; height: 13px; border-width: 0 4px; border-color: currentColor; }
+  .whats-new-hero:not(.wn-playing) .wn-play { @apply size-14; transform: none; }
+  .whats-new-hero:not(.wn-playing) .wn-play span { border-width: 10px 0 10px 16px; margin-left: 5px; }
+  .wn-chapters { @apply mt-3 flex list-none gap-1.5 p-0; }
+  .wn-chapters li { @apply min-w-0 flex-1; }
+  .wn-chapters button {
+    @apply flex w-full flex-col gap-1.5 rounded-lg border-0 bg-transparent px-1 py-1 text-left text-[12px] font-medium text-muted;
+    transition: color .15s;
+  }
+  .wn-chapters button:hover, .wn-chapters button.is-on { @apply text-ink; }
+  .wn-chapters span { @apply truncate; }
+  .wn-chapters i { @apply block h-[3px] overflow-hidden rounded-full; background: color-mix(in oklab, var(--color-ink) 12%, transparent); }
+  .wn-chapters b { @apply block h-full rounded-full bg-brand-600; width: calc(var(--wn-part, 0) * 100%); }
+  .wn-caption { @apply mt-1 mb-0 text-[11px] text-muted; }
+
+  /* The two pages of words, centred on the same stage. */
+  .wn-sheet { @apply my-auto grid gap-5 py-2; }
+  .wn-sheet .wn-eyebrow { @apply mb-0; }
+  .wn-lede, .wn-page-title { @apply -mt-3 my-0 text-[22px] font-semibold leading-snug tracking-[-0.015em] text-ink; }
+  .wn-points { @apply my-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3; }
+  .wn-points li { @apply flex flex-col gap-1.5 rounded-2xl border border-hairline/70 bg-surface p-5 text-[13px] leading-snug text-muted shadow-sm; }
+  .wn-points b { @apply text-[15px] font-semibold text-ink; }
+  .wn-point-icon { @apply mb-2 grid size-9 place-items-center rounded-full bg-brand-50 text-brand-700; }
+  .wn-point-icon svg { @apply size-5; }
+  .wn-also { @apply gap-3 text-[13px] leading-snug text-ink-soft; }
+  .wn-also .whats-new-section { @apply rounded-2xl border border-hairline/70 bg-surface px-4 py-3; }
+  .wn-all { @apply inline-flex items-center gap-1 justify-self-start text-[13px] font-medium text-brand-700 hover:underline; }
+  .wn-all svg { @apply size-3.5; }
+
+  /* Below: where you are, and the way on. */
+  .wn-foot { @apply shrink-0 items-center; }
+  .wn-dots { @apply mr-auto flex items-center gap-1.5; }
+  .wn-dots button { @apply h-1.5 w-1.5 rounded-full border-0 p-0 transition-all; background: color-mix(in oklab, var(--color-ink) 22%, transparent); }
+  .wn-dots button:hover { background: color-mix(in oklab, var(--color-ink) 40%, transparent); }
+  .wn-dots button[aria-current="step"] { @apply w-5 bg-brand-600; }
+  .wn-foot .btn { @apply gap-1.5 whitespace-nowrap; }
+  .wn-foot .btn svg { @apply size-4; }
+  .wn-back { @apply px-2.5; }
+  .whats-new-hero[data-wn-page="0"] .wn-back { @apply invisible; }
+  .wn-foot kbd { @apply ml-1 border-white/30 bg-white/15 text-current; }
+  @media (max-width: 640px) {
+    .wn-page { @apply px-4 pt-5; }
+    .wn-lede, .wn-page-title { @apply text-[17px]; }
+    .wn-points li { @apply p-4; }
+    .wn-point-icon { @apply mb-1 size-8; }
+    .wn-foot kbd { @apply hidden; }
+    /* No room for both on a phone: the cross above still closes it. */
+    .wn-foot .wn-last.btn-ghost:has(+ .wn-last:not([hidden])) { display: none !important; }
+  }
   /* BioDialog (static/dialogs.js): the app's confirm, prompt and alert. */
   .bio-dialog-body { @apply gap-2.5; }
   .bio-dialog-text { @apply m-0 whitespace-pre-line text-[13px] leading-snug text-ink-soft; }
