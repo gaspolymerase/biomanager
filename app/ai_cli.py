@@ -517,6 +517,19 @@ def _qwen_command(path: str, folder: Path, mcp_url: str, token: str, _system: st
 
 COMMANDS = {"claude_code": _claude_command, "codex": _codex_command, "gemini_cli": _gemini_command,
             "qwen_code": _qwen_command}
+def with_effort(name: str, args: list[str], effort: str) -> list[str]:
+    """How hard it thinks, as the CLI takes it: Claude Code's --effort, Codex's
+    model_reasoning_effort (before the "-" that reads the words from stdin)."""
+    if not effort:
+        return args
+    if name == "claude_code":
+        return args + ["--effort", effort]
+    if name == "codex":
+        at = len(args) - 1 if args and args[-1] == "-" else len(args)
+        return args[:at] + ["-c", f'model_reasoning_effort="{effort}"'] + args[at:]
+    return args
+
+
 # What each needs in its environment besides. Gemini CLI loads its settings
 # before it reads --skip-trust, so without this the turn folder's own (and
 # with them BioManager's server, and no built-in tools) would be ignored.
@@ -529,8 +542,10 @@ OWN_SYSTEM_PROMPT = {"claude_code"}
 class CliProvider:
     """One CLI for one turn. stream() runs it and yields the driver's events."""
 
-    def __init__(self, name: str, model: str = "", mcp_url: str = "", token: str = "", stopping=None):
+    def __init__(self, name: str, model: str = "", mcp_url: str = "", token: str = "", stopping=None,
+                 effort: str = ""):
         self.name, self.model, self.mcp_url, self.token, self.stopping = name, model, mcp_url, token, stopping
+        self.effort = effort
         self.info = CLIS[name]
 
     def stream(self, messages: list[dict], _tools=None):
@@ -544,7 +559,8 @@ class CliProvider:
             words = f"{system}\n\n---\n\n{words}"
         with tempfile.TemporaryDirectory(prefix="biomanager-ai-") as tmp:
             folder = Path(tmp)
-            args = COMMANDS[self.name](path, folder, self.mcp_url, self.token, system, self.model)
+            args = with_effort(self.name, COMMANDS[self.name](path, folder, self.mcp_url, self.token, system, self.model),
+                               self.effort)
             env = {**os.environ, "PATH": _search_path(), "BIOMANAGER_MCP_TOKEN": self.token,
                    **ENVIRONMENT.get(self.name, {})}
             run = _Run(args, words, str(folder), env, self.stopping)

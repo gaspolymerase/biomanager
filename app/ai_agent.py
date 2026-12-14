@@ -183,7 +183,8 @@ def run_turn(app, conversation_id: int, user_id: int, base_url: str, context: di
             # The person's own CLI: it calls BioManager's tools itself, over MCP.
             provider = providers.override or ai_cli.CliProvider(
                 model["provider"], model.get("model", ""), base_url.rstrip("/") + "/api/v1/mcp", raw,
-                stopping=lambda: _stopping(conversation_id))
+                stopping=lambda: _stopping(conversation_id),
+                effort=model.get("effort", "") if ai_settings.takes_effort(model["provider"]) else "")
             reason = _cli_loop(provider, conversation_id, messages)
         else:
             provider = providers.for_settings(model, key)

@@ -405,54 +405,105 @@
       {% if not ai.allowed %}
         <p class="set-readonly">{% if ai.panel_on %}{{ _('Guests and people waiting for approval can’t use the AI panel.') }}{% else %}{{ _('The AI panel is off for this lab. Turn it on in Settings → People & access.') }}{% endif %}</p>
       {% else %}
-      <form class="set-group" data-ai-settings data-allowed="{{ ai.lab_models }}">
-        <label class="set-row">
-          <span class="set-label"><b>{{ _('Provider') }}</b><small data-ai-note></small></span>
-          <select name="provider">
-            <optgroup label="{{ _('Your subscription, through its CLI on this computer') }}">
-              {% for key, p in ai.providers.items() if p.adapter == 'cli' %}
-                {% set cli = ai.clis.get(key, {}) %}
-                <option value="{{ key }}" {% if key == ai.model.provider %}selected{% endif %}
-                        {% if not ai.this_computer or ai.lab_models != 'any' or not cli.installed %}disabled{% endif %}>{{ p.label|tr }}{% if ai.this_computer and not cli.installed %} · {{ _('not installed') }}{% endif %}</option>
-              {% endfor %}
-            </optgroup>
-            {% for region, heading in [('lab', _('In the lab')), ('US', _('US')), ('China', _('China')), ('any', _('Any'))] %}
-              <optgroup label="{{ heading }}">
-                {% for key, p in ai.providers.items() if p.region == region and p.adapter != 'cli' %}
-                  <option value="{{ key }}" {% if key == ai.model.provider %}selected{% endif %}
-                          {% if ai.lab_models != 'any' and region not in ('lab', 'any') %}disabled{% endif %}>{{ p.label|tr }}</option>
-                {% endfor %}
-              </optgroup>
-            {% endfor %}
-          </select>
-        </label>
-        <label class="set-row" data-ai-field="base_url">
-          <span class="set-label"><b>{{ _('Address') }}</b><small data-ai-base-hint></small></span>
-          <input name="base_url" value="{{ ai.model.base_url }}" autocomplete="off" spellcheck="false">
-          <select name="base_choice" hidden></select>
-        </label>
-        <div class="set-row" data-ai-field="key">
-          <label class="set-label" for="ai-key"><b>{{ _('API key') }}</b>
-            <small>{{ _('Kept encrypted on this server and never shown again: only its last four characters. Only your own conversations use it.') }}
-              <a href="#" target="_blank" rel="noopener noreferrer" data-ai-key-link hidden>{{ _('Get a key') }}</a></small></label>
-          <span class="ai-key-field">
-            <input id="ai-key" name="key" type="password" autocomplete="off" spellcheck="false" data-ai-key-input>
-            <button type="button" class="btn btn-sm" data-ai-key-remove hidden>{{ _('Remove') }}</button>
-          </span>
+      {# Where Cyto stands now: set up or not, on what, and where what you write goes. #}
+      <div class="ai-setup-status" data-ai-status data-ready="{{ '1' if ai.model.ready else '' }}">
+        <span class="ai-setup-dot" aria-hidden="true"></span>
+        <span class="ai-setup-now">
+          <b data-ai-status-title>{% if ai.model.ready %}{{ _('Cyto answers with %(name)s', name=(ai.providers[ai.model.provider].label|tr)) }}{% else %}{{ _('Cyto has no model yet') }}{% endif %}</b>
+          <small data-ai-status-sub>{% if ai.model.ready %}{{ ai.model.model or _('its own default model') }} · {{ ai.model.destination.text }}{% else %}{{ _('Choose one below: it takes a minute.') }}{% endif %}</small>
+        </span>
+        <button type="button" class="btn btn-sm" data-ai-try {% if not ai.model.ready %}hidden{% endif %}>{{ _('Try it') }}</button>
+      </div>
+
+      {# Three ways, then a provider of that way, then what it needs: one button connects and checks. #}
+      <form class="ai-onboard" data-ai-settings data-allowed="{{ ai.lab_models }}" data-here="{{ '1' if ai.this_computer else '' }}">
+        <p class="ai-setup-step"><span class="ai-setup-n">1</span>{{ _('How should Cyto think?') }}</p>
+        {% set cur = ai.providers[ai.model.provider] %}
+        {% set cur_route = 'sub' if cur.adapter == 'cli' else ('lab' if cur.region in ('lab', 'any') else 'key') %}
+        <div class="ai-routes" role="radiogroup" aria-label="{{ _('How should Cyto think?') }}">
+          {% set sub_off = not ai.this_computer or ai.lab_models != 'any' %}
+          <label class="ai-route" data-route="sub">
+            <input type="radio" name="route" value="sub" {% if cur_route == 'sub' %}checked{% endif %} {% if sub_off %}disabled{% endif %}>
+            <b>{{ _('Your subscription') }}</b>
+            <span>{{ _('Claude, ChatGPT, Gemini or Qwen, through its app on this computer. No key, nothing extra to pay.') }}</span>
+            {% if not ai.this_computer %}<small>{{ _('In the desktop app only.') }}</small>{% elif ai.lab_models != 'any' %}<small>{{ _('Your lab allows only models in the lab.') }}</small>{% endif %}
+          </label>
+          <label class="ai-route" data-route="key">
+            <input type="radio" name="route" value="key" {% if cur_route == 'key' %}checked{% endif %} {% if ai.lab_models != 'any' %}disabled{% endif %}>
+            <b>{{ _('Your own API key') }}</b>
+            <span>{{ _('Pay a provider for what you use: Anthropic, OpenAI, Google, DeepSeek, Qwen, Kimi and others.') }}</span>
+            {% if ai.lab_models != 'any' %}<small>{{ _('Your lab allows only models in the lab.') }}</small>{% endif %}
+          </label>
+          <label class="ai-route" data-route="lab">
+            <input type="radio" name="route" value="lab" {% if cur_route == 'lab' %}checked{% endif %}>
+            <b>{{ _('A model in the lab') }}</b>
+            <span>{{ _('On this computer or the lab’s own server, such as Ollama or LM Studio. Nothing leaves the lab.') }}</span>
+          </label>
         </div>
-        <label class="set-row">
-          <span class="set-label"><b>{{ _('Model') }}</b><small>{{ _('Choose one that can call tools. After you save, the list shows what your provider offers.') }}</small></span>
-          <input name="model" value="{{ ai.model.model }}" list="ai-model-list" autocomplete="off" spellcheck="false">
-          <datalist id="ai-model-list"></datalist>
-        </label>
-        <div class="set-row">
-          <span class="set-label"><b data-ai-where>{{ ai.model.destination.text }}</b>
-            <small>{{ _('What you write in the panel and the records it reads go there.') }}</small></span>
-          <button type="submit" class="btn btn-primary btn-sm">{{ _('Save and check') }}</button>
+
+        <p class="ai-setup-step"><span class="ai-setup-n">2</span>{{ _('Choose one') }}</p>
+        <div class="ai-tiles" role="radiogroup" aria-label="{{ _('Choose one') }}">
+          {% for key, p in ai.providers.items() %}
+            {% set route = 'sub' if p.adapter == 'cli' else ('lab' if p.region in ('lab', 'any') else 'key') %}
+            {% set cli = ai.clis.get(key, {}) %}
+            {% set off = (route == 'sub' and (sub_off or not cli.installed)) or (route == 'key' and ai.lab_models != 'any') %}
+            <label class="ai-tile" data-route="{{ route }}"{% if route != cur_route %} hidden{% endif %}>
+              <input type="radio" name="provider" value="{{ key }}"{% if off %} disabled{% endif %}{% if key == ai.model.provider %} checked{% endif %}>
+              <span class="ai-tile-name">{{ p.label|tr }}</span>
+              <span class="ai-tile-meta">
+                {% if route == 'sub' %}
+                  {% if not ai.this_computer %}{{ _('Desktop app') }}
+                  {% elif not cli.installed %}<span class="ai-tag" data-tone="warn">{{ _('not installed') }}</span>
+                  {% elif cli.signed_in == false %}<span class="ai-tag" data-tone="warn">{{ _('not signed in') }}</span>
+                  {% else %}<span class="ai-tag" data-tone="ok">{{ _('ready') }}</span>{% endif %}
+                {% elif route == 'key' %}<span class="ai-tag">{{ _('US') if p.region == 'US' else _('China') }}</span>{% if key in ai.key_hints %} <span class="ai-tag" data-tone="ok">{{ _('key saved') }}</span>{% endif %}
+                {% else %}<span class="ai-tag" data-tone="ok">{{ _('stays in the lab') if key == 'local' else _('your server') }}</span>{% endif %}
+              </span>
+            </label>
+          {% endfor %}
         </div>
-        <p class="ai-settings-msg" data-ai-msg role="status"></p>
+
+        <p class="ai-setup-step"><span class="ai-setup-n">3</span>{{ _('Connect') }}</p>
+        <div class="set-group">
+          <p class="ai-setup-note" data-ai-note></p>
+          <label class="set-row" data-ai-field="base_url">
+            <span class="set-label"><b>{{ _('Address') }}</b><small data-ai-base-hint></small></span>
+            <span class="ai-key-field">
+              <input name="base_url" value="{{ ai.model.base_url }}" autocomplete="off" spellcheck="false">
+              <select name="base_choice" hidden></select>
+            </span>
+          </label>
+          <div class="set-row ai-presets" data-ai-presets hidden>
+            <span class="set-label"><small>{{ _('Running one already? Fill in its address:') }}</small></span>
+            <span class="ai-key-field">
+              <button type="button" class="btn btn-sm" data-ai-preset="http://127.0.0.1:11434/v1">Ollama</button>
+              <button type="button" class="btn btn-sm" data-ai-preset="http://127.0.0.1:1234/v1">LM Studio</button>
+            </span>
+          </div>
+          <div class="set-row" data-ai-field="key">
+            <label class="set-label" for="ai-key"><b>{{ _('API key') }}</b>
+              <small>{{ _('Kept encrypted on this server and never shown again: only its last four characters. Only your own conversations use it.') }}
+                <a href="#" target="_blank" rel="noopener noreferrer" data-ai-key-link hidden>{{ _('Get a key') }} ↗</a></small></label>
+            <span class="ai-key-field">
+              <input id="ai-key" name="key" type="password" autocomplete="off" spellcheck="false" data-ai-key-input>
+              <button type="button" class="btn btn-sm" data-ai-key-remove hidden>{{ _('Remove') }}</button>
+            </span>
+          </div>
+          <div class="set-row">
+            <label class="set-label" for="ai-model"><b>{{ _('Model') }}</b><small data-ai-model-hint>{{ _('Leave it empty to use the recommended one. After connecting, the list shows what your provider offers.') }}</small></label>
+            <span class="ai-key-field">
+              <input id="ai-model" name="model" value="{{ ai.model.model }}" list="ai-model-list" autocomplete="off" spellcheck="false">
+              <datalist id="ai-model-list"></datalist>
+            </span>
+          </div>
+          <div class="set-row">
+            <span class="set-label"><b data-ai-where>{{ ai.model.destination.text }}</b>
+              <small>{{ _('What you write in the panel and the records it reads go there.') }}</small></span>
+            <button type="submit" class="btn btn-primary btn-sm" data-ai-connect>{{ _('Connect and check') }}</button>
+          </div>
+          <p class="ai-settings-msg" data-ai-msg role="status"></p>
+        </div>
       </form>
-      {% if not ai.this_computer %}<p class="ai-settings-msg">{{ _('Claude Code, Codex, Gemini CLI and Qwen Code answer on your own subscription in the desktop app, on the computer they are installed on.') }}</p>{% endif %}
       <div class="set-title">{{ _('Cyto') }}</div>
       <div class="set-group" data-ai-cell>
         <div class="set-row">

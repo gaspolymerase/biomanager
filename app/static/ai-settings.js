@@ -26,6 +26,9 @@
   }
 
   // ------------------------------------------------------------------ the person's model
+  // Three ways (route), a provider of that way (a tile), then what it needs;
+  // Connect saves and checks, and with no model chosen picks the provider's
+  // recommended one from what it offers.
   var form = document.querySelector('[data-ai-settings]');
   var dataEl = document.getElementById('ai-settings-data');
   if (form && dataEl) {
@@ -39,10 +42,15 @@
     var keyRemove = form.querySelector('[data-ai-key-remove]');
     var keyLink = form.querySelector('[data-ai-key-link]');
     var note = form.querySelector('[data-ai-note]');
+    var baseRow = form.querySelector('[data-ai-field="base_url"]');
     var baseHint = form.querySelector('[data-ai-base-hint]');
+    var presets = form.querySelector('[data-ai-presets]');
     var where = form.querySelector('[data-ai-where]');
+    var connect = form.querySelector('[data-ai-connect]');
     var list = document.getElementById('ai-model-list');
-    var current = f.provider.value;
+    var status = document.querySelector('[data-ai-status]');
+    var tryIt = document.querySelector('[data-ai-try]');
+    var clis = data.clis || {};
 
     var say = function (text, ok) {
       msg.textContent = text || '';
@@ -51,10 +59,20 @@
     var short = function (label) { return label.split(' (')[0]; };
     var isCli = function (p) { return (providers[p] || {}).adapter === 'cli'; };
     var needsKey = function (p) { return p !== 'local' && p !== 'other' && !isCli(p); };
-    var clis = data.clis || {};
+    var routeOf = function (p) {
+      var info = providers[p] || {};
+      return info.adapter === 'cli' ? 'sub' : (info.region === 'lab' || info.region === 'any') ? 'lab' : 'key';
+    };
+    var tiles = function () { return Array.prototype.slice.call(form.querySelectorAll('input[name="provider"]')); };
+    var chosen = function () {
+      var on = tiles().filter(function (x) { return x.checked; })[0];
+      return on ? on.value : '';
+    };
+    var current = chosen();
 
     var whereText = function (p) {
       var info = providers[p] || {};
+      if (!p) { return ''; }
       if (p === 'local') { return t('Stays on this computer or the lab network'); }
       if (isCli(p)) {
         return t('Goes to %(name)s (%(where)s), through %(cli)s on this computer', {
@@ -69,13 +87,28 @@
       return t('Goes to %(name)s (%(where)s)', { name: short(info.label || p), where: info.region === 'US' ? t('US') : t('China') });
     };
 
+    // Only the chosen way's providers; one of them chosen if any can be.
+    var showRoute = function (route) {
+      tiles().forEach(function (x) { x.closest('.ai-tile').hidden = routeOf(x.value) !== route; });
+      if (routeOf(current) !== route || !current) {
+        var first = tiles().filter(function (x) { return routeOf(x.value) === route && !x.disabled; })[0];
+        tiles().forEach(function (x) { x.checked = false; });
+        if (first) { first.checked = true; }
+        current = first ? first.value : '';
+        say('');
+        show(current, true);
+      }
+    };
+
     var show = function (p, fresh) {
       var info = providers[p] || {};
       var urls = info.base_urls || [];
+      connect.disabled = !p;
       // The address: typed for a local or other server; one of the provider's own otherwise.
       f.base_url.hidden = urls.length > 0;
       f.base_choice.hidden = urls.length < 2;
-      form.querySelector('[data-ai-field="base_url"]').hidden = urls.length === 1 || isCli(p);
+      baseRow.hidden = !p || urls.length === 1 || isCli(p);
+      presets.hidden = p !== 'local';
       if (urls.length) {
         f.base_choice.innerHTML = urls.map(function (u) {
           return '<option value="' + esc(u) + '">' + esc(new URL(u).hostname) + '</option>';
@@ -92,7 +125,7 @@
           : t('Its OpenAI-compatible address, ending in /v1 or the like.');
       }
       // The key: needed for a provider's API, optional for a server of the lab's own or another, none for a CLI.
-      keyRow.hidden = isCli(p);
+      keyRow.hidden = !p || isCli(p);
       keyInput.value = '';
       keyInput.placeholder = keys[p] ? t('Saved: ends in %(last4)s. Type a new one to replace it.', { last4: keys[p] })
         : (needsKey(p) ? t('Paste your key') : t('If the server asks for one'));
@@ -105,53 +138,113 @@
           : clis[p].signed_in === false ? t('Found %(version)s, not signed in: %(how)s', { version: clis[p].version || short(info.label), how: clis[p].sign_in })
           : t('Found: %(version)s.', { version: clis[p].version || short(info.label) }));
       }
+      note.hidden = !note.textContent.trim();
       if (fresh) { f.model.value = ''; list.innerHTML = ''; }
       f.model.placeholder = isCli(p) ? t('Its own default, or one it knows (e.g. %(model)s)', { model: info.placeholder || 'sonnet' })
-        : (info.placeholder ? t('e.g. %(model)s', { model: info.placeholder }) : '');
+        : (info.placeholder ? t('Recommended: %(model)s', { model: info.placeholder }) : '');
       where.textContent = whereText(p);
     };
 
-    f.provider.addEventListener('change', function () {
-      current = f.provider.value;
-      say('');
-      show(current, true);
+    var showStatus = function (m) {
+      if (!status || !m) { return; }
+      var info = providers[m.provider] || {};
+      status.dataset.ready = m.ready ? '1' : '';
+      status.querySelector('[data-ai-status-title]').textContent = m.ready
+        ? t('Cyto answers with %(name)s', { name: t(info.label || m.provider) }) : t('Cyto has no model yet');
+      status.querySelector('[data-ai-status-sub]').textContent = m.ready
+        ? (m.model || t('its own default model')) + ' · ' + ((m.destination || {}).text || whereText(m.provider))
+        : t('Choose one below: it takes a minute.');
+      if (tryIt) { tryIt.hidden = !m.ready; }
+    };
+
+    // The provider's recommended model if it offers it, else the first it lists.
+    var pick = function (p, models) {
+      var want = (providers[p] || {}).placeholder || '';
+      if (want && models.indexOf(want) >= 0) { return want; }
+      var near = models.filter(function (x) { return want && x.indexOf(want.split(':')[0]) === 0; })[0];
+      return near || models[0] || '';
+    };
+
+    var save = function (body) {
+      return api('/ai/settings', body).then(function (res) {
+        var m = res.model || {};
+        if (m.key_last4) { keys[current] = m.key_last4; }
+        return res;
+      });
+    };
+
+    form.addEventListener('change', function (e) {
+      if (e.target.name === 'route') { showRoute(e.target.value); }
+      else if (e.target.name === 'provider') { current = e.target.value; say(''); show(current, true); }
+      else if (e.target.name === 'base_choice') { f.base_url.value = f.base_choice.value; }
     });
-    f.base_choice.addEventListener('change', function () { f.base_url.value = f.base_choice.value; });
     f.base_url.addEventListener('input', function () { where.textContent = whereText(current); });
+    presets.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ai-preset]');
+      if (!b) { return; }
+      f.base_url.value = b.dataset.aiPreset;
+      where.textContent = whereText(current);
+    });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      say(t('Checking…'));
-      var body = { provider: current, base_url: f.base_url.value, model: f.model.value };
+      if (!current) { return; }
+      say(t('Connecting…'));
+      connect.disabled = true;
+      var body = { provider: current, base_url: f.base_url.value, model: f.model.value.trim() };
       if (keyInput.value.trim()) { body.key = keyInput.value; }
-      api('/ai/settings', body).then(function (res) {
-        var m = res.model || {};
-        if (m.key_last4) { keys[current] = m.key_last4; }
+      save(body).then(function (res) {
         keyInput.value = '';
+        var models = res.models || [];
+        list.innerHTML = models.map(function (name) { return '<option value="' + esc(name) + '">'; }).join('');
+        // Reached it with no model chosen: the recommended one, saved.
+        if (res.reachable && !body.model && models.length && !isCli(current)) {
+          var chose = pick(current, models);
+          f.model.value = chose;
+          say(t('Connected. Choosing %(model)s…', { model: chose }));
+          return save({ provider: current, base_url: f.base_url.value, model: chose }).then(function (again) {
+            again.models = models;
+            again.picked = chose;
+            return again;
+          });
+        }
+        return res;
+      }).then(function (res) {
+        var m = res.model || {};
         show(current, false);
+        f.model.value = m.model || f.model.value;
         if (m.destination) { where.textContent = m.destination.text; }
-        list.innerHTML = (res.models || []).map(function (name) { return '<option value="' + esc(name) + '">'; }).join('');
+        showStatus(m);
         if (!res.reachable) { say(res.message, false); }
         else if (isCli(current)) { say(res.message, true); }
         else if (res.message) { say(res.message + ' ' + t('It has: %(names)s', { names: (res.models || []).slice(0, 6).join(', ') }), false); }
+        else if (res.picked) { say(t('Ready: %(model)s answers. Another model? Pick it above and connect again.', { model: res.picked }), true); }
         else if (!m.model) { say(t('It answers. Now choose a model from the list.'), true); }
         else { say(t('It answers. Ready.'), true); }
         if (window.BioAI && window.BioAI.reload) { window.BioAI.reload(); }
-      }).catch(function (err) { say(err.message, false); });
+      }).catch(function (err) { say(err.message, false); })
+        .then(function () { connect.disabled = !current; });
     });
 
     keyRemove.addEventListener('click', function () {
       var name = short((providers[current] || {}).label || current);
       window.BioDialog.confirm(t('Remove your %(name)s key from this server?', { name: name }), { danger: true }).then(function (ok) {
         if (!ok) { return; }
-        api('/ai/keys/remove', { provider: current }).then(function () {
+        api('/ai/keys/remove', { provider: current }).then(function (res) {
           delete keys[current];
           show(current, false);
           say(t('Removed.'), true);
+          if (res && res.model) { showStatus(res.model); }
           if (window.BioAI && window.BioAI.reload) { window.BioAI.reload(); }
         }).catch(function (err) { say(err.message, false); });
       });
     });
+
+    if (tryIt) {
+      tryIt.addEventListener('click', function () {
+        if (window.BioAI && window.BioAI.open) { window.BioAI.open(); }
+      });
+    }
 
     show(current, false);
   }
@@ -181,11 +274,17 @@
     models.addEventListener('change', function () {
       api('/ai/lab', { models: models.value }).then(function (res) {
         if (form) {
-          // Providers' own APIs: on or off in the list at once.
-          Array.prototype.forEach.call(form.elements.provider.options, function (o) {
-            var region = (providers[o.value] || {}).region;
-            var cliMissing = (providers[o.value] || {}).adapter === 'cli' && !(clis[o.value] || {}).installed;
-            o.disabled = cliMissing || (res.models !== 'any' && (region === 'US' || region === 'China'));
+          // Providers' own APIs and the CLIs: on or off at once.
+          var any = res.models === 'any';
+          form.querySelectorAll('input[name="provider"]').forEach(function (o) {
+            var info = providers[o.value] || {};
+            var cliMissing = info.adapter === 'cli' && !(clis[o.value] || {}).installed;
+            o.disabled = cliMissing || (!any && (info.region === 'US' || info.region === 'China')) ||
+              (info.adapter === 'cli' && form.dataset.here !== '1');
+          });
+          form.querySelectorAll('input[name="route"]').forEach(function (r) {
+            if (r.value === 'key') { r.disabled = !any; }
+            if (r.value === 'sub') { r.disabled = !any || form.dataset.here !== '1'; }
           });
         }
         if (window.BiomanagerShell) { window.BiomanagerShell.toast(t('Saved.')); }
