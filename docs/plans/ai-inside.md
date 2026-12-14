@@ -385,6 +385,17 @@ in that person's conversations.
 - Each adapter against a recorded stream (tool calls, streaming, errors);
   each CLI driver against a recorded event file; a real run per provider
   before release.
+  - 3.0.0 (December 2026), as run: Claude Code, Codex and Qwen Code (on
+    Qwen4-35B-A3B behind vLLM); a model on the lab network (the same Qwen4,
+    with its key); the Anthropic-format adapter against that Qwen4's
+    Anthropic-compatible endpoint. Each run: ask about a cage, log two
+    weights, see the proposal card, approve, open History.
+  - Not run for real in 3.0.0: Gemini CLI (Google no longer serves a
+    personal Google sign-in; it needs a Gemini API key or Vertex AI), and
+    each hosted provider against its own address with a real key
+    (Anthropic, OpenAI, Gemini, xAI, OpenRouter, DeepSeek, Qwen, Kimi, GLM,
+    Doubao, MiniMax). Their adapters and key storage ran for real as above;
+    run one question with a real key before calling a provider checked.
 - The in-app agent can do nothing a Propose-only token can't.
 - Feed events name the right `data-ref`s; highlights appear and clear.
 - Notebook writing: one Undo removes a whole turn; signed pages refused;
