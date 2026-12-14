@@ -740,6 +740,13 @@ TOOLS.update({
         lambda api, a: verify_sequencing(api, a)),
 })
 
+# Only in the AI panel (ai_agent's own loop, and a CLI there over MCP with the
+# panel's token): what it draws for the person. Other assistants aren't offered it.
+from . import ai_blocks  # noqa: E402
+
+PANEL_ONLY = {"show"}
+TOOLS["show"] = (ai_blocks.SHOW_DESCRIPTION, ai_blocks.SHOW_SCHEMA, lambda api, a: ai_blocks.show(a.get("blocks")))
+
 
 def propose_description(api: Api) -> str:
     try:

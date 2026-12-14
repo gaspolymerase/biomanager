@@ -47,7 +47,7 @@ from .db import SessionLocal
 from .models import AiConversation, AiMessage, Proposal
 from .i18n import gettext
 from . import devices
-from . import ai_agent as agent, ai_cli, ai_feed as feed, ai_history, ai_providers as providers, ai_settings
+from . import ai_agent as agent, ai_blocks, ai_cli, ai_feed as feed, ai_history, ai_providers as providers, ai_settings
 from . import proposal_preview, proposals
 
 bp = Blueprint("ai", __name__, url_prefix="/ai")
@@ -88,6 +88,7 @@ def shown_messages(s, conversation_id: int) -> list[dict]:
     replies, and the steps it took between them."""
     out = []
     names: dict[str, str] = {}
+    calls: dict[str, dict] = {}
     for m in s.scalars(select(AiMessage).where(AiMessage.conversation_id_fk == conversation_id)
                        .order_by(AiMessage.id)):
         if m.role == "user":
@@ -98,11 +99,20 @@ def shown_messages(s, conversation_id: int) -> list[dict]:
                 out.append({"role": "assistant", "text": m.content})
             for c in json.loads(m.tool_calls_json or "[]"):
                 names[c.get("id", "")] = c.get("name", "")
+                calls[c.get("id", "")] = c.get("arguments") if isinstance(c.get("arguments"), dict) else {}
                 out.append({"role": "step", "text": agent.tool_label(c.get("name", "")), "name": c.get("name", "")})
         elif m.role == "tool" and names.get(m.tool_call_id) == "propose_changes":
             card = _proposal_card(s, m.content)
             if card:
                 out.append(card)
+        elif m.role == "tool" and m.tool_call_id in names:
+            # What it answered, drawn again as it was (an answer kept cut short draws nothing).
+            try:
+                answer = json.loads(m.content or "{}")
+            except ValueError:
+                answer = None
+            for block in ai_blocks.for_result(names[m.tool_call_id], calls.get(m.tool_call_id) or {}, answer):
+                out.append({"role": "block", **block})
     return out
 
 
