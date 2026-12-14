@@ -174,7 +174,7 @@
           started with <code>--api-key</code>, LM Studio with authentication on). Nothing you write, and nothing it
           reads, leaves the lab.</li>
         <li><b>Your subscription</b>, in the desktop app: <b>Claude Code</b> (a Claude plan), <b>Codex</b> (a ChatGPT
-          plan), <b>Gemini CLI</b> (your Google account) or <b>Qwen Code</b> (your Qwen account), installed and signed
+          plan), <b>Gemini CLI</b> (a Gemini API key or a Google Cloud project) or <b>Qwen Code</b> (your Qwen account), installed and signed
           in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no
           shell, no files): only BioManager's, the same ones as an <a href="connect-an-ai-assistant.html">assistant
           app</a>, for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to
@@ -265,7 +265,8 @@
       <p>They are offered only in the desktop app, in its own lab on the computer they are installed on, and only once an
         admin allows <b>Any provider</b>. Install the one you want (Settings shows the command), open a terminal, run it
         once and sign in (for example <code>claude</code>, then <code>/login</code>), then press <b>Save and check</b>
-        again.</p>
+        again. Gemini CLI no longer answers on a personal Google sign-in (Google ended it): when you run
+        <code>gemini</code>, choose a Gemini API key (from Google AI Studio) or Vertex AI.</p>
       <h3>It says the provider refused the key, or is out of credit</h3>
       <p>Copy the key again from the provider's page (<b>Get a key</b> beside the field) and paste it in Settings → AI panel.
         A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.</p>

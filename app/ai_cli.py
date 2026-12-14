@@ -51,7 +51,7 @@ CLIS = {
                         "claude, then /login"),
     "codex": _cli("Codex", "codex", "OpenAI", "US", "npm install -g @openai/codex", "codex login"),
     "gemini_cli": _cli("Gemini CLI", "gemini", "Google", "US", "npm install -g @google/gemini-cli",
-                       "gemini, then sign in with Google"),
+                       "gemini, with a Gemini API key or a Google Cloud project"),
     "qwen_code": _cli("Qwen Code", "qwen", "Alibaba (Qwen)", "China", "npm install -g @qwen-code/qwen-code",
                       "qwen, then sign in with Qwen"),
 }
@@ -168,6 +168,24 @@ def prompt_for(messages: list[dict]) -> str:
 
 # ---------------------------------------------------------------- running one
 
+# What Google says when Gemini CLI is signed in with a personal Google account,
+# which it no longer serves (it asks for an API key or a Cloud project).
+GEMINI_PERSONAL_ENDED = "no longer supported for gemini code assist for individuals"
+
+
+def _stopped(name: str, label: str, code, stderr: str) -> str:
+    """Why a CLI stopped, in one line: its own error line, not the warnings
+    it prints before it."""
+    if name == "gemini_cli" and GEMINI_PERSONAL_ENDED in stderr.lower():
+        return ("Gemini CLI can't answer with a personal Google sign-in: Google no longer allows it. Run gemini "
+                "in a terminal and choose a Gemini API key or Vertex AI (a Google Cloud project), or choose "
+                "another model in Settings → AI panel.")
+    lines = [ln.strip() for ln in stderr.splitlines() if ln.strip()]
+    said = next((ln for ln in lines if "error" in ln.lower() and not ln.lower().startswith("warning")),
+                lines[-1] if lines else "")
+    return f"{label} stopped (exit {code})" + (f": {said[:300]}" if said else ".")
+
+
 class _Run:
     """The CLI's process for one turn: its lines as they come, stopped when
     the person presses Stop (`stopping`) or the turn takes too long."""
@@ -187,7 +205,8 @@ class _Run:
         except OSError as e:
             raise ProviderError(f"Can't start {self.args[0]}: {e}") from None
         threading.Thread(target=self._feed, daemon=True).start()
-        threading.Thread(target=self._read_err, daemon=True).start()
+        reading_err = threading.Thread(target=self._read_err, daemon=True)
+        reading_err.start()
         threading.Thread(target=self._watch, daemon=True).start()
         for line in self.proc.stdout:
             line = line.strip()
@@ -198,6 +217,7 @@ class _Run:
             except ValueError:
                 continue
         self.proc.wait()
+        reading_err.join(timeout=5)     # a CLI that fails at once: its reason, not an empty line
 
     def _feed(self):
         try:
@@ -312,8 +332,41 @@ def _claude_error(ev: dict, label: str = "Claude Code") -> str:
 
 
 def qwen_events(events):
-    """Qwen Code's stream-json: Claude Code's format."""
-    yield from claude_events(events, "Qwen Code")
+    """Qwen Code's stream-json: Claude Code's format. Qwen Code 0.30 reaches
+    MCP tools through two of its own, tool_search (which loads them: not a
+    step) and tool_call (which calls one by name), and gives each answer
+    twice, compact then spaced: the panel sees BioManager's tool and the
+    answer once (a proposal's card needs both)."""
+    searches: set[str] = set()
+    for ev in claude_events(events, "Qwen Code"):
+        if ev["type"] == "tool_call" and ev["name"] == "tool_search":
+            searches.add(ev["id"])
+            continue
+        if ev["type"] == "tool_call" and ev["name"] == "tool_call" and isinstance(ev["arguments"].get("name"), str):
+            args = ev["arguments"].get("arguments")
+            ev = {**ev, "name": _tool_name(ev["arguments"]["name"]), "arguments": args if isinstance(args, dict) else {}}
+        elif ev["type"] == "tool_result":
+            if ev["id"] in searches:
+                continue
+            ev = {**ev, "content": _once(ev["content"])}
+        yield ev
+
+
+def _once(content: str) -> str:
+    """A JSON answer given twice ("{…}\\n{…}"), once."""
+    try:
+        json.loads(content)
+        return content
+    except ValueError:
+        pass
+    try:
+        first, end = json.JSONDecoder().raw_decode(content)
+        rest = content[end:].strip()
+        if rest and json.loads(rest) == first:
+            return content[:end]
+    except ValueError:
+        pass
+    return content
 
 
 def codex_events(events):
@@ -431,9 +484,12 @@ def _codex_own_model() -> str:
 
 
 def _gemini_command(path: str, folder: Path, mcp_url: str, token: str, _system: str, model: str) -> list[str]:
-    # A settings file of this turn's own (GEMINI_CLI_SYSTEM_SETTINGS_PATH, set
-    # by the provider): BioManager's server, trusted, and no built-in tools.
-    _private_file(folder / "settings.json", json.dumps({
+    # The settings of this turn's own folder (its workspace, trusted for this
+    # run by --skip-trust): BioManager's server, trusted, and no built-in tools.
+    # Gemini CLI ignores a system settings file outside a folder root owns, so
+    # GEMINI_CLI_SYSTEM_SETTINGS_PATH no longer works for this.
+    (folder / ".gemini").mkdir(mode=0o700, exist_ok=True)
+    _private_file(folder / ".gemini" / "settings.json", json.dumps({
         "mcpServers": {SERVER: {"httpUrl": mcp_url, "headers": {"Authorization": f"Bearer {token}"},
                                 "trust": True, "timeout": 600000}},
         "mcp": {"allowed": [SERVER]}, "tools": {"core": []}}))
@@ -483,13 +539,10 @@ class CliProvider:
             folder = Path(tmp)
             args = COMMANDS[self.name](path, folder, self.mcp_url, self.token, system, self.model)
             env = {**os.environ, "PATH": _search_path(), "BIOMANAGER_MCP_TOKEN": self.token}
-            if self.name == "gemini_cli":
-                env["GEMINI_CLI_SYSTEM_SETTINGS_PATH"] = str(folder / "settings.json")
             run = _Run(args, words, str(folder), env, self.stopping)
             try:
                 yield from DRIVERS[self.name](run.lines())
             finally:
                 run.finish()
             if run.failed:
-                said = run.stderr.strip().splitlines()[-1:] or [""]
-                raise ProviderError(f"{self.info['label']} stopped (exit {run.proc.returncode}): {said[0][:300]}")
+                raise ProviderError(_stopped(self.name, self.info["label"], run.proc.returncode, run.stderr))

@@ -4294,12 +4294,20 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   folder, in its own process group (Stop ends the group, `_Run`), with no
   built-in tools and only BioManager's MCP server (`/api/v1/mcp` in this
   process, with the turn's Propose-only token; written to a 0600 file, or
-  passed in the environment, never on the command line), the panel's
+  passed in the environment, never on the command line; Gemini CLI's in
+  the turn folder's `.gemini/settings.json`, its workspace, trusted by
+  `--skip-trust`, since it skips a system settings file outside a folder
+  root owns), the panel's
   instructions, and the conversation so far as a transcript on stdin
   (`prompt_for`). Each driver turns its CLI's stream into `text`,
   `tool_call`, `tool_result` and `usage`; the loop saves and feeds them as
-  the direct loop does. A proposal over MCP from a panel token is signed
-  "AI panel" (`g.api_token.kind`).
+  the direct loop does. Qwen Code 0.30 reaches MCP tools through its own
+  `tool_search` and `tool_call` and gives each answer twice:
+  `qwen_events` drops the search, names the tool it called and keeps one
+  answer (`_once`), or a proposal would have no card. A proposal over MCP from a panel token is signed
+  "AI panel" (`g.api_token.kind`). A CLI that fails says why
+  (`_stopped`: its first error line, not the warnings before it; `_Run`
+  waits for the last of its stderr).
 - **元胞 (Cyto), on the button** (`static/ai-cell.js`). `createSim` is the
   cell with no drawing: a 30 × 30 grid of pixel roles (membrane, cytoplasm,
   nucleus, nucleolus, organelles, adhesions, food) filled each step from
