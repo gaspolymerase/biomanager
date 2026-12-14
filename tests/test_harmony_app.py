@@ -1,6 +1,7 @@
-"""The HarmonyOS app (harmony/) is not built here: these check what a build
-cannot see without HarmonyOS's tools, that it still fits the server and its
-pages, and that every resource it names is there in both languages."""
+"""The HarmonyOS app (harmony/) is not built here (.github/workflows/harmony.yml
+compiles it): these check what a compiler cannot see, that it still fits the
+server and its pages, and that every resource it names is there in both
+languages."""
 from __future__ import annotations
 
 import json
@@ -74,6 +75,28 @@ class FitsTheServer(unittest.TestCase):
         self.assertTrue((ROOT / "app" / "static" / "offline" / "index.html").is_file())
         self.assertIn("path.join(repo, 'app', 'translations', 'zh', 'js-offline.json')", hvigor)
         self.assertTrue((ROOT / "app" / "translations" / "zh" / "js-offline.json").is_file())
+
+
+class TheCiCompile(unittest.TestCase):
+    """harmony/ci/compile.sh, which CI runs with the OpenHarmony SDK."""
+
+    def test_it_copies_what_the_hvigor_build_copies(self):
+        compile_sh = _text(HARMONY / "ci" / "compile.sh")
+        self.assertIn('"$REPO/app/static/offline"', compile_sh)
+        self.assertIn('"$REPO/app/translations/zh/js-offline.json"', compile_sh)
+
+    def test_the_scan_kit_stand_in_declares_what_the_app_uses(self):
+        # The OpenHarmony SDK has no Scan Kit: anything the app starts using
+        # from it needs declaring in the stand-in too, or CI cannot compile.
+        kit = HARMONY / "ci" / "scankit"
+        declared = {
+            "scanBarcode": _text(kit / "@hms.core.scan.scanBarcode.d.ts"),
+            "scanCore": _text(kit / "@hms.core.scan.scanCore.d.ts"),
+        }
+        for path in CODE:
+            for module, names in re.findall(r"\b(scanBarcode|scanCore)((?:\.\w+)+)", _text(path)):
+                for name in names.strip(".").split("."):
+                    self.assertRegex(declared[module], rf"\b{name}\b", f"{path.name} uses {module}{names}")
 
 
 if __name__ == "__main__":

@@ -5446,11 +5446,20 @@ native QR scanner. Links to other hosts open in the system browser.
   JSON, no ArkTS strict typing). `entry/hvigorfile.ts` copies the offline
   screens and `js-offline.json` into `rawfile/` at each build. Build it in
   DevEco Studio (open `harmony/`, add a signing config under Project
-  Structure → Signing Configs, run on a phone or the emulator); there is no
-  CI build, since HarmonyOS's command-line tools and signing need a Huawei
-  developer account. `tests/test_harmony_app.py` checks what it can without
-  them: every resource named exists in both languages and themes, the
-  bridges and agent match the server's.
+  Structure → Signing Configs, run on a phone or the emulator).
+  `.github/workflows/harmony.yml` compiles it on every change, with the
+  OpenHarmony SDK (API 12, public, no Huawei account): `harmony/ci/compile.sh`
+  runs the ArkTS checker DevEco runs, the resource compiler on
+  `module.json5`, `app.json5` and the resources, then the code to
+  `modules.abc`, and fails on any error. Run it locally on an unpacked SDK
+  (its `ets/` and `toolchains/`): `harmony/ci/compile.sh <sdk dir>`. It packs
+  and signs nothing (HarmonyOS's own command-line tools and signing need a
+  Huawei developer account), and Scan Kit, which is HarmonyOS's alone, is the
+  stand-in in `harmony/ci/scankit/`: a call the app starts using needs
+  declaring there too, and DevEco still has the last word on the real one.
+  `tests/test_harmony_app.py` checks what the compiler cannot: every resource
+  named exists in both languages and themes, the bridges and agent match the
+  server's, the stand-in declares what the app uses.
 
 ## Shared Server Setup
 
