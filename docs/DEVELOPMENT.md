@@ -4298,9 +4298,12 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   built-in tools and only BioManager's MCP server (`/api/v1/mcp` in this
   process, with the turn's Propose-only token; written to a 0600 file, or
   passed in the environment, never on the command line; Gemini CLI's in
-  the turn folder's `.gemini/settings.json`, its workspace, trusted by
-  `--skip-trust`, since it skips a system settings file outside a folder
-  root owns), the panel's
+  the turn folder's `.gemini/settings.json`, its workspace, since it skips
+  a system settings file outside a folder root owns; trusted by
+  `GEMINI_CLI_TRUST_WORKSPACE` in its environment (`ENVIRONMENT`), as 0.73
+  loads settings before it reads `--skip-trust`; its `tools.core` is
+  `mcp_biomanager_*`, because that list also denies every MCP tool not on
+  it), the panel's
   instructions, and the conversation so far as a transcript on stdin
   (`prompt_for`). Each driver turns its CLI's stream into `text`,
   `tool_call`, `tool_result` and `usage`; the loop saves and feeds them as

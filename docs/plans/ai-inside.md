@@ -390,9 +390,13 @@ in that person's conversations.
     with its key); the Anthropic-format adapter against that Qwen4's
     Anthropic-compatible endpoint. Each run: ask about a cage, log two
     weights, see the proposal card, approve, open History.
-  - Not run for real in 3.0.0: Gemini CLI (Google no longer serves a
-    personal Google sign-in; it needs a Gemini API key or Vertex AI), and
-    each hosted provider against its own address with a real key
+  - 3.0.1, as run: Gemini CLI 0.73, with its own settings and stream, on
+    the same Qwen4 through a test-only translator from the Gemini API to
+    vLLM (Google no longer serves a personal Google sign-in, and no Gemini
+    key was at hand). It found two faults that left Gemini without
+    BioManager's tools in 3.0.0; fixed in 3.0.1. Not yet run on Google's
+    own models with a Gemini API key.
+  - Not run for real: each hosted provider against its own address with a real key
     (Anthropic, OpenAI, Gemini, xAI, OpenRouter, DeepSeek, Qwen, Kimi, GLM,
     Doubao, MiniMax). Their adapters and key storage ran for real as above;
     run one question with a real key before calling a provider checked.
