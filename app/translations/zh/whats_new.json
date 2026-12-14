@@ -313,5 +313,6 @@
   "Pages": "页面",
   "Page %(number)s": "第 %(number)s 页",
   "Back": "返回",
-  "Next": "下一步"
+  "Next": "下一步",
+  "Gemini CLI works in the AI panel: it gets BioManager's tools, and only those.": "AI 面板里的 Gemini CLI 能用了：它拿到的是 BioManager 的工具，而且只有这些。"
 }

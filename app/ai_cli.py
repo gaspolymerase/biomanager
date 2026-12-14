@@ -485,14 +485,17 @@ def _codex_own_model() -> str:
 
 def _gemini_command(path: str, folder: Path, mcp_url: str, token: str, _system: str, model: str) -> list[str]:
     # The settings of this turn's own folder (its workspace, trusted for this
-    # run by --skip-trust): BioManager's server, trusted, and no built-in tools.
-    # Gemini CLI ignores a system settings file outside a folder root owns, so
-    # GEMINI_CLI_SYSTEM_SETTINGS_PATH no longer works for this.
+    # run by GEMINI_CLI_TRUST_WORKSPACE, see ENVIRONMENT): BioManager's
+    # server, trusted, and its tools as the only ones. Gemini CLI ignores a
+    # system settings file outside a folder root owns, so
+    # GEMINI_CLI_SYSTEM_SETTINGS_PATH no longer works for this. Its core tools
+    # are an allowlist that denies every other tool, MCP ones included: an
+    # empty list would leave it none.
     (folder / ".gemini").mkdir(mode=0o700, exist_ok=True)
     _private_file(folder / ".gemini" / "settings.json", json.dumps({
         "mcpServers": {SERVER: {"httpUrl": mcp_url, "headers": {"Authorization": f"Bearer {token}"},
                                 "trust": True, "timeout": 600000}},
-        "mcp": {"allowed": [SERVER]}, "tools": {"core": []}}))
+        "mcp": {"allowed": [SERVER]}, "tools": {"core": [f"mcp_{SERVER}_*"]}}))
     args = [path, "--output-format", "stream-json", "--skip-trust", "--allowed-mcp-server-names", SERVER,
             "-e", "none"]
     if model:
@@ -514,6 +517,10 @@ def _qwen_command(path: str, folder: Path, mcp_url: str, token: str, _system: st
 
 COMMANDS = {"claude_code": _claude_command, "codex": _codex_command, "gemini_cli": _gemini_command,
             "qwen_code": _qwen_command}
+# What each needs in its environment besides. Gemini CLI loads its settings
+# before it reads --skip-trust, so without this the turn folder's own (and
+# with them BioManager's server, and no built-in tools) would be ignored.
+ENVIRONMENT = {"gemini_cli": {"GEMINI_CLI_TRUST_WORKSPACE": "true"}}
 # Those that take the panel's instructions as a system prompt; the others get
 # them at the top of what they read.
 OWN_SYSTEM_PROMPT = {"claude_code"}
@@ -538,7 +545,8 @@ class CliProvider:
         with tempfile.TemporaryDirectory(prefix="biomanager-ai-") as tmp:
             folder = Path(tmp)
             args = COMMANDS[self.name](path, folder, self.mcp_url, self.token, system, self.model)
-            env = {**os.environ, "PATH": _search_path(), "BIOMANAGER_MCP_TOKEN": self.token}
+            env = {**os.environ, "PATH": _search_path(), "BIOMANAGER_MCP_TOKEN": self.token,
+                   **ENVIRONMENT.get(self.name, {})}
             run = _Run(args, words, str(folder), env, self.stopping)
             try:
                 yield from DRIVERS[self.name](run.lines())
