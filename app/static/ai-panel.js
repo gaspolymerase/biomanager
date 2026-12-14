@@ -134,12 +134,22 @@
       '<div class="ai-resize" aria-hidden="true"></div>' +
       '<header class="ai-head">' +
         '<h2>' + (window.BioCell ? '<canvas class="ai-head-cell" aria-hidden="true"></canvas>' : icon('sparkle')) +
-          esc(NAME) + ' <span class="ai-model-chip"></span></h2>' +
+          esc(NAME) + '</h2>' +
+        '<button type="button" class="ai-model-chip" aria-haspopup="dialog" aria-expanded="false" title="' +
+          esc(t('Model and effort')) + '"></button>' +
         '<button type="button" class="ai-icon-btn" data-ai="history" aria-pressed="false" title="' + esc(t('History')) + '">' + icon('history') + '</button>' +
         '<button type="button" class="ai-icon-btn" data-ai="new" title="' + esc(t('New conversation')) + '">' + icon('plus') + '</button>' +
         '<a class="ai-icon-btn" data-ai="gear" href="/settings#ai" title="' + esc(t('Model: Settings → AI panel')) + '">' + icon('settings') + '</a>' +
         '<button type="button" class="ai-icon-btn" data-ai="close" title="' + esc(t('Close (⌘J)')) + '">' + icon('close') + '</button>' +
       '</header>' +
+      '<div class="ai-pick" role="dialog" aria-label="' + esc(t('Model and effort')) + '" hidden>' +
+        '<label class="ai-pick-row"><span>' + esc(t('Model')) + '</span><select class="ai-pick-model"></select>' +
+          '<input class="ai-pick-typed" list="ai-pick-list" autocomplete="off" spellcheck="false" hidden><datalist id="ai-pick-list"></datalist></label>' +
+        '<div class="ai-pick-row ai-pick-effort-row"><span>' + esc(t('Effort')) + '</span>' +
+          '<div class="ai-pick-effort" role="radiogroup" aria-label="' + esc(t('Effort')) + '"></div></div>' +
+        '<p class="ai-pick-note"></p>' +
+        '<a class="ai-pick-more" href="/settings#ai">' + esc(t('Change provider in Settings')) + '</a>' +
+      '</div>' +
       '<div class="ai-setup" hidden><p></p><a class="ai-send" href="/settings#ai">' + esc(t('Choose a model')) + '</a></div>' +
       '<div class="ai-log" aria-live="polite"></div>' +
       '<div class="ai-history" hidden></div>' +
@@ -153,6 +163,18 @@
     document.body.appendChild(panel);
     el.panel = panel;
     el.chip = panel.querySelector('.ai-model-chip');
+    el.pick = panel.querySelector('.ai-pick');
+    el.chip.addEventListener('click', function () { showPick(el.pick.hidden); });
+    document.addEventListener('pointerdown', function (e) {
+      if (!el.pick.hidden && !el.pick.contains(e.target) && !el.chip.contains(e.target)) { showPick(false); }
+    });
+    el.pick.addEventListener('keydown', function (e) { if (e.key === 'Escape') { showPick(false); el.chip.focus(); } });
+    el.pick.querySelector('.ai-pick-model').addEventListener('change', function (e) { choose({ model: e.target.value }); });
+    el.pick.querySelector('.ai-pick-typed').addEventListener('change', function (e) { choose({ model: e.target.value.trim() }); });
+    el.pick.querySelector('.ai-pick-effort').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-effort]');
+      if (b) { choose({ effort: b.dataset.effort }); }
+    });
     el.setup = panel.querySelector('.ai-setup');
     el.log = panel.querySelector('.ai-log');
     el.history = panel.querySelector('.ai-history');
@@ -249,9 +271,16 @@
     }).catch(function (err) { errorLine(err.message); });
   }
 
+  var EFFORT_WORDS = function () {
+    return { '': t('Auto'), low: t('Low'), medium: t('Medium'), high: t('High') };
+  };
   function showModel() {
     var m = state.model || {};
-    el.chip.textContent = m.model ? '· ' + m.model : '';
+    var name = m.model || (m.provider && (m.provider === 'claude_code' || m.provider === 'codex' ||
+      m.provider === 'gemini_cli' || m.provider === 'qwen_code') ? t('Default model') : '');
+    el.chip.hidden = !name;
+    el.chip.innerHTML = esc(name) + (m.effort ? ' <span class="ai-chip-effort">· ' + esc(EFFORT_WORDS()[m.effort] || m.effort) + '</span>' : '') +
+      ' <span class="ai-chip-caret" aria-hidden="true">▾</span>';
     el.where.textContent = m.ready && m.destination ? m.destination.text : '';
     el.where.dataset.region = (m.destination && m.destination.region) || '';
     // Not ready: say what is missing, with the way to Settings → AI panel.
@@ -260,6 +289,57 @@
       ? t('Choose the model that answers: your own key for Anthropic, OpenAI, DeepSeek, Qwen and others, or a model on this computer or the lab network.')
       : t('Add your API key for %(name)s to use %(model)s.', { name: (m.label || '').split(' (')[0], model: m.model });
     el.setup.querySelector('a').textContent = m.model ? t('Add your key') : t('Choose a model');
+  }
+
+  // The model and how hard it thinks, chosen here: from what the person's
+  // provider offers (GET /ai/models), saved at once (POST /ai/choice); the
+  // provider itself is changed in Settings.
+  function showPick(on) {
+    el.pick.hidden = !on;
+    el.chip.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (!on) { return; }
+    var m = state.model || {};
+    drawPick(m, [m.model].filter(Boolean), t('Loading the models…'));
+    api('GET', '/ai/models').then(function (data) {
+      state.model = data.model || state.model;
+      drawPick(state.model, data.models || [], data.message || '');
+    }).catch(function (err) { drawPick(m, [m.model].filter(Boolean), err.message); });
+  }
+  function drawPick(m, models, note) {
+    var select = el.pick.querySelector('.ai-pick-model');
+    var typed = el.pick.querySelector('.ai-pick-typed');
+    var list = models.slice();
+    if (m.model && list.indexOf(m.model) < 0) { list.unshift(m.model); }
+    var cli = /^(claude_code|codex|gemini_cli|qwen_code)$/.test(m.provider || '');
+    // A list to choose from; with none (a CLI that doesn't say, a server not reached), a box to type in.
+    select.hidden = !list.length && !cli;
+    typed.hidden = !select.hidden;
+    select.innerHTML = (cli ? '<option value="">' + esc(t('Its own default')) + '</option>' : '') +
+      list.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
+    select.value = m.model || '';
+    typed.value = m.model || '';
+    var efforts = m.efforts || [];
+    var row = el.pick.querySelector('.ai-pick-effort-row');
+    row.hidden = !efforts.length;
+    var words = EFFORT_WORDS();
+    el.pick.querySelector('.ai-pick-effort').innerHTML = [''].concat(efforts).map(function (lv) {
+      return '<button type="button" role="radio" data-effort="' + esc(lv) + '" aria-checked="' +
+        ((m.effort || '') === lv ? 'true' : 'false') + '">' + esc(words[lv] || lv) + '</button>';
+    }).join('');
+    el.pick.querySelector('.ai-pick-note').textContent = note ||
+      (efforts.length ? t('Higher effort thinks longer before it answers: better on hard questions, slower and costlier.')
+        : t('This provider has no effort setting.'));
+  }
+  function choose(change) {
+    var m = state.model || {};
+    api('POST', '/ai/choice', { model: 'model' in change ? change.model : m.model,
+                                effort: 'effort' in change ? change.effort : (m.effort || '') })
+      .then(function (data) {
+        state.model = data.model;
+        showModel();
+        drawPick(state.model, Array.prototype.map.call(el.pick.querySelectorAll('.ai-pick-model option'),
+          function (o) { return o.value; }).filter(Boolean), t('Saved: from your next message.'));
+      }).catch(function (err) { el.pick.querySelector('.ai-pick-note').textContent = err.message; });
   }
 
   // ------------------------------------------------------------------ the conversation

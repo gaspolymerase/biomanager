@@ -16,6 +16,8 @@ The AI panel is these modules (the plan: docs/plans/ai-inside.md):
     GET  /ai/state                          the panel on opening: the model, the latest conversation
     POST /ai/settings                       the person's model (provider, base_url, model, key); checks it answers
     POST /ai/keys/remove                    forget the person's key for a provider
+    GET  /ai/models                         the models the person's provider offers, for the panel's chooser
+    POST /ai/choice                         the model and effort, chosen in the panel (provider kept)
     POST /ai/cell                           the colours of the person's 元胞 (palette)
     GET  /ai/conversations                  History: the person's conversations, newest first
     POST /ai/conversations                  a new conversation
@@ -142,6 +144,7 @@ def model_view(s, username: str, model: dict | None = None) -> dict:
     model = model or ai_settings.model_settings(s, username)
     info = ai_settings.PROVIDERS[model["provider"]]
     return {**model, "label": info["label"], "destination": ai_settings.destination(model),
+            "efforts": list(ai_settings.EFFORTS) if ai_settings.takes_effort(model["provider"]) else [],
             "ready": ai_settings.ready(s, username, model), "needs_key": ai_settings.needs_key(model["provider"]),
             "key_last4": ai_settings.key_hint(s, username, model["provider"])}
 
@@ -170,7 +173,8 @@ def save_settings():
     with SessionLocal() as s:
         try:
             saved = ai_settings.save_model_settings(s, g.user.username, body.get("base_url", ""),
-                                                    body.get("model", ""), provider)
+                                                    body.get("model", ""), provider,
+                                                    str(body["effort"]) if "effort" in body else None)
             if body.get("key"):
                 ai_settings.save_key(s, g.user.username, saved["provider"], str(body["key"]))
         except ai_settings.RemoteRefused as e:
@@ -216,6 +220,49 @@ def save_cell():
         value = ai_settings.save_cell_palette(s, g.user.username, str(body.get("palette") or ""))
         s.commit()
     return jsonify({"cell": value})
+
+
+@bp.get("/models")
+def list_models():
+    """What the panel offers to switch to: the models the person's provider
+    has (a CLI: the names it knows), the one chosen, and the efforts it takes."""
+    with SessionLocal() as s:
+        model = ai_settings.model_settings(s, g.user.username)
+        view = model_view(s, g.user.username, model)
+        if ai_settings.is_cli(model["provider"]):
+            return jsonify({"model": view, "models": ai_settings.CLI_MODELS.get(model["provider"], []), "message": ""})
+        if view["needs_key"] and not view["key_last4"]:
+            return jsonify({"model": view, "models": [], "message": gettext("Saved. Add your API key to use it.")})
+        try:
+            ai_settings.check_destination(s, model["provider"], model["base_url"])
+        except ai_settings.RemoteRefused as e:
+            return jsonify({"model": view, "models": [], "message": str(e)})
+        key = ai_settings.key_for_call(s, g.user.username, model["provider"])
+        s.commit()
+    try:
+        models = providers.for_settings(model, key).models()
+    except providers.ProviderError as e:
+        return jsonify({"model": view, "models": [], "message": str(e)})
+    finally:
+        key = ""
+    return jsonify({"model": view, "models": sorted(models)[:300], "message": ""})
+
+
+@bp.post("/choice")
+def save_choice():
+    """The model and how hard it thinks, from the panel: the provider, its
+    address and the key stay as Settings has them."""
+    body = request.get_json(silent=True) or {}
+    with SessionLocal() as s:
+        now = ai_settings.model_settings(s, g.user.username)
+        try:
+            saved = ai_settings.save_model_settings(
+                s, g.user.username, now["base_url"], str(body.get("model", now["model"])), now["provider"],
+                str(body.get("effort", now["effort"])))
+        except ai_settings.RemoteRefused as e:
+            return _error(400, str(e))
+        s.commit()
+        return jsonify({"model": model_view(s, g.user.username, saved)})
 
 
 @bp.post("/keys/remove")

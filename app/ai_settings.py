@@ -31,7 +31,19 @@ KEY = "ai_model:{username}"
 CELL_KEY = "ai_cell:{username}"     # app_settings: the colours of the person's 元胞 (static/ai-cell.js)
 CELL_PALETTES = ("fl", "ink", "lab", "gr", "co")    # the first is the default
 LAB_MODELS = "ai_models"            # app_settings: "local" (the default) or "any"
-DEFAULT = {"provider": "local", "base_url": "http://127.0.0.1:11434/v1", "model": ""}
+DEFAULT = {"provider": "local", "base_url": "http://127.0.0.1:11434/v1", "model": "", "effort": ""}
+# How hard the model thinks before it answers: the person's choice in the
+# panel, or "" for the provider's own default. Only where the provider takes
+# one (EFFORT_STYLE: how it's sent, app/ai_providers.py and ai_cli.py).
+EFFORTS = ("low", "medium", "high")
+EFFORT_STYLE = {"anthropic": "anthropic", "openai": "reasoning_effort", "gemini": "reasoning_effort",
+                "xai": "reasoning_effort", "openrouter": "reasoning", "claude_code": "cli", "codex": "cli"}
+# A CLI's own names for its models, offered in the panel (others: typed in Settings).
+CLI_MODELS = {"claude_code": ["opus", "sonnet", "haiku"]}
+
+
+def takes_effort(provider: str) -> bool:
+    return provider in EFFORT_STYLE
 
 
 class RemoteRefused(ValueError):
@@ -156,15 +168,21 @@ def model_settings(session, username: str) -> dict:
     return value
 
 
-def save_model_settings(session, username: str, base_url: str, model: str, provider: str = "local") -> dict:
+def save_model_settings(session, username: str, base_url: str, model: str, provider: str = "local",
+                        effort: str | None = None) -> dict:
+    """effort None keeps the one saved (for the same provider)."""
     from .inventory_service import set_setting
     provider = provider if provider in PROVIDERS else "local"
+    if effort is None:
+        was = model_settings(session, username)
+        effort = was["effort"] if was["provider"] == provider else ""
+    effort = effort if effort in EFFORTS and takes_effort(provider) else ""
     base_url = (base_url or "").strip().rstrip("/")[:300]
     model = (model or "").strip()[:120]
     if PROVIDERS[provider]["base_urls"] and not base_url:
         base_url = PROVIDERS[provider]["base_urls"][0]
     check_destination(session, provider, base_url)
-    value = {"provider": provider, "base_url": base_url, "model": model}
+    value = {"provider": provider, "base_url": base_url, "model": model, "effort": effort}
     set_setting(session, KEY.format(username=username), json.dumps(value))
     return value
 

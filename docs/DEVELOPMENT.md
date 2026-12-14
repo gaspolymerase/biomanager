@@ -4235,7 +4235,17 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   the model is saved and again at the start of every turn, along with the
   lab's choice (`ai_models`: `local`, the default, or `any`). The model
   list in Settings comes from the provider's own `/models` after saving;
-  `placeholder` is only an example. `stream_options` is dropped and the
+  `placeholder` is the recommended model: Settings' setup (a way, `sub`,
+  `key` or `lab`, then a provider's tile, then **Connect and check**)
+  saves it when the person leaves the model empty and the provider offers
+  it (else the closest name, else the first). **Effort** (`EFFORTS`: low,
+  medium, high; "" is the provider's own) is saved with the model and sent
+  only where `EFFORT_STYLE` says how: Anthropic's `output_config.effort`,
+  `reasoning_effort` (OpenAI, Gemini, xAI), OpenRouter's `reasoning.effort`,
+  Claude Code's `--effort` and Codex's `model_reasoning_effort`
+  (`ai_cli.with_effort`). The panel's model chip opens a chooser:
+  `GET /ai/models` (the provider's models, a CLI's `CLI_MODELS`) and
+  `POST /ai/choice` (model and effort; the provider stays as Settings has it). `stream_options` is dropped and the
   call made again when a server refuses it. Every call goes through
   `providers._open`, an opener that refuses redirects, so a key is never
   carried to another address; tests replace `_open` with recorded streams.

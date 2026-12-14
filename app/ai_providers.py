@@ -98,11 +98,13 @@ def _sse(response):
 class OpenAIProvider:
     name = "openai"
 
-    def __init__(self, base_url: str, model: str, key: str = "", label: str = "The model's server"):
+    def __init__(self, base_url: str, model: str, key: str = "", label: str = "The model's server",
+                 effort: str = "", effort_style: str = ""):
         self.base_url = (base_url or "").rstrip("/")
         self.model = model
         self.key = key
         self.label = label
+        self.effort, self.effort_style = effort, effort_style
 
     def check(self) -> None:
         """Before every call (LocalProvider: the address is still local)."""
@@ -144,6 +146,10 @@ class OpenAIProvider:
             raise ProviderError("Choose a model in Settings → AI panel first.")
         body = {"model": self.model, "messages": messages, "stream": True,
                 "stream_options": {"include_usage": True}}
+        if self.effort and self.effort_style == "reasoning_effort":
+            body["reasoning_effort"] = self.effort
+        elif self.effort and self.effort_style == "reasoning":         # OpenRouter's own
+            body["reasoning"] = {"effort": self.effort}
         if tools:
             body["tools"] = tools
         try:
@@ -252,11 +258,12 @@ def anthropic_request(messages: list[dict], tools: list[dict]) -> tuple[list[dic
 class AnthropicProvider:
     name = "anthropic"
 
-    def __init__(self, base_url: str, model: str, key: str, label: str = "Anthropic"):
+    def __init__(self, base_url: str, model: str, key: str, label: str = "Anthropic", effort: str = ""):
         self.base_url = (base_url or "").rstrip("/")
         self.model = model
         self.key = key
         self.label = label
+        self.effort = effort
 
     def _headers(self) -> dict:
         return {"Content-Type": "application/json", "x-api-key": self.key, "anthropic-version": ANTHROPIC_VERSION}
@@ -277,6 +284,8 @@ class AnthropicProvider:
             raise ProviderError("Choose a model in Settings → AI panel first.")
         system, msgs, specs = anthropic_request(messages, tools)
         body = {"model": self.model, "max_tokens": MAX_TOKENS, "messages": msgs, "stream": True}
+        if self.effort:
+            body["output_config"] = {"effort": self.effort}
         if system:
             body["system"] = system
         if specs:
@@ -359,9 +368,11 @@ def for_settings(model: dict, key: str = ""):
     if provider == "local":
         return LocalProvider(model.get("base_url", ""), model.get("model", ""), key)
     label = info["label"].split(" (")[0] if provider != "other" else "The model's server"
+    effort = model.get("effort", "") if settings.takes_effort(provider) else ""
     if info["adapter"] == "anthropic":
-        return AnthropicProvider(model.get("base_url", ""), model.get("model", ""), key, label)
-    return OpenAIProvider(model.get("base_url", ""), model.get("model", ""), key, label)
+        return AnthropicProvider(model.get("base_url", ""), model.get("model", ""), key, label, effort)
+    return OpenAIProvider(model.get("base_url", ""), model.get("model", ""), key, label,
+                          effort, settings.EFFORT_STYLE.get(provider, ""))
 
 
 def strip_thinking(text: str) -> str:

@@ -12,6 +12,7 @@
 /admin/users/<int:user_id>/reset-password	admin_reset_password	POST
 /admin/users/<int:user_id>/role	admin_toggle_role	POST
 /ai/cell	ai.save_cell	POST
+/ai/choice	ai.save_choice	POST
 /ai/conversations	ai.history	GET
 /ai/conversations	ai.new_conversation	POST
 /ai/conversations/<int:conversation_id>	ai.open_conversation	GET
@@ -23,6 +24,7 @@
 /ai/keys/remove	ai.remove_key	POST
 /ai/lab	ai.lab_settings	POST
 /ai/lab/remove-keys	ai.lab_remove_keys	POST
+/ai/models	ai.list_models	GET
 /ai/proposals/<int:proposal_id>/approve	ai.approve	POST
 /ai/proposals/<int:proposal_id>/discard	ai.discard	POST
 /ai/settings	ai.save_settings	POST
