@@ -19,7 +19,7 @@
       <tr>
         <td>
           <span class="flex items-center gap-2">
-            {{ icon({'mac': 'home', 'windows': 'home', 'linux': 'home', 'ios': 'barcode', 'android': 'barcode'}.get(d.platform, 'external') if d.kind == 'app' else 'external') }}
+            {{ icon({'mac': 'home', 'windows': 'home', 'linux': 'home', 'ios': 'barcode', 'android': 'barcode', 'harmony': 'barcode'}.get(d.platform, 'external') if d.kind == 'app' else 'external') }}
             {% if d.kind == 'app' %}
               <form method="post" action="{{ url_for('lab_devices.rename', public_id=d.id) }}" class="flex items-center gap-1">
                 <input name="name" value="{{ d.name }}" maxlength="80" class="device-name" aria-label="{{ _('Name of this device') }}">

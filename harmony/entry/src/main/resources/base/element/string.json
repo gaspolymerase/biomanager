@@ -1,0 +1,116 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "BioManager on your phone: your lab's server, a cage-card scanner and the facility offline."
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Your lab's BioManager"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "BioManager"
+    },
+    {
+      "name": "setup_title",
+      "value": "Connect to your lab"
+    },
+    {
+      "name": "setup_body",
+      "value": "BioManager on your phone opens your lab's BioManager server. Ask your lab's BioManager admin for its address."
+    },
+    {
+      "name": "setup_hint",
+      "value": "biomanager.example.edu"
+    },
+    {
+      "name": "setup_connect",
+      "value": "Connect"
+    },
+    {
+      "name": "setup_checking",
+      "value": "Checking…"
+    },
+    {
+      "name": "setup_footnote",
+      "value": "Using the BioManager desktop app on your own computer? That copy only works on that computer. To use your phone too, your lab needs a BioManager server."
+    },
+    {
+      "name": "err_empty",
+      "value": "Type your lab server's address."
+    },
+    {
+      "name": "err_not_biomanager",
+      "value": "That address answered, but it isn't a BioManager server."
+    },
+    {
+      "name": "err_unreachable",
+      "value": "Couldn't reach %s. Check the address, and that your phone is on the lab's network or VPN."
+    },
+    {
+      "name": "err_certificate",
+      "value": "This phone doesn't trust the server's certificate. If your lab uses its own certificate, install it in Settings → Security → More security settings → Encryption and credentials, then try again."
+    },
+    {
+      "name": "warn_http",
+      "value": "This address isn't https, so passwords are sent unencrypted. Use it only on a network you trust."
+    },
+    {
+      "name": "offline_title",
+      "value": "Can't reach the lab server"
+    },
+    {
+      "name": "retry",
+      "value": "Try again"
+    },
+    {
+      "name": "change_server",
+      "value": "Change server"
+    },
+    {
+      "name": "scan",
+      "value": "Scan a cage card"
+    },
+    {
+      "name": "scan_unavailable",
+      "value": "The scanner couldn't start. Your camera app can scan cage cards instead."
+    },
+    {
+      "name": "scan_other_server",
+      "value": "That code is for a different server: %s"
+    },
+    {
+      "name": "scan_not_link",
+      "value": "That code isn't a BioManager link."
+    },
+    {
+      "name": "downloading",
+      "value": "Downloading %s…"
+    },
+    {
+      "name": "download_failed",
+      "value": "Couldn't download %s."
+    },
+    {
+      "name": "saved",
+      "value": "Saved %s."
+    },
+    {
+      "name": "get_ready",
+      "value": "Get ready for the facility"
+    },
+    {
+      "name": "work_offline",
+      "value": "Work offline"
+    },
+    {
+      "name": "ready",
+      "value": "Ready: this phone has a fresh copy of the lab to work on without a signal."
+    },
+    {
+      "name": "no_copy",
+      "value": "This phone has no copy of the lab yet. Open BioManager once with a signal, signed in, and it keeps one."
+    }
+  ]
+}

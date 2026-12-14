@@ -91,9 +91,11 @@ def _platform() -> str:
     where = "desktop app" if current_app.config.get("LOCAL_SETUP") or engine.dialect.name == "sqlite" else "lab server"
     agent = request.user_agent.string or ""
     browser = next((name for key, name in (("BioManagerIOS", "iPhone app"), ("BioManagerAndroid", "Android app"),
+                                           ("BioManagerHarmony", "HarmonyOS app"), ("HuaweiBrowser/", "Huawei Browser"),
                                            ("Edg/", "Edge"), ("Firefox/", "Firefox"), ("Chrome/", "Chrome"),
                                            ("Safari/", "Safari")) if key in agent), "a browser")
-    system = next((name for key, name in (("iPhone", "iOS"), ("iPad", "iPadOS"), ("Android", "Android"),
+    system = next((name for key, name in (("OpenHarmony", "HarmonyOS"), ("HarmonyOS", "HarmonyOS"),
+                                          ("iPhone", "iOS"), ("iPad", "iPadOS"), ("Android", "Android"),
                                           ("Mac OS X", "macOS"), ("Windows", "Windows"), ("Linux", "Linux"))
                    if key in agent), "")
     return f"{where} · {browser}" + (f" on {system}" if system else "") + f" · {engine.dialect.name}"

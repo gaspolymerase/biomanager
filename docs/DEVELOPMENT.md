@@ -2787,7 +2787,10 @@ pages' own routes. Nothing is merged; the lab keeps one master copy.
   `ios/BioManager/OfflineStore.swift` (Keychain token, files with Data
   Protection, `NWPathMonitor`, `BGAppRefreshTask`). Android:
   `OfflineStore.java` (private storage, a network callback, a 15-minute
-  timer); Gradle copies the bundle into the assets.
+  timer); Gradle copies the bundle into the assets. HarmonyOS:
+  `harmony/entry/src/main/ets/common/OfflineStore.ts`, the same as
+  Android's (files in the app's el2 storage, `netAvailable`, a 15-minute
+  interval while the page shows), the bundle in `rawfile/offline/`.
 
 `tests/test_sync.py` covers the rules; `tests/test_relay.py` the desktop
 going offline and back.
@@ -5371,8 +5374,8 @@ The script installs `pywebview` + `pyinstaller`, ensures the frontend bundle is 
 
 ## The phone apps
 
-`android/` (Kotlin, Gradle) and `ios/` (SwiftUI, XcodeGen) are the same
-small thing: a setup screen that asks for the lab server's address and
+`android/` (Kotlin, Gradle), `ios/` (SwiftUI, XcodeGen) and `harmony/`
+(ArkTS, hvigor) are the same small thing: a setup screen that asks for the lab server's address and
 checks `/healthz` answers `ok`, then a web view of that server, plus a
 native QR scanner. Links to other hosts open in the system browser.
 
@@ -5389,6 +5392,25 @@ native QR scanner. Links to other hosts open in the system browser.
   needs an Apple developer account (`DEVELOPMENT_TEAM`).
 - **Android**: `.github/workflows/android.yml` builds the APK, checks it in
   an emulator, and the release workflow publishes it.
+- **HarmonyOS** (HarmonyOS 5 / API 12 and later, which no longer run
+  Android apps; HarmonyOS 4 and earlier run the APK): `harmony/` is a
+  DevEco Studio project, Stage model, one `EntryAbility` and two pages,
+  `pages/Setup.ets` and `pages/Main.ets` (an ArkWeb `Web`). It lends the
+  pages the Android app's bridges under the same names,
+  `window.BioManagerApp` (`pageHasScan`, `scan`) and `window.BMNative.post`,
+  so `shell.js` and the offline screens need nothing of their own; its
+  user agent ends `BioManagerHarmony/<version>` (`lab_devices.APP_AGENTS`)
+  and it joins as platform `harmony`. The scanner is Scan Kit's
+  `startScanForResult`; downloads go through the system's save dialog.
+  `common/Server.ts` and `common/OfflineStore.ts` are plain TypeScript (all
+  JSON, no ArkTS strict typing). `entry/hvigorfile.ts` copies the offline
+  screens and `js-offline.json` into `rawfile/` at each build. Build it in
+  DevEco Studio (open `harmony/`, add a signing config under Project
+  Structure → Signing Configs, run on a phone or the emulator); there is no
+  CI build, since HarmonyOS's command-line tools and signing need a Huawei
+  developer account. `tests/test_harmony_app.py` checks what it can without
+  them: every resource named exists in both languages and themes, the
+  bridges and agent match the server's.
 
 ## Shared Server Setup
 

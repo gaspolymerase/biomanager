@@ -95,7 +95,7 @@ Install the desktop app, open it the first time, and set up your lab.
 | What's new | After an update, on a desktop or a lab server, the first page you open shows a short **What's new**: what is new, what works differently and what was fixed, with a link to the full notes. **Got it** closes it for good; **Help → What's new** opens it again. |
 | A lab server | Nothing to install: open the address your admin gives you. It opens on your lab's sign-in, with its name and what it keeps; new to the lab, choose **Ask to join**. Setting one up is on [Run it for your lab](https://biomanager.org/server). |
 | Updating a lab server | The server looks for a new version once a day and tells its admins. They find it in **Settings → Version**, with what's new and a link to the release notes. **Update now** takes a backup, installs the new version and restarts the server; BioManager is away for a minute or two, and the page comes back by itself on the new version. The phone apps open the server, so they follow it. Turn the daily look off with **Check for new versions every day**. |
-| Phones | The Android app, or your lab server added to an iPhone's home screen: see [Phones and cage cards](https://biomanager.org/guide/phones-and-cage-cards). |
+| Phones | The Android app (also on HarmonyOS 4 and earlier), or your lab server added to the home screen of an iPhone or a HarmonyOS 5 phone: see [Phones and cage cards](https://biomanager.org/guide/phones-and-cage-cards). |
 
 > **Why the warning on a computer?** The apps aren't signed by Apple or Microsoft, so the system asks you to confirm once per version.
 
@@ -666,6 +666,8 @@ Who and where: Lab server for phones
 - **Android**: Install `BioManager-Android.apk` from the [download page](https://biomanager.org/download) (allow your browser to install apps when asked), type your lab server's address once, and you're in. The **Scan** button reads cage cards. Signed in, the app is one of your devices and keeps the facility on the phone for when there is no signal ([Working offline](https://biomanager.org/guide/phones-and-cage-cards#offline)).
 
 - **iPhone and iPad**: Open the server in **Safari** and tap **Share → Add to Home Screen**. BioManager gets its own icon and opens full screen like an app; your camera scans cage cards. (Android without the app: Chrome → **⋮ → Install app**.)
+
+- **HarmonyOS (Huawei)**: On HarmonyOS 4 and earlier, install the Android app as above. HarmonyOS 5 and later don't install .apk files: open the server in the phone's browser and add it to the home screen from the browser's menu; point the camera at a cage card to open it. **Your devices** lists it as a HarmonyOS phone.
 
 - **Getting around**: A bar at the bottom holds **Home**, **Calendar**, **Databases** (a list of the lab's databases), **Notebook** and **Scan**, with **Search** in the round button beside it; it shrinks while you read down a page. **Scan** uses the app's scanner, or the phone's camera; in Safari on an iPhone it reminds you to point the **Camera** app at the card, which opens it here. **☰** at the top left brings in the whole sidebar.
 

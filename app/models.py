@@ -2893,7 +2893,7 @@ def _autoincrement_before_create(metadata, connection, tables=(), **kw) -> None:
 
 class LabDevice(Base):
     """A device someone uses the lab from: the desktop app on a computer,
-    the iPhone or Android app, or a browser. An app joins with a device token
+    the iPhone, Android or HarmonyOS app, or a browser. An app joins with a device token
     (only its hash is kept); a browser is its sign-in. Signing one out
     (revoked_at) ends it alone."""
     __tablename__ = "lab_devices"
@@ -2902,7 +2902,7 @@ class LabDevice(Base):
     public_id: Mapped[str] = mapped_column(String(32), unique=True, index=True)
     user_id_fk: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(80), default="")
-    platform: Mapped[str] = mapped_column(String(20), default="")      # mac, windows, linux, ios, android, web
+    platform: Mapped[str] = mapped_column(String(20), default="")      # mac, windows, linux, ios, android, harmony, web
     kind: Mapped[str] = mapped_column(String(12), default="app")        # app | browser
     app_version: Mapped[str] = mapped_column(String(40), default="")
     user_agent: Mapped[str] = mapped_column(String(300), default="")

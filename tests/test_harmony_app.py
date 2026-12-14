@@ -1,0 +1,80 @@
+"""The HarmonyOS app (harmony/) is not built here: these check what a build
+cannot see without HarmonyOS's tools, that it still fits the server and its
+pages, and that every resource it names is there in both languages."""
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+import tests.base  # noqa: F401  (before app: the tests' own database)  # isort: skip
+
+ROOT = Path(__file__).resolve().parent.parent
+HARMONY = ROOT / "harmony"
+MAIN = HARMONY / "entry" / "src" / "main"
+CODE = sorted((MAIN / "ets").rglob("*.ets")) + sorted((MAIN / "ets").rglob("*.ts"))
+
+
+def _text(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _names(path: Path, kind: str) -> set[str]:
+    return {item["name"] for item in json.loads(_text(path))[kind]}
+
+
+class Resources(unittest.TestCase):
+    def test_every_resource_the_code_names_is_there(self):
+        strings = _names(MAIN / "resources" / "base" / "element" / "string.json", "string")
+        colors = _names(MAIN / "resources" / "base" / "element" / "color.json", "color")
+        media = {p.stem for p in (MAIN / "resources" / "base" / "media").iterdir()}
+        wanted = {"string": strings, "color": colors, "media": media}
+        module = _text(MAIN / "module.json5")
+        for path in CODE + [MAIN / "module.json5"]:
+            for kind, name in re.findall(r"app\.(string|color|media)\.(\w+)", _text(path)):
+                self.assertIn(name, wanted[kind], f"{path.name} names app.{kind}.{name}")
+            for kind, name in re.findall(r"\$(string|color|media):(\w+)", _text(path)):
+                self.assertIn(name, wanted[kind], f"{path.name} names ${kind}:{name}")
+        self.assertIn("ohos.permission.INTERNET", module)
+
+    def test_both_languages_and_both_themes_have_every_word_and_colour(self):
+        base = MAIN / "resources" / "base" / "element"
+        self.assertEqual(_names(base / "string.json", "string"),
+                         _names(MAIN / "resources" / "zh_CN" / "element" / "string.json", "string"))
+        self.assertEqual(_names(base / "color.json", "color"),
+                         _names(MAIN / "resources" / "dark" / "element" / "color.json", "color"))
+
+    def test_the_pages_are_listed(self):
+        pages = json.loads(_text(MAIN / "resources" / "base" / "profile" / "main_pages.json"))["src"]
+        entries = {f"pages/{p.stem}" for p in (MAIN / "ets" / "pages").glob("*.ets") if "@Entry" in _text(p)}
+        self.assertEqual(set(pages), entries)
+
+
+class FitsTheServer(unittest.TestCase):
+    def test_the_pages_bridges_are_the_android_app_s(self):
+        main = _text(MAIN / "ets" / "pages" / "Main.ets")
+        self.assertIn("registerJavaScriptProxy(this.pageBridge, 'BioManagerApp', ['pageHasScan', 'scan'])", main)
+        self.assertIn("registerJavaScriptProxy(this.storeBridge, 'BMNative', ['post'])", main)
+        self.assertIn("window.BioManagerApp", _text(ROOT / "app" / "static" / "shell.js"))
+        self.assertIn("window.BMNative.post", _text(ROOT / "app" / "static" / "offline" / "offline.js"))
+        self.assertIn("window.BMStoreReply(", _text(MAIN / "ets" / "common" / "OfflineStore.ts"))
+
+    def test_the_server_knows_the_app(self):
+        from app.lab_devices import APP_AGENTS, PLATFORMS
+        main = _text(MAIN / "ets" / "pages" / "Main.ets")
+        agent = re.search(r"' (BioManagerHarmony)/'", main).group(1)
+        self.assertIn(agent + "/", APP_AGENTS)
+        self.assertIn("platform: 'harmony'", _text(MAIN / "ets" / "common" / "OfflineStore.ts"))
+        self.assertIn("harmony", PLATFORMS)
+
+    def test_the_build_copies_the_offline_screens_that_exist(self):
+        hvigor = _text(HARMONY / "entry" / "hvigorfile.ts")
+        self.assertIn("path.join(repo, 'app', 'static', 'offline')", hvigor)
+        self.assertTrue((ROOT / "app" / "static" / "offline" / "index.html").is_file())
+        self.assertIn("path.join(repo, 'app', 'translations', 'zh', 'js-offline.json')", hvigor)
+        self.assertTrue((ROOT / "app" / "translations" / "zh" / "js-offline.json").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
