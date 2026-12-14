@@ -306,6 +306,7 @@ jobs:
             scripts/assistant-packages.py
             app/__init__.py
             app/assistant_tools.py
+            app/ai_blocks.py
             app/static/icon.svg
       - uses: actions/download-artifact@v8
         with:
