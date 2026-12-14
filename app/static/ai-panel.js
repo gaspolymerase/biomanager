@@ -39,27 +39,38 @@
     return '<svg class="icon" aria-hidden="true"><use href="' + sprite + '#' + name + '"></use></svg>';
   }
   var esc = window.BioHtml.escape;     // static/html.js, loaded before every page script
-  // A reply as paragraphs, lists, headings and tables: **bold**, `code`, "- " items,
-  // "## " headings, "| a | b |" rows (a "|---|" line under the first makes it the
-  // header). Escaped first. Checked in Node: tests/js/ai-text.check.mjs.
+  // A reply as paragraphs, lists, headings and tables: **bold**, *italic*,
+  // `code`, "- " and "1. " items, "## " headings, "| a | b |" rows (a "|---|"
+  // line under the first makes it the header; a column of numbers is set
+  // right). Escaped first. Checked in Node: tests/js/ai-text.check.mjs.
   function rich(text) {
     var out = [], list = null, table = null;
+    var NUMBER = /^[-+−]?[$€£¥]?\d[\d,.]*\s*(%|[a-zA-Zµ°]{1,3})?$/;
     function cells(row) {
       return row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); });
     }
     function flush() {
-      if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; }
+      if (list) { out.push('<' + list.tag + '>' + list.items.join('') + '</' + list.tag + '>'); list = null; }
       if (table) {
-        var head = table.head ? '<thead><tr>' + table.head.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead>' : '';
+        var width = Math.max.apply(null, [table.head ? table.head.length : 0].concat(table.rows.map(function (r) { return r.length; })));
+        var right = [];
+        for (var i = 0; i < width; i++) {
+          var filled = table.rows.map(function (r) { return r[i] || ''; }).filter(function (c) { return c && c !== '—' && c !== '-'; });
+          right.push(filled.length > 0 && filled.every(function (c) { return NUMBER.test(c); }));
+        }
+        function cell(tag, c, i) { return '<' + tag + (right[i] ? ' class="ai-num"' : '') + '>' + c + '</' + tag + '>'; }
+        var head = table.head ? '<thead><tr>' + table.head.map(function (c, i) { return cell('th', c, i); }).join('') + '</tr></thead>' : '';
         var body = table.rows.map(function (r) {
-          return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+          return '<tr>' + r.map(function (c, i) { return cell('td', c, i); }).join('') + '</tr>';
         }).join('');
         out.push('<div class="ai-table"><table>' + head + '<tbody>' + body + '</tbody></table></div>');
         table = null;
       }
     }
     esc(text).split(/\n/).forEach(function (line) {
-      var inline = line.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+      var inline = line.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g, '$1<em>$2</em>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
       if (/^\s*\|.*\|\s*$/.test(inline)) {
         if (list) { flush(); }
         if (/^\s*\|(\s*:?-{2,}:?\s*\|)+\s*$/.test(inline)) {
@@ -70,11 +81,12 @@
         table.rows.push(cells(inline));
         return;
       }
-      var item = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(inline);
+      var item = /^\s*(?:([-*•])|\d+[.)])\s+(.*)$/.exec(inline);
       if (item) {
-        if (table) { flush(); }
-        if (!list) { list = []; }
-        list.push('<li>' + item[1] + '</li>');
+        var tag = item[1] ? 'ul' : 'ol';
+        if (table || (list && list.tag !== tag)) { flush(); }
+        if (!list) { list = { tag: tag, items: [] }; }
+        list.items.push('<li>' + item[2] + '</li>');
         return;
       }
       flush();
@@ -344,7 +356,8 @@
       conv.messages.forEach(function (m) {
         if (m.role === 'user') { userLine(m.text); }
         else if (m.role === 'assistant') { replyBox().innerHTML = rich(m.text); state.reply = null; }
-        else if (m.role === 'step') { stepLine(null, m.text, 'done'); }
+        else if (m.role === 'step') { stepLine(null, m.text, 'done', null, m.name); }
+        else if (m.role === 'block') { addBlock(null, m); }
         else if (m.role === 'proposal') { proposalCard(m); }
       });
     }
@@ -553,14 +566,15 @@
       el.statusText.textContent = t('Writing…');
     } else if (ev.kind === 'tool') {
       state.reply = null;
-      stepLine(ev.call, ev.label || ev.name, 'running', ev.refs);
+      stepLine(ev.call, ev.label || ev.name, 'running', ev.refs, ev.name);
       el.statusText.textContent = t(ev.label || ev.name) + '…';
       outline(ev.refs);
     } else if (ev.kind === 'tool_done') {
       var step = state.steps[ev.call];
       if (step) {
-        step.dataset.state = ev.ok ? 'done' : 'error';
-        step.querySelector('.ai-step-mark').textContent = ev.ok ? '✓' : '✕';
+        step.dataset.pending = Math.max(0, (+step.dataset.pending || 1) - 1);
+        if (!ev.ok) { step.dataset.failed = '1'; }
+        if (+step.dataset.pending === 0) { stepState(step, step.dataset.failed ? 'error' : 'done'); }
         chips(step, ev.refs);
         if (!ev.ok && ev.error) {
           var why = document.createElement('span');
@@ -571,6 +585,9 @@
       }
       outline(ev.refs);
       el.statusText.textContent = t('Thinking…');
+    } else if (ev.kind === 'block') {
+      state.reply = null;
+      addBlock(ev.call, ev);
     } else if (ev.kind === 'proposal') {
       proposalCard(ev, true);
       if (ev.status === 'pending') { eachCell(function (c) { c.event('div'); }); }   // a proposal is born
@@ -599,15 +616,100 @@
     }
     return state.reply;
   }
-  function stepLine(call, label, st, refs) {
-    var d = document.createElement('div');
-    d.className = 'ai-step';
-    d.dataset.state = st;
-    d.innerHTML = '<span class="ai-step-mark">' + (st === 'running' ? '●' : '✓') + '</span><span>' + esc(t(label)) + '</span>';
+  // A step: its label, shimmering while it runs. The same tool again right
+  // after it folds into it ("Read a record ×4"), its records' chips together.
+  function stepLine(call, label, st, refs, name) {
+    var last = el.log.lastElementChild;
+    if (last && last.classList.contains('ai-step-blocks')) { last = last.previousElementSibling; }
+    var d;
+    if (name && last && last.classList.contains('ai-step') && last.dataset.name === name &&
+        last === lastStep(el.log)) {
+      d = last;
+      d.dataset.count = (+d.dataset.count || 1) + 1;
+      d.querySelector('.ai-step-count').textContent = '×' + d.dataset.count;
+    } else {
+      d = document.createElement('div');
+      d.className = 'ai-step';
+      if (name) { d.dataset.name = name; }
+      d.dataset.count = 1;
+      d.dataset.pending = 0;
+      d.innerHTML = '<span class="ai-step-mark" aria-hidden="true"></span><span class="ai-step-label">' + esc(t(label)) +
+        '</span><span class="ai-step-count"></span>';
+      el.log.appendChild(d);
+    }
+    if (st === 'running') { d.dataset.pending = (+d.dataset.pending || 0) + 1; }
+    stepState(d, (+d.dataset.pending) > 0 ? 'running' : (d.dataset.failed ? 'error' : st));
     if (refs) { chips(d, refs); }
-    el.log.appendChild(d);
     if (call) { state.steps[call] = d; }
     return d;
+  }
+  function lastStep(log) {
+    var steps = log.querySelectorAll(':scope > .ai-step');
+    return steps[steps.length - 1];
+  }
+  function stepState(step, st) {
+    step.dataset.state = st;
+    step.querySelector('.ai-step-mark').textContent = st === 'running' ? '' : st === 'error' ? '✕' : '✓';
+  }
+  // What a step's tool answered, drawn under it (static/ai-blocks.js). Past
+  // the second record card of a folded step, a card comes folded.
+  function addBlock(call, block) {
+    if (!window.BioAiBlocks) { return; }
+    var node = window.BioAiBlocks.render(block, blockCtx());
+    if (!node) { return; }
+    var step = call ? state.steps[call] : lastStep(el.log);
+    var holder = step && step.nextElementSibling && step.nextElementSibling.classList.contains('ai-step-blocks')
+      ? step.nextElementSibling : null;
+    if (!holder || holder !== el.log.lastElementChild) {
+      holder = document.createElement('div');
+      holder.className = 'ai-step-blocks';
+      el.log.appendChild(holder);
+    }
+    if (block.type === 'record' && holder.querySelectorAll('.ai-block[data-type="record"]').length >= 2) {
+      node.classList.add('ai-block-shut');
+    }
+    holder.appendChild(node);
+  }
+  function blockCtx() {
+    return {
+      t: t, esc: esc,
+      chip: recordChip,
+      say: function (text) {
+        var now = el.input.value.replace(/\s+$/, '');
+        el.input.value = (now ? now + '\n' : '') + text;
+        el.input.dispatchEvent(new Event('input'));
+        el.input.focus();
+      },
+      copy: function (text) {
+        if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(function () {}); }
+      }
+    };
+  }
+  // A record named in a block: outlined on the page if it's there, else opened.
+  function recordChip(ref, label, href) {
+    var c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'ai-chip';
+    var here = ref ? findOnPage(ref).length > 0 : false;
+    // No words of its own (a job's chip): it says what it does.
+    c.textContent = label || (here ? t('Show') : href ? t('Open') : ref ? ref.label || (ref.kind + ' ' + ref.id) : '');
+    if (!ref && !href) { c.disabled = true; return c; }
+    c.dataset.here = here ? '1' : '';
+    c.dataset.link = !here && href ? '1' : '';
+    c.title = here ? t('On this page: show it') : href ? t('Open it') : t('Not on this page');
+    c.addEventListener('click', function () {
+      var now = ref ? findOnPage(ref) : [];
+      if (now.length) {
+        now[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+        outline([ref]);
+      } else if (href) {
+        window.location.assign(href);
+      }
+    });
+    if (ref) {
+      c.addEventListener('mouseenter', function () { outline([ref]); });
+    }
+    return c;
   }
   function chips(step, refs, will) {
     (refs || []).slice(0, 8).forEach(function (r) {
@@ -620,7 +722,7 @@
       c.className = 'ai-chip';
       c.dataset.refKey = key;
       c.dataset.here = found.length ? '1' : '';
-      c.textContent = r.label || state.labels[key] || (r.kind + ' ' + r.id);
+      c.textContent = r.label || state.labels[key] || (r.kind === 'mouse' ? '#' + r.id : r.kind.replace(/_/g, ' ') + ' ' + r.id);
       c.title = found.length ? t('On this page: show it') : t('Not on this page');
       c.addEventListener('click', function () {
         var now = findOnPage(r);

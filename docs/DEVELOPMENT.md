@@ -4272,7 +4272,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
 - **The feed** is rows in `ai_events`, not memory, because the panel's
   next request may reach another process. Kinds: `turn`, `text`, `tool`,
   `tool_done` (with `refs`: the `{kind, id, label}`s in the tool's answer,
-  from `feed.refs_in`), `proposal`, `error`, `usage`, `end`. The panel
+  from `feed.refs_in`), `block`, `proposal`, `error`, `usage`, `end`. The panel
   reads `/ai/conversations/<id>/events?since=<seq>` every 400 ms while a
   turn runs (short polls: a long poll would hold one of few threads). A
   new turn deletes the last one's events; `ai_messages` keep what was
@@ -4280,6 +4280,33 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   tool), and `/ai/state` draws it again, with each proposal's status now.
   A turn whose conversation hasn't been touched for `STALE` (a process that
   died) counts as idle.
+- **Blocks** (`ai_blocks.py`, drawn by `static/ai-blocks.js`). A tool's
+  answer, as BioManager gave it (not the model's copy), becomes typed
+  blocks under its step: `table` (columns of kind text, number, date,
+  status, record or sex; at most `MAX_ROWS` rows, the rest in `more`),
+  `record`, `stats`, `checklist`, `bars`, `plate`, `family`, `timeline`.
+  `for_result(name, args, answer)` has a builder per tool in `BUILDERS`
+  (get, list, search, resolve with several matches, whats_due, lab_checks,
+  availability, breeding_plan, randomize, power_analysis, reorder_forecast,
+  spending, lineage, history, plate_readout); an answer of another shape
+  draws nothing. `_tool_done` emits one `block` event each (with its
+  `call`), and `/ai/state` draws them again from each kept tool message.
+  Links are paths on this server (`_local`); a record is `{label, ref,
+  href}`. The **show** tool (`PANEL_ONLY`: listed over MCP only to the
+  panel's own token, not in `mcp/biomanager_mcp.py`) lets the model draw
+  what it put together: `checked` keeps each block to its known fields,
+  plain values and sizes, says what was wrong, and answers the model only
+  `{"shown": n}`; the panel draws it from the call's arguments. In the
+  panel a table sorts by a column (numbers high first), filters from 8
+  rows, shows 10 then **Show all**, copies as CSV and opens in its sheet;
+  a record chip outlines the record on the page when it's there and opens
+  it when it isn't; ticking a job puts "Done: …" in the box for the AI; a
+  plate says each well's value. Its words are English, said through `t()`
+  (`translations/zh/js-ai.json`; `tests/test_ai_blocks.py` checks each has
+  its Chinese). The same tool called again right after folds into one step
+  ("Read a record ×4"); a running step's ring turns and a light passes over
+  its words (none with reduced motion). Checked in Node:
+  `tests/js/ai-blocks.check.mjs`.
 - **Proposals in the panel** (`proposal_preview.py`). A card is
   `panel_card`: each change (summary, ok, errors, warnings), `replaces`, and
   `will_change`, the references of the records the preview changed or
