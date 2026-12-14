@@ -1,0 +1,62 @@
+name: harmony
+
+# Compiles the HarmonyOS app (harmony/) with the OpenHarmony SDK: the ArkTS
+# check DevEco Studio runs, the resource compiler, and the app's code to
+# bytecode (harmony/ci/compile.sh). Runs on changes to harmony/ and by hand.
+# Packing, signing and running it need a Huawei developer account, so they
+# stay in DevEco Studio; Scan Kit, HarmonyOS's own, is a stand-in here.
+
+on:
+  push:
+    paths: ["harmony/**", ".github/workflows/harmony.yml", "app/static/offline/**",
+            "app/translations/zh/js-offline.json"]
+  workflow_dispatch:
+
+env:
+  # API 12, harmony/build-profile.json5's compatibleSdkVersion.
+  SDK_URL: https://repo.huaweicloud.com/openharmony/os/5.0.0-Release/ohos-sdk-windows_linux-public.tar.gz
+  SDK_SHA256: f06a2a8ae38a3cf01c583557f5a4bb1e6e3626df975599aa71f4a59e9af70ecc
+  SDK_BUILD: 5.0.0.71-Release
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # The SDK comes as one 2.7 GB archive for Windows and Linux; only its
+      # Linux ets and toolchains parts are needed, and those are kept.
+      - name: Cached SDK
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ohos-sdk-zips
+          key: ohos-sdk-${{ env.SDK_BUILD }}
+      - name: Download the SDK
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 5 --retry-all-errors -C - -o sdk.tar.gz "$SDK_URL"
+          echo "$SDK_SHA256  sdk.tar.gz" | sha256sum -c -
+          tar xzf sdk.tar.gz "linux/ets-linux-x64-$SDK_BUILD.zip" "linux/toolchains-linux-x64-$SDK_BUILD.zip"
+          mkdir -p ohos-sdk-zips && mv linux/*.zip ohos-sdk-zips/ && rm sdk.tar.gz
+      - name: Unpack the SDK
+        run: |
+          mkdir -p "$RUNNER_TEMP/ohos-sdk" && cd "$RUNNER_TEMP/ohos-sdk"
+          for z in "$RUNNER_TEMP"/ohos-sdk-zips/*.zip; do unzip -q "$z"; done
+
+      - name: Compile
+        run: harmony/ci/compile.sh "$RUNNER_TEMP/ohos-sdk"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: harmony-compile
+          path: |
+            harmony/build/ci/abc/modules.abc
+            harmony/build/ci/*.log
+          if-no-files-found: ignore
