@@ -22,7 +22,7 @@ from sqlalchemy import delete, select
 from . import assistant_tools as tools
 from .db import SessionLocal
 from .models import AiConversation, AiMessage, ApiToken
-from . import ai_cli, ai_feed as feed, ai_providers as providers, ai_settings
+from . import ai_blocks, ai_cli, ai_feed as feed, ai_providers as providers, ai_settings
 
 MAX_STEPS = 12               # model calls in one turn
 TOOL_TEXT_MAX = 12000        # characters of a tool's answer the model is sent
@@ -35,7 +35,11 @@ You are the AI panel inside BioManager, beside the page the person is looking at
 plain, in the language the person writes in. The person sees each record you read outlined on their page, so \
 use resolve and get rather than guessing. When something should change, send one proposal (propose_changes): it \
 appears in the panel as a card the person approves or discards there, so don't paste the review link; say in a \
-line what you proposed."""
+line what you proposed. The person already sees each tool's answer in full, drawn under its step (a table, \
+a record's card, a checklist of what's due, numbers, bars, a plate, a family). So never list its records or \
+numbers again, in a table, a list or one by one: answer in two or three sentences, saying only what matters most \
+(what stands out, what to do next). To show something you put together from several answers, call show rather \
+than writing a table."""
 
 
 class ThreadApi(tools.Api):
@@ -278,6 +282,9 @@ def _tool_done(conversation_id: int, call: dict, result) -> None:
     feed.emit(conversation_id, "tool_done", call=call["id"], name=name, ok=ok,
               refs=feed.refs_in(result) if ok and name not in OVERVIEWS else [],
               error=str(result.get("error"))[:300] if not ok else "")
+    # What it answered, drawn: a table, a card, a checklist… (ai_blocks).
+    for block in ai_blocks.for_result(name, call.get("arguments") or {}, result):
+        feed.emit(conversation_id, "block", call=call["id"], **block)
     if name == "propose_changes" and isinstance(result, dict) and result.get("id"):
         from . import proposal_preview
         from .models import Proposal
