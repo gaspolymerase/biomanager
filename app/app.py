@@ -327,6 +327,8 @@ app.register_blueprint(lab_captures.bp)
 # The AI panel: an assistant inside the app on each person's own model (app/ai_*.py).
 from . import ai_routes  # noqa: E402
 app.register_blueprint(ai_routes.bp)
+from . import ai_relay  # noqa: E402
+app.register_blueprint(ai_relay.bp)        # a relayed turn's steps, from the person's own desktop
 app.jinja_env.globals["ai_panel_shown"] = ai_routes.panel_shown
 app.jinja_env.globals["ai_cell_palette"] = ai_routes.cell_palette
 # Assistant apps signing in to use BioManager as a connector (app/oauth.py).

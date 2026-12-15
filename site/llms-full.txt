@@ -2117,11 +2117,15 @@ Ask about the page you are on, or say what you did in your own words (*litter in
 
 ### Choose your model
 
-In **Settings → AI panel** (the gear in the panel opens it), choose a **Provider**, paste your own API key if it needs one, give the model's name and press **Save and check**; the list then shows the models your provider offers. Pick one that can call tools.
+Your models are kept by the BioManager desktop app, on your own computer, and every answer is asked from there: in the desktop app's own lab, and when it works on your lab's server. In **Settings → AI panel** (the gear in the panel opens it), under **Add a model**, choose how, then a provider, paste your API key if it needs one, give the model's name if you like, and press **Connect and check**. Pick a model that can call tools.
+
+**Your models, in order** lists what you added. The first one that can answer does. When its account is out of quota or credit, or the provider says too many requests, the next one takes over and the panel says which. Beside each it shows what it has used today and this month, the balance where the provider says (DeepSeek, Kimi, OpenRouter), and, when it can't answer, why: *not allowed by the lab*, *not installed*, *not signed in*, *its monthly limit is used up*, *out of quota until 15:02*. **↑** and **↓** change the order; **Limit** sets how many tokens an account may use in a month; **Check** asks it again; **Remove** takes it off this computer. You can add several accounts of one provider: two keys, or a second Claude Code or Codex account (**Another account**), which Settings then gives you the command to sign in to, once, in Terminal. The model chip in the panel's head shows the one that answers; click it to put another first, or change its model and effort.
+
+In a browser, the panel answers only with a model in the lab that your lab's server reaches; your keys and subscriptions stay in the desktop app.
 
 - **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`), and its key if it asks for one (vLLM started with `--api-key`, LM Studio with authentication on). Nothing you write, and nothing it reads, leaves the lab.
 
-- **Your subscription**, in the desktop app: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (a Gemini API key or a Google Cloud project) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't.
+- **Your subscription**: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (a Gemini API key or a Google Cloud project) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't. When the desktop app works on your lab's server, the CLI still runs on your own computer, signed in as you: the lab's server keeps the conversation and checks what the lab allows, and your computer sends it each step as the CLI takes it.
 
 - **Your own API key**. **US**: Anthropic (Claude), OpenAI, Google Gemini, xAI, OpenRouter. **China**: DeepSeek, Qwen (阿里云百炼), Kimi, GLM (智谱), Doubao (火山方舟), MiniMax; Qwen, Kimi, GLM, Doubao and MiniMax also offer their international region. **Other**: any OpenAI-compatible server, over https.
 
@@ -2161,9 +2165,11 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 ### Your API key
 
-- It is kept on the lab's server (or in the desktop app's own database), encrypted with the server's key, and is never shown again: Settings shows only its last four characters, with **Remove**. Paste a new one to replace it.
+- It is kept on your own computer by the desktop app, encrypted with that computer's own secret, never on the lab's server nor in any copy of the lab, and never shown again: Settings shows only its last four characters.
 
-- Only your own conversations use it, and only to call that provider at its own address; BioManager doesn't follow a redirect elsewhere. It is left out of every copy of the lab, and removed when your account is disabled.
+- Only your own conversations use it, and only to call that provider at its own address, from your computer; BioManager doesn't follow a redirect elsewhere.
+
+- A key you saved on the lab's server before is listed under **Keys still kept on the lab's server**: add it again on this computer, then press **Remove from the server**. The server no longer uses it.
 
 ### For admins
 
@@ -2175,7 +2181,7 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - An admin can't read or use anyone's key or see anyone's conversations. **Remove them all** removes everyone's keys at once; each person adds theirs again.
 
-Still to come, in this order: your own CLI when the desktop app works on a lab server; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
+Still to come, in this order: writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
 
 ### Troubleshooting
 
@@ -2185,11 +2191,11 @@ An admin has turned the panel off for the lab ([For admins](https://biomanager.o
 
 #### The AI panel says it can't reach the model
 
-For a model in the lab: start your model server (for Ollama: open the app, or run `ollama serve`), check the address in Settings → AI panel ends in `/v1`, and that the model's name is one **Save and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
+For a model in the lab: start your model server (for Ollama: open the app, or run `ollama serve`), check the address in Settings → AI panel ends in `/v1`, and that the model's name is one **Connect and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
 
 #### Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in
 
-They are offered only in the desktop app, in its own lab on the computer they are installed on, and only once an admin allows **Any provider**. Install the one you want (Settings shows the command), open a terminal, run it once and sign in (for example `claude`, then `/login`), then press **Save and check** again. Gemini CLI no longer answers on a personal Google sign-in (Google ended it): when you run `gemini`, choose a Gemini API key (from Google AI Studio) or Vertex AI.
+They are offered only in the desktop app, on the computer they are installed on (in its own lab, or in your lab's server once it has joined it), and only once an admin allows **Any provider**. In a browser Settings says **In the desktop app only.**; a desktop app too old to run them for the lab's server says **Update the desktop app to use it with the lab’s server.** Install the one you want (Settings shows the command), open a terminal, run it once and sign in (for example `claude`, then `/login`), then press **Connect and check** again. Gemini CLI no longer answers on a personal Google sign-in (Google ended it): when you run `gemini`, choose a Gemini API key (from Google AI Studio) or Vertex AI.
 
 #### It says the provider refused the key, or is out of credit
 

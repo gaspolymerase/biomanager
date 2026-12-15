@@ -690,3 +690,32 @@ tr.ai-will-change > td {
 .ai-presets .ai-key-field { gap: 6px; }
 .ai-onboard .ai-settings-msg { padding: 0 14px 12px; margin: 0; }
 .ai-onboard .ai-settings-msg:empty { display: none; }
+
+/* Settings → AI panel in the desktop app: the person's models, in order (ai-settings.js). */
+.ai-mine { margin-bottom: 8px; }
+.ai-mine-hint { margin: 0 4px 8px; font-size: 12px; color: var(--color-muted); }
+.ai-order { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-hairline); border-radius: 12px; overflow: hidden; background: var(--color-surface); }
+.ai-order-empty { padding: 12px 14px; font-size: 13px; color: var(--color-muted); }
+.ai-order-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; font-size: 13px; }
+.ai-order-row + .ai-order-row { border-top: 0.5px solid var(--color-hairline); }
+.ai-order-row[data-off="1"] .ai-order-main b { color: var(--color-muted); }
+.ai-order-n { font-variant-numeric: tabular-nums; color: var(--color-muted); text-align: center; }
+.ai-order-main { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.ai-order-main small { flex-basis: 100%; color: var(--color-muted); font-size: 11.5px; }
+.ai-order-cmd { flex-basis: 100%; font-size: 11px; padding: 3px 6px; border-radius: 6px; background: var(--color-recess); user-select: all; overflow-wrap: anywhere; }
+.ai-order-act { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.ai-order-act .btn { padding: 2px 8px; }
+.ai-server-keys { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 12px; background: color-mix(in srgb, var(--color-warn-600, #d4a017) 10%, var(--color-surface)); }
+.ai-server-keys p { margin: 0 0 6px; }
+.ai-server-key { display: inline-flex; align-items: center; gap: 6px; margin: 2px 10px 2px 0; }
+/* The panel's list of models, in its chooser. */
+.ai-pick-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ai-pick-list button {
+  width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; font: inherit; font-size: 12px;
+  padding: 5px 8px; border: 0; border-radius: 7px; background: none; cursor: pointer; color: var(--color-ink);
+}
+.ai-pick-list button:hover:not(:disabled) { background: var(--color-recess); }
+.ai-pick-list button[aria-checked="true"] { color: var(--color-brand-700); font-weight: 600; background: color-mix(in srgb, var(--color-brand-500) 12%, var(--color-surface)); }
+.ai-pick-list button:disabled { cursor: default; color: var(--color-muted); }
+.ai-pick-list small { color: var(--color-muted); font-weight: 400; white-space: nowrap; }
+.ai-took-over { margin: 6px 0; font-size: 12px; color: var(--color-muted); }

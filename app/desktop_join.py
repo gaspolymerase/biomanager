@@ -153,6 +153,8 @@ def start_relay() -> str:
     store = offline_store.Store(lab["server"], token, version=devices.version())
     offline_store.start_background(store)
     instance = relay.Relay(lab["server"], token=token, version=devices.version(), on_leave=_left, store=store)
+    from . import ai_relay
+    ai_relay.report()           # this computer's CLIs, checked before the window asks (app/ai_relay.py)
     prefs = devices._prefs()
     same = prefs.get(RELAY_ADDRESS) == RELAY_GENERATION
     base = relay.start(instance, int(prefs.get(RELAY_PORT) or 0) if same else 0)

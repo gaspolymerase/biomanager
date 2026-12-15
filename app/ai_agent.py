@@ -128,10 +128,12 @@ def _stopping(conversation_id: int) -> bool:
 
 
 class _Writer:
-    """The reply's text to the feed in pieces, without the model's <think>."""
+    """The reply's text to the feed in pieces, without the model's <think>;
+    to `out` instead (a CLI turn's steps, ai_relay.Remote) when given."""
 
-    def __init__(self, conversation_id: int):
+    def __init__(self, conversation_id: int, out=None):
         self.cid = conversation_id
+        self.out = out
         self.full = ""
         self.sent = ""
         self.last = 0.0
@@ -149,7 +151,10 @@ class _Writer:
     def flush(self):
         shown = self.shown()
         if shown.startswith(self.sent) and len(shown) > len(self.sent):
-            feed.emit(self.cid, "text", delta=shown[len(self.sent):])
+            if self.out is not None:
+                self.out.text(shown[len(self.sent):])
+            else:
+                feed.emit(self.cid, "text", delta=shown[len(self.sent):])
             self.sent = shown
         self.last = time.monotonic()
 
@@ -177,6 +182,11 @@ def run_turn(app, conversation_id: int, user_id: int, base_url: str, context: di
                     raise providers.ProviderError(str(e)) from None
                 if ai_cli.is_cli(model["provider"]) and not (context or {}).get("this_computer"):
                     raise providers.ProviderError("A CLI answers only in the desktop app on its own computer.")
+                if ai_settings.needs_key(model["provider"]) and not (context or {}).get("this_computer"):
+                    # A lab's server calls only models in the lab: keys are kept on each person's computer.
+                    raise providers.ProviderError("Your models with an API key answer in the BioManager desktop app, "
+                                                  "on your own computer. Open the lab there, or choose a model in the "
+                                                  "lab in Settings → AI panel.")
                 if ai_settings.needs_key(model["provider"]) or model["provider"] in ("other", "local"):
                     key = ai_settings.key_for_call(s, conv.owner_username, model["provider"])
                     if not key and ai_settings.needs_key(model["provider"]):
@@ -204,16 +214,36 @@ def run_turn(app, conversation_id: int, user_id: int, base_url: str, context: di
         feed.emit(conversation_id, "error", message=f"Something went wrong: {e}")
         reason = "error"
     finally:
-        with SessionLocal() as s:
-            if token_id is not None:
-                s.execute(delete(ApiToken).where(ApiToken.id == token_id))
-            conv = s.get(AiConversation, conversation_id)
-            if conv is not None:
-                conv.status = "idle"
-                conv.stop_requested = False
-            s.commit()
-        feed.emit(conversation_id, "end", reason=reason)
+        finish(conversation_id, reason, token_id=token_id)
     return reason
+
+
+def finish(conversation_id: int, reason: str, token_id: int | None = None) -> None:
+    """The turn is over: its token gone, the conversation idle, and the feed told."""
+    with SessionLocal() as s:
+        if token_id is not None:
+            s.execute(delete(ApiToken).where(ApiToken.id == token_id))
+        conv = s.get(AiConversation, conversation_id)
+        if conv is not None:
+            conv.status = "idle"
+            conv.stop_requested = False
+        s.commit()
+    feed.emit(conversation_id, "end", reason=reason)
+
+
+def relayed_job(conversation_id: int, user_id: int, context: dict | None = None) -> dict:
+    """A turn the person's own desktop runs (app/ai_relay.py), with the
+    models it keeps: what it needs. The token is Propose-only, for this
+    person and this turn; `regions` is where the lab lets their words go
+    (each model's is checked again before it is called)."""
+    with SessionLocal() as s:
+        conv = s.get(AiConversation, conversation_id)
+        token_id, raw = _make_token(s, user_id, "desktop")
+        messages = [{"role": "system", "content": system_prompt(context)}, *history(s, conversation_id)]
+        from .ai_relay import regions_allowed
+        regions = sorted(regions_allowed(s, conv.owner_username))
+    return {"conversation": conversation_id, "token": raw, "token_id": token_id, "mcp_path": "/api/v1/mcp",
+            "regions": regions, "messages": messages}
 
 
 def _save(conversation_id: int, **fields) -> None:
@@ -222,9 +252,14 @@ def _save(conversation_id: int, **fields) -> None:
         s.commit()
 
 
-def _loop(api, provider, conversation_id: int, messages: list[dict], specs: list[dict]) -> str:
+def _loop(api, provider, conversation_id: int, messages: list[dict], specs: list[dict], out=None) -> str:
+    """A turn of a model called directly (a key, a model in the lab), its
+    tools called here; each step to `out` (Here by default; on a desktop
+    running the turn for a lab server, ai_relay.Remote). `messages` grows
+    with the turn, so another model can take over where this one stopped."""
+    out = out or Here(conversation_id)
     for _step in range(MAX_STEPS):
-        writer = _Writer(conversation_id)
+        writer = _Writer(conversation_id, out)
         calls = []
         for ev in provider.stream(messages, specs):
             if ev["type"] == "text":
@@ -232,12 +267,12 @@ def _loop(api, provider, conversation_id: int, messages: list[dict], specs: list
             elif ev["type"] == "tool_call":
                 calls.append(ev)
             elif ev["type"] == "usage":
-                feed.emit(conversation_id, "usage", input=ev.get("input", 0), output=ev.get("output", 0))
+                out.usage(ev.get("input", 0), ev.get("output", 0))
         writer.flush()
         text = providers.strip_thinking(writer.full).strip()
-        _save(conversation_id, role="assistant", content=text,
-              tool_calls_json=json.dumps([{k: c[k] for k in ("id", "name", "arguments")} for c in calls])
-              if calls else "")
+        out.save(role="assistant", content=text,
+                 tool_calls_json=json.dumps([{k: c[k] for k in ("id", "name", "arguments")} for c in calls])
+                 if calls else "")
         msg = {"role": "assistant", "content": text}
         if calls:
             msg["tool_calls"] = [{"id": c["id"], "type": "function",
@@ -247,25 +282,26 @@ def _loop(api, provider, conversation_id: int, messages: list[dict], specs: list
         if not calls:
             return "done"
         for c in calls:
-            if _stopping(conversation_id):
-                _answer_skipped(conversation_id, messages, calls[calls.index(c):])
+            if out.stopping():
+                _answer_skipped(conversation_id, messages, calls[calls.index(c):], out)
                 return "stopped"
-            result = _run_tool(api, conversation_id, c)
+            result = _run_tool(api, conversation_id, c, out)
             content = json.dumps(result, ensure_ascii=False, default=str)
             if len(content) > TOOL_TEXT_MAX:
                 content = content[:TOOL_TEXT_MAX] + " …(cut: ask for less, e.g. with filters or a limit)"
-            _save(conversation_id, role="tool", content=content, tool_call_id=c["id"])
+            out.save(role="tool", content=content, tool_call_id=c["id"])
             messages.append({"role": "tool", "tool_call_id": c["id"], "content": content})
-        if _stopping(conversation_id):
+        if out.stopping():
             return "stopped"
-    feed.emit(conversation_id, "error", message=f"Stopped after {MAX_STEPS} steps; ask again to go on.")
+    out.error(f"Stopped after {MAX_STEPS} steps; ask again to go on.")
     return "limit"
 
 
-def _answer_skipped(conversation_id: int, messages: list[dict], calls: list[dict]) -> None:
+def _answer_skipped(conversation_id: int, messages: list[dict], calls: list[dict], out=None) -> None:
     """A tool call left unanswered breaks the next turn: answer it as stopped."""
+    out = out or Here(conversation_id)
     for c in calls:
-        _save(conversation_id, role="tool", content='{"error": "Stopped by the person."}', tool_call_id=c["id"])
+        out.save(role="tool", content='{"error": "Stopped by the person."}', tool_call_id=c["id"])
         messages.append({"role": "tool", "tool_call_id": c["id"], "content": '{"error": "Stopped by the person."}'})
 
 
@@ -291,15 +327,18 @@ def _tool_done(conversation_id: int, call: dict, result) -> None:
         from .models import Proposal
         with SessionLocal() as s:
             row = s.get(Proposal, result["id"])
-            if row is not None:
+            conv = s.get(AiConversation, conversation_id)
+            # Only the person's own: a relayed turn's steps come from their computer (app/ai_relay.py).
+            if row is not None and conv is not None and row.owner_username == conv.owner_username:
                 card = proposal_preview.panel_card(s, row, result.get("review_url", ""))
                 card.pop("role", None)
                 feed.emit(conversation_id, "proposal", **card)
 
 
-def _run_tool(api, conversation_id: int, call: dict) -> dict:
+def _run_tool(api, conversation_id: int, call: dict, out=None) -> dict:
+    out = out or Here(conversation_id)
     name, args = call["name"], dict(call.get("arguments") or {})
-    _tool_started(conversation_id, call)
+    out.tool(call)
     if name not in tools.TOOLS:
         result = {"error": f"There is no tool called {name!r}."}
     else:
@@ -309,16 +348,54 @@ def _run_tool(api, conversation_id: int, call: dict) -> dict:
         result = tools.call_tool(api, name, args)
     if isinstance(result, dict):
         result.pop("_content", None)        # a capture's photo: not for a text-only model
-    _tool_done(conversation_id, call, result)
+    out.tool_done(call, result)
     return result
 
 
-def _cli_loop(provider, conversation_id: int, messages: list[dict]) -> str:
+class Here:
+    """Where a CLI turn's steps go on the server running it: the feed and
+    the kept messages. On a desktop whose window is a relay to the lab's
+    server, they go there instead (ai_relay.Remote, the same methods)."""
+
+    def __init__(self, conversation_id: int):
+        self.cid = conversation_id
+
+    def text(self, delta: str) -> None:
+        feed.emit(self.cid, "text", delta=delta)
+
+    def save(self, **fields) -> None:
+        _save(self.cid, **fields)
+
+    def tool(self, call: dict) -> None:
+        _tool_started(self.cid, call)
+
+    def tool_done(self, call: dict, result) -> None:
+        _tool_done(self.cid, call, result)
+
+    def usage(self, input: int, output: int) -> None:    # noqa: A002 - the feed's own word
+        feed.emit(self.cid, "usage", input=input, output=output)
+
+    def stopping(self) -> bool:
+        return _stopping(self.cid)
+
+    def error(self, message: str) -> None:
+        feed.emit(self.cid, "error", message=message)
+
+    def model(self, label: str, switched: bool, provider: str = "", base_url: str = "") -> bool:
+        """Which model answers; said in the panel when another took over.
+        The lab's policy was checked by whoever chose it (ai_relay)."""
+        if switched:
+            feed.emit(self.cid, "model", label=label)
+        return True
+
+
+def _cli_loop(provider, conversation_id: int, messages: list[dict], out=None) -> str:
     """A turn of the person's own CLI (ai_cli.py): it calls the tools itself,
     over MCP, and says what it did; each step goes to the feed and is kept
     as the direct loop keeps them, so the next turn and the panel read the
-    same conversation."""
-    writer = _Writer(conversation_id)
+    same conversation. `out` is where the steps go (Here by default)."""
+    out = out or Here(conversation_id)
+    writer = _Writer(conversation_id, out)
     calls: dict[str, dict] = {}
     for ev in provider.stream(messages, None):
         kind = ev["type"]
@@ -328,10 +405,10 @@ def _cli_loop(provider, conversation_id: int, messages: list[dict]) -> str:
             writer.flush()
             call = {"id": ev["id"] or f"call_{len(calls)}", "name": ev["name"], "arguments": ev.get("arguments") or {}}
             calls[call["id"]] = call
-            _save(conversation_id, role="assistant", content=providers.strip_thinking(writer.full).strip(),
-                  tool_calls_json=json.dumps([call]))
-            writer = _Writer(conversation_id)
-            _tool_started(conversation_id, call)
+            out.save(role="assistant", content=providers.strip_thinking(writer.full).strip(),
+                     tool_calls_json=json.dumps([call]))
+            writer = _Writer(conversation_id, out)
+            out.tool(call)
         elif kind == "tool_result":
             call = calls.get(ev["id"]) or {"id": ev["id"], "name": "", "arguments": {}}
             content = ev.get("content") or ""
@@ -343,12 +420,12 @@ def _cli_loop(provider, conversation_id: int, messages: list[dict]) -> str:
                 result = {"error": content[:300]}
             if len(content) > TOOL_TEXT_MAX:
                 content = content[:TOOL_TEXT_MAX] + " …(cut)"
-            _save(conversation_id, role="tool", content=content, tool_call_id=call["id"])
-            _tool_done(conversation_id, call, result)
+            out.save(role="tool", content=content, tool_call_id=call["id"])
+            out.tool_done(call, result)
         elif kind == "usage":
-            feed.emit(conversation_id, "usage", input=ev.get("input", 0), output=ev.get("output", 0))
+            out.usage(ev.get("input", 0), ev.get("output", 0))
     writer.flush()
     text = providers.strip_thinking(writer.full).strip()
     if text:
-        _save(conversation_id, role="assistant", content=text)
-    return "stopped" if _stopping(conversation_id) else "done"
+        out.save(role="assistant", content=text)
+    return "stopped" if out.stopping() else "done"

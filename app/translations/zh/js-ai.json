@@ -244,5 +244,21 @@
   "Higher effort thinks longer before it answers: better on hard questions, slower and costlier.": "强度越高，回答前想得越久：难题答得更好，但更慢、更贵。",
   "This provider has no effort setting.": "这个服务商没有思考强度设置。",
   "Saved: from your next message.": "已保存：从你的下一条消息开始生效。",
-  "Asked. You get a notification when an admin answers.": "已申请。管理员答复后你会收到通知。"
+  "Asked. You get a notification when an admin answers.": "已申请。管理员答复后你会收到通知。",
+  "Your models, in order": "你的模型（按顺序）",
+  "Added: %(name)s answers first.": "已添加：由 %(name)s 先回答。",
+  "used today %(today)s, this month %(month)s tokens": "今天用了 %(today)s，本月 %(month)s 个 token",
+  "of %(limit)s": "（上限 %(limit)s）",
+  "balance %(amount)s %(currency)s": "余额 %(amount)s %(currency)s",
+  "No model yet: add one below.": "还没有模型：在下面添加一个。",
+  "answers first": "先回答",
+  "Move up": "上移",
+  "Move down": "下移",
+  "Check": "检查",
+  "Tokens this account may use in a month (0 for no limit):": "这个账户每月可用的 token 数（0 表示不限）：",
+  "Remove this account from this computer? Its key and what it used go with it.": "从这台电脑上移除这个账户？它的密钥和用量也会一起移除。",
+  "None of your models can answer just now: Settings → AI panel says why beside each.": "你的模型现在都不能回答：“设置 → AI 面板”里每个旁边都写着原因。",
+  "Add a model in Settings → AI panel.": "请在“设置 → AI 面板”里添加模型。",
+  "%(name)s took over: the one before was out of quota or credit.": "由 %(name)s 接替：前一个的额度或余额用完了。",
+  "ready": "就绪"
 }

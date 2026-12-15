@@ -2721,7 +2721,8 @@ jar, rewrites `Location`, and refuses another Host (421) and cross-site
 writes (403), the same check the server makes. `/logout` becomes
 `/_relay/leave` (Sign this computer out of the lab?), which revokes the
 device and forgets the lab. `tests/test_relay.py` runs it against a real
-server thread.
+server thread. It also carries the AI panel's turns on the person's own
+CLI, run on this computer (`app/ai_relay.py`, under the AI panel).
 
 The relay keeps its connections to the server open and uses them again
 (`Relay._take` / `_keep`, at most `KEEP_AT_MOST`), with one TLS context
@@ -4370,6 +4371,69 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   "AI panel" (`g.api_token.kind`). A CLI that fails says why
   (`_stopped`: its first error line, not the warnings before it; `_Run`
   waits for the last of its stderr).
+- **The person's models, kept on their own computer** (`ai_accounts.py`).
+  The desktop app keeps them in `ai-accounts.json` in its data folder,
+  never in a lab's database: `accounts` (a provider; an API key encrypted
+  with `security.encrypt_text`, shown by `last4`; an address; for Claude
+  Code and Codex optionally a folder of its own, `config_dir`, passed as
+  `CLAUDE_CONFIG_DIR` / `CODEX_HOME` by `ai_cli.home_env`, so one computer
+  holds several accounts of a CLI, each signed in once in Terminal with
+  `sign_in_command`; a `monthly_limit` in tokens; `exhausted_until` after
+  a quota error, for `REST`), `order` (entries: an account, a model, an
+  effort) and `usage` (tokens per account per day). `candidates(regions)`
+  is the order with `why_not` for each ("not allowed by the lab", "no
+  key", "not installed", "not signed in", "its monthly limit is used up",
+  "out of quota until …"); `balance` asks DeepSeek, Kimi and OpenRouter,
+  kept five minutes. `handle()` answers `/ai/local/…` (state, accounts,
+  order, entries, an entry's models): in the desktop's own window through
+  `ai_routes.local` (only `on_this_computer`), and in a lab server's
+  window by the relay itself (`Relay._ai_local`, never forwarded), with
+  the regions the page was told (`/ai/state` `regions`).
+- **Every turn runs on the person's desktop** (`ai_relay.py`). A desktop
+  that joined a lab server shows the server's pages through its relay,
+  where `on_this_computer()` is false. The relay sends
+  `X-BioManager-Local-AI` on every request it forwards:
+  `{"v": 1, "clis": {name: {installed, version, signed_in}}}` from
+  `ai_relay.report()` (`find` at once, `ai_cli.status` in a thread every
+  `REPORT_EVERY`, again at once for `POST /ai/settings`; warmed when the
+  relay starts). The server reads it only on a device-token request
+  (`g.device`, kind app: `reported()`, `relayed()`). On such a window
+  `send` starts no thread: it answers with `local_turn`
+  (`ai_agent.relayed_job`: the Propose-only token, `mcp_path`, `regions`
+  from `regions_allowed`, the system prompt and history) and
+  `X-BioManager-Local-Turn: 1`. The relay reads that answer whole, takes
+  `local_turn` out (the page never sees the token) and runs
+  `ai_relay.LocalTurn` → `run_here`: for each candidate that can answer
+  it first tells the server `out.model(label, switched, provider,
+  region)`, then runs `ai_agent._cli_loop` (a CLI, its MCP at the lab
+  server's `/api/v1/mcp`) or `ai_agent._loop` (a key or a lab model, its
+  tools through `PanelApi`, the lab server's `/api/v1` over HTTP), both
+  with `out=Counting(Remote)` (usage counted on this computer). A
+  `ProviderError` that `ai_accounts.exhausted` recognises (429, usage or
+  rate limit, quota, credit) marks the account and goes on to the next,
+  with the same messages, so the next continues where it stopped; the
+  panel draws a `model` event ("… took over"). `Remote` POSTs each step to
+  `/api/devices/ai-turns/<id>` with the device token (`Relay.send_json`,
+  on a kept connection), and an empty one every `HEARTBEAT` s; the
+  answer's `stop` is the panel's Stop. The server (`ai_relay.apply`) keeps
+  the steps through `ai_agent.Here`, only for a running conversation of
+  the device's person; refuses a `model` whose region its lab doesn't
+  allow (`regions_allowed`: `ai_settings.cloud_allowed` where the server
+  has it, else "Models the lab allows"; "lab" always; a provider can't
+  claim another region than its own); draws a proposal's card only for
+  one of theirs (`_tool_done` checks the owner); and `end` deletes the
+  token by its hash and calls `ai_agent.finish`. The desktop's own window
+  runs the same `run_here` (`start_own`, with `Here` and `ThreadApi`)
+  once it keeps a list. A desktop that vanishes mid-turn leaves the
+  conversation to `STALE` and the token to its two hours.
+- **A lab server keeps no keys.** `/ai/settings` refuses a key unless
+  `on_this_computer`, and `run_turn` calls a model that needs a key only
+  for the desktop's own window (`context["this_computer"]`, set by
+  `send`): a browser's panel answers with a model in the lab. Keys kept
+  before are listed in the desktop's Settings ("Keys still kept on the
+  lab's server") with **Remove from the server** (`/ai/keys/remove`).
+  Why it is built so:
+  `docs/adr/0010-the-persons-models-live-on-their-own-computer.md`.
 - **元胞 (Cyto), on the button** (`static/ai-cell.js`). `createSim` is the
   cell with no drawing: a 30 × 30 grid of pixel roles (membrane, cytoplasm,
   nucleus, nucleolus, organelles, adhesions, food) filled each step from
@@ -4427,7 +4491,12 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   asking for changes, calendar previews); `tests/test_ai_cell.py` (元胞's colours,
   and its motions in Node); `tests/test_ai_cli.py` (where a CLI
   is offered, each driver on recorded events, the command lines, a real
-  process stopped); `tests/test_ai_scenarios.py` (the panel and the
+  process stopped); `tests/test_ai_relay.py` (the desktop's models and
+  turns: the report, Settings and its reasons, keys refused by a server,
+  the turn handed over with a Propose-only token, regions refused, its
+  steps kept, Stop, whole turns through a real relay and server on a CLI
+  and on a key, the next model taking over, monthly limits, the order,
+  and the desktop's own window); `tests/test_ai_scenarios.py` (the panel and the
   database: every test of the actions runs again with its changes
   proposed, drawn as a card and approved as the panel does, so every kind
   of change is checked through it; undo, a record changed after the

@@ -2,9 +2,11 @@
 Claude Code, Codex, Gemini CLI or Qwen Code, run on this computer under the
 CLI's own sign-in. BioManager never sees a token of theirs.
 
-Offered only where BioManager runs on the person's own computer (the
-desktop app's own window: devices.on_this_computer), since that is where
-their CLI is installed and signed in.
+Run only on the person's own computer, where their CLI is installed and
+signed in: in the desktop app's own window, or by the desktop for a lab
+server its window shows through the relay (app/ai_relay.py). One computer
+may hold several accounts of a CLI, each signed in in a folder of its own
+(`home`: CLAUDE_CONFIG_DIR, CODEX_HOME; app/ai_accounts.py).
 
 Each turn starts the CLI headless, in an empty folder of its own, with:
   - no tools of its own (no shell, no files): only BioManager's, over MCP
@@ -77,12 +79,20 @@ def find(name: str) -> str:
     return (shutil.which(info["binary"], path=_search_path()) or "") if info else ""
 
 
-_status_cache: dict[str, tuple[float, dict]] = {}
+_status_cache: dict[tuple[str, str], tuple[float, dict]] = {}
+HOME_VARS = {"claude_code": "CLAUDE_CONFIG_DIR", "codex": "CODEX_HOME"}
 
 
-def status(name: str) -> dict:
-    """Whether the CLI is on this computer, and its version (kept a minute)."""
-    hit = _status_cache.get(name)
+def home_env(name: str, home: str = "") -> dict:
+    """The environment that points the CLI at an account's own folder."""
+    var = HOME_VARS.get(name)
+    return {var: home} if var and home else {}
+
+
+def status(name: str, home: str = "") -> dict:
+    """Whether the CLI is on this computer, its version, and whether the
+    account (its own folder `home`, or the usual one) is signed in; kept a minute."""
+    hit = _status_cache.get((name, home))
     if hit and time.monotonic() - hit[0] < 60:
         return hit[1]
     path = find(name)
@@ -90,17 +100,17 @@ def status(name: str) -> dict:
     if path:
         said = _quiet([path, "--version"])
         out["version"] = said[1].strip().splitlines()[0][:80] if said and said[1].strip() else ""
-        out["signed_in"] = signed_in(name, path)
-    _status_cache[name] = (time.monotonic(), out)
+        out["signed_in"] = signed_in(name, path, home)
+    _status_cache[(name, home)] = (time.monotonic(), out)
     return out
 
 
-def _quiet(args: list[str]) -> tuple[int, str] | None:
+def _quiet(args: list[str], env: dict | None = None) -> tuple[int, str] | None:
     """(exit code, what it printed) of a short command that spends no quota."""
     try:
         done = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
                               stdin=subprocess.DEVNULL,
-                              env={**os.environ, "PATH": _search_path()})
+                              env={**os.environ, "PATH": _search_path(), **(env or {})})
     except (OSError, subprocess.SubprocessError):
         return None
     return done.returncode, (done.stdout or "") + (done.stderr or "")
@@ -115,11 +125,11 @@ def _auth_type(settings: str) -> str:
     return str(auth.get("selectedType") or "")
 
 
-def signed_in(name: str, path: str) -> bool | None:
+def signed_in(name: str, path: str, home: str = "") -> bool | None:
     """Whether the CLI says it is signed in, without spending quota; None
     when it can't tell. Only yes or no is kept: never whose account."""
     if name == "claude_code":
-        said = _quiet([path, "auth", "status"])
+        said = _quiet([path, "auth", "status"], home_env(name, home))
         if said is None:
             return None
         try:
@@ -127,7 +137,7 @@ def signed_in(name: str, path: str) -> bool | None:
         except (ValueError, AttributeError):
             return said[0] == 0
     if name == "codex":
-        said = _quiet([path, "login", "status"])
+        said = _quiet([path, "login", "status"], home_env(name, home))
         return None if said is None else said[0] == 0
     if name == "gemini_cli":
         return True if (_auth_type("~/.gemini/settings.json") or os.environ.get("GEMINI_API_KEY")) else None
@@ -468,15 +478,15 @@ def _codex_command(path: str, folder: Path, mcp_url: str, _token: str, _system: 
     return args + ["-"]
 
 
-def _codex_own_model() -> str:
+def _codex_own_model(home: str = "") -> str:
     """The model the person chose in Codex itself (`model` in its
     config.toml). --ignore-user-config leaves out their servers and tools, but
     also this choice, and Codex's own default may not be one their account can
     use (a ChatGPT account can't use every model), so it is passed again."""
     import tomllib
-    home = Path(os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
+    folder = Path(home or os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
     try:
-        with open(home / "config.toml", "rb") as f:
+        with open(folder / "config.toml", "rb") as f:
             model = tomllib.load(f).get("model")
     except (OSError, ValueError):
         return ""
@@ -543,9 +553,10 @@ class CliProvider:
     """One CLI for one turn. stream() runs it and yields the driver's events."""
 
     def __init__(self, name: str, model: str = "", mcp_url: str = "", token: str = "", stopping=None,
-                 effort: str = ""):
+                 effort: str = "", home: str = ""):
         self.name, self.model, self.mcp_url, self.token, self.stopping = name, model, mcp_url, token, stopping
         self.effort = effort
+        self.home = home            # the account's own folder (app/ai_accounts.py), or "" for the usual one
         self.info = CLIS[name]
 
     def stream(self, messages: list[dict], _tools=None):
@@ -559,10 +570,11 @@ class CliProvider:
             words = f"{system}\n\n---\n\n{words}"
         with tempfile.TemporaryDirectory(prefix="biomanager-ai-") as tmp:
             folder = Path(tmp)
-            args = with_effort(self.name, COMMANDS[self.name](path, folder, self.mcp_url, self.token, system, self.model),
+            model = self.model or (_codex_own_model(self.home) if self.name == "codex" and self.home else "")
+            args = with_effort(self.name, COMMANDS[self.name](path, folder, self.mcp_url, self.token, system, model),
                                self.effort)
             env = {**os.environ, "PATH": _search_path(), "BIOMANAGER_MCP_TOKEN": self.token,
-                   **ENVIRONMENT.get(self.name, {})}
+                   **ENVIRONMENT.get(self.name, {}), **home_env(self.name, self.home)}
             run = _Run(args, words, str(folder), env, self.stopping)
             try:
                 yield from DRIVERS[self.name](run.lines())

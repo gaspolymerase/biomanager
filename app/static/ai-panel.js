@@ -143,6 +143,7 @@
         '<button type="button" class="ai-icon-btn" data-ai="close" title="' + esc(t('Close (⌘J)')) + '">' + icon('close') + '</button>' +
       '</header>' +
       '<div class="ai-pick" role="dialog" aria-label="' + esc(t('Model and effort')) + '" hidden>' +
+        '<ul class="ai-pick-list" role="radiogroup" aria-label="' + esc(t('Your models, in order')) + '" hidden></ul>' +
         '<label class="ai-pick-row"><span>' + esc(t('Model')) + '</span><select class="ai-pick-model"></select>' +
           '<input class="ai-pick-typed" list="ai-pick-list" autocomplete="off" spellcheck="false" hidden><datalist id="ai-pick-list"></datalist></label>' +
         '<div class="ai-pick-row ai-pick-effort-row"><span>' + esc(t('Effort')) + '</span>' +
@@ -169,6 +170,10 @@
       if (!el.pick.hidden && !el.pick.contains(e.target) && !el.chip.contains(e.target)) { showPick(false); }
     });
     el.pick.addEventListener('keydown', function (e) { if (e.key === 'Escape') { showPick(false); el.chip.focus(); } });
+    el.pick.querySelector('.ai-pick-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-entry]');
+      if (b && !b.disabled) { useFirst(b.dataset.entry); }
+    });
     el.pick.querySelector('.ai-pick-model').addEventListener('change', function (e) { choose({ model: e.target.value }); });
     el.pick.querySelector('.ai-pick-typed').addEventListener('change', function (e) { choose({ model: e.target.value.trim() }); });
     el.pick.querySelector('.ai-pick-effort').addEventListener('click', function (e) {
@@ -266,8 +271,11 @@
   function load() {
     return api('GET', '/ai/state').then(function (data) {
       state.model = data.model;
-      showModel();
+      // In the desktop app the models are this computer's own (/ai/local/…, app/ai_accounts.py).
+      state.desktop = !!data.desktop;
+      state.regions = data.regions || [];
       setConversation(data.conversation);
+      return state.desktop ? loadLocal() : showModel();
     }).catch(function (err) { errorLine(err.message); });
   }
 
@@ -276,6 +284,33 @@
   var EFFORT_WORDS = function () {
     return { '': t('Auto'), low: t('Low'), medium: tc('effort', 'Medium'), high: t('High') };
   };
+  function loadLocal() {
+    return api('GET', '/ai/local/state?regions=' + encodeURIComponent(state.regions.join(','))).then(function (local) {
+      state.local = local;
+      var first = local.first;
+      // The chip, the line under it and the chooser read the first that can answer.
+      state.model = first ? { provider: first.provider, model: first.model, effort: first.effort, efforts: first.efforts,
+                              ready: true, label: first.label, destination: { text: first.destination }, entry: first.id }
+        : { ready: false, model: '', local: true };
+      showModel();
+    }).catch(function (err) { errorLine(err.message); });
+  }
+  function useFirst(entry) {
+    api('POST', '/ai/local/entries/' + entry, { first: true }).then(loadLocal).then(function () { showPick(true); })
+      .catch(function (err) { el.pick.querySelector('.ai-pick-note').textContent = err.message; });
+  }
+  function drawList() {
+    var list = el.pick.querySelector('.ai-pick-list');
+    var local = state.local;
+    list.hidden = !state.desktop || !local || local.order.length < 2;
+    if (list.hidden) { return; }
+    var firstId = local.first ? local.first.id : '';
+    list.innerHTML = local.order.map(function (e) {
+      return '<li><button type="button" role="radio" data-entry="' + esc(e.id) + '" aria-checked="' + (e.id === firstId) +
+        '"' + (e.why ? ' disabled' : '') + '><span>' + esc(e.label) + '</span>' +
+        (e.why ? '<small>' + esc(e.why) + '</small>' : '') + '</button></li>';
+    }).join('');
+  }
   function showModel() {
     var m = state.model || {};
     var name = m.model || (m.provider && (m.provider === 'claude_code' || m.provider === 'codex' ||
@@ -287,10 +322,14 @@
     el.where.dataset.region = (m.destination && m.destination.region) || '';
     // Not ready: say what is missing, with the way to Settings → AI panel.
     el.setup.hidden = !!m.ready;
-    el.setup.querySelector('p').textContent = !m.model
-      ? t('Choose the model that answers: your own key for Anthropic, OpenAI, DeepSeek, Qwen and others, or a model on this computer or the lab network.')
-      : t('Add your API key for %(name)s to use %(model)s.', { name: (m.label || '').split(' (')[0], model: m.model });
-    el.setup.querySelector('a').textContent = m.model ? t('Add your key') : t('Choose a model');
+    el.setup.querySelector('p').textContent = m.local
+      ? (state.local && state.local.order.length
+        ? t('None of your models can answer just now: Settings → AI panel says why beside each.')
+        : t('Choose the model that answers: your own key for Anthropic, OpenAI, DeepSeek, Qwen and others, or a model on this computer or the lab network.'))
+      : !m.model
+        ? t('Choose the model that answers: your own key for Anthropic, OpenAI, DeepSeek, Qwen and others, or a model on this computer or the lab network.')
+        : t('Add your API key for %(name)s to use %(model)s.', { name: (m.label || '').split(' (')[0], model: m.model });
+    el.setup.querySelector('a').textContent = m.model && !m.local ? t('Add your key') : t('Choose a model');
   }
 
   // The model and how hard it thinks, chosen here: from what the person's
@@ -302,6 +341,14 @@
     if (!on) { return; }
     var m = state.model || {};
     drawPick(m, [m.model].filter(Boolean), t('Loading the models…'));
+    drawList();
+    if (state.desktop) {
+      if (!m.entry) { drawPick(m, [], t('Add a model in Settings → AI panel.')); return; }
+      api('GET', '/ai/local/entries/' + m.entry + '/models').then(function (data) {
+        drawPick(state.model, data.models || [], data.message || '');
+      }).catch(function (err) { drawPick(m, [m.model].filter(Boolean), err.message); });
+      return;
+    }
     api('GET', '/ai/models').then(function (data) {
       state.model = data.model || state.model;
       drawPick(state.model, data.models || [], data.message || '');
@@ -334,6 +381,13 @@
   }
   function choose(change) {
     var m = state.model || {};
+    if (state.desktop && m.entry) {
+      api('POST', '/ai/local/entries/' + m.entry, change).then(loadLocal).then(function () {
+        drawPick(state.model, Array.prototype.map.call(el.pick.querySelectorAll('.ai-pick-model option'),
+          function (o) { return o.value; }).filter(Boolean), t('Saved: from your next message.'));
+      }).catch(function (err) { el.pick.querySelector('.ai-pick-note').textContent = err.message; });
+      return;
+    }
     api('POST', '/ai/choice', { model: 'model' in change ? change.model : m.model,
                                 effort: 'effort' in change ? change.effort : (m.effort || '') })
       .then(function (data) {
@@ -593,6 +647,14 @@
     } else if (ev.kind === 'proposal') {
       proposalCard(ev, true);
       if (ev.status === 'pending') { eachCell(function (c) { c.event('div'); }); }   // a proposal is born
+    } else if (ev.kind === 'model') {
+      // The one before was out of quota or credit: the next in the person's list took over.
+      state.reply = null;
+      var took = document.createElement('div');
+      took.className = 'ai-took-over';
+      took.textContent = t('%(name)s took over: the one before was out of quota or credit.', { name: ev.label });
+      el.log.appendChild(took);
+      if (state.desktop) { loadLocal(); }
     } else if (ev.kind === 'error') {
       errorLine(ev.message);
       eachCell(function (c) { c.event('err'); });

@@ -13,7 +13,7 @@ from unittest import mock
 from tests.base import AppTestCase, client_for, execute, make_user, one, uniq, user_id
 
 from app import api
-from app import ai_agent as agent, ai_providers as providers, ai_settings
+from app import ai_agent as agent, ai_providers as providers, ai_settings, devices
 from app.models import AiKey, EncryptedText
 
 KEY = "sk-ant-test-0123456789abcdefWXYZ"
@@ -74,6 +74,11 @@ class KeysBase(AppTestCase):
         runs = mock.patch.object(agent, "start", side_effect=lambda *a: agent.run_turn(*a))
         runs.start()
         self.addCleanup(runs.stop)
+        # Keys are kept on the person's own computer: the desktop app's own window
+        # (a lab's server refuses them: tests/test_ai_relay.py).
+        here = mock.patch.object(devices, "on_this_computer", return_value=True)
+        here.start()
+        self.addCleanup(here.stop)
 
     def allow_any(self):
         execute("insert into app_settings (key, value) values ('ai_models', 'any')")

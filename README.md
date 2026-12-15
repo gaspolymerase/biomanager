@@ -1189,10 +1189,13 @@ database has a name of its own (one another database has is refused), so
           <br><br>An <b>AI panel</b> inside the app: a button in the
       bottom-right corner opens it beside the page, answered by your own
       model: Claude Code, Codex, Gemini CLI or Qwen Code on your own
-      subscription (in the desktop app), your API key for Anthropic,
-      OpenAI, Gemini, DeepSeek, Qwen, Kimi, GLM, Doubao or MiniMax (kept
-      encrypted on the lab's server), or a model on your computer or the
-      lab's network (Ollama, LM Studio, vLLM). It outlines each record it reads on the page and sends changes
+      subscription, your API key for Anthropic, OpenAI, Gemini, DeepSeek,
+      Qwen, Kimi, GLM, Doubao or MiniMax, or a model on your computer or the
+      lab's network (Ollama, LM Studio, vLLM). The desktop app keeps your
+      models on your own computer, never on the lab's server, and asks
+      them from there, also when it works on a lab server: several
+      accounts in the order you choose, the next taking over when one is
+      out of quota, with what each used. It outlines each record it reads on the page and sends changes
       as proposals, approved in the panel. On in every lab, with models in the
       lab only until an admin allows others; an admin can turn it off.
     </td>

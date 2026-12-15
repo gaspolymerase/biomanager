@@ -1,8 +1,14 @@
 /* Settings → AI panel (templates/settings.html, app/ai_settings.py): the
-   person's model and their own API key, and, for admins, the lab's choices.
+   person's models and, for admins, the lab's choices.
 
-   The key is sent once, when saved, and never comes back: the page knows
-   only its last four characters (#ai-settings-data "keys"). */
+   In the desktop app (its own window, or a lab server's through its relay)
+   the models are kept on this computer (app/ai_accounts.py, /ai/local/…):
+   the list in order, with what each used, its limit and balance and why it
+   can't answer, and the form adds one to it (form data-store). In a browser
+   the form saves the person's model on the server, a model in the lab only.
+
+   A key is sent once, when added, and never comes back: the page knows
+   only its last four characters. */
 (function () {
   'use strict';
 
@@ -51,6 +57,10 @@
     var status = document.querySelector('[data-ai-status]');
     var tryIt = document.querySelector('[data-ai-try]');
     var clis = data.clis || {};
+    var store = form.dataset.store || '';       // the desktop's own: /ai/local
+    var mine = document.querySelector('[data-ai-mine]');
+    var local = null;                           // what the desktop keeps (GET /ai/local/state)
+    var ownFolder = form.querySelector('[data-ai-field="own_folder"]');
 
     var say = function (text, ok) {
       msg.textContent = text || '';
@@ -141,6 +151,11 @@
           : t('Found: %(version)s.', { version: clis[p].version || short(info.label) }));
       }
       note.hidden = !note.textContent.trim();
+      if (ownFolder) {
+        var has = local && local.accounts.some(function (a) { return a.provider === p; });
+        ownFolder.hidden = !(has && (p === 'claude_code' || p === 'codex'));
+        if (ownFolder.hidden) { f.own_folder.checked = false; }
+      }
       if (fresh) { f.model.value = ''; list.innerHTML = ''; }
       f.model.placeholder = isCli(p) ? t('Its own default, or one it knows (e.g. %(model)s)', { model: info.placeholder || 'sonnet' })
         : (info.placeholder ? t('Recommended: %(model)s', { model: info.placeholder }) : '');
@@ -168,12 +183,117 @@
     };
 
     var save = function (body) {
+      if (store) { return addHere(body); }
       return api('/ai/settings', body).then(function (res) {
         var m = res.model || {};
         if (m.key_last4) { keys[current] = m.key_last4; }
         return res;
       });
     };
+
+    // ---------------------------------------------------------------- the desktop's list
+    var fmt = function (n) { return Number(n || 0).toLocaleString(); };
+    var regionsQuery = function () { return mine ? '?regions=' + encodeURIComponent(mine.dataset.regions || '') : ''; };
+    var get = function (url) {
+      return fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
+        return r.json().then(function (d) { if (!r.ok) { throw new Error(d.error || r.status); } return d; });
+      });
+    };
+    var addHere = function (body) {
+      body.label = f.label ? f.label.value.trim() : '';
+      body.own_folder = !!(f.own_folder && f.own_folder.checked);
+      body.first = true;
+      return api(store + '/accounts', body).then(function (res) {
+        local = res.state || local;
+        drawMine();
+        var first = (local && local.first) || {};
+        var info = providers[body.provider] || {};
+        res.model = { provider: body.provider, model: res.picked || body.model, ready: !!(local && local.ready),
+                      destination: { text: first.destination || whereText(body.provider) } };
+        if (res.picked) { res.message = t('Ready: %(model)s answers. Another model? Pick it above and connect again.', { model: res.picked }); res.picked = null; }
+        if (res.reachable && !res.message) { res.message = t('Added: %(name)s answers first.', { name: short(info.label || body.provider) }); }
+        res.local = true;
+        if (f.label) { f.label.value = ''; }
+        return res;
+      });
+    };
+    var loadMine = function () {
+      if (!mine || !store) { return Promise.resolve(); }
+      return get(store + '/state' + regionsQuery()).then(function (s) { local = s; drawMine(); show(current, false); })
+        .catch(function (err) { mine.querySelector('[data-ai-order]').innerHTML = '<li class="ai-order-empty">' + esc(err.message) + '</li>'; });
+    };
+    var drawMine = function () {
+      if (!mine || !local) { return; }
+      var list = mine.querySelector('[data-ai-order]');
+      var byId = {};
+      local.accounts.forEach(function (a) { byId[a.id] = a; });
+      if (!local.order.length) {
+        list.innerHTML = '<li class="ai-order-empty">' + esc(t('No model yet: add one below.')) + '</li>';
+      } else {
+        list.innerHTML = local.order.map(function (e, i) {
+          var a = byId[e.account] || {};
+          var used = a.usage || {};
+          var bits = [e.destination || a.destination || '',
+            t('used today %(today)s, this month %(month)s tokens', { today: fmt(used.today), month: fmt(used.month) }) +
+              (a.monthly_limit ? ' ' + t('of %(limit)s', { limit: fmt(a.monthly_limit) }) : '')];
+          if (a.balance) { bits.push(t('balance %(amount)s %(currency)s', { amount: a.balance.amount, currency: a.balance.currency })); }
+          if (a.last4) { bits.push('…' + a.last4); }
+          var signIn = a.cli && a.cli.signed_in === false && a.sign_in
+            ? '<code class="ai-order-cmd">' + esc(a.sign_in) + '</code>' : '';
+          return '<li class="ai-order-row" data-entry="' + esc(e.id) + '" data-account="' + esc(e.account) + '"' +
+              (e.why ? ' data-off="1"' : '') + '>' +
+            '<span class="ai-order-n">' + (i + 1) + '</span>' +
+            '<span class="ai-order-main"><b>' + esc(e.label) + '</b>' +
+              (e.why ? ' <span class="ai-tag" data-tone="warn">' + esc(e.why) + '</span>' : (i === 0 || !local.first || local.first.id === e.id ? ' <span class="ai-tag" data-tone="ok">' + esc(local.first && local.first.id === e.id ? t('answers first') : t('ready')) + '</span>' : '')) +
+              '<small>' + esc(bits.filter(Boolean).join(' · ')) + '</small>' + signIn + '</span>' +
+            '<span class="ai-order-act">' +
+              '<button type="button" class="btn btn-sm" data-act="up"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + esc(t('Move up')) + '">↑</button>' +
+              '<button type="button" class="btn btn-sm" data-act="down"' + (i === local.order.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(t('Move down')) + '">↓</button>' +
+              '<button type="button" class="btn btn-sm" data-act="limit">' + esc(t('Limit')) + '</button>' +
+              '<button type="button" class="btn btn-sm" data-act="check">' + esc(t('Check')) + '</button>' +
+              '<button type="button" class="btn btn-sm" data-act="remove">' + esc(t('Remove')) + '</button>' +
+            '</span></li>';
+        }).join('');
+      }
+      if (local.first) { showStatus({ provider: local.first.provider, model: local.first.model, ready: true, destination: { text: local.first.destination } }); }
+      else { showStatus({ ready: false }); }
+    };
+    if (mine) {
+      mine.addEventListener('click', function (e) {
+        var keyBtn = e.target.closest('[data-ai-server-key]');
+        if (keyBtn) {
+          api('/ai/keys/remove', { provider: keyBtn.dataset.aiServerKey }).then(function () {
+            keyBtn.closest('.ai-server-key').remove();
+          }).catch(function (err) { say(err.message, false); });
+          return;
+        }
+        var b = e.target.closest('[data-act]');
+        var row = b && b.closest('[data-entry]');
+        if (!row) { return; }
+        var ids = local.order.map(function (x) { return x.id; });
+        var at = ids.indexOf(row.dataset.entry);
+        var done = function (res) { local = res.state || local; drawMine(); if (res.message) { say(res.message, !!res.reachable); } };
+        var fail = function (err) { say(err.message, false); };
+        var act = b.dataset.act;
+        if (act === 'up' || act === 'down') {
+          var to = act === 'up' ? at - 1 : at + 1;
+          ids.splice(to, 0, ids.splice(at, 1)[0]);
+          api(store + '/order', { entries: ids }).then(done).then(loadMine).catch(fail);
+        } else if (act === 'limit') {
+          var acct = local.accounts.filter(function (a) { return a.id === row.dataset.account; })[0] || {};
+          var said = window.prompt(t('Tokens this account may use in a month (0 for no limit):'), String(acct.monthly_limit || 0));
+          if (said === null) { return; }
+          api(store + '/accounts/' + row.dataset.account, { monthly_limit: parseInt(said, 10) || 0 }).then(done).then(loadMine).catch(fail);
+        } else if (act === 'check') {
+          say(t('Connecting…'));
+          api(store + '/accounts/' + row.dataset.account + '/check', {}).then(done).then(loadMine).catch(fail);
+        } else if (act === 'remove') {
+          window.BioDialog.confirm(t('Remove this account from this computer? Its key and what it used go with it.'), { danger: true }).then(function (ok) {
+            if (ok) { api(store + '/accounts/' + row.dataset.account + '/remove', {}).then(done).then(loadMine).catch(fail); }
+          });
+        }
+      });
+    }
 
     form.addEventListener('change', function (e) {
       if (e.target.name === 'route') { showRoute(e.target.value); }
@@ -224,7 +344,7 @@
         var models = res.models || [];
         list.innerHTML = models.map(function (name) { return '<option value="' + esc(name) + '">'; }).join('');
         // Reached it with no model chosen: the recommended one, saved.
-        if (res.reachable && !body.model && models.length && !isCli(current)) {
+        if (res.reachable && !body.model && models.length && !isCli(current) && !res.local) {
           var chose = pick(current, models);
           f.model.value = chose;
           say(t('Connected. Choosing %(model)s…', { model: chose }));
@@ -242,7 +362,7 @@
         if (m.destination) { where.textContent = m.destination.text; }
         showStatus(m);
         if (!res.reachable) { say(res.message, false); }
-        else if (isCli(current)) { say(res.message, true); }
+        else if (isCli(current) || res.local) { say(res.message, true); }
         else if (res.message) { say(res.message + ' ' + t('It has: %(names)s', { names: (res.models || []).slice(0, 6).join(', ') }), false); }
         else if (res.picked) { say(t('Ready: %(model)s answers. Another model? Pick it above and connect again.', { model: res.picked }), true); }
         else if (!m.model) { say(t('It answers. Now choose a model from the list.'), true); }
@@ -273,6 +393,7 @@
     }
 
     show(current, false);
+    loadMine();
   }
 
   // ------------------------------------------------------------------ 元胞's colours

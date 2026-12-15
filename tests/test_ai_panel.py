@@ -186,9 +186,9 @@ class ATurn(PanelBase):
         self.model(self.m)
         real = agent._run_tool
 
-        def then_stop(api_, cid, c):
+        def then_stop(api_, cid, c, out=None):
             execute("update ai_conversations set stop_requested=? where id=?", True, cid)
-            return real(api_, cid, c)
+            return real(api_, cid, c, out)
 
         with mock.patch.object(agent, "_run_tool", side_effect=then_stop):
             cid, out = self.ask(self.m, "what's due?")
