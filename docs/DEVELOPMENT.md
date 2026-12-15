@@ -5466,6 +5466,26 @@ native QR scanner. Links to other hosts open in the system browser.
 
   It lands in `entry/build/default/outputs/default/entry-default-unsigned.hap`;
   with a signing config it signs it too.
+
+  The emulator takes the unsigned `.hap` as it is: automatic signing is only
+  needed for a phone, and asks for one connected. Make a phone emulator in
+  DevEco's Device Manager and download its image (the arrow in its row), start
+  it, then, with `hdc` from
+  `$A/sdk/default/openharmony/toolchains/`:
+
+  ```bash
+  hdc tconn 127.0.0.1:5555            # the emulator, which hdc doesn't list until then
+  hdc install -r entry/build/default/outputs/default/entry-default-unsigned.hap
+  hdc rport tcp:5077 tcp:5077         # the emulator's 127.0.0.1:5077 is this Mac's
+  hdc shell aa start -a EntryAbility -b org.biomanager.app
+  ```
+
+  With a demo server on port 5077 (`scripts/demo-data.py`), the setup screen
+  takes `http://127.0.0.1:5077`. `hdc shell snapshot_display -f
+  /data/local/tmp/s.jpeg` and `hdc file recv` take a screenshot;
+  `hdc shell uitest uiInput click <x> <y>` and `inputText <x> <y> <text>` tap
+  and type, in the screen's own pixels. A password field brings up the secure
+  keyboard, which blanks screenshots until it closes.
   `.github/workflows/harmony.yml` compiles it on every change, with the
   OpenHarmony SDK (API 12, public, no Huawei account): `harmony/ci/compile.sh`
   runs the ArkTS checker DevEco runs, the resource compiler on
