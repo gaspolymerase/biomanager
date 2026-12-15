@@ -5448,12 +5448,24 @@ native QR scanner. Links to other hosts open in the system browser.
   so `shell.js` and the offline screens need nothing of their own; its
   user agent ends `BioManagerHarmony/<version>` (`lab_devices.APP_AGENTS`)
   and it joins as platform `harmony`. The scanner is Scan Kit's
-  `startScanForResult`; downloads go through the system's save dialog.
+  `startScanForResult`, behind `canIUse` because HarmonyOS PCs (`2in1`) have
+  no code scanner (there Scan says so; its long press still holds the offline
+  menu); downloads go through the system's save dialog.
   `common/Server.ts` and `common/OfflineStore.ts` are plain TypeScript (all
   JSON, no ArkTS strict typing). `entry/hvigorfile.ts` copies the offline
   screens and `js-offline.json` into `rawfile/` at each build. Build it in
   DevEco Studio (open `harmony/`, add a signing config under Project
-  Structure → Signing Configs, run on a phone or the emulator).
+  Structure → Signing Configs, run on a phone or the emulator). Without
+  opening it, DevEco Studio's own tools build an unsigned `.hap` (macOS):
+
+  ```bash
+  A=/Applications/DevEco-Studio.app/Contents
+  export DEVECO_SDK_HOME=$A/sdk PATH=$A/tools/node/bin:$A/tools/ohpm/bin:$A/tools/hvigor/bin:$PATH
+  cd harmony && ohpm install && hvigorw --mode module -p module=entry@default -p product=default assembleHap --no-daemon
+  ```
+
+  It lands in `entry/build/default/outputs/default/entry-default-unsigned.hap`;
+  with a signing config it signs it too.
   `.github/workflows/harmony.yml` compiles it on every change, with the
   OpenHarmony SDK (API 12, public, no Huawei account): `harmony/ci/compile.sh`
   runs the ArkTS checker DevEco runs, the resource compiler on

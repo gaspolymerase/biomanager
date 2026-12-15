@@ -197,29 +197,39 @@ struct Main {
    * otherwise the record its QR code points to opens.
    */
   private scan(forPage: boolean): void {
-    const options: scanBarcode.ScanOptions = {
-      scanTypes: [scanCore.ScanType.ALL],
-      enableMultiMode: false,
-      enableAlbum: true,
-    };
-    scanBarcode.startScanForResult(getContext(this), options).then((result: scanBarcode.ScanResult) => {
-      const value = (result.originalValue ?? '').trim();
-      if (forPage || this.currentUrl.startsWith(OFFLINE)) {
-        this.controller.runJavaScript('window.bmScanned && window.bmScanned(' + JSON.stringify(value) + ')');
-        return;
-      }
-      if (Server.owns(this.server, value)) {
-        this.unreachable = false;
-        this.controller.loadUrl(value);
-      } else if (/^https?:\/\/[^\/]+/.test(value)) {
-        this.toast(this.text($r('app.string.scan_other_server'), value.replace(/^https?:\/\//, '').split('/')[0]));
-      } else {
-        this.toast(this.text($r('app.string.scan_not_link')));
-      }
-    }).catch((e: BusinessError) => {
-      // 1000500002: the person closed the scanner.
-      if (e.code !== 1000500002) this.toast(this.text($r('app.string.scan_unavailable')));
-    });
+    // Scan Kit reads codes on phones and tablets, not on HarmonyOS PCs (2in1),
+    // where its calls are undefined. The button stays: its long press holds the
+    // offline menu.
+    if (canIUse('SystemCapability.Multimedia.Scan.ScanBarcode')) {
+      const options: scanBarcode.ScanOptions = {
+        scanTypes: [scanCore.ScanType.ALL],
+        enableMultiMode: false,
+        enableAlbum: true,
+      };
+      scanBarcode.startScanForResult(getContext(this), options).then((result: scanBarcode.ScanResult) => {
+        this.scanned(forPage, (result.originalValue ?? '').trim());
+      }).catch((e: BusinessError) => {
+        // 1000500002: the person closed the scanner.
+        if (e.code !== 1000500002) this.toast(this.text($r('app.string.scan_unavailable')));
+      });
+    } else {
+      this.toast(this.text($r('app.string.scan_unavailable')));
+    }
+  }
+
+  private scanned(forPage: boolean, value: string): void {
+    if (forPage || this.currentUrl.startsWith(OFFLINE)) {
+      this.controller.runJavaScript('window.bmScanned && window.bmScanned(' + JSON.stringify(value) + ')');
+      return;
+    }
+    if (Server.owns(this.server, value)) {
+      this.unreachable = false;
+      this.controller.loadUrl(value);
+    } else if (/^https?:\/\/[^\/]+/.test(value)) {
+      this.toast(this.text($r('app.string.scan_other_server'), value.replace(/^https?:\/\//, '').split('/')[0]));
+    } else {
+      this.toast(this.text($r('app.string.scan_not_link')));
+    }
   }
 
   private async saveDownload(path: string, name: string): Promise<void> {
