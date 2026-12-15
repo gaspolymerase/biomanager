@@ -1521,7 +1521,7 @@ Experiments, to-dos and bookings, with the colony's dates filled in for you.
 
 - In Week, Day and List, beside the grid are a small month to jump around, a **Show** list with a colour and a count for each kind (events, to-dos, the colony, stocks and organisms, supplies, protocols, equipment, time away, connected calendars), the instruments and the protocols under way.
 
-- **New event** offers an event, a to-do (due today, tomorrow, next week, or a date), a **Meeting**, **Book equipment**, **Time away** and **Start a protocol**. Drag an event, to-do or booking to move it.
+- **New event** offers an event, a to-do (due today, tomorrow, next week, or a date), a **Meeting**, **Book equipment**, **Time away** and **Start a protocol**. Drag an event, to-do or booking to move it. An event ticked **All day** that ends on a later day covers every day in between; in Month, drag across the days to make one.
 
 - **Meetings**: a lab meeting or journal club that comes round every week. Give it its day, time and place, and the people who present in turn. **Meetings** in the side panel lists each with who presents next; open one to move the rotation on (**Skip ›**) or back (**‹**), make the **Notes for the next meeting** (a notebook page shared with everyone in it), **Put the next meetings on the calendar**, each naming its presenter, or read the notes of past ones. A meeting's event links to its notes.
 

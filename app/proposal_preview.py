@@ -83,8 +83,9 @@ def _when(v: dict) -> tuple[datetime, datetime, bool] | None:
         return None
     start_t, end_t = str(v.get("time") or ""), str(v.get("end_time") or "")
     try:
-        if not start_t:
-            return datetime.combine(first, datetime.min.time()), datetime.combine(first, datetime.max.time()), True
+        if not start_t:                                     # whole days: one, or through end_date
+            return (datetime.combine(first, datetime.min.time()),
+                    datetime.combine(max(first, _day(v.get("end_date")) or first), datetime.max.time()), True)
         start = datetime.fromisoformat(f"{first.isoformat()}T{start_t[:5]}")
         last = _day(v.get("end_date")) or first
         end = datetime.fromisoformat(f"{last.isoformat()}T{end_t[:5]}") if end_t else start + timedelta(hours=1)

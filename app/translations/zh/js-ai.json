@@ -236,7 +236,7 @@
   "Change provider in Settings": "在设置里更换服务商",
   "Auto": "自动",
   "Low": "低",
-  "Medium": "培养基",
+  "effort::Medium": "中",
   "High": "高",
   "Default model": "默认模型",
   "Its own default": "它自己的默认",
