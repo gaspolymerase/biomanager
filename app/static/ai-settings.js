@@ -281,9 +281,11 @@
           api(store + '/order', { entries: ids }).then(done).then(loadMine).catch(fail);
         } else if (act === 'limit') {
           var acct = local.accounts.filter(function (a) { return a.id === row.dataset.account; })[0] || {};
-          var said = window.prompt(t('Tokens this account may use in a month (0 for no limit):'), String(acct.monthly_limit || 0));
-          if (said === null) { return; }
-          api(store + '/accounts/' + row.dataset.account, { monthly_limit: parseInt(said, 10) || 0 }).then(done).then(loadMine).catch(fail);
+          window.BioDialog.prompt(t('Tokens this account may use in a month (0 for no limit):'), String(acct.monthly_limit || 0),
+            { okLabel: t('Save') }).then(function (said) {
+            if (said === null) { return; }
+            api(store + '/accounts/' + row.dataset.account, { monthly_limit: parseInt(said, 10) || 0 }).then(done).then(loadMine).catch(fail);
+          });
         } else if (act === 'check') {
           say(t('Connecting…'));
           api(store + '/accounts/' + row.dataset.account + '/check', {}).then(done).then(loadMine).catch(fail);

@@ -260,5 +260,6 @@
   "None of your models can answer just now: Settings → AI panel says why beside each.": "你的模型现在都不能回答：“设置 → AI 面板”里每个旁边都写着原因。",
   "Add a model in Settings → AI panel.": "请在“设置 → AI 面板”里添加模型。",
   "%(name)s took over: the one before was out of quota or credit.": "由 %(name)s 接替：前一个的额度或余额用完了。",
-  "ready": "就绪"
+  "ready": "就绪",
+  "Save": "保存"
 }

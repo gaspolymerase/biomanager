@@ -27,12 +27,14 @@
 /ai/lab	ai.lab_settings	POST
 /ai/lab/cloud	ai.lab_cloud	POST
 /ai/lab/remove-keys	ai.lab_remove_keys	POST
+/ai/local/<path:sub>	ai.local	GET POST
 /ai/models	ai.list_models	GET
 /ai/proposals/<int:proposal_id>/approve	ai.approve	POST
 /ai/proposals/<int:proposal_id>/discard	ai.discard	POST
 /ai/settings	ai.save_settings	POST
 /ai/state	ai.state	GET
 /api	api_pages.reference	GET
+/api/devices/ai-turns/<int:conversation_id>	ai_relay.steps	POST
 /api/devices/handover/abort	devices.handover_abort	POST
 /api/devices/handover/done	devices.handover_done	POST
 /api/devices/handover/freeze	devices.handover_freeze	POST
