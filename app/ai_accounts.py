@@ -267,7 +267,7 @@ def why_not(data: dict, acct: dict, regions: set[str] | None, clis: dict | None 
     from .i18n import gettext
     needed = ai_settings.needed_regions(acct["provider"], acct.get("base_url", ""))
     if regions is not None and not needed <= regions:
-        return gettext("not allowed by the lab")
+        return gettext("needs an admin's approval")
     if ai_settings.needs_key(acct["provider"]) and not acct.get("key"):
         return gettext("no key")
     if ai_settings.is_cli(acct["provider"]):

@@ -27,11 +27,12 @@ What was decided:
   sends tools to the lab server's `/api/v1` and `/api/v1/mcp` with that
   token, and sends the steps back (`app/ai_relay.py`). A browser's panel
   answers only with a model in the lab that the server reaches.
-- **The server checks each model's region before it is called.** The
-  desktop says which model it is about to call, with its provider and
-  region, and the server refuses a region its lab doesn't allow
-  (`ai_relay.regions_allowed`), including for a model that takes over from
-  another. A provider can't claim another provider's region.
+- **The server checks each model before it is called.** The desktop says
+  which model it is about to call (its provider, and the address of a
+  server of the lab's own or another; never a key), and the server applies
+  the lab's policy to it as to a turn it runs itself (`ai_settings.refusal`:
+  the cloud providers an admin approved for this person), including for a
+  model that takes over from another.
 - **The next model takes over when one is out of quota.** The first in
   the person's list that can answer does. When its account hits its own
   monthly limit, or the provider says it is out of quota or credit or has

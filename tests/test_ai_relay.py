@@ -381,7 +381,7 @@ class ThroughTheRelay(Base):
         state = json.loads(state)
         self.assertEqual(state["accounts"][0]["last4"], "WXYZ")
         self.assertNotIn(key, json.dumps(state))
-        self.assertEqual(state["accounts"][0]["why"], "not allowed by the lab")      # China, when only the US is
+        self.assertEqual(state["accounts"][0]["why"], "needs an admin's approval")      # China, when only the US is
 
     def test_the_next_takes_over_when_one_is_out_of_quota_and_says_so(self):
         from app import desktop_join

@@ -63,6 +63,7 @@ def http_error(code, message):
 
 
 class KeysBase(AppTestCase):
+    ON_THE_DESKTOP = True       # keys are kept on the person's own computer: the desktop app's window
     def setUp(self):
         super().setUp()
         api.rate.reset()
@@ -76,7 +77,7 @@ class KeysBase(AppTestCase):
         self.addCleanup(runs.stop)
         # Keys are kept on the person's own computer: the desktop app's own window
         # (a lab's server refuses them: tests/test_ai_relay.py).
-        here = mock.patch.object(devices, "on_this_computer", return_value=True)
+        here = mock.patch.object(devices, "on_this_computer", return_value=self.ON_THE_DESKTOP)
         here.start()
         self.addCleanup(here.stop)
 

@@ -418,7 +418,7 @@ def run_here(job: dict, out, api, mcp_url: str) -> str:
         if out.stopping():
             return "stopped"
         if not out.model(label, switched, provider=acct["provider"], base_url=acct.get("base_url", "")):
-            skipped.append(f"{label}: not allowed by the lab")
+            skipped.append(f"{label}: needs an admin's approval")
             continue
         counting = Counting(out, acct["id"])
         try:

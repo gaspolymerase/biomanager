@@ -99,7 +99,6 @@
   "An admin took back your approval for cloud AI providers. Models in the lab still work.": "管理员收回了你使用云端 AI 提供方的批准。实验室里的模型仍可使用。",
   "Update the desktop app to use it with the lab’s server.": "更新桌面版后，才能连着实验室的服务器使用。",
   "This desktop app can’t run your CLI for the lab’s server yet. Update BioManager on this computer, or choose another model in Settings → AI panel.": "这个版本的桌面版还不能为实验室的服务器运行你的 CLI。请更新这台电脑上的 BioManager，或在“设置 → AI 面板”中选择其他模型。",
-  "not allowed by the lab": "实验室不允许",
   "no key": "没有密钥",
   "its monthly limit is used up": "本月额度已用完",
   "out of quota until %(time)s": "额度用完，%(time)s 后再试",

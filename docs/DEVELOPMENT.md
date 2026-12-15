@@ -4381,7 +4381,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   `sign_in_command`; a `monthly_limit` in tokens; `exhausted_until` after
   a quota error, for `REST`), `order` (entries: an account, a model, an
   effort) and `usage` (tokens per account per day). `candidates(regions)`
-  is the order with `why_not` for each ("not allowed by the lab", "no
+  is the order with `why_not` for each ("needs an admin's approval", "no
   key", "not installed", "not signed in", "its monthly limit is used up",
   "out of quota until …"); `balance` asks DeepSeek, Kimi and OpenRouter,
   kept five minutes. `handle()` answers `/ai/local/…` (state, accounts,
@@ -4405,7 +4405,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   `local_turn` out (the page never sees the token) and runs
   `ai_relay.LocalTurn` → `run_here`: for each candidate that can answer
   it first tells the server `out.model(label, switched, provider,
-  region)`, then runs `ai_agent._cli_loop` (a CLI, its MCP at the lab
+  base_url)`, then runs `ai_agent._cli_loop` (a CLI, its MCP at the lab
   server's `/api/v1/mcp`) or `ai_agent._loop` (a key or a lab model, its
   tools through `PanelApi`, the lab server's `/api/v1` over HTTP), both
   with `out=Counting(Remote)` (usage counted on this computer). A
@@ -4417,10 +4417,11 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   on a kept connection), and an empty one every `HEARTBEAT` s; the
   answer's `stop` is the panel's Stop. The server (`ai_relay.apply`) keeps
   the steps through `ai_agent.Here`, only for a running conversation of
-  the device's person; refuses a `model` whose region its lab doesn't
-  allow (`regions_allowed`: `ai_settings.cloud_allowed` where the server
-  has it, else "Models the lab allows"; "lab" always; a provider can't
-  claim another region than its own); draws a proposal's card only for
+  the device's person; refuses a `model` the lab doesn't allow this
+  person (`ai_settings.refusal` on its provider and address, the same
+  check as a turn the server runs; `regions_allowed` is
+  `ai_settings.cloud_allowed`, sent in the job so the desktop skips what
+  would be refused, `ai_accounts.why_not` with `needed_regions`); draws a proposal's card only for
   one of theirs (`_tool_done` checks the owner); and `end` deletes the
   token by its hash and calls `ai_agent.finish`. The desktop's own window
   runs the same `run_here` (`start_own`, with `Here` and `ThreadApi`)
