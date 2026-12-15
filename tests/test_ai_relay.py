@@ -237,6 +237,85 @@ class TheServer(Base):
         self.assertEqual(c.post(steps, headers=self.headers(token), json={"ops": []}).status_code, 409)
 
 
+class TheSettingsPane(Base):
+    """Settings → AI panel as each person sees it: what stops a model says what
+    to do about it, and each thing is said once."""
+
+    def page(self, token=None, report=READY):
+        return app.test_client().get("/settings", headers=self.headers(token or self.device(), report=report)).get_data(as_text=True)
+
+    @staticmethod
+    def tile(page, provider):
+        """What a provider's tile shows (its full reason is its tooltip)."""
+        at = page.index(f'value="{provider}"')
+        return page[page.index(">", page.rindex("<label", 0, at)) + 1:page.index("</label>", at)]
+
+    def test_an_admin_is_pointed_to_the_labs_choice_not_told_to_ask_an_admin(self):
+        execute("update users set role='admin' where username=?", self.who)
+        lab_on("local")
+        page = self.page()
+        self.assertNotIn("Needs an admin’s approval in your lab.", page)
+        self.assertNotIn("data-ai-ask-send", page)
+        self.assertIn('Allow it below, under <a href="#ai" data-ai-to-lab>Models the lab allows</a>.', page)
+        self.assertIn("allow it below", self.tile(page, "claude_code"))
+        self.assertIn('id="ai-lab"', page)
+        # Its colours come after the lab's choices, not between the person's models and them.
+        self.assertLess(page.index("data-ai-lab"), page.index("data-ai-cell"))
+        # A member still asks.
+        execute("update users set role='member' where username=?", self.who)
+        page = self.page()
+        self.assertIn("Needs an admin’s approval in your lab.", page)
+        self.assertIn("data-ai-ask-send", page)
+        self.assertNotIn("Your lab allows only", self.tile(page, "claude_code"))   # said once, beneath the tiles
+
+    def test_everyones_keys_are_shown_to_an_admin_only_while_some_are_left_on_the_server(self):
+        execute("update users set role='admin' where username=?", self.who)
+        token = self.device()
+        self.assertNotIn("Everyone’s API keys", self.page(token))
+        from app import ai_settings
+        from app.db import SessionLocal
+        with SessionLocal() as s:
+            ai_settings.save_key(s, make_user(uniq("old")), "anthropic", "sk-ant-from-before-0000wxyz")
+            s.commit()
+        self.addCleanup(execute, "delete from ai_keys")
+        self.assertIn("Everyone’s API keys", self.page(token))
+
+    def test_the_desktop_keeps_keys_and_its_form_opens_from_a_button(self):
+        page = self.page()
+        self.assertIn("Kept encrypted on this computer, never on the lab’s server", page)
+        self.assertNotIn("Kept encrypted on this server", page)
+        # ai-settings.js opens the form by itself only while the list is empty.
+        self.assertIn('<div class="ai-add" data-ai-add hidden>', page)
+        self.assertIn("data-ai-add-open", page)
+
+    def test_a_browser_is_shown_where_to_get_the_desktop_app(self):
+        from app import ai_routes
+        page = self.page(self.device("ios"), report=None)
+        self.assertIn(f'href="{ai_routes.DESKTOP_DOWNLOAD}"', page)
+        self.assertIn("Get the desktop app", page)
+        # Said on the way's tile, not again under each CLI's.
+        self.assertIn("Desktop app only", self.tile(page, "claude_code"))
+        self.assertNotIn("runs on your own computer", self.tile(page, "claude_code"))
+        self.assertNotIn("data-ai-add hidden", page)        # no list here: the form is all there is
+
+    def test_a_cli_tile_has_a_short_name_and_copies_its_install_command(self):
+        codex = self.tile(self.page(), "codex")
+        self.assertIn('<span class="ai-tile-name">Codex</span>', codex)
+        self.assertIn('<span class="ai-tile-sub">your ChatGPT subscription</span>', codex)
+        self.assertIn('data-ai-copy="npm install -g @openai/codex"', codex)
+        self.assertNotIn("Install it on this computer", codex)
+
+    def test_the_list_says_which_wait_for_the_labs_approval(self):
+        keep("anthropic", key="sk-ant-demo-0000000000wxyz", label="Lab card")
+        keep("local", base_url="http://127.0.0.1:11434/v1")
+        order = ai_accounts.view(set(), with_balance=False)["order"]
+        self.assertEqual([(o["label"], o["needs_approval"]) for o in order],
+                         [("Anthropic · Lab card", True), ("A model on this computer or the lab network", False)])
+        self.assertEqual(order[0]["why"], "needs an admin's approval")
+        order = ai_accounts.view({"US"}, with_balance=False)["order"]
+        self.assertEqual([o["needs_approval"] for o in order], [False, False])
+
+
 class ThroughTheRelay(Base):
     """The desktop app joined to a lab server: Claude Code chosen and answering in the panel."""
 

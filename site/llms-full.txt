@@ -2117,9 +2117,9 @@ Ask about the page you are on, or say what you did in your own words (*litter in
 
 ### Choose your model
 
-Your models are kept by the BioManager desktop app, on your own computer, and every answer is asked from there: in the desktop app's own lab, and when it works on your lab's server. In **Settings → AI panel** (the gear in the panel opens it), under **Add a model**, choose how, then a provider, paste your API key if it needs one, give the model's name if you like, and press **Connect and check**. Pick a model that can call tools.
+Your models are kept by the BioManager desktop app, on your own computer, and every answer is asked from there: in the desktop app's own lab, and when it works on your lab's server. In **Settings → AI panel** (the gear in the panel opens it), under **Add a model** (open by itself until you have one; after that, press **+ Add a model**), choose how, then a provider, paste your API key if it needs one, give the model's name if you like, and press **Connect and check**. Pick a model that can call tools.
 
-**Your models, in order** lists what you added. The first one that can answer does. When its account is out of quota or credit, or the provider says too many requests, the next one takes over and the panel says which. Beside each it shows what it has used today and this month, the balance where the provider says (DeepSeek, Kimi, OpenRouter), and, when it can't answer, why: *needs an admin's approval*, *not installed*, *not signed in*, *its monthly limit is used up*, *out of quota until 15:02*. **↑** and **↓** change the order; **Limit** sets how many tokens an account may use in a month; **Check** asks it again; **Remove** takes it off this computer. You can add several accounts of one provider: two keys, or a second Claude Code or Codex account (**Another account**), which Settings then gives you the command to sign in to, once, in Terminal. The model chip in the panel's head shows the one that answers; click it to put another first, or change its model and effort.
+**Your models, in order** lists what you added. The first one that can answer does. When its account is out of quota or credit, or the provider says too many requests, the next one takes over and the panel says which. Above the list, Settings names the one that answers, and any it skipped and why. Beside each it shows what it has used this month (a bar against its monthly limit, if it has one), the balance where the provider says (DeepSeek, Kimi, OpenRouter), and, when it can't answer, why: *needs an admin's approval*, *not installed*, *not signed in*, *its monthly limit is used up*, *out of quota until 15:02*. Drag one by its handle to change the order, or press ↑ or ↓ on the handle. Its **⋯** menu has **Monthly limit…** (how many tokens the account may use in a month), **Check it answers** and **Remove…**, which takes it off this computer. You can add several accounts of one provider: two keys, or a second Claude Code or Codex account (**Another account**), which Settings then gives you the command to sign in to, once, in Terminal. The model chip in the panel's head shows the one that answers; click it to put another first, or change its model and effort.
 
 In a browser, the panel answers only with a model in the lab that your lab's server reaches; your keys and subscriptions stay in the desktop app.
 
@@ -2179,7 +2179,7 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - **Cloud models, person by person**: with **Local only**, someone who needs a provider's model presses **Ask an admin** in their Settings → AI panel, saying which (in the US, in China, or both) and why. Every admin gets a notification, and the request waits under **For the whole lab**: **Approve**, **US only**, **China only** or **Decline**. An approval is that person's alone; **Take back** ends it, and their next message no longer goes out.
 
-- An admin can't read or use anyone's key or see anyone's conversations. **Remove them all** removes everyone's keys at once; each person adds theirs again.
+- An admin can't read or use anyone's key or see anyone's conversations. While keys from before are still kept on the lab's server, **Everyone’s API keys → Remove them all** removes them at once; each person adds theirs again in their desktop app.
 
 Still to come, in this order: writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
 
@@ -2195,7 +2195,7 @@ For a model in the lab: start your model server (for Ollama: open the app, or ru
 
 #### Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in
 
-They are offered only in the desktop app, on the computer they are installed on (in its own lab, or in your lab's server once it has joined it), and only once an admin allows **Any provider**. In a browser Settings says **In the desktop app only.**; a desktop app too old to run them for the lab's server says **Update the desktop app to use it with the lab’s server.** Install the one you want (Settings shows the command), open a terminal, run it once and sign in (for example `claude`, then `/login`), then press **Connect and check** again. Gemini CLI no longer answers on a personal Google sign-in (Google ended it): when you run `gemini`, choose a Gemini API key (from Google AI Studio) or Vertex AI.
+They are offered only in the desktop app, on the computer they are installed on (in its own lab, or in your lab's server once it has joined it), and only once an admin allows **Any provider**. In a browser Settings says **In the desktop app only.**, with a link to get it; a desktop app too old to run them for the lab's server says **Update the desktop app to use it with the lab’s server.** Install the one you want (**Copy the install command** on its tile), open a terminal, run it once and sign in (for example `claude`, then `/login`), then press **Connect and check** again. Gemini CLI no longer answers on a personal Google sign-in (Google ended it): when you run `gemini`, choose a Gemini API key (from Google AI Studio) or Vertex AI.
 
 #### It says the provider refused the key, or is out of credit
 
@@ -2203,7 +2203,7 @@ Copy the key again from the provider's page (**Get a key** beside the field) and
 
 #### The provider I want is greyed out
 
-Each greyed-out provider says why on its tile. *Needs an admin's approval*: your lab allows only models in the lab; press **Ask an admin** below the providers, and you get a notification when one answers. *Desktop app only* or *not installed*: a subscription CLI runs on your own computer, in the desktop app, once it is installed there.
+Each greyed-out provider says why on its tile. *Needs an admin's approval*: your lab allows only models in the lab; press **Ask an admin** below the providers, and you get a notification when one answers. An admin sees *allow it below* instead: choose under **For the whole lab → Models the lab allows**. *Desktop app only* or *not installed*: a subscription CLI runs on your own computer, in the desktop app, once it is installed there.
 
 #### It worked out a number itself
 

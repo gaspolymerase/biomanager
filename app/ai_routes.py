@@ -546,6 +546,10 @@ def discard(proposal_id: int):
     return _decide(proposal_id, lambda s, pid: proposals.discard(s, pid, g.user.username))
 
 
+# Where someone in a web browser gets the desktop app, which keeps their models and runs their CLIs.
+DESKTOP_DOWNLOAD = "https://biomanager.org/download.html"
+
+
 def settings_pane(s, user) -> dict | None:
     """Settings → AI panel, or None where it isn't shown: for whoever may use
     the panel, and for admins always (the lab's choices are theirs)."""
@@ -571,7 +575,17 @@ def settings_pane(s, user) -> dict | None:
             # Keys are kept on each person's own computer, never on a lab's server.
             opt.update(off=True, tag=gettext("Desktop app only"), ask=False, detail="",
                        why=gettext("API keys are kept in the BioManager desktop app, on your own computer, not on the lab’s server. Add it there under Settings → AI panel."))  # noqa: E501
+    # The lab's approval is said once, beneath the tiles (the ask card), not on each. An admin is the
+    # one who approves: their own tiles point to the lab's choice below.
+    waiting = {gettext("needs an admin's approval"), gettext("not approved for you"), gettext("waiting for approval")}
+    for opt in options.values():
+        if opt["off"] and (opt["tag"] in waiting or opt["tag"] == gettext("Desktop app only")):
+            opt["detail"] = ""   # said once on the way's own tile, with where to get the app
+            if admin:
+                opt.update(tag=gettext("allow it below"), ask=False,
+                           why=gettext("Your lab allows local models only. Allow cloud providers under “Models the lab allows”, below."))  # noqa: E501
     return {"allowed": allowed, "admin": admin, "panel_on": ai_settings.panel_on(s), "this_computer": here,
+            "download_url": DESKTOP_DOWNLOAD,
             "cli_unavailable": unavailable, "desktop": desktop,
             "regions": sorted(ai_relay.regions_allowed(s, user.username)),
             "clis": clis, "options": options,

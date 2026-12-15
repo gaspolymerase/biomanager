@@ -4388,7 +4388,18 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   order, entries, an entry's models): in the desktop's own window through
   `ai_routes.local` (only `on_this_computer`), and in a lab server's
   window by the relay itself (`Relay._ai_local`, never forwarded), with
-  the regions the page was told (`/ai/state` `regions`).
+  the regions the page was told (`/ai/state` `regions`). `view` marks an
+  entry `needs_approval` when the lab's regions are what stops it.
+  Settings → AI panel draws the list (`ai-settings.js` `drawMine`): the
+  status card names the first that answers by the list's own label, and
+  those skipped before it, grouped by reason; a row is dragged by its
+  handle (or ↑/↓ on it) and its ⋯ menu sets the monthly limit, checks it
+  or removes it; usage is a bar against the limit, compact numbers,
+  amber from 80 %. "+ Add a model" opens the form (`[data-ai-add]`), open
+  by itself only while the list is empty. An admin's tiles and rows say
+  "allow it below" and scroll to "Models the lab allows" (`data-ai-to-lab`)
+  instead of asking an admin; the lab's reason is said once, beneath the
+  tiles, not on each (`settings_pane` clears a tile's `detail`).
 - **Every turn runs on the person's desktop** (`ai_relay.py`). A desktop
   that joined a lab server shows the server's pages through its relay,
   where `on_this_computer()` is false. The relay sends

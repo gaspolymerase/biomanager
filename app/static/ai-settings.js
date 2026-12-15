@@ -61,6 +61,21 @@
     var mine = document.querySelector('[data-ai-mine]');
     var local = null;                           // what the desktop keeps (GET /ai/local/state)
     var ownFolder = form.querySelector('[data-ai-field="own_folder"]');
+    var admin = !!(mine && mine.dataset.admin);
+    var toast = function (text, tone) { if (window.BiomanagerShell) { window.BiomanagerShell.toast(text, tone); } };
+
+    // In the desktop app the form to add a model opens from "+ Add a model",
+    // and is open by itself only while there is none.
+    var addBox = document.querySelector('[data-ai-add]');
+    var addOpen = document.querySelector('[data-ai-add-open]');
+    var addClose = document.querySelector('[data-ai-add-close]');
+    var showAdd = function (on) {
+      if (!store || !addBox) { return; }
+      var none = !local || !local.order.length;
+      addBox.hidden = !(on || none);
+      if (addOpen) { addOpen.setAttribute('aria-expanded', addBox.hidden ? 'false' : 'true'); addOpen.hidden = !addBox.hidden; }
+      if (addClose) { addClose.hidden = none; }
+    };
 
     var say = function (text, ok) {
       msg.textContent = text || '';
@@ -137,7 +152,7 @@
           : t('Its OpenAI-compatible address, ending in /v1 or the like.');
       }
       // The key: needed for a provider's API, optional for a server of the lab's own or another, none for a CLI.
-      keyRow.hidden = !p || isCli(p);
+      keyRow.hidden = !p || isCli(p) || (!store && !keys[p]);
       keyInput.value = '';
       keyInput.placeholder = keys[p] ? t('Saved: ends in %(last4)s. Type a new one to replace it.', { last4: keys[p] })
         : (needsKey(p) ? t('Paste your key') : t('If the server asks for one'));
@@ -162,16 +177,19 @@
       where.textContent = whereText(p);
     };
 
+    var setStatus = function (ready, title, sub) {
+      if (!status) { return; }
+      status.dataset.ready = ready ? '1' : '';
+      status.querySelector('[data-ai-status-title]').textContent = title;
+      status.querySelector('[data-ai-status-sub]').textContent = sub;
+      if (tryIt) { tryIt.hidden = !ready; }
+    };
     var showStatus = function (m) {
-      if (!status || !m) { return; }
+      if (!status || !m || store) { return; }   // the desktop's: from its list (drawStatus)
       var info = providers[m.provider] || {};
-      status.dataset.ready = m.ready ? '1' : '';
-      status.querySelector('[data-ai-status-title]').textContent = m.ready
-        ? t('Cyto answers with %(name)s', { name: t(info.label || m.provider) }) : t('Cyto has no model yet');
-      status.querySelector('[data-ai-status-sub]').textContent = m.ready
-        ? (m.model || t('its own default model')) + ' · ' + ((m.destination || {}).text || whereText(m.provider))
-        : t('Choose one below: it takes a minute.');
-      if (tryIt) { tryIt.hidden = !m.ready; }
+      setStatus(m.ready, m.ready ? t('Cyto answers with %(name)s', { name: t(info.label || m.provider) }) : t('Cyto has no model yet'),
+        m.ready ? (m.model || t('its own default model')) + ' · ' + ((m.destination || {}).text || whereText(m.provider))
+          : t('Choose one below: it takes a minute.'));
     };
 
     // The provider's recommended model if it offers it, else the first it lists.
@@ -192,7 +210,15 @@
     };
 
     // ---------------------------------------------------------------- the desktop's list
-    var fmt = function (n) { return Number(n || 0).toLocaleString(); };
+    var lang = document.documentElement.lang || undefined;
+    var compact = function (n) {
+      try { return new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 2 }).format(n || 0); }
+      catch (_) { return Number(n || 0).toLocaleString(); }
+    };
+    var money = function (b) {
+      try { return new Intl.NumberFormat(lang, { style: 'currency', currency: b.currency }).format(b.amount); }
+      catch (_) { return b.amount + ' ' + b.currency; }
+    };
     var regionsQuery = function () { return mine ? '?regions=' + encodeURIComponent(mine.dataset.regions || '') : ''; };
     var get = function (url) {
       return fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
@@ -210,7 +236,7 @@
         var info = providers[body.provider] || {};
         res.model = { provider: body.provider, model: res.picked || body.model, ready: !!(local && local.ready),
                       destination: { text: first.destination || whereText(body.provider) } };
-        if (res.picked) { res.message = t('Ready: %(model)s answers. Another model? Pick it above and connect again.', { model: res.picked }); res.picked = null; }
+        if (res.picked) { res.message = t('Ready: %(model)s answers.', { model: res.picked }); res.picked = null; }
         if (res.reachable && !res.message) { res.message = t('Added: %(name)s answers first.', { name: short(info.label || body.provider) }); }
         res.local = true;
         if (f.label) { f.label.value = ''; }
@@ -220,81 +246,260 @@
     var loadMine = function () {
       if (!mine || !store) { return Promise.resolve(); }
       return get(store + '/state' + regionsQuery()).then(function (s) { local = s; drawMine(); show(current, false); })
-        .catch(function (err) { mine.querySelector('[data-ai-order]').innerHTML = '<li class="ai-order-empty">' + esc(err.message) + '</li>'; });
+        .catch(function (err) { setStatus(false, t('Your models can’t be read'), err.message); showAdd(true); });
     };
+
+    // Why one can't answer, as this person can act on it: an admin allows it below.
+    var whyOf = function (e) { return e.needs_approval && admin ? t('the lab allows local models only') : e.why; };
+
+    // Who answers, said with the list's own name for it, and which before it are skipped and why.
+    var drawStatus = function () {
+      var order = local.order;
+      if (!order.length) { setStatus(false, t('Cyto has no model yet'), t('Choose one below: it takes a minute.')); return; }
+      var first = local.first;
+      var at = first ? order.map(function (e) { return e.id; }).indexOf(first.id) : order.length;
+      // Those skipped, one line per reason: "Skipped Claude Code: out of quota until 17:39".
+      var reasons = [];
+      var names = {};
+      order.slice(0, at).forEach(function (e) {
+        var why = whyOf(e);
+        if (!names[why]) { names[why] = []; reasons.push(why); }
+        names[why].push(e.label);
+      });
+      var skipped = reasons.map(function (why) {
+        var v = { names: names[why].join(', '), why: why };
+        return first ? t('Skipped %(names)s: %(why)s', v) : t('%(names)s: %(why)s', v);
+      });
+      if (first) {
+        setStatus(true, t('Cyto answers with %(name)s', { name: first.label }), skipped.concat([first.destination]).join(' · '));
+      } else {
+        setStatus(false, t('None of your models can answer now'), skipped.join(' · '));
+      }
+    };
+
+    // How much an account used this month: against its limit, a bar that warns near it.
+    var usageOf = function (a) {
+      var used = a.usage || {};
+      var today = t('%(n)s tokens today', { n: compact(used.today) });
+      if (!a.monthly_limit) {
+        return '<span class="ai-use" title="' + esc(today) + '">' + esc(t('%(used)s tokens this month', { used: compact(used.month) })) + '</span>';
+      }
+      var share = Math.min(1, (used.month || 0) / a.monthly_limit);
+      return '<span class="ai-use" title="' + esc(today) + '"><span class="ai-use-bar"' + (share >= 0.8 ? ' data-tone="warn"' : '') +
+        ' data-share="' + share + '"><i></i></span>' +
+        esc(t('%(used)s / %(limit)s this month', { used: compact(used.month), limit: compact(a.monthly_limit) })) + '</span>';
+    };
+
     var drawMine = function () {
       if (!mine || !local) { return; }
       var list = mine.querySelector('[data-ai-order]');
       var byId = {};
       local.accounts.forEach(function (a) { byId[a.id] = a; });
-      if (!local.order.length) {
-        list.innerHTML = '<li class="ai-order-empty">' + esc(t('No model yet: add one below.')) + '</li>';
-      } else {
-        list.innerHTML = local.order.map(function (e, i) {
-          var a = byId[e.account] || {};
-          var used = a.usage || {};
-          var bits = [e.destination || a.destination || '',
-            t('used today %(today)s, this month %(month)s tokens', { today: fmt(used.today), month: fmt(used.month) }) +
-              (a.monthly_limit ? ' ' + t('of %(limit)s', { limit: fmt(a.monthly_limit) }) : '')];
-          if (a.balance) { bits.push(t('balance %(amount)s %(currency)s', { amount: a.balance.amount, currency: a.balance.currency })); }
-          if (a.last4) { bits.push('…' + a.last4); }
-          var signIn = a.cli && a.cli.signed_in === false && a.sign_in
-            ? '<code class="ai-order-cmd">' + esc(a.sign_in) + '</code>' : '';
-          return '<li class="ai-order-row" data-entry="' + esc(e.id) + '" data-account="' + esc(e.account) + '"' +
-              (e.why ? ' data-off="1"' : '') + '>' +
-            '<span class="ai-order-n">' + (i + 1) + '</span>' +
-            '<span class="ai-order-main"><b>' + esc(e.label) + '</b>' +
-              (e.why ? ' <span class="ai-tag" data-tone="warn">' + esc(e.why) + '</span>' : (i === 0 || !local.first || local.first.id === e.id ? ' <span class="ai-tag" data-tone="ok">' + esc(local.first && local.first.id === e.id ? t('answers first') : t('ready')) + '</span>' : '')) +
-              '<small>' + esc(bits.filter(Boolean).join(' · ')) + '</small>' + signIn + '</span>' +
-            '<span class="ai-order-act">' +
-              '<button type="button" class="btn btn-sm" data-act="up"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + esc(t('Move up')) + '">↑</button>' +
-              '<button type="button" class="btn btn-sm" data-act="down"' + (i === local.order.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(t('Move down')) + '">↓</button>' +
-              '<button type="button" class="btn btn-sm" data-act="limit">' + esc(t('Limit')) + '</button>' +
-              '<button type="button" class="btn btn-sm" data-act="check">' + esc(t('Check')) + '</button>' +
-              '<button type="button" class="btn btn-sm" data-act="remove">' + esc(t('Remove')) + '</button>' +
-            '</span></li>';
-        }).join('');
-      }
-      if (local.first) { showStatus({ provider: local.first.provider, model: local.first.model, ready: true, destination: { text: local.first.destination } }); }
-      else { showStatus({ ready: false }); }
-    };
-    if (mine) {
-      mine.addEventListener('click', function (e) {
-        var keyBtn = e.target.closest('[data-ai-server-key]');
-        if (keyBtn) {
-          api('/ai/keys/remove', { provider: keyBtn.dataset.aiServerKey }).then(function () {
-            keyBtn.closest('.ai-server-key').remove();
-          }).catch(function (err) { say(err.message, false); });
-          return;
+      mine.hidden = !local.order.length;
+      var many = local.order.length > 1;
+      list.innerHTML = local.order.map(function (e, i) {
+        var a = byId[e.account] || {};
+        var why = whyOf(e);
+        var tag = '';
+        if (e.why && e.needs_approval) {
+          tag = admin ? '<button type="button" class="ai-tag" data-tone="warn" data-ai-to-lab title="' + esc(t('Allow it under Models the lab allows, below.')) + '">' + esc(why) + '</button>'
+            : '<button type="button" class="ai-tag" data-tone="warn" data-act="ask" title="' + esc(t('Ask an admin')) + '">' + esc(why) + '</button>';
+        } else if (e.why) {
+          tag = '<span class="ai-tag" data-tone="warn">' + esc(why) + '</span>';
+        } else if (local.first && local.first.id === e.id) {
+          tag = '<span class="ai-tag" data-tone="ok">' + esc(t('answers first')) + '</span>';
         }
+        var chips = (a.balance ? '<span class="ai-chip" title="' + esc(t('Balance')) + '">' + esc(money(a.balance)) + '</span>' : '') +
+          (a.last4 ? '<span class="ai-chip" title="' + esc(t('Its key ends in %(last4)s', { last4: a.last4 })) + '">…' + esc(a.last4) + '</span>' : '');
+        var signIn = a.cli && a.cli.signed_in === false && a.sign_in
+          ? '<code class="ai-order-cmd">' + esc(a.sign_in) + '</code>' : '';
+        return '<li class="ai-order-row" data-entry="' + esc(e.id) + '" data-account="' + esc(e.account) + '"' +
+            (e.why ? ' data-off="1"' : '') + '>' +
+          (many ? '<button type="button" class="ai-order-grip" data-grip aria-label="' +
+            esc(t('Move %(name)s: drag it, or press the up or down arrow', { name: e.label })) + '">' +
+            '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg></button>' : '') +
+          '<span class="ai-order-n">' + (i + 1) + '</span>' +
+          '<span class="ai-order-main">' +
+            '<span class="ai-order-line"><b>' + esc(e.label) + '</b>' + tag + '</span>' +
+            '<small>' + esc(e.destination || a.destination || '') + '</small>' +
+            '<span class="ai-order-meta">' + usageOf(a) + chips + '</span>' + signIn + '</span>' +
+          '<button type="button" class="ai-order-more" data-act="menu" aria-haspopup="menu" aria-expanded="false" aria-label="' +
+            esc(t('More for %(name)s', { name: e.label })) + '">⋯</button>' +
+          '</li>';
+      }).join('');
+      list.querySelectorAll('.ai-use-bar[data-share] i').forEach(function (bar) {
+        bar.style.width = (parseFloat(bar.parentNode.dataset.share) * 100).toFixed(1) + '%';
+      });
+      drawStatus();
+      showAdd(addBox && !addBox.hidden && local.order.length > 0);
+    };
+
+    // ---------------------------------------------------------------- changing the list
+    var reorder = function (ids, focusId) {
+      var refocus = function () {
+        var grip = focusId && mine.querySelector('[data-entry="' + focusId + '"] [data-grip]');
+        if (grip) { grip.focus(); }
+      };
+      return api(store + '/order', { entries: ids }).then(function (res) {
+        local = res.state || local;
+        drawMine();
+        refocus();
+      }).then(loadMine).then(refocus).catch(function (err) { toast(err.message, 'error'); loadMine(); });
+    };
+    var idsInList = function () {
+      return Array.prototype.map.call(mine.querySelectorAll('[data-entry]'), function (li) { return li.dataset.entry; });
+    };
+
+    // ⋯: its limit, check it, remove it.
+    var menu = null;
+    var closeMenu = function () {
+      if (!menu) { return; }
+      if (menu._anchor) { menu._anchor.setAttribute('aria-expanded', 'false'); }
+      menu.remove();
+      menu = null;
+    };
+    var rowAction = function (act, row) {
+      var done = function (res) {
+        local = res.state || local;
+        drawMine();
+        if (res.message) { toast(res.message, res.reachable ? undefined : 'error'); }
+      };
+      var fail = function (err) { toast(err.message, 'error'); };
+      var acct = local.accounts.filter(function (a) { return a.id === row.dataset.account; })[0] || {};
+      if (act === 'limit') {
+        window.BioDialog.prompt(t('Tokens this account may use in a month (0 for no limit):'), String(acct.monthly_limit || 0),
+          { okLabel: t('Save') }).then(function (said) {
+          if (said === null) { return; }
+          api(store + '/accounts/' + row.dataset.account, { monthly_limit: parseInt(said, 10) || 0 }).then(done).then(loadMine).catch(fail);
+        });
+      } else if (act === 'check') {
+        toast(t('Connecting…'));
+        api(store + '/accounts/' + row.dataset.account + '/check', {}).then(done).then(loadMine).catch(fail);
+      } else if (act === 'remove') {
+        window.BioDialog.confirm(t('Remove this account from this computer? Its key and what it used go with it.'), { danger: true }).then(function (ok) {
+          if (ok) { api(store + '/accounts/' + row.dataset.account + '/remove', {}).then(done).then(loadMine).catch(fail); }
+        });
+      }
+    };
+    var openMenu = function (button) {
+      closeMenu();
+      var row = button.closest('[data-entry]');
+      menu = document.createElement('div');
+      menu.className = 'menu ai-order-menu';
+      menu.setAttribute('role', 'menu');
+      menu.innerHTML = '<button type="button" class="menu-item" role="menuitem" data-do="limit">' + esc(t('Monthly limit…')) + '</button>' +
+        '<button type="button" class="menu-item" role="menuitem" data-do="check">' + esc(t('Check it answers')) + '</button>' +
+        '<button type="button" class="menu-item menu-item-danger" role="menuitem" data-do="remove">' + esc(t('Remove…')) + '</button>';
+      document.body.appendChild(menu);
+      var r = button.getBoundingClientRect();
+      menu.style.top = (r.bottom + 6) + 'px';
+      menu.style.left = Math.max(8, Math.min(r.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+      menu._anchor = button;
+      button.setAttribute('aria-expanded', 'true');
+      menu.querySelector('.menu-item').focus();
+      menu.addEventListener('click', function (e) {
+        var item = e.target.closest('[data-do]');
+        if (!item) { return; }
+        closeMenu();
+        rowAction(item.dataset.do, row);
+      });
+      menu.addEventListener('keydown', function (e) {
+        var items = Array.prototype.slice.call(menu.querySelectorAll('.menu-item'));
+        var at = items.indexOf(document.activeElement);
+        if (e.key === 'Escape') { e.preventDefault(); button.focus(); closeMenu(); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+        }
+      });
+    };
+    document.addEventListener('pointerdown', function (e) {
+      if (menu && !menu.contains(e.target) && !(menu._anchor && menu._anchor.contains(e.target))) { closeMenu(); }
+    });
+    window.addEventListener('scroll', closeMenu, true);
+
+    // Drag a row by its handle to put it elsewhere in the order.
+    var dragging = null;
+    if (mine) {
+      mine.addEventListener('pointerdown', function (e) {
+        var grip = e.target.closest('[data-grip]');
+        if (!grip || e.button !== 0) { return; }
+        e.preventDefault();
+        dragging = { row: grip.closest('[data-entry]'), before: idsInList().join(), grip: grip };
+        dragging.row.classList.add('is-dragging');
+        grip.setPointerCapture(e.pointerId);
+      });
+      mine.addEventListener('pointermove', function (e) {
+        if (!dragging) { return; }
+        var rows = Array.prototype.slice.call(mine.querySelectorAll('[data-entry]'));
+        var over = rows.filter(function (li) {
+          var r = li.getBoundingClientRect();
+          return li !== dragging.row && e.clientY > r.top && e.clientY < r.bottom;
+        })[0];
+        if (!over) { return; }
+        var r = over.getBoundingClientRect();
+        over.parentNode.insertBefore(dragging.row, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+      });
+      var drop = function () {
+        if (!dragging) { return; }
+        var was = dragging;
+        dragging = null;
+        was.row.classList.remove('is-dragging');
+        var ids = idsInList();
+        if (ids.join() !== was.before) { reorder(ids); }
+      };
+      mine.addEventListener('pointerup', drop);
+      mine.addEventListener('pointercancel', drop);
+
+      mine.addEventListener('keydown', function (e) {
+        var grip = e.target.closest('[data-grip]');
+        if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) { return; }
+        e.preventDefault();
+        var ids = idsInList();
+        var id = grip.closest('[data-entry]').dataset.entry;
+        var at = ids.indexOf(id);
+        var to = e.key === 'ArrowUp' ? at - 1 : at + 1;
+        if (to < 0 || to >= ids.length) { return; }
+        ids.splice(to, 0, ids.splice(at, 1)[0]);
+        reorder(ids, id);
+      });
+
+      mine.addEventListener('click', function (e) {
         var b = e.target.closest('[data-act]');
         var row = b && b.closest('[data-entry]');
         if (!row) { return; }
-        var ids = local.order.map(function (x) { return x.id; });
-        var at = ids.indexOf(row.dataset.entry);
-        var done = function (res) { local = res.state || local; drawMine(); if (res.message) { say(res.message, !!res.reachable); } };
-        var fail = function (err) { say(err.message, false); };
-        var act = b.dataset.act;
-        if (act === 'up' || act === 'down') {
-          var to = act === 'up' ? at - 1 : at + 1;
-          ids.splice(to, 0, ids.splice(at, 1)[0]);
-          api(store + '/order', { entries: ids }).then(done).then(loadMine).catch(fail);
-        } else if (act === 'limit') {
-          var acct = local.accounts.filter(function (a) { return a.id === row.dataset.account; })[0] || {};
-          window.BioDialog.prompt(t('Tokens this account may use in a month (0 for no limit):'), String(acct.monthly_limit || 0),
-            { okLabel: t('Save') }).then(function (said) {
-            if (said === null) { return; }
-            api(store + '/accounts/' + row.dataset.account, { monthly_limit: parseInt(said, 10) || 0 }).then(done).then(loadMine).catch(fail);
-          });
-        } else if (act === 'check') {
-          say(t('Connecting…'));
-          api(store + '/accounts/' + row.dataset.account + '/check', {}).then(done).then(loadMine).catch(fail);
-        } else if (act === 'remove') {
-          window.BioDialog.confirm(t('Remove this account from this computer? Its key and what it used go with it.'), { danger: true }).then(function (ok) {
-            if (ok) { api(store + '/accounts/' + row.dataset.account + '/remove', {}).then(done).then(loadMine).catch(fail); }
-          });
+        if (b.dataset.act === 'menu') { if (menu && menu._anchor === b) { closeMenu(); } else { openMenu(b); } }
+        else if (b.dataset.act === 'ask') {
+          // Waiting on the lab's approval: the form, on a way that asks for it, open at the card that asks.
+          showAdd(true);
+          if (ask && ask.hidden) {
+            var sub = form.querySelector('input[name="route"][value="sub"]');
+            sub.checked = true;
+            showRoute('sub');
+          }
+          if (ask) { ask.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
         }
       });
+    }
+    var serverKeys = document.querySelector('[data-ai-server-keys]');
+    if (serverKeys) {
+      serverKeys.addEventListener('click', function (e) {
+        var keyBtn = e.target.closest('[data-ai-server-key]');
+        if (!keyBtn) { return; }
+        api('/ai/keys/remove', { provider: keyBtn.dataset.aiServerKey }).then(function () {
+          keyBtn.closest('.ai-server-key').remove();
+          if (!serverKeys.querySelector('.ai-server-key')) { serverKeys.remove(); }
+        }).catch(function (err) { toast(err.message, 'error'); });
+      });
+    }
+    if (addOpen) {
+      addOpen.addEventListener('click', function () {
+        showAdd(true);
+        addBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+    }
+    if (addClose) {
+      addClose.addEventListener('click', function () { say(''); showAdd(false); if (addOpen) { addOpen.focus(); } });
     }
 
     form.addEventListener('change', function (e) {
@@ -311,7 +516,6 @@
     });
 
     // Cloud providers the lab hasn't approved for this person: ask its admins (POST /ai/cloud/request).
-    var toast = function (text, tone) { if (window.BiomanagerShell) { window.BiomanagerShell.toast(text, tone); } };
     var askSend = function () {
       var regions = Array.prototype.slice.call(ask.querySelectorAll('input[name="ask_region"]:checked'))
         .map(function (x) { return x.value; });
@@ -364,7 +568,8 @@
         if (m.destination) { where.textContent = m.destination.text; }
         showStatus(m);
         if (!res.reachable) { say(res.message, false); }
-        else if (isCli(current) || res.local) { say(res.message, true); }
+        else if (res.local) { say(''); showAdd(false); toast(res.message); }
+        else if (isCli(current)) { say(res.message, true); }
         else if (res.message) { say(res.message + ' ' + t('It has: %(names)s', { names: (res.models || []).slice(0, 6).join(', ') }), false); }
         else if (res.picked) { say(t('Ready: %(model)s answers. Another model? Pick it above and connect again.', { model: res.picked }), true); }
         else if (!m.model) { say(t('It answers. Now choose a model from the list.'), true); }
@@ -397,6 +602,30 @@
     show(current, false);
     loadMine();
   }
+
+  // ------------------------------------------------------------------ links within the pane
+  // "Models the lab allows" (an admin's own tiles and list point there), and
+  // a CLI's install command, copied to paste in Terminal.
+  document.addEventListener('click', function (e) {
+    var toLab = e.target.closest('[data-ai-to-lab]');
+    var labBox = document.querySelector('[data-ai-lab]');
+    if (toLab && labBox) {
+      e.preventDefault();
+      labBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      var select = labBox.querySelector('[data-ai-lab-models]');
+      if (select) { select.focus({ preventScroll: true }); }
+      return;
+    }
+    var copy = e.target.closest('[data-ai-copy]');
+    if (copy) {
+      e.preventDefault();
+      var cmd = copy.dataset.aiCopy;
+      var said = function () { if (window.BiomanagerShell) { window.BiomanagerShell.toast(t('Copied: %(cmd)s', { cmd: cmd })); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(said, function () { window.BioDialog.prompt(t('Run this in Terminal:'), cmd); });
+      } else { window.BioDialog.prompt(t('Run this in Terminal:'), cmd); }
+    }
+  });
 
   // ------------------------------------------------------------------ 元胞's colours
   var cellBox = document.querySelector('[data-ai-cell]');
@@ -443,7 +672,7 @@
       });
     });
     var removeAll = lab.querySelector('[data-ai-remove-all]');
-    removeAll.addEventListener('click', function () {
+    if (removeAll) removeAll.addEventListener('click', function () {
       window.BioDialog.confirm(t('Remove every API key kept on this server, everyone’s? Each person adds theirs again to go on using the AI panel.'), { danger: true }).then(function (ok) {
         if (!ok) { return; }
         api('/ai/lab/remove-keys').then(function (res) {

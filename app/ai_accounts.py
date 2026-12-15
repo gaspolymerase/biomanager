@@ -371,6 +371,9 @@ def view(regions: set[str] | None, with_balance: bool = True) -> dict:
                                          "monthly_limit", "exhausted_until", "exhausted_reason")}
         row.update(name=info.get("label", a["provider"]), region=region_of(a), usage=usage_of(data, a["id"]),
                    why=why_not(data, a, regions, clis), destination=ai_settings.destination(model_of(a, {}))["text"],
+                   # The lab's approval is what it waits for: an admin is pointed to the lab's own choice.
+                   needs_approval=regions is not None
+                   and not ai_settings.needed_regions(a["provider"], a.get("base_url", "")) <= regions,
                    balance=balance(a) if with_balance else None)
         if ai_settings.is_cli(a["provider"]):
             row["cli"] = {k: found.get(k) for k in ("installed", "version", "signed_in")}
@@ -383,6 +386,7 @@ def view(regions: set[str] | None, with_balance: bool = True) -> dict:
         if a is None:
             continue
         order.append({**e, "label": label_of(account(data, a["id"]), e), "provider": a["provider"], "why": a["why"],
+                      "needs_approval": a["needs_approval"],
                       "efforts": list(ai_settings.EFFORTS) if ai_settings.takes_effort(a["provider"]) else [],
                       "destination": a["destination"]})
     first = next((o for o in order if not o["why"]), None)
