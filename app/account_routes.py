@@ -562,6 +562,7 @@ def admin_toggle_disabled(user_id: int):
                 key.revoked_at = datetime.utcnow()      # their computers' copy keys too
             from . import ai_settings
             ai_settings.remove_keys_of(db_session, target.username)    # and their own AI providers' keys
+            ai_settings.forget_cloud(db_session, target.username)
         db_session.commit()
         flash(gettext("%(user)s disabled.", user=target.username) if target.disabled
               else gettext("%(user)s enabled.", user=target.username), "success")

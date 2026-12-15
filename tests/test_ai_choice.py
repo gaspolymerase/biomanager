@@ -104,9 +104,13 @@ class TheSetup(KeysBase):
             self.assertIn(f'name="route" value="{route}"', page)
         self.assertIn('data-route="key"', page)
         self.assertIn("Connect and check", page)
-        # The lab allows only local models: the key way and its providers are off.
-        self.assertIn("disabled", page.split('name="route" value="key"')[1][:60])
+        # The lab allows only local models: the key way can be looked at, its
+        # providers are off and say why, and the person can ask an admin.
+        self.assertNotIn("disabled", page.split('name="route" value="key"')[1][:60])
         self.assertIn("disabled", page.split('value="anthropic"')[1][:40])
+        self.assertIn("needs an admin", page.split('value="anthropic"')[1][:900])
+        self.assertIn("data-ai-ask-send", page)
         self.allow_any()
         page = self.get_ok(self.m, "/settings")
-        self.assertNotIn("disabled", page.split('name="route" value="key"')[1][:40])
+        self.assertNotIn("disabled", page.split('value="anthropic"')[1][:40])
+        self.assertNotIn("data-ai-ask", page)

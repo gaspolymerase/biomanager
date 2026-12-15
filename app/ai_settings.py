@@ -31,6 +31,12 @@ KEY = "ai_model:{username}"
 CELL_KEY = "ai_cell:{username}"     # app_settings: the colours of the person's 元胞 (static/ai-cell.js)
 CELL_PALETTES = ("fl", "ink", "lab", "gr", "co")    # the first is the default
 LAB_MODELS = "ai_models"            # app_settings: "local" (the default) or "any"
+# One person's cloud models, while the lab allows only local ones: an admin's
+# approval ({"regions": ["US", "China"], "by", "at"}) and the person's request
+# waiting for one ({"regions", "note", "at"}). The lab's "any" approves everyone.
+CLOUD_GRANT = "ai_cloud:{username}"
+CLOUD_REQUEST = "ai_cloud_request:{username}"
+REGIONS = ("US", "China")
 DEFAULT = {"provider": "local", "base_url": "http://127.0.0.1:11434/v1", "model": "", "effort": ""}
 # How hard the model thinks before it answers: the person's choice in the
 # panel, or "" for the provider's own default. Only where the provider takes
@@ -136,6 +142,176 @@ def set_lab_models(session, value: str) -> str:
     return value
 
 
+# ---------------------------------------------------------------- one person's cloud models
+def _json_setting(session, key: str) -> dict:
+    from .inventory_service import get_setting
+    try:
+        value = json.loads(get_setting(session, key, "") or "{}")
+    except ValueError:
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _regions(values) -> list[str]:
+    return [r for r in REGIONS if r in set(values or ())]
+
+
+def cloud_allowed(session, username: str) -> set[str]:
+    """The regions whose providers this person may use: both where the lab
+    allows any provider, otherwise those an admin approved for them."""
+    if lab_models(session) == "any":
+        return set(REGIONS)
+    return set(_regions(_json_setting(session, CLOUD_GRANT.format(username=username)).get("regions")))
+
+
+def cloud_request(session, username: str) -> dict | None:
+    """The person's request waiting for an admin, or None."""
+    value = _json_setting(session, CLOUD_REQUEST.format(username=username))
+    return value if value.get("regions") else None
+
+
+def cloud_state(session, username: str) -> dict:
+    """For a browser: what the person may use and what they asked for."""
+    asked = cloud_request(session, username)
+    return {"allowed": [r for r in REGIONS if r in cloud_allowed(session, username)],
+            "lab": lab_models(session), "requested": asked["regions"] if asked else [],
+            "requested_at": asked.get("at", "") if asked else ""}
+
+
+def _admins(session) -> list[str]:
+    from .models import UserAccount
+    return list(session.scalars(select(UserAccount.username).where(UserAccount.role == "admin",
+                                                                   UserAccount.disabled.is_(False))))
+
+
+def request_cloud(session, user, regions, note: str = "") -> dict:
+    """Ask the lab's admins to let this person use cloud providers (of these
+    regions); each admin is told. Asking again replaces the earlier request."""
+    from . import notify
+    from .inventory_service import set_setting
+    wanted = [r for r in _regions(regions) if r not in cloud_allowed(session, user.username)]
+    if not wanted:
+        raise RemoteRefused(gettext("Choose the providers you want: in the US, in China, or both."))
+    note = " ".join((note or "").split())[:300]
+    value = {"regions": wanted, "note": note, "at": datetime.utcnow().isoformat(timespec="seconds")}
+    set_setting(session, CLOUD_REQUEST.format(username=user.username), json.dumps(value))
+    where = gettext("in the US and China") if len(wanted) == 2 else (
+        gettext("in the US") if wanted == ["US"] else gettext("in China"))
+    for admin in _admins(session):
+        notify.send(session, admin, "%(who)s asks to use cloud AI models",
+                    "%(who)s asks to use AI providers %(where)s in the AI panel. Approve or decline in Settings → AI panel.",  # noqa: E501
+                    category="account", link="/settings#ai", actor=user.username,
+                    values={"who": user.display_name or user.username},
+                    message_values={"who": user.display_name or user.username, "where": where})
+    return value
+
+
+def cancel_cloud_request(session, username: str) -> None:
+    from .models import AppSetting
+    session.execute(delete(AppSetting).where(AppSetting.key == CLOUD_REQUEST.format(username=username)))
+
+
+def grant_cloud(session, admin: str, username: str, regions) -> list[str]:
+    """An admin's answer for one person: the regions they may use (none
+    takes back an approval, or declines a request). Clears their request
+    and tells them."""
+    from . import notify
+    from .inventory_service import set_setting
+    from .models import AppSetting, UserAccount
+    person = session.scalar(select(UserAccount).where(UserAccount.username == username))
+    if person is None:
+        raise RemoteRefused(gettext("There is no such person in this lab."))
+    regions = _regions(regions)
+    asked = cloud_request(session, username)
+    had = _regions(_json_setting(session, CLOUD_GRANT.format(username=username)).get("regions"))
+    if regions:
+        set_setting(session, CLOUD_GRANT.format(username=username), json.dumps(
+            {"regions": regions, "by": admin, "at": datetime.utcnow().isoformat(timespec="seconds")}))
+    else:
+        session.execute(delete(AppSetting).where(AppSetting.key == CLOUD_GRANT.format(username=username)))
+    cancel_cloud_request(session, username)
+    newly = [r for r in regions if r not in had]
+    if newly:
+        where = gettext("in the US and China") if len(regions) == 2 else (
+            gettext("in the US") if regions == ["US"] else gettext("in China"))
+        notify.send(session, username, "You may use cloud AI models",
+                    "An admin approved AI providers %(where)s for you. Choose one in Settings → AI panel.",
+                    category="account", link="/settings#ai", actor=admin, message_values={"where": where})
+    elif asked:
+        notify.send(session, username, "Cloud AI models: not approved",
+                    "An admin didn't approve the cloud AI providers you asked for. Models in the lab still work.",
+                    category="account", link="/settings#ai", actor=admin, message_values={})
+    elif [r for r in had if r not in regions]:
+        notify.send(session, username, "Cloud AI models: approval taken back",
+                    "An admin took back your approval for cloud AI providers. Models in the lab still work.",
+                    category="account", link="/settings#ai", actor=admin, message_values={})
+    return regions
+
+
+def cloud_people(session) -> dict:
+    """For admins: the requests waiting, and who may use which regions."""
+    from .models import AppSetting, UserAccount
+    names = {u.username: (u.display_name or u.username) for u in session.scalars(
+        select(UserAccount).where(UserAccount.disabled.is_(False)))}
+    rows = session.scalars(select(AppSetting).where(AppSetting.key.like("ai_cloud%:%"))).all()
+    requests, granted = [], []
+    for row in rows:
+        kind, _, username = row.key.partition(":")
+        if username not in names:
+            continue
+        try:
+            value = json.loads(row.value or "{}")
+        except ValueError:
+            continue
+        regions = _regions((value or {}).get("regions"))
+        if not regions:
+            continue
+        entry = {"username": username, "name": names[username], "regions": regions, "at": value.get("at", "")}
+        if kind == "ai_cloud_request":
+            requests.append({**entry, "note": value.get("note", "")})
+        elif kind == "ai_cloud":
+            granted.append({**entry, "by": value.get("by", "")})
+    requests.sort(key=lambda e: e["at"])
+    granted.sort(key=lambda e: e["name"].lower())
+    return {"requests": requests, "granted": granted}
+
+
+def forget_cloud(session, username: str) -> None:
+    """Their approval and request, when their account is disabled."""
+    from .models import AppSetting
+    session.execute(delete(AppSetting).where(AppSetting.key.in_(
+        [CLOUD_GRANT.format(username=username), CLOUD_REQUEST.format(username=username)])))
+
+
+def needed_regions(provider: str, base_url: str = "") -> set[str]:
+    """The regions a person must be allowed to use this model: none for one
+    in the lab, its own for a provider, both for an outside server ("other"),
+    whose company and country BioManager can't tell."""
+    info = PROVIDERS.get(provider)
+    if info is None or provider == "local":
+        return set()
+    if provider == "other":
+        host = urlparse(base_url or "").hostname or ""
+        return set() if host and _private(host) else set(REGIONS)
+    return {info["region"]} if info["region"] in REGIONS else set()
+
+
+def refusal(session, username: str | None, provider: str, base_url: str = "") -> str:
+    """Why the lab doesn't let this person use this provider ("" if it does)."""
+    needed = needed_regions(provider, base_url)
+    if not needed:
+        return ""
+    allowed = cloud_allowed(session, username) if username else (
+        set(REGIONS) if lab_models(session) == "any" else set())
+    if needed <= allowed:
+        return ""
+    if username and cloud_request(session, username):
+        return gettext("Your request to use cloud models waits for an admin's approval.")
+    if allowed:
+        return gettext("An admin approved only some cloud providers for you. Ask for this one in Settings → AI panel.")  # noqa: E501
+    return gettext("Your lab allows only models on this computer or the lab network. Ask an admin to approve cloud models for you in Settings → AI panel.")  # noqa: E501
+
+
 def remove_all_keys(session) -> int:
     from .models import AiKey
     return session.execute(delete(AiKey)).rowcount or 0
@@ -181,7 +357,7 @@ def save_model_settings(session, username: str, base_url: str, model: str, provi
     model = (model or "").strip()[:120]
     if PROVIDERS[provider]["base_urls"] and not base_url:
         base_url = PROVIDERS[provider]["base_urls"][0]
-    check_destination(session, provider, base_url)
+    check_destination(session, provider, base_url, username)
     value = {"provider": provider, "base_url": base_url, "model": model, "effort": effort}
     set_setting(session, KEY.format(username=username), json.dumps(value))
     return value
@@ -260,9 +436,10 @@ def check_local(base_url: str) -> None:
                                     host=u.hostname))
 
 
-def check_destination(session, provider: str, base_url: str) -> None:
+def check_destination(session, provider: str, base_url: str, username: str | None = None) -> None:
     """Refuse an address the person's words and key must not go to: checked
-    when the model is saved and again before every call."""
+    when the model is saved and again before every call. With username, the
+    cloud providers an admin approved for that person count too."""
     if provider not in PROVIDERS:
         raise RemoteRefused(gettext("Choose a provider."))
     if provider == "local":
@@ -282,8 +459,9 @@ def check_destination(session, provider: str, base_url: str) -> None:
             return
         if u.scheme != "https":
             raise RemoteRefused(gettext("A server outside the lab must be reached over https, so the key is never sent in the clear."))  # noqa: E501
-    if lab_models(session) != "any":
-        raise RemoteRefused(gettext("Your lab allows only models on this computer or the lab network. An admin can change this in Settings → AI panel."))  # noqa: E501
+    why = refusal(session, username, provider, base_url)
+    if why:
+        raise RemoteRefused(why)
 
 
 # ---------------------------------------------------------------- keys (write-only)

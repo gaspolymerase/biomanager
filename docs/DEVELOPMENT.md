@@ -4240,7 +4240,19 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   are the only addresses its key is sent to (the first is the default,
   the others its own other regions); `check_destination` checks that when
   the model is saved and again at the start of every turn, along with the
-  lab's choice (`ai_models`: `local`, the default, or `any`). The model
+  lab's choice (`ai_models`: `local`, the default, or `any`) and, under
+  `local`, the person's own approval: `cloud_allowed` is both regions
+  under `any`, else the regions in `app_settings` `ai_cloud:<username>`
+  (`{"regions", "by", "at"}`). `needed_regions` is a provider's own region,
+  both for an outside `other` server, none in the lab; `refusal` says why
+  one is refused. A person asks with `POST /ai/cloud/request`
+  (`ai_cloud_request:<username>`; every admin gets an `account`
+  notification) and an admin answers with `POST /ai/lab/cloud` (regions,
+  or none to decline or take back; `grant_cloud` tells the person);
+  `cloud_people` lists both for Settings, and `forget_cloud` runs when an
+  account is disabled. `ai_routes.option_states` gives each provider's tile
+  in Settings whether it can be chosen and why (`tag` on the tile, `why`
+  beneath it). The model
   list in Settings comes from the provider's own `/models` after saving;
   `placeholder` is the recommended model: Settings' setup (a way, `sub`,
   `key` or `lab`, then a provider's tile, then **Connect and check**)
@@ -4334,7 +4346,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   `devices.on_this_computer()` (the desktop app's own window): the route
   checks it and adds `this_computer` to the turn's context, which a page
   can't send (the context is cut to path, title and selection); and only
-  when the lab allows `any`. `find` looks on the PATH and where CLIs are
+  where the person may use the CLI's region (`ai_settings.cloud_allowed`). `find` looks on the PATH and where CLIs are
   usually installed (a desktop app opened from the Finder has a short
   PATH); `status` runs `--version`, kept a minute. A turn
   (`ai_agent._cli_loop`) starts the CLI headless in an empty temporary

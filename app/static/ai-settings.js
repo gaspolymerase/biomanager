@@ -88,8 +88,10 @@
     };
 
     // Only the chosen way's providers; one of them chosen if any can be.
+    var ask = form.querySelector('[data-ai-ask]');
     var showRoute = function (route) {
       tiles().forEach(function (x) { x.closest('.ai-tile').hidden = routeOf(x.value) !== route; });
+      if (ask) { ask.hidden = route === 'lab'; }
       if (routeOf(current) !== route || !current) {
         var first = tiles().filter(function (x) { return routeOf(x.value) === route && !x.disabled; })[0];
         tiles().forEach(function (x) { x.checked = false; });
@@ -186,6 +188,30 @@
       where.textContent = whereText(current);
     });
 
+    // Cloud providers the lab hasn't approved for this person: ask its admins (POST /ai/cloud/request).
+    var toast = function (text, tone) { if (window.BiomanagerShell) { window.BiomanagerShell.toast(text, tone); } };
+    var askSend = function () {
+      var regions = Array.prototype.slice.call(ask.querySelectorAll('input[name="ask_region"]:checked'))
+        .map(function (x) { return x.value; });
+      var noteInput = ask.querySelector('input[name="ask_note"]');
+      api('/ai/cloud/request', { regions: regions, note: noteInput ? noteInput.value : '' }).then(function () {
+        toast(t('Asked. You get a notification when an admin answers.'));
+        setTimeout(function () { location.reload(); }, 600);
+      }).catch(function (err) { toast(err.message, 'error'); });
+    };
+    if (ask) {
+      ask.addEventListener('click', function (e) {
+        if (e.target.closest('[data-ai-ask-send]')) { askSend(); }
+        if (e.target.closest('[data-ai-ask-cancel]')) {
+          api('/ai/cloud/cancel').then(function () { location.reload(); })
+            .catch(function (err) { toast(err.message, 'error'); });
+        }
+      });
+      ask.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.name === 'ask_note') { e.preventDefault(); askSend(); }
+      });
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!current) { return; }
@@ -272,23 +298,26 @@
   if (lab) {
     var models = lab.querySelector('[data-ai-lab-models]');
     models.addEventListener('change', function () {
-      api('/ai/lab', { models: models.value }).then(function (res) {
-        if (form) {
-          // Providers' own APIs and the CLIs: on or off at once.
-          var any = res.models === 'any';
-          form.querySelectorAll('input[name="provider"]').forEach(function (o) {
-            var info = providers[o.value] || {};
-            var cliMissing = info.adapter === 'cli' && !(clis[o.value] || {}).installed;
-            o.disabled = cliMissing || (!any && (info.region === 'US' || info.region === 'China')) ||
-              (info.adapter === 'cli' && form.dataset.here !== '1');
-          });
-          form.querySelectorAll('input[name="route"]').forEach(function (r) {
-            if (r.value === 'key') { r.disabled = !any; }
-            if (r.value === 'sub') { r.disabled = !any || form.dataset.here !== '1'; }
-          });
-        }
+      api('/ai/lab', { models: models.value }).then(function () {
+        // Every tile's reason, and the people's approvals, follow the lab's choice: drawn again.
         if (window.BiomanagerShell) { window.BiomanagerShell.toast(t('Saved.')); }
+        setTimeout(function () { location.reload(); }, 400);
       }).catch(function (err) { if (window.BiomanagerShell) { window.BiomanagerShell.toast(err.message, 'error'); } });
+    });
+    // One person's cloud providers: approve (all, US only, China only), decline, or take back.
+    lab.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ai-grant]');
+      if (!b) { return; }
+      var row = b.closest('[data-username]');
+      var regions = b.dataset.aiGrant ? b.dataset.aiGrant.split(',') : [];
+      b.disabled = true;
+      api('/ai/lab/cloud', { username: row.dataset.username, regions: regions }).then(function () {
+        if (window.BiomanagerShell) { window.BiomanagerShell.toast(t('Saved.')); }
+        setTimeout(function () { location.reload(); }, 400);
+      }).catch(function (err) {
+        b.disabled = false;
+        if (window.BiomanagerShell) { window.BiomanagerShell.toast(err.message, 'error'); }
+      });
     });
     var removeAll = lab.querySelector('[data-ai-remove-all]');
     removeAll.addEventListener('click', function () {
