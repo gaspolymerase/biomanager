@@ -385,6 +385,21 @@ in that person's conversations.
 - Each adapter against a recorded stream (tool calls, streaming, errors);
   each CLI driver against a recorded event file; a real run per provider
   before release.
+  - 3.0.0 (December 2026), as run: Claude Code, Codex and Qwen Code (on
+    Qwen4-35B-A3B behind vLLM); a model on the lab network (the same Qwen4,
+    with its key); the Anthropic-format adapter against that Qwen4's
+    Anthropic-compatible endpoint. Each run: ask about a cage, log two
+    weights, see the proposal card, approve, open History.
+  - 3.0.1, as run: Gemini CLI 0.73, with its own settings and stream, on
+    the same Qwen4 through a test-only translator from the Gemini API to
+    vLLM (Google no longer serves a personal Google sign-in, and no Gemini
+    key was at hand). It found two faults that left Gemini without
+    BioManager's tools in 3.0.0; fixed in 3.0.1. Not yet run on Google's
+    own models with a Gemini API key.
+  - Not run for real: each hosted provider against its own address with a real key
+    (Anthropic, OpenAI, Gemini, xAI, OpenRouter, DeepSeek, Qwen, Kimi, GLM,
+    Doubao, MiniMax). Their adapters and key storage ran for real as above;
+    run one question with a real key before calling a provider checked.
 - The in-app agent can do nothing a Propose-only token can't.
 - Feed events name the right `data-ref`s; highlights appear and clear.
 - Notebook writing: one Undo removes a whole turn; signed pages refused;

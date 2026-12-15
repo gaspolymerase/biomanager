@@ -96,5 +96,37 @@ class AssistantPackages(unittest.TestCase):
             self.assertTrue(text.startswith("---\ndescription: "), name)
 
 
+class OnTheReleaseRunner(unittest.TestCase):
+    """The release's publish job checks out only some files (its sparse
+    checkout in .github/workflows/release.yml) and runs this script with the
+    standard library alone. A module the tools import that isn't in that
+    list stops the release (v3.1.0's first run: app/ai_blocks.py)."""
+
+    def test_the_script_runs_from_the_files_the_publish_job_checks_out(self):
+        import shutil
+        import subprocess
+        import sys
+        import tempfile
+        flow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        block = flow.split("sparse-checkout: |", 1)[1]
+        paths = []
+        for line in block.splitlines()[1:]:
+            if not line.startswith("            ") or not line.strip():
+                break
+            paths.append(line.strip())
+        self.assertIn("scripts/assistant-packages.py", paths)
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel in paths:
+                src, dst = ROOT / rel, Path(tmp) / rel
+                if src.is_dir():
+                    shutil.copytree(src, dst)
+                else:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, dst)
+            r = subprocess.run([sys.executable, "-S", "scripts/assistant-packages.py", "--zips", "assets"],
+                               cwd=tmp, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+
+
 if __name__ == "__main__":
     unittest.main()

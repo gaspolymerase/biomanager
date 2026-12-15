@@ -30,6 +30,18 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.1.0": {
+        "new": [
+            "The AI panel draws its answers: tables that sort and filter, record cards, checklists of what's due, numbers and bars.",
+            "**Settings → AI panel** sets it up in a minute: choose a way, a provider, and press **Connect and check**.",
+            "Choose the model and how hard it thinks from the model's name at the top of the panel.",
+        ],
+    },
+    "3.0.1": {
+        "fixed": [
+            "Gemini CLI works in the AI panel: it gets BioManager's tools, and only those.",
+        ],
+    },
     "3.0.0": {
         # A release with a feature of its own opens on it: a video recorded in the app
         # (app/static/whats-new/<version>[.zh].mp4, by scripts/whats-new-video.py) with

@@ -444,9 +444,13 @@ class TheOtherClis(Base):
         self.assertIn("--skip-trust", gemini)
         self.assertEqual(gemini[gemini.index("-e") + 1], "none")
         # In the turn's own folder (Gemini CLI skips a system settings file
-        # outside a folder root owns): read as the workspace's, trusted by --skip-trust.
+        # outside a folder root owns): read as the workspace's, trusted by
+        # GEMINI_CLI_TRUST_WORKSPACE. Its core tools are an allowlist that
+        # denies every other tool, MCP ones included (found in a real run: an
+        # empty list left Gemini with no tools at all), so BioManager's are
+        # its only ones.
         settings = json.loads((folder / ".gemini" / "settings.json").read_text())
-        self.assertEqual(settings["tools"], {"core": []})
+        self.assertEqual(settings["tools"], {"core": ["mcp_biomanager_*"]})
         self.assertEqual(settings["mcpServers"]["biomanager"]["headers"], {"Authorization": "Bearer tok-secret"})
         self.assertEqual(stat.S_IMODE(os.stat(folder / ".gemini" / "settings.json").st_mode), 0o600)
         qwen = ai_cli._qwen_command("/bin/qwen", folder, url, "tok-secret", "s", "")
@@ -506,3 +510,16 @@ class TheOtherClis(Base):
         self.assertTrue(words.startswith("Be the panel."))
         self.assertTrue(words.endswith("hi"))
         self.assertEqual(run.call_args[0][3]["BIOMANAGER_MCP_TOKEN"], "t")
+
+    def test_gemini_cli_reads_the_turns_own_settings(self):
+        # Found in a real run: Gemini CLI 0.73 loads its settings before it
+        # reads --skip-trust, so the turn folder's settings (BioManager's
+        # server, no built-in tools) were ignored and Gemini was offered its
+        # own tools instead. Trusting the folder in the environment works.
+        with mock.patch.object(ai_cli, "find", return_value="/bin/gemini"), \
+                mock.patch.object(ai_cli, "_Run") as run, \
+                mock.patch.dict(os.environ, {"GEMINI_CLI_TRUST_WORKSPACE": "false"}):
+            run.return_value.lines.return_value = iter([{"type": "result", "status": "success", "stats": {}}])
+            run.return_value.failed = False
+            list(ai_cli.CliProvider("gemini_cli", mcp_url="u", token="t").stream([{"role": "user", "content": "hi"}]))
+        self.assertEqual(run.call_args[0][3]["GEMINI_CLI_TRUST_WORKSPACE"], "true")

@@ -29,6 +29,9 @@ class PageScripts(unittest.TestCase):
     def test_a_slow_page_shows_an_animation_and_a_quick_one_does_not(self):
         self.check("loader.check.mjs")
 
+    def test_the_ai_panels_blocks_sort_filter_and_tell_the_ai(self):
+        self.check("ai-blocks.check.mjs")
+
 
 class OneEscape(unittest.TestCase):
     def test_page_scripts_escape_html_with_the_one_helper(self):

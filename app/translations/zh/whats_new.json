@@ -313,5 +313,9 @@
   "Pages": "页面",
   "Page %(number)s": "第 %(number)s 页",
   "Back": "返回",
-  "Next": "下一步"
+  "Next": "下一步",
+  "Gemini CLI works in the AI panel: it gets BioManager's tools, and only those.": "AI 面板里的 Gemini CLI 能用了：它拿到的是 BioManager 的工具，而且只有这些。",
+  "The AI panel draws its answers: tables that sort and filter, record cards, checklists of what's due, numbers and bars.": "AI 面板会把答案画出来：可以排序和筛选的表格、记录卡片、待办清单、数字和柱状图。",
+  "**Settings → AI panel** sets it up in a minute: choose a way, a provider, and press **Connect and check**.": "**设置 → AI 面板** 一分钟就能设置好：选一种方式、一个服务商，再点 **连接并检查**。",
+  "Choose the model and how hard it thinks from the model's name at the top of the panel.": "点面板顶部的模型名称，就能选模型和它的思考强度。"
 }

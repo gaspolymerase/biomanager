@@ -4235,7 +4235,17 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   the model is saved and again at the start of every turn, along with the
   lab's choice (`ai_models`: `local`, the default, or `any`). The model
   list in Settings comes from the provider's own `/models` after saving;
-  `placeholder` is only an example. `stream_options` is dropped and the
+  `placeholder` is the recommended model: Settings' setup (a way, `sub`,
+  `key` or `lab`, then a provider's tile, then **Connect and check**)
+  saves it when the person leaves the model empty and the provider offers
+  it (else the closest name, else the first). **Effort** (`EFFORTS`: low,
+  medium, high; "" is the provider's own) is saved with the model and sent
+  only where `EFFORT_STYLE` says how: Anthropic's `output_config.effort`,
+  `reasoning_effort` (OpenAI, Gemini, xAI), OpenRouter's `reasoning.effort`,
+  Claude Code's `--effort` and Codex's `model_reasoning_effort`
+  (`ai_cli.with_effort`). The panel's model chip opens a chooser:
+  `GET /ai/models` (the provider's models, a CLI's `CLI_MODELS`) and
+  `POST /ai/choice` (model and effort; the provider stays as Settings has it). `stream_options` is dropped and the
   call made again when a server refuses it. Every call goes through
   `providers._open`, an opener that refuses redirects, so a key is never
   carried to another address; tests replace `_open` with recorded streams.
@@ -4262,7 +4272,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
 - **The feed** is rows in `ai_events`, not memory, because the panel's
   next request may reach another process. Kinds: `turn`, `text`, `tool`,
   `tool_done` (with `refs`: the `{kind, id, label}`s in the tool's answer,
-  from `feed.refs_in`), `proposal`, `error`, `usage`, `end`. The panel
+  from `feed.refs_in`), `block`, `proposal`, `error`, `usage`, `end`. The panel
   reads `/ai/conversations/<id>/events?since=<seq>` every 400 ms while a
   turn runs (short polls: a long poll would hold one of few threads). A
   new turn deletes the last one's events; `ai_messages` keep what was
@@ -4270,6 +4280,33 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   tool), and `/ai/state` draws it again, with each proposal's status now.
   A turn whose conversation hasn't been touched for `STALE` (a process that
   died) counts as idle.
+- **Blocks** (`ai_blocks.py`, drawn by `static/ai-blocks.js`). A tool's
+  answer, as BioManager gave it (not the model's copy), becomes typed
+  blocks under its step: `table` (columns of kind text, number, date,
+  status, record or sex; at most `MAX_ROWS` rows, the rest in `more`),
+  `record`, `stats`, `checklist`, `bars`, `plate`, `family`, `timeline`.
+  `for_result(name, args, answer)` has a builder per tool in `BUILDERS`
+  (get, list, search, resolve with several matches, whats_due, lab_checks,
+  availability, breeding_plan, randomize, power_analysis, reorder_forecast,
+  spending, lineage, history, plate_readout); an answer of another shape
+  draws nothing. `_tool_done` emits one `block` event each (with its
+  `call`), and `/ai/state` draws them again from each kept tool message.
+  Links are paths on this server (`_local`); a record is `{label, ref,
+  href}`. The **show** tool (`PANEL_ONLY`: listed over MCP only to the
+  panel's own token, not in `mcp/biomanager_mcp.py`) lets the model draw
+  what it put together: `checked` keeps each block to its known fields,
+  plain values and sizes, says what was wrong, and answers the model only
+  `{"shown": n}`; the panel draws it from the call's arguments. In the
+  panel a table sorts by a column (numbers high first), filters from 8
+  rows, shows 10 then **Show all**, copies as CSV and opens in its sheet;
+  a record chip outlines the record on the page when it's there and opens
+  it when it isn't; ticking a job puts "Done: …" in the box for the AI; a
+  plate says each well's value. Its words are English, said through `t()`
+  (`translations/zh/js-ai.json`; `tests/test_ai_blocks.py` checks each has
+  its Chinese). The same tool called again right after folds into one step
+  ("Read a record ×4"); a running step's ring turns and a light passes over
+  its words (none with reduced motion). Checked in Node:
+  `tests/js/ai-blocks.check.mjs`.
 - **Proposals in the panel** (`proposal_preview.py`). A card is
   `panel_card`: each change (summary, ok, errors, warnings), `replaces`, and
   `will_change`, the references of the records the preview changed or
@@ -4298,9 +4335,12 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   built-in tools and only BioManager's MCP server (`/api/v1/mcp` in this
   process, with the turn's Propose-only token; written to a 0600 file, or
   passed in the environment, never on the command line; Gemini CLI's in
-  the turn folder's `.gemini/settings.json`, its workspace, trusted by
-  `--skip-trust`, since it skips a system settings file outside a folder
-  root owns), the panel's
+  the turn folder's `.gemini/settings.json`, its workspace, since it skips
+  a system settings file outside a folder root owns; trusted by
+  `GEMINI_CLI_TRUST_WORKSPACE` in its environment (`ENVIRONMENT`), as 0.73
+  loads settings before it reads `--skip-trust`; its `tools.core` is
+  `mcp_biomanager_*`, because that list also denies every MCP tool not on
+  it), the panel's
   instructions, and the conversation so far as a transcript on stdin
   (`prompt_for`). Each driver turns its CLI's stream into `text`,
   `tool_call`, `tool_result` and `usage`; the loop saves and feeds them as
