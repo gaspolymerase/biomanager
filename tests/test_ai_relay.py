@@ -10,7 +10,7 @@ from unittest import mock
 
 from werkzeug.security import generate_password_hash
 
-from tests.base import AppTestCase, app, days_ago, execute, make_user, one, uniq, user_id  # isort: skip
+from tests.base import AppTestCase, app, days_ago, execute, make_user, one, rows, uniq, user_id  # isort: skip
 from tests.test_ai_cli import FakeCli, assistant, claude_stream, result, text_delta, tool_result, tool_use
 from tests.test_relay import PASSWORD, LabServer, ask
 
@@ -301,8 +301,8 @@ class ThroughTheRelay(Base):
         self.assertIn(cage, [x["id"] for x in done["refs"]])
         self.assertEqual("".join(e["delta"] for e in events if e["kind"] == "text"), "Let me look.It is a breeding cage.")
         self.assertIn("The person sees each record you read", fake.sent[0]["content"])
-        self.assertEqual(one("select group_concat(role) from ai_messages where conversation_id_fk=?", cid),
-                         "user,assistant,tool,assistant")
+        self.assertEqual([r[0] for r in rows("select role from ai_messages where conversation_id_fk=? order by id", cid)],
+                         ["user", "assistant", "tool", "assistant"])
         self.assertEqual(one("select count(*) from api_tokens where kind='ai_panel'"), tokens)
 
     def test_stop_in_the_panel_stops_the_cli_on_this_computer(self):
