@@ -2503,6 +2503,13 @@ names as links, its note, Mark done for a to-do, Open → `openOnce`). The
 hover card is the List view's only. The small month bands the week on
 show.)
 
+An all-day event of one day is its `event_date` alone (`start_at` and
+`end_at` null); one that ends on a later day keeps its first midnight and
+the last second of its last day there, still `is_all_day`
+(`calendar_routes._whole_days`), and `calendar_items` also returns one that
+began before the range and is still going. An assistant asks for it with
+`calendar_event_new`'s `date` and `end_date` and no times.
+
 `app/lab_calendar.py`. A repeating event is one `calendar_events` row and a
 `calendar_repeats` row (`freq` daily, weekly, monthly or `nthweekday` —
 every month on the weekday of the first date, "the fifth" read as the

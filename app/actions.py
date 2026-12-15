@@ -3233,11 +3233,15 @@ def _time(name: str, value) -> str:
 
 
 def _span(v) -> tuple[str, str | None]:
-    """(start, end) as the calendar's pages send them: a day, or a day and a time."""
+    """(start, end) as the calendar's pages send them: a day, whole days
+    through another day, or a day and a time."""
+    if "end_date" in v and v["end_date"] < v["date"]:
+        raise ActionError(gettext("It has to end after it starts."))
     if "time" not in v:
-        if "end_time" in v or "end_date" in v:
-            raise ActionError(gettext("end_time and end_date go with a start time."))
-        return v["date"], None
+        if "end_time" in v:
+            raise ActionError(gettext("end_time goes with a start time."))
+        # Whole days, the first through the last: "virus expression, about four weeks".
+        return v["date"], (v["end_date"] if v.get("end_date", v["date"]) != v["date"] else None)
     start = f"{v['date']}T{_time('time', v['time'])}"
     if "end_time" not in v:
         if "end_date" in v:
@@ -3252,17 +3256,17 @@ def _when_said(v) -> str:
     if end is None:
         return start
     end = end.replace("T", " ")
-    return f"{start}–{end[11:] if end[:10] == start[:10] else end}"
+    return f"{start}–{end[11:] if len(end) > 10 and end[:10] == start[:10] else end}"
 
 
 @action(name="calendar_event_new", area="calendar", title="New calendar event",
         help="An event on the lab's calendar, which everyone sees (or, with personal, only you). All day unless it "
-             "has a time.", target=None,
+             "has a time; with end_date and no times, whole days from date through end_date.", target=None,
         fields=(Field("title", "text", "What it is", required=True),
                 Field("date", "date", "The day", required=True),
                 Field("time", "text", "When it starts, like 14:30 (all day if left out)"),
                 Field("end_time", "text", "When it ends, like 16:00"),
-                Field("end_date", "date", "The day it ends, when not the same day (with end_time)"),
+                Field("end_date", "date", "The day it ends, when not the same day (alone for whole days, or with end_time)"),
                 Field("description", "text", "More about it"),
                 Field("personal", "bool", "true: only you see it")),
         describe=lambda _s, _t, v: gettext("Calendar: “%(title)s”, %(when)s%(whose)s", title=v["title"],

@@ -271,8 +271,10 @@
     }).catch(function (err) { errorLine(err.message); });
   }
 
+  // A word that means two things: "effort::Medium" is 中, Utilities' Medium a culture medium.
+  function tc(ctx, s) { var k = ctx + '::' + s; var v = t(k); return v === k ? t(s) : v; }
   var EFFORT_WORDS = function () {
-    return { '': t('Auto'), low: t('Low'), medium: t('Medium'), high: t('High') };
+    return { '': t('Auto'), low: t('Low'), medium: tc('effort', 'Medium'), high: t('High') };
   };
   function showModel() {
     var m = state.model || {};
