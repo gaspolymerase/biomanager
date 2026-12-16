@@ -436,6 +436,49 @@ class ReadingTests(Notebook):
         self.assertIn(page, [x["id"] for x in found])
         self.assertEqual(next(x for x in found if x["id"] == page)["cover"], picture)
 
+    def upload_pdf(self, client, page_id, content=b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj\n", name="Xu 2024.pdf"):
+        return client.post("/notebook/upload-pdf", data={"file": (io.BytesIO(content), name), "page_id": str(page_id)},
+                           content_type="multipart/form-data")
+
+    def test_a_paper_note_keeps_its_pdf_and_reading_marks_it(self):
+        page = self.new_page(self.m, kind="reading", title=uniq("Orientation maps"))
+        r = self.upload_pdf(self.m, page)
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        sent = r.get_json()
+        self.assertTrue(sent["url"].startswith("/static/uploads/") and sent["url"].endswith(".pdf"), sent["url"])
+        self.assertEqual(sent["name"], "Xu 2024.pdf")
+        self.save(self.m, page, properties=json.dumps([{"key": "pdf", "value": sent["url"]},
+                                                       {"key": "pdf_name", "value": sent["name"]}]))
+        listed = {x["id"]: x for x in self.m.get("/notebook/api/reading").get_json()["items"]}
+        self.assertEqual(listed[page]["pdf"], sent["url"])
+        # It opens in the browser, for whoever may open the note, and no one else.
+        opened = self.m.get(sent["url"])
+        self.assertEqual((opened.status_code, opened.mimetype), (200, "application/pdf"))
+        self.assertNotIn("attachment", opened.headers.get("Content-Disposition", ""))
+        self.assertEqual(client_for(make_user()).get(sent["url"]).status_code, 404)
+        # A talk has no Paper slot: Reading never marks one.
+        talk = self.new_page(self.m, starter="seminar")
+        self.save(self.m, talk, properties=json.dumps([{"key": "pdf", "value": sent["url"]}]))
+        listed = {x["id"]: x for x in self.m.get("/notebook/api/reading").get_json()["items"]}
+        self.assertEqual(listed[talk]["pdf"], "")
+
+    def test_the_paper_slot_takes_only_a_pdf(self):
+        page = self.new_page(self.m, kind="reading", title=uniq("paper"))
+        r = self.upload_pdf(self.m, page, content=b"\x89PNG\r\n\x1a\n not a pdf", name="figure.pdf")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.get_json()["error"], "That file is not a PDF.")
+        self.assertEqual(self.m.post("/notebook/upload-pdf", data={}, content_type="multipart/form-data").status_code, 400)
+
+    def test_a_pdf_over_the_limit_is_refused_in_words_the_page_can_show(self):
+        from unittest import mock
+        from app.app import app
+        page = self.new_page(self.m, kind="reading", title=uniq("paper"))
+        with mock.patch.dict(app.config, {"MAX_CONTENT_LENGTH": 1024 * 1024}):
+            r = self.m.post("/notebook/upload-pdf", headers={"Accept": "application/json"}, content_type="multipart/form-data",
+                            data={"file": (io.BytesIO(b"%PDF-1.7\n" + b"0" * (1024 * 1024 + 10)), "big.pdf"), "page_id": str(page)})
+        self.assertEqual(r.status_code, 413)
+        self.assertEqual(r.get_json()["error"], "That upload is too large. The limit is 1 MB.")
+
     def test_reading_lists_papers_and_talks_the_person_may_open(self):
         mine = self.new_page(self.m, starter="seminar")
         theirs = self.new_page(client_for(make_user()), kind="reading", title=uniq("not shared"))

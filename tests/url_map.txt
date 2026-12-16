@@ -447,6 +447,7 @@
 /notebook/today	nb.today	GET
 /notebook/upload-file	notebook_upload_file	POST
 /notebook/upload-image	notebook_upload_image	POST
+/notebook/upload-pdf	notebook_upload_pdf	POST
 /notifications	lab.notifications	GET
 /notifications/<int:note_id>/open	lab.open_notification	GET
 /notifications/count	lab.notification_count	GET

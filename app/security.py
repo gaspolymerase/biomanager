@@ -481,7 +481,8 @@ def add_security_headers(response):
 def too_large(_error):
     limit = current_app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
     message = gettext("That upload is too large. The limit is %(limit)s MB.", limit=limit)
-    if request.headers.get("X-Autosave") == "1" or request.is_json:
+    # A page's own fetch (autosave, a PDF for a paper's note) is told in words it can show.
+    if request.headers.get("X-Autosave") == "1" or request.is_json or request.accept_mimetypes.best == "application/json":
         return jsonify({"ok": False, "error": message}), 413
     flash(message, "error")
     referrer = request.referrer or ""

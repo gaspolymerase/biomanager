@@ -833,10 +833,14 @@ database has a name of its own (one another database has is refused), so
     note of it is made.
     **Open in Zotero** opens the item in Zotero. Give the note a **cover**
     (a figure from the paper, uploaded or picked from the page's own
-    pictures). **Reading** in the notebook's sidebar lists every paper and
-    talk you can open as cards with their covers, or as every picture in
-    them, to find a paper by a figure you remember; search reads titles,
-    authors, journals, DOIs, tags and picture captions.
+    pictures). Keep the paper itself with its note: **Add PDF** on the
+    **PDF** row, or drop the file on it; its name opens it, and whoever may
+    open the note may open the PDF. **Reading** in the notebook's sidebar
+    lists every paper and talk you can open as cards with their covers (a
+    **PDF** mark on those whose PDF is kept), or as every picture in them,
+    to find a paper by a figure you remember; **With a PDF** and **Without
+    a PDF** narrow it, and search reads titles, authors, journals, DOIs,
+    tags and picture captions.
   - **Cite a paper** in any page with `[@` or `/cite`: it goes in as
     *(Schultz et al., 1997)*, from the paper note's authors and year (a Chinese
     name whole, *(王小明 等, 2024)*), and
