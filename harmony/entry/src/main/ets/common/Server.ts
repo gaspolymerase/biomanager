@@ -42,6 +42,30 @@ export function save(address: string): void {
 }
 
 /**
+ * The privacy notice the person agreed to, by the date it was last changed:
+ * a new date asks again. AppGallery wants it agreed before the app does
+ * anything.
+ */
+const PRIVACY = 'privacy';
+const PRIVACY_VERSION = '2026-12-15';
+
+export function agreedToPrivacy(): boolean {
+  return prefs().getSync(PRIVACY, '') === PRIVACY_VERSION;
+}
+
+export function agreeToPrivacy(): void {
+  const p = prefs();
+  p.putSync(PRIVACY, PRIVACY_VERSION);
+  p.flush();
+}
+
+/** The first page: the privacy notice, the setup screen, or the lab's BioManager. */
+export function firstPage(): string {
+  if (!agreedToPrivacy()) return 'pages/Privacy';
+  return saved() === null ? 'pages/Setup' : 'pages/Main';
+}
+
+/**
  * What someone typed, as an address to try: https:// when no scheme was
  * given, no path, no trailing slash. Null when it cannot be an address.
  */

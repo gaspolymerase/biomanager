@@ -111,6 +111,62 @@
     {
       "name": "no_copy",
       "value": "This phone has no copy of the lab yet. Open BioManager once with a signal, signed in, and it keeps one."
+    },
+    {
+      "name": "privacy_title",
+      "value": "Your privacy"
+    },
+    {
+      "name": "privacy_body",
+      "value": "BioManager on your phone opens your lab's own BioManager server. Before you start, here is what it keeps and sends."
+    },
+    {
+      "name": "privacy_records_title",
+      "value": "Your lab's records"
+    },
+    {
+      "name": "privacy_records",
+      "value": "What you see and enter goes only between this phone and your lab's server, at the address you type in. BioManager's makers never receive it, and there is no BioManager account or cloud."
+    },
+    {
+      "name": "privacy_phone_title",
+      "value": "On this phone"
+    },
+    {
+      "name": "privacy_phone",
+      "value": "The server's address, your sign-in to it, and, when you save one, a copy of the lab for working without signal. Removing the app removes them."
+    },
+    {
+      "name": "privacy_scan_title",
+      "value": "Scanning cage cards"
+    },
+    {
+      "name": "privacy_scan",
+      "value": "Scanning uses the phone's Huawei Scan Kit, which reads the code on the phone and gives the app only what the code says."
+    },
+    {
+      "name": "privacy_permissions_title",
+      "value": "Permissions"
+    },
+    {
+      "name": "privacy_permissions",
+      "value": "Network access, to reach your lab's server and to tell when you are offline. Nothing else: no location, contacts or microphone."
+    },
+    {
+      "name": "privacy_read",
+      "value": "Read the full privacy policy"
+    },
+    {
+      "name": "privacy_url",
+      "value": "https://biomanager.org/privacy"
+    },
+    {
+      "name": "privacy_agree",
+      "value": "Agree and continue"
+    },
+    {
+      "name": "privacy_decline",
+      "value": "Disagree and quit"
     }
   ]
 }
