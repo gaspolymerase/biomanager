@@ -5,6 +5,7 @@ runs low, and the migration that adds the column."""
 from __future__ import annotations
 
 import importlib
+from unittest import mock
 
 import sqlalchemy as sa
 
@@ -146,7 +147,15 @@ class LowStockTests(InventoryCase):
         self.assertIn('name="quantity" form="inv-%s" value="1"' % rid, page)
         restock = [r for r in svc.attention_items(SessionLocal(), limit=10_000) if r["id"] == rid]
         self.assertEqual(restock[0]["quantity"], "1 g")
-        home = self.get_ok(self.m, "/home")
+        # Home's restock card lists the first twelve, those expiring soonest
+        # first: in the shared database other tests' expiring or low items can
+        # fill it ahead of this one, which has no expiry, so it shows this alone.
+        real = svc.attention_items
+
+        def mine(session, days=30, limit=12):
+            return [r for r in real(session, days=days, limit=10_000) if r["id"] == rid][:limit]
+        with mock.patch.object(svc, "attention_items", mine):
+            home = self.get_ok(self.m, "/home")
         self.assertIn("1 g", home)
 
     def test_an_inventory_without_low_has_no_column(self):
