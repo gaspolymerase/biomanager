@@ -172,7 +172,7 @@ def run_turn(app, conversation_id: int, user_id: int, base_url: str, context: di
             key = ""
             if providers.override is None:
                 try:
-                    ai_settings.check_destination(s, model["provider"], model["base_url"])
+                    ai_settings.check_destination(s, model["provider"], model["base_url"], conv.owner_username)
                 except ai_settings.RemoteRefused as e:
                     raise providers.ProviderError(str(e)) from None
                 if ai_cli.is_cli(model["provider"]) and not (context or {}).get("this_computer"):

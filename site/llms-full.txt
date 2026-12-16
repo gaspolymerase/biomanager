@@ -2107,7 +2107,7 @@ An assistant inside BioManager, beside the page you are on, answered by a model 
 
 Who and where: Lab server or desktop
 
-Ask about the page you are on, or say what you did in your own words (*litter in 102 yesterday, 7 pups*), and the AI panel turns it into records: as a proposal, approved right there in the panel. It is on in every lab unless an admin turns it off. Until you choose a model it answers nothing, and a lab allows only models on its own computers until an admin allows others ([For admins](https://biomanager.org/guide/ai-panel#admins)). If you already use an assistant app (Claude, ChatGPT, Codex, Cursor…), you can connect that instead, or as well: [AI assistants](https://biomanager.org/guide/ai-assistants).
+Ask about the page you are on, or say what you did in your own words (*litter in 102 yesterday, 7 pups*), and the AI panel turns it into records: as a proposal, approved right there in the panel. It is on in every lab unless an admin turns it off. Until you choose a model it answers nothing, and a lab allows only models on its own computers until an admin allows others, for everyone or for the people who ask ([For admins](https://biomanager.org/guide/ai-panel#admins)). If you already use an assistant app (Claude, ChatGPT, Codex, Cursor…), you can connect that instead, or as well: [AI assistants](https://biomanager.org/guide/ai-assistants).
 
 ### Open it
 
@@ -2171,6 +2171,8 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - **Models the lab allows**, under **Settings → AI panel → For the whole lab**: **Local only** (the default: nothing leaves the lab) or **Any provider**, which lets each person use their own key or, in the desktop app, their own subscription.
 
+- **Cloud models, person by person**: with **Local only**, someone who needs a provider's model presses **Ask an admin** in their Settings → AI panel, saying which (in the US, in China, or both) and why. Every admin gets a notification, and the request waits under **For the whole lab**: **Approve**, **US only**, **China only** or **Decline**. An approval is that person's alone; **Take back** ends it, and their next message no longer goes out.
+
 - An admin can't read or use anyone's key or see anyone's conversations. **Remove them all** removes everyone's keys at once; each person adds theirs again.
 
 Still to come, in this order: your own CLI when the desktop app works on a lab server; writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
@@ -2195,7 +2197,7 @@ Copy the key again from the provider's page (**Get a key** beside the field) and
 
 #### The provider I want is greyed out
 
-Your lab allows only models in the lab. An admin can choose **Any provider** under Settings → AI panel → For the whole lab.
+Each greyed-out provider says why on its tile. *Needs an admin's approval*: your lab allows only models in the lab; press **Ask an admin** below the providers, and you get a notification when one answers. *Desktop app only* or *not installed*: a subscription CLI runs on your own computer, in the desktop app, once it is installed there.
 
 #### It worked out a number itself
 

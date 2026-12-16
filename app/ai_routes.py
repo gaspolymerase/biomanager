@@ -31,7 +31,11 @@ The AI panel is these modules (the plan: docs/plans/ai-inside.md):
     POST /ai/conversations/<id>/stop        stop after the current step
     POST /ai/proposals/<id>/approve         approve one of the person's proposals from its card
     POST /ai/proposals/<id>/discard         discard it
+    POST /ai/cloud/request                  ask the lab's admins for cloud providers (regions, note)
+    POST /ai/cloud/cancel                   take that request back
     POST /ai/lab                            admins: which models the lab allows (local, any)
+    POST /ai/lab/cloud                      admins: one person's cloud providers (username, regions;
+                                            none declines a request or takes an approval back)
     POST /ai/lab/remove-keys                admins: remove everyone's keys
 
 Everything but /ai/lab is the signed-in person's own, and only while the lab
@@ -149,6 +153,38 @@ def model_view(s, username: str, model: dict | None = None) -> dict:
             "key_last4": ai_settings.key_hint(s, username, model["provider"])}
 
 
+def option_states(s, username: str, here: bool, clis: dict) -> dict:
+    """Each provider in Settings → AI panel: whether it can be chosen, and if
+    not, why, in a few words (tag), in full (why) and beneath the tile
+    (detail, when the reason is the tile's own); ask: an admin's
+    approval would open it and none has been asked for."""
+    out = {}
+    asked = ai_settings.cloud_request(s, username)
+    allowed = ai_settings.cloud_allowed(s, username)
+    for key, info in ai_settings.PROVIDERS.items():
+        tag = why = ""
+        if info["adapter"] == "cli":
+            cli = ai_cli.CLIS.get(key, {})
+            if not here:
+                tag = gettext("Desktop app only")
+                why = gettext("%(cli)s runs on your own computer: open BioManager's desktop app there.",
+                              cli=cli.get("label", key))
+            elif not (clis.get(key) or {}).get("installed"):
+                tag = gettext("not installed")
+                why = gettext("Install it on this computer: %(how)s", how=cli.get("install", ""))
+        if not why and key not in ("local", "other"):
+            why = ai_settings.refusal(s, username, key)
+            if why:
+                tag = gettext("waiting for approval") if asked else (
+                    gettext("not approved for you") if allowed else gettext("needs an admin's approval"))
+        # The lab's reason is the same for every provider, said once beneath them (the ask card);
+        # a tile spells out only a reason of its own.
+        out[key] = {"off": bool(why), "tag": tag, "why": why, "detail": why if info["adapter"] == "cli" else "",
+                    "ask": bool(why) and not asked and info["region"] in ai_settings.REGIONS
+                    and info["region"] not in allowed}
+    return out
+
+
 @bp.get("/state")
 def state():
     with SessionLocal() as s:
@@ -159,7 +195,8 @@ def state():
         if latest is not None:
             latest = _own(s, latest.id)
         return jsonify({"model": model_view(s, g.user.username), "conversation": _conversation(s, latest),
-                        "cell": ai_settings.cell_palette(s, g.user.username)})
+                        "cell": ai_settings.cell_palette(s, g.user.username),
+                        "cloud": ai_settings.cloud_state(s, g.user.username)})
 
 
 @bp.post("/settings")
@@ -234,7 +271,7 @@ def list_models():
         if view["needs_key"] and not view["key_last4"]:
             return jsonify({"model": view, "models": [], "message": gettext("Saved. Add your API key to use it.")})
         try:
-            ai_settings.check_destination(s, model["provider"], model["base_url"])
+            ai_settings.check_destination(s, model["provider"], model["base_url"], g.user.username)
         except ai_settings.RemoteRefused as e:
             return jsonify({"model": view, "models": [], "message": str(e)})
         key = ai_settings.key_for_call(s, g.user.username, model["provider"])
@@ -272,6 +309,45 @@ def remove_key():
         removed = ai_settings.remove_key(s, g.user.username, str(body.get("provider") or ""))
         s.commit()
         return jsonify({"removed": removed, "model": model_view(s, g.user.username)})
+
+
+@bp.post("/cloud/request")
+def cloud_request():
+    """The person asks the lab's admins for cloud providers (in the US, in China)."""
+    body = request.get_json(silent=True) or {}
+    regions = body.get("regions") if isinstance(body.get("regions"), list) else []
+    with SessionLocal() as s:
+        try:
+            ai_settings.request_cloud(s, g.user, [str(r) for r in regions], str(body.get("note") or ""))
+        except ai_settings.RemoteRefused as e:
+            return _error(400, str(e))
+        s.commit()
+        return jsonify({"cloud": ai_settings.cloud_state(s, g.user.username)})
+
+
+@bp.post("/cloud/cancel")
+def cloud_cancel():
+    with SessionLocal() as s:
+        ai_settings.cancel_cloud_request(s, g.user.username)
+        s.commit()
+        return jsonify({"cloud": ai_settings.cloud_state(s, g.user.username)})
+
+
+@bp.post("/lab/cloud")
+def lab_cloud():
+    """An admin's answer for one person: the regions they may use."""
+    body = request.get_json(silent=True) or {}
+    regions = body.get("regions") if isinstance(body.get("regions"), list) else []
+    with SessionLocal() as s:
+        try:
+            granted = ai_settings.grant_cloud(s, g.user.username, str(body.get("username") or ""),
+                                              [str(r) for r in regions])
+        except ai_settings.RemoteRefused as e:
+            return _error(400, str(e))
+        s.commit()
+        current_app.logger.info("AI cloud models: %s set %s to %s", g.user.username, body.get("username"),
+                                granted or "none")
+        return jsonify({"regions": granted, **ai_settings.cloud_people(s)})
 
 
 @bp.post("/lab")
@@ -433,8 +509,11 @@ def settings_pane(s, user) -> dict | None:
     from .models import AiKey
     from sqlalchemy import func
     here = devices.on_this_computer()
+    clis = {name: {**ai_cli.status(name), **info} for name, info in ai_cli.CLIS.items()} if here else {}
     return {"allowed": allowed, "admin": admin, "panel_on": ai_settings.panel_on(s), "this_computer": here,
-            "clis": {name: {**ai_cli.status(name), **info} for name, info in ai_cli.CLIS.items()} if here else {},
+            "clis": clis, "options": option_states(s, user.username, here, clis),
+            "cloud": ai_settings.cloud_state(s, user.username),
+            "cloud_people": ai_settings.cloud_people(s) if admin else {"requests": [], "granted": []},
             "model": model_view(s, user.username), "key_hints": ai_settings.key_hints(s, user.username),
             "providers": ai_settings.PROVIDERS, "lab_models": ai_settings.lab_models(s),
             "cell": ai_settings.cell_palette(s, user.username), "cell_palettes": ai_settings.CELL_PALETTES,

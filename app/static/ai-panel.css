@@ -662,6 +662,20 @@ tr.ai-will-change > td {
 }
 .ai-route:has(input:focus-visible), .ai-tile:has(input:focus-visible) { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 .ai-route:has(input:disabled), .ai-tile:has(input:disabled) { cursor: not-allowed; opacity: 0.55; }
+/* A tile that can't be chosen stays readable: its name is faded, its reason is not. */
+.ai-tile:has(input:disabled) { opacity: 1; background: var(--color-recess); border-style: dashed; }
+.ai-tile:has(input:disabled) .ai-tile-name { color: var(--color-muted); }
+.ai-tile-why { font-size: 11px; line-height: 1.4; color: var(--color-ink-soft, var(--color-ink)); }
+.ai-ask { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--color-warn-600, #d4a017) 40%, var(--color-hairline));
+  background: color-mix(in srgb, var(--color-warn-600, #d4a017) 7%, var(--color-surface)); display: flex; flex-direction: column; gap: 8px; }
+.ai-ask[hidden] { display: none; }
+.ai-ask p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--color-ink-soft, var(--color-ink)); }
+.ai-ask p b { display: block; font-size: 13px; color: var(--color-ink); margin-bottom: 2px; }
+.ai-ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ai-ask-row input[name="ask_note"] { flex: 1; min-width: 200px; }
+.ai-ask-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-ink); }
+.ai-ask > .btn { align-self: flex-start; }
+.ai-cloud-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .ai-route:has(input:disabled):hover, .ai-tile:has(input:disabled):hover { border-color: var(--color-hairline); }
 .ai-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 .ai-tile { padding: 10px 12px; }

@@ -243,5 +243,6 @@
   "Loading the models…": "正在读取模型……",
   "Higher effort thinks longer before it answers: better on hard questions, slower and costlier.": "强度越高，回答前想得越久：难题答得更好，但更慢、更贵。",
   "This provider has no effort setting.": "这个服务商没有思考强度设置。",
-  "Saved: from your next message.": "已保存：从你的下一条消息开始生效。"
+  "Saved: from your next message.": "已保存：从你的下一条消息开始生效。",
+  "Asked. You get a notification when an admin answers.": "已申请。管理员答复后你会收到通知。"
 }

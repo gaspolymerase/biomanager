@@ -13,6 +13,8 @@
 /admin/users/<int:user_id>/role	admin_toggle_role	POST
 /ai/cell	ai.save_cell	POST
 /ai/choice	ai.save_choice	POST
+/ai/cloud/cancel	ai.cloud_cancel	POST
+/ai/cloud/request	ai.cloud_request	POST
 /ai/conversations	ai.history	GET
 /ai/conversations	ai.new_conversation	POST
 /ai/conversations/<int:conversation_id>	ai.open_conversation	GET
@@ -23,6 +25,7 @@
 /ai/conversations/<int:conversation_id>/stop	ai.stop	POST
 /ai/keys/remove	ai.remove_key	POST
 /ai/lab	ai.lab_settings	POST
+/ai/lab/cloud	ai.lab_cloud	POST
 /ai/lab/remove-keys	ai.lab_remove_keys	POST
 /ai/models	ai.list_models	GET
 /ai/proposals/<int:proposal_id>/approve	ai.approve	POST

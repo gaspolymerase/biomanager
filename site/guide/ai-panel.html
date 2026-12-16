@@ -144,7 +144,7 @@
       <p>Ask about the page you are on, or say what you did in your own words (<i>litter in 102 yesterday, 7 pups</i>), and
         the AI panel turns it into records: as a proposal, approved right there in the panel. It is on in every lab unless an
         admin turns it off. Until you choose a model it answers nothing, and a lab allows only models on its own computers
-        until an admin allows others (<a href="#admins">For admins</a>). If you already use an assistant app (Claude,
+        until an admin allows others, for everyone or for the people who ask (<a href="#admins">For admins</a>). If you already use an assistant app (Claude,
         ChatGPT, Codex, Cursor…), you can connect that instead, or as well: <a href="ai-assistants.html">AI
         assistants</a>.</p>
 
@@ -245,6 +245,11 @@
         <li><b>Models the lab allows</b>, under <b>Settings → AI panel → For the whole lab</b>: <b>Local only</b> (the
           default: nothing leaves the lab) or <b>Any provider</b>, which lets each person use their own key or, in the
           desktop app, their own subscription.</li>
+        <li><b>Cloud models, person by person</b>: with <b>Local only</b>, someone who needs a provider's model presses
+          <b>Ask an admin</b> in their Settings → AI panel, saying which (in the US, in China, or both) and why. Every admin
+          gets a notification, and the request waits under <b>For the whole lab</b>: <b>Approve</b>, <b>US only</b>,
+          <b>China only</b> or <b>Decline</b>. An approval is that person's alone; <b>Take back</b> ends it, and their next
+          message no longer goes out.</li>
         <li>An admin can't read or use anyone's key or see anyone's conversations. <b>Remove them all</b> removes everyone's
           keys at once; each person adds theirs again.</li>
       </ul>
@@ -271,8 +276,10 @@
       <p>Copy the key again from the provider's page (<b>Get a key</b> beside the field) and paste it in Settings → AI panel.
         A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.</p>
       <h3>The provider I want is greyed out</h3>
-      <p>Your lab allows only models in the lab. An admin can choose <b>Any provider</b> under Settings → AI panel → For the
-        whole lab.</p>
+      <p>Each greyed-out provider says why on its tile. <i>Needs an admin's approval</i>: your lab allows only models in the
+        lab; press <b>Ask an admin</b> below the providers, and you get a notification when one answers. <i>Desktop app
+        only</i> or <i>not installed</i>: a subscription CLI runs on your own computer, in the desktop app, once it is
+        installed there.</p>
       <h3>It worked out a number itself</h3>
       <p>Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions.</p>
     </section>
@@ -285,7 +292,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 8 min read</p>
+      <p>On this page · 9 min read</p>
       <ol>
         <li class="lvl2"><a href="#open">Open it</a></li>
         <li class="lvl2"><a href="#model">Choose your model</a></li>
