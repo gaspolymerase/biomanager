@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BioAnalyst — your lab's raw data, analysed on your own computer</title>
+  <meta name="description" content="BioAnalyst takes a lab's raw data, from flow cytometry and plates to gels, images and single-cell matrices, to the figure and the report, on the lab's own computer. Every number in its report links back to the tool and the data it came from.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1413" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://biomanager.org/bioanalyst">
+  <link rel="alternate" hreflang="en" href="https://biomanager.org/bioanalyst">
+  <link rel="alternate" hreflang="zh-CN" href="https://biomanager.org/zh/bioanalyst">
+  <link rel="alternate" hreflang="x-default" href="https://biomanager.org/bioanalyst">
+  <!-- Someone whose browser asks for Chinese first, and who has not picked a language on this site,
+       gets the Chinese page. -->
+  <script>try{if(!localStorage.getItem('bm-lang')&&/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))location.replace('zh/'+location.pathname.split('/').pop()+location.hash)}catch(e){}</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BioManager">
+  <meta property="og:url" content="https://biomanager.org/bioanalyst">
+  <meta property="og:title" content="BioAnalyst">
+  <meta property="og:description" content="Your lab's raw data, analysed on your own computer. Every number in the report links back to where it came from.">
+  <meta property="og:image" content="https://biomanager.org/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/bioanalyst/bioanalyst-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=85a80fc6bd">
+</head>
+<body class="ba-page">
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="28" height="28">BioManager</a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="features.html">Features</a>
+      <a href="server.html">Run it for your lab</a>
+      <a href="guide.html">User guide</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/gaspolymerase/biomanager" aria-label="BioManager on GitHub"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#github"/></svg><span>GitHub</span></a>
+    <a class="lang-link" href="zh/bioanalyst.html" hreflang="zh-CN" lang="zh-CN" data-lang="zh">中文</a>
+    <a class="btn btn-small btn-primary" href="download.html">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============================================================ opening: a report whose numbers you can trace -->
+  <section class="ba-hero">
+    <div class="wrap ba-hero-grid">
+      <div class="ba-hero-text">
+        <p class="ba-lockup"><img src="assets/bioanalyst/bioanalyst-icon.svg" alt="" width="44" height="44"><span>BioAnalyst</span><span class="ba-family">from the BioManager family</span></p>
+        <h1>Your lab's raw data, analysed on your own computer.</h1>
+      </div>
+      <div class="ba-hero-side">
+        <p class="lede">BioAnalyst takes a flow file, a plate, a gel or a single-cell matrix all the way to the figure and the report.
+          It may write only numbers that a tested tool computed, and every one of them links back to where it came from.</p>
+        <div class="cta">
+          <a class="btn btn-primary btn-large" href="#get">Ask for early access</a>
+          <a class="btn btn-large" href="#by-hand">See the hands-on tools</a>
+        </div>
+      </div>
+
+      <figure class="ba-report" aria-labelledby="report-title">
+        <div class="ba-report-bar">
+          <img src="assets/bioanalyst/bioanalyst-icon.svg" alt="" width="18" height="18">
+          <b id="report-title">IL-6 serum ELISA, plate 3</b>
+          <span>Report</span>
+        </div>
+        <div class="ba-report-main">
+        <div class="ba-report-body">
+          <h3>Curve fit</h3>
+          <p>A four-parameter logistic fit to the standards had R<sup>2</sup>
+            <button type="button" class="cite" data-k="r2" aria-pressed="false">0.997</button>.
+            The quantifiable range, from standard recovery and the precision profile, is
+            <button type="button" class="cite" data-k="lloq" aria-pressed="false">3.91 pg/mL</button> to
+            <button type="button" class="cite" data-k="uloq" aria-pressed="false">250 pg/mL</button> (in the well).</p>
+          <h3>Samples</h3>
+          <p>S02 read <button type="button" class="cite" data-k="s02" aria-pressed="true">89.7 pg/mL</button>
+            and S05 <button type="button" class="cite" data-k="s05" aria-pressed="false">90.2 pg/mL</button>;
+            S01 is <button type="button" class="cite" data-k="s01" aria-pressed="false">&lt;LLOQ</button>.
+            Samples outside the range are reported as &lt;LLOQ or &gt;ULOQ rather than extrapolated.</p>
+          <p class="ba-hint">Press any underlined number to see where it came from.</p>
+        </div>
+
+        <div class="ba-trace" aria-live="polite">
+          <p class="ba-trace-head">Where <b data-f="value">89.7 pg/mL</b> came from</p>
+          <ol class="ba-rail">
+            <li><span class="ba-step">Read from</span><span data-f="from">Wells E3 and F3 of <code>plate.csv</code>: mean OD 0.963, replicate CV 3.0%</span><span class="ba-plate" aria-hidden="true"></span></li>
+            <li><span class="ba-step">Computed by</span><span data-f="tool"><code>elisa_fit</code>, read off the standard curve, then × 2 for the sample's dilution</span></li>
+            <li><span class="ba-step">Stored as</span><span data-f="id"><code>elisa/plate/S02/conc</code> = 89.6747 pg/mL</span></li>
+            <li><span class="ba-step">Checked</span><span data-f="check">The report was accepted only because this ID exists and its value rounds to the number written.</span></li>
+          </ol>
+        </div>
+        </div>
+        <figcaption>A real report from BioAnalyst's demo plate (made-up samples), with the values its tools stored.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================ with BioManager -->
+  <section class="section ba-flow" id="with-biomanager">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>From BioManager and back. <span class="mute">The experiment you keep there is the analysis you run here.</span></h2>
+      </div>
+      <ol class="ba-steps">
+        <li>
+          <h3>Pick the experiment</h3>
+          <p>Connect BioAnalyst to your lab's BioManager once. Its BioManager page lists the experiments you may see.</p>
+        </li>
+        <li>
+          <h3>Press <b>Analyse here</b></h3>
+          <p>The readings come in as they were measured, with the animals, the groups and a sheet that says what was done.</p>
+        </li>
+        <li>
+          <h3>Read the findings</h3>
+          <p>A verifier flags what looks wrong in the data, a bad replicate or a sample out of range, and you decide on each one.</p>
+        </li>
+        <li>
+          <h3>Press <b>Send to BioManager</b></h3>
+          <p>The report arrives as a notebook page waiting for its owner. Nothing changes in BioManager until they approve it.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ by hand -->
+  <section class="section band" id="by-hand">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Every step can be done by hand. <span class="mute">With the AI's draft, or without any AI at all.</span></h2>
+        <p>Each tool shows what an edit would change, as a dry run, before you apply it. Applied edits become a new version, and the steps are recorded, so a redo and the replay script carry them.</p>
+      </div>
+
+      <figure class="ba-shot ba-shot-wide">
+        <img src="assets/bioanalyst/gatebench-2d.webp" width="2000" height="1239" loading="lazy"
+             alt="The gate workbench: a lymphocyte gate drawn large on forward and side scatter, every sample below it with its percentage, and a table of each sample's percentage now and with the change">
+        <figcaption><b>Gate workbench</b> for flow cytometry. The gate large, every sample beside it with its %, and new gates drawn as rectangles, polygons, ellipses, quadrants or ranges.</figcaption>
+      </figure>
+
+      <div class="ba-shot-pair">
+        <figure class="ba-shot">
+          <img src="assets/bioanalyst/qpcr-table.webp" width="2000" height="1239" loading="lazy"
+               alt="The qPCR well table: each well's sample, target and Ct, the replicates to check, the reference genes and the fold change with the edits">
+          <figcaption><b>Well table</b> for qPCR. Edit a sample, a target or a Ct, leave a well out, and watch the fold change move. The noisiest replicate is flagged for you.</figcaption>
+        </figure>
+        <figure class="ba-shot">
+          <img src="assets/bioanalyst/notebook.webp" width="2000" height="1239" loading="lazy"
+               alt="The single-cell notebook: Python cells with a UMAP of the clusters and their cell types">
+          <figcaption><b>Notebook</b> for single-cell data. The analysis as Python cells you edit and run, saved as a Jupyter notebook. <b>Use labels</b> sends your cell types back.</figcaption>
+        </figure>
+      </div>
+      <p class="ba-also">Something no tool covers? Write a <b>custom step</b> in the code editor and try it in the sandbox before you keep it. Its numbers are marked as not validated in the report.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ assays -->
+  <section class="section" id="assays">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>15 assays, from the raw file to the figure.</h2>
+      </div>
+      <dl class="ba-assays">
+        <div><dt>Cytometry</dt><dd>Flow cytometry</dd></div>
+        <div><dt>Plates</dt><dd>ELISA, plate reader, qPCR, multiplex immunoassays</dd></div>
+        <div><dt>Gels and blots</dt><dd>Western blot, DNA gels</dd></div>
+        <div><dt>Imaging</dt><dd>Immunofluorescence, brightfield IHC, 3-D imaging, calcium imaging</dd></div>
+        <div><dt>Sequencing and proteomics</dt><dd>scRNA-seq, bulk RNA-seq, proteomics</dd></div>
+        <div><dt>Animal studies</dt><dd>Survival and tumour growth</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============================================================ who runs it -->
+  <section class="section band" id="models">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>You choose who runs the analysis. <span class="mute">The rule about numbers holds either way.</span></h2>
+      </div>
+      <div class="ba-compare" role="table" aria-label="The two ways to run BioAnalyst">
+        <div class="ba-row ba-row-head" role="row">
+          <span role="columnheader"></span>
+          <span role="columnheader">A local model <em>the default</em></span>
+          <span role="columnheader">Claude Code or Codex</span>
+        </div>
+        <div class="ba-row" role="row">
+          <span role="rowheader">Where your data go</span>
+          <span role="cell">Nowhere. They stay on this computer or the lab's network, and public model endpoints are refused.</span>
+          <span role="cell">To Anthropic or OpenAI. The app says so beside the choice.</span>
+        </div>
+        <div class="ba-row" role="row">
+          <span role="rowheader">What you need</span>
+          <span role="cell">An open-weight model on one 32 GB GPU (Qwen, 35B, 4-bit), on this computer or the lab's.</span>
+          <span role="cell">Claude Code or Codex on this computer, with your own sign-in.</span>
+        </div>
+        <div class="ba-row" role="row">
+          <span role="rowheader">What it may report</span>
+          <span role="cell">Only numbers a tested tool computed and stored.</span>
+          <span role="cell">The same. A number without a stored source is rejected.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ how it measures up -->
+  <section class="section" id="evidence">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Tested in the open, including where it loses.</h2>
+        <p>Each comparison was registered before its data were drawn: fresh public datasets, three runs per dataset, the test fixed in advance, and the result reported whatever it showed.</p>
+      </div>
+
+      <div class="ba-evidence">
+        <div class="ba-claims">
+          <div>
+            <p class="ba-num">0.678 <span>vs 0.541 and 0.494</span></p>
+            <p>Naming cell types in 10 fresh single-cell datasets, with the same local model in each harness: BioAnalyst's tools against a plain Python sandbox and against Biomni.</p>
+          </div>
+          <div>
+            <p class="ba-num">0.215 <span>vs 0.388</span></p>
+            <p>Error in neuron density across cortical layers on 12 brain donors: BioAnalyst's tools with a local model, against Claude Code on a frontier model. Lower on 10 of 12.</p>
+          </div>
+        </div>
+
+        <figure class="ba-chart" aria-labelledby="chart-title">
+          <figcaption id="chart-title"><b>Naming cell types, against Claude Code.</b> Mean agreement with the authors' labels (adjusted Rand index) over 10 fresh datasets per round. Claude Code has led in every round.</figcaption>
+          <div class="ba-axis" aria-hidden="true"><span style="--x:0">0.4</span><span style="--x:.25">0.5</span><span style="--x:.5">0.6</span><span style="--x:.75">0.7</span><span style="--x:1">0.8</span></div>
+          <ul class="ba-rounds">
+            <li style="--a:.3375; --b:.55">
+              <span class="ba-rl">Round 1 <small>local model</small></span>
+              <span class="ba-track"><i class="ba-gap"></i><b class="ba-dot ba-dot-ba" title="BioAnalyst 0.535" data-v="0.535"></b><b class="ba-dot ba-dot-cc" title="Claude Code 0.620" data-v="0.620"></b></span>
+            </li>
+            <li style="--a:.695; --b:.865">
+              <span class="ba-rl">Round 2 <small>local model</small></span>
+              <span class="ba-track"><i class="ba-gap"></i><b class="ba-dot ba-dot-ba" title="BioAnalyst 0.678" data-v="0.678"></b><b class="ba-dot ba-dot-cc" title="Claude Code 0.746" data-v="0.746"></b></span>
+            </li>
+            <li style="--a:.1925; --b:.5775">
+              <span class="ba-rl">Round 3 <small>local model</small></span>
+              <span class="ba-track"><i class="ba-gap"></i><b class="ba-dot ba-dot-ba" title="BioAnalyst 0.477" data-v="0.477"></b><b class="ba-dot ba-dot-cc" title="Claude Code 0.631" data-v="0.631"></b></span>
+            </li>
+            <li style="--a:.5375; --b:.645">
+              <span class="ba-rl">Round 4 <small>same model, Claude Sonnet 5.5</small></span>
+              <span class="ba-track"><i class="ba-gap"></i><b class="ba-dot ba-dot-ba" title="BioAnalyst 0.615" data-v="0.615"></b><b class="ba-dot ba-dot-cc" title="Claude Code 0.658" data-v="0.658"></b></span>
+            </li>
+          </ul>
+          <p class="ba-key"><span class="ba-key-ba">BioAnalyst</span><span class="ba-key-cc">Claude Code</span></p>
+          <div class="ba-sr"><table>
+            <caption>Mean adjusted Rand index per round</caption>
+            <tr><th scope="col">Round</th><th scope="col">BioAnalyst</th><th scope="col">Claude Code</th></tr>
+            <tr><th scope="row">1, local model</th><td>0.535</td><td>0.620</td></tr>
+            <tr><th scope="row">2, local model</th><td>0.678</td><td>0.746</td></tr>
+            <tr><th scope="row">3, local model</th><td>0.477</td><td>0.631</td></tr>
+            <tr><th scope="row">4, both Claude Sonnet 5.5</th><td>0.615</td><td>0.658</td></tr>
+          </table></div>
+        </figure>
+      </div>
+      <p class="ba-note">In round 4, with the same model on both sides, the gap was the smallest so far (−0.043, 95% CI −0.108 to +0.016), and BioAnalyst was not better. Where it lost, it gave one general name, such as "epithelial cell", to cell types the authors kept apart.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ get it -->
+  <section class="section band" id="get">
+    <div class="wrap ba-get">
+      <div>
+        <h2>BioAnalyst is in private preview.</h2>
+        <p>It runs as a desktop app for macOS, or in a browser, and connects to your lab's BioManager. Tell us about your lab and the data you analyse, and we'll write back when it is ready for you.</p>
+      </div>
+      <div class="ba-get-cta">
+        <a class="btn btn-primary btn-large" href="https://github.com/gaspolymerase/biomanager/issues/new?title=BioAnalyst%20early%20access">Ask for early access</a>
+        <a class="btn btn-large" href="download.html">Get BioManager first</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-about">
+        <div class="brand"><img src="assets/icon.svg" alt="" width="22" height="22">BioManager</div>
+        <p>BioManager is free and open source. If it helps your lab, a star on GitHub helps other labs find it; an issue there tells us what to fix or build next.</p>
+        <div class="footer-btns">
+          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager"><svg class="star" width="16" height="16" aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#star"/></svg>Star on GitHub</a>
+          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager/issues/new/choose"><svg width="16" height="16" aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#github"/></svg>Send feedback</a>
+        </div>
+      </div>
+      <nav class="footer-cols" aria-label="Site map">
+        <div>
+          <p class="footer-h">Product</p>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="download.html">Download</a></li>
+            <li><a href="server.html">Run it for your lab</a></li>
+            <li><a href="bioanalyst.html">BioAnalyst</a></li>
+            <li><a href="https://github.com/gaspolymerase/biomanager/releases">All releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-h">Learn</p>
+          <ul>
+            <li><a href="guide.html">User guide</a></li>
+            <li><a href="guide/try-it-first.html">Try it first</a></li>
+            <li><a href="guide/coming-from-excel.html">Coming from Excel</a></li>
+            <li><a href="guide/troubleshooting.html">Troubleshooting</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-h">Project</p>
+          <ul>
+            <li><a href="https://github.com/gaspolymerase/biomanager">Source on GitHub</a></li>
+            <li><a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT licence</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <p class="footer-legal">Released under the <a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT licence</a>. Icons from <a href="https://lucide.dev">Lucide</a> (ISC licence), with the lab's own drawn for BioManager. Text in <a href="https://vercel.com/font">Geist</a> (SIL Open Font Licence). The people and records in the screenshots and clips are made up.</p>
+  </div>
+</footer>
+
+<script>
+/* The report's numbers: each one shows where it came from. The values are the ones BioAnalyst stored for the demo plate. */
+(function () {
+  var T = {
+    r2:   { value: 'R² 0.997',
+            from:  'The eight standards, STD1 to STD8, in <code>plate.csv</code>, at 3.9 to 500 pg/mL',
+            tool:  '<code>elisa_fit</code>, a four-parameter logistic fit after subtracting the blank (OD 0.092)',
+            id:    '<code>elisa/plate/fit/r2</code> = 0.99743' },
+    lloq: { value: '3.91 pg/mL',
+            from:  'STD8, the lowest standard: 3.906 pg/mL, mean OD 0.084',
+            tool:  '<code>elisa_fit</code>: STD8 back-calculates to 101.5% of nominal with a CV of 2.6%, inside 80–120% and under 20%',
+            id:    '<code>elisa/plate/lloq</code> = 3.90625 pg/mL' },
+    uloq: { value: '250 pg/mL',
+            from:  'STD2 (250 pg/mL, mean OD 2.270) and STD1 (500 pg/mL, OD 2.768)',
+            tool:  '<code>elisa_fit</code>: STD2 recovers 89.5% of nominal; STD1 recovers 123.7%, so it is left out of the range',
+            id:    '<code>elisa/plate/uloq</code> = 250 pg/mL' },
+    s02:  { value: '89.7 pg/mL',
+            from:  'Wells E3 and F3 of <code>plate.csv</code>: mean OD 0.963, replicate CV 3.0%',
+            tool:  '<code>elisa_fit</code>, read off the standard curve, then × 2 for the sample\'s dilution',
+            id:    '<code>elisa/plate/S02/conc</code> = 89.6747 pg/mL' },
+    s05:  { value: '90.2 pg/mL',
+            from:  'Wells C4 and D4 of <code>plate.csv</code>: mean OD 0.967, replicate CV 3.7%',
+            tool:  '<code>elisa_fit</code>, read off the standard curve, then × 2 for the sample\'s dilution',
+            id:    '<code>elisa/plate/S05/conc</code> = 90.2143 pg/mL' },
+    s01:  { value: '<LLOQ',
+            from:  'Wells C3 and D3 of <code>plate.csv</code>: mean OD 0.019, below the lowest standard',
+            tool:  '<code>elisa_fit</code>: below the quantifiable range, so it is reported as a status, not extrapolated',
+            id:    '<code>elisa/plate/S01/status</code> = "&lt;LLOQ"' }
+  };
+  /* The demo plate's layout (layout.csv): which wells hold anything, and which wells each number was read from. */
+  var USED = 'ABCDEFGH'.split('').map(function (r) { return r === 'C' || r === 'D' || r === 'E' || r === 'F' || r === 'G' || r === 'H' ? 8 : 9; });
+  var WELLS = {
+    r2:   'A1 B1 C1 D1 E1 F1 G1 H1 A2 B2 C2 D2 E2 F2 G2 H2 A3 B3',
+    lloq: 'G2 H2', uloq: 'C1 D1 A1 B1',
+    s02: 'E3 F3', s05: 'C4 D4', s01: 'C3 D3'
+  };
+  var CHECK = {
+    num:  'The report was accepted only because this ID exists and its value rounds to the number written.',
+    text: 'The report was accepted only because this ID exists and holds this status.'
+  };
+  var box = document.querySelector('.ba-trace');
+  if (!box) return;
+  var plate = box.querySelector('.ba-plate'), cells = {};
+  'ABCDEFGH'.split('').forEach(function (r, i) {
+    for (var c = 1; c <= 12; c++) {
+      var w = document.createElement('i');
+      if (c <= USED[i]) w.className = 'used';
+      cells[r + c] = w; plate.appendChild(w);
+    }
+  });
+  function light(k) {
+    Object.keys(cells).forEach(function (n) { cells[n].classList.remove('lit'); });
+    WELLS[k].split(' ').forEach(function (n) { cells[n].classList.add('lit'); });
+  }
+  light('s02');
+  var f = {};
+  box.querySelectorAll('[data-f]').forEach(function (el) { f[el.getAttribute('data-f')] = el; });
+  var buttons = document.querySelectorAll('.ba-report .cite');
+  function show(btn) {
+    var t = T[btn.getAttribute('data-k')];
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+    f.value.textContent = t.value;
+    f.from.innerHTML = t.from; f.tool.innerHTML = t.tool; f.id.innerHTML = t.id;
+    f.check.textContent = btn.getAttribute('data-k') === 's01' ? CHECK.text : CHECK.num;
+    light(btn.getAttribute('data-k'));
+    box.classList.remove('ba-fresh'); void box.offsetWidth; box.classList.add('ba-fresh');
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { show(b); }); });
+})();
+</script>
+<script src="site.js?v=cf9389eeb2"></script>
+</body>
+</html>
