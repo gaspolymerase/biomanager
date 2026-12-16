@@ -289,6 +289,14 @@ The first card of the mouse colony (or of zebrafish, in a lab without mice) list
 
 A member sees their own animals and the mice of their experiments; **The lab**, at the panel's top right, shows everyone's. Animal care, facility managers and admins see the lab's, and **Mine** narrows it. Each morning the bell also says how many animals may need a look (not the status ones); turn that off in **Settings → Notifications → Animals that may need a look**. Like any card, **Customize** can put it away.
 
+### The year in review
+
+**Help → Year in review** shows a year of the lab as a few numbers: how many records were added, then a number for each kind (mice added, litters recorded, plasmids added, plates read, notebook pages written, what went into each inventory and each database you made), how busy each month was, the busiest day and the longest run of days with something recorded. **You** shows the same for what you added yourself, and the arrows beside the year go back to earlier years. In December and January, Home says in one line that the year is ready; close it and it stays closed for that year.
+
+Beside the numbers is a picture of them, made to share: in a lab meeting, a newsletter or online. It starts with the six largest numbers; click a number to take it off or put another on, six at most, and untick **Show the lab's name** to leave the name off. **Save picture** saves it as an image, **Copy** puts it on the clipboard, and on a phone **Share picture** hands it to another app.
+
+The numbers come from the change history, so a record counts in the year it was added, for the person who added it, and one that was deleted or undone afterwards is not counted. The page counts records and never shows what is in them; a database kept private, or for one project group, is counted in the lab's total and named only on its owner's own page. The picture is made on your computer and goes nowhere unless you share it. Guests don't see the page.
+
 *The Home page*
 
 Source: https://biomanager.org/guide/home-page

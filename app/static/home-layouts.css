@@ -52,6 +52,26 @@
 .home-for-you-latest { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink-soft); }
 .home-for-you-n { flex: none; font-size: 12px; font-weight: 600; color: var(--color-brand-700); }
 
+/* ---- The year in review, a line in December and January ---------------- */
+
+.home-year {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  padding: 5px 6px 5px 14px;
+  background: var(--glass-regular);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--glass-lift);
+  font-size: 13px;
+  color: var(--color-ink);
+}
+.home-year[hidden] { display: none; }
+.home-year > .icon { flex: none; width: 16px; height: 16px; color: var(--color-brand-700); }
+.home-year-text { min-width: 0; flex: 1; }
+.home-year-text b { font-weight: 650; }
+
 /* ---- Timeline ---------------------------------------------------------- */
 
 .trk {
