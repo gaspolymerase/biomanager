@@ -564,6 +564,7 @@ def settings_pane(s, user) -> dict | None:
     unavailable = ai_relay.unavailable()
     here = not unavailable
     desktop = desktop_models()
+    old = ai_relay.old_desktop()
     clis = {name: {**ai_relay.status(name), **info} for name, info in ai_cli.CLIS.items()} if here else {}
     options = option_states(s, user.username, here, clis)
     for key, info in ai_settings.PROVIDERS.items():
@@ -571,6 +572,9 @@ def settings_pane(s, user) -> dict | None:
         if info["adapter"] == "cli" and unavailable and unavailable != gettext("In the desktop app only."):
             # A desktop app from before: it shows this server but can't run the CLI.
             opt.update(off=True, tag=gettext("desktop app too old"), why=ai_relay.refused(), detail=unavailable, ask=False)
+        elif ai_settings.needs_key(key) and old is not None and not opt["off"]:
+            # A desktop app from before keeps no keys of its own: it is told to update, not to get the app.
+            opt.update(off=True, tag=gettext("desktop app too old"), why=unavailable, detail="", ask=False)
         elif ai_settings.needs_key(key) and not desktop and not opt["off"]:
             # Keys are kept on each person's own computer, never on a lab's server.
             opt.update(off=True, tag=gettext("Desktop app only"), ask=False, detail="",
@@ -586,7 +590,7 @@ def settings_pane(s, user) -> dict | None:
                            why=gettext("Your lab allows local models only. Allow cloud providers under “Models the lab allows”, below."))  # noqa: E501
     return {"allowed": allowed, "admin": admin, "panel_on": ai_settings.panel_on(s), "this_computer": here,
             "download_url": DESKTOP_DOWNLOAD,
-            "cli_unavailable": unavailable, "desktop": desktop,
+            "cli_unavailable": unavailable, "desktop": desktop, "old_desktop": old is not None,
             "regions": sorted(ai_relay.regions_allowed(s, user.username)),
             "clis": clis, "options": options,
             "cloud": ai_settings.cloud_state(s, user.username),

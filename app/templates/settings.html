@@ -466,14 +466,15 @@
             <input type="radio" name="route" value="sub" {% if cur_route == 'sub' %}checked{% endif %}>
             <b>{{ _('Your subscription') }}</b>
             <span>{{ _('Claude, ChatGPT, Gemini or Qwen, through its app on this computer. No key, nothing extra to pay.') }}</span>
-            {% if ai.cli_unavailable %}<small>{{ ai.cli_unavailable }} {{ get_app }}</small>
+            {% if ai.cli_unavailable %}<small>{{ ai.cli_unavailable }}{% if not ai.old_desktop %} {{ get_app }}{% endif %}</small>
             {% elif cloud_off %}<small>{% if ai.admin %}{{ allow_below }}{% else %}{{ _('Needs an admin’s approval in your lab.') }}{% endif %}</small>{% endif %}
           </label>
           <label class="ai-route" data-route="key">
             <input type="radio" name="route" value="key" {% if cur_route == 'key' %}checked{% endif %}>
             <b>{{ _('Your own API key') }}</b>
             <span>{{ _('Pay a provider for what you use: Anthropic, OpenAI, Google, DeepSeek, Qwen, Kimi and others.') }}</span>
-            {% if not ai.desktop %}<small>{{ _('In the desktop app only.') }} {{ get_app }}</small>
+            {% if ai.old_desktop %}<small>{{ ai.cli_unavailable }}</small>
+            {% elif not ai.desktop %}<small>{{ _('In the desktop app only.') }} {{ get_app }}</small>
             {% elif cloud_off %}<small>{% if ai.admin %}{{ allow_below }}{% else %}{{ _('Needs an admin’s approval in your lab.') }}{% endif %}</small>{% endif %}
           </label>
           <label class="ai-route" data-route="lab">
@@ -1202,7 +1203,7 @@
         <div class="set-group">
           <div class="set-row">
             <span class="set-label"><b>{{ _('Check for Updates…') }}</b>
-              <small>{{ _('In the BioManager menu on a Mac, or Help on Windows and Linux. The app also checks by itself once a day, and Install and Restart puts a new version in place; your data stays where it is.') }}</small></span>
+              <small>{{ _('In the BioManager menu on a Mac, or Help on Windows and Linux. The app also checks by itself once a day, and at once when your lab’s server has been updated past it; Install and Restart puts a new version in place, and your data stays where it is.') }}</small></span>
           </div>
         </div>
       {% elif version_info.source and current_user.role == 'admin' %}

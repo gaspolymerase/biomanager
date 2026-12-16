@@ -206,18 +206,35 @@ def export_sheet() -> None:
     })();""")
 
 
-def check_for_updates(manual: bool) -> None:
-    """In the background; the answer is shown on the main thread."""
+def check_for_updates(manual: bool, server: str = "") -> None:
+    """In the background; the answer is shown on the main thread. An
+    automatic check offers a version once while the app runs: the one on
+    opening and the one the lab's server asked for don't both ask."""
     def run():
-        answer = updates.check(manual=manual)
+        answer = updates.check(manual=manual, server=server)
         if answer["state"] == "quiet":
             return
+        if not manual and answer["state"] == "newer":
+            with _offered_lock:
+                if answer["release"]["version"] in _offered:
+                    return
+                _offered.add(answer["release"]["version"])
         if sys.platform == "darwin":
             from PyObjCTools import AppHelper
             AppHelper.callAfter(_mac_update_alert, answer, manual)
         else:
             _plain_update_dialog(answer)
     threading.Thread(target=run, daemon=True).start()
+
+
+_offered: set[str] = set()
+_offered_lock = threading.Lock()
+
+
+def server_is_newer(server_version: str) -> None:
+    """The lab's server answers with a newer version than this app
+    (app/relay.py): the app's update is offered now, not at its next daily check."""
+    check_for_updates(manual=False, server=server_version)
 
 
 def check_on_launch() -> None:
@@ -268,17 +285,26 @@ def _plain_update_dialog(answer: dict) -> None:
     window = _state["window"]
     if answer["state"] == "newer":
         r = answer["release"]
+        title, said = _newer_words(answer)
         if updates.can_install(r):
-            if window.create_confirmation_dialog(f"BioManager {r['version']} is available",
-                                                 f"You have {answer['current']}. Install it and restart?\n\n{r['notes']}"):
+            if window.create_confirmation_dialog(title, f"{said} Install it and restart?\n\n{r['notes']}"):
                 _install(r)
-        elif window.create_confirmation_dialog(f"BioManager {r['version']} is available",
-                                               f"You have {answer['current']}. Download it now?\n\n{r['notes']}"):
+        elif window.create_confirmation_dialog(title, f"{said} Download it now?\n\n{r['notes']}"):
             webbrowser.open(r["download"] or r["page"])
     elif answer["state"] == "current":
         window.create_confirmation_dialog("BioManager is up to date", f"{answer['version']} is the latest version.")
     else:
         window.create_confirmation_dialog("Couldn't check for updates", answer["message"])
+
+
+def _newer_words(answer: dict) -> tuple[str, str]:
+    """A newer version's alert: its title, and what it says before the notes."""
+    r = answer["release"]
+    if answer.get("server"):
+        return (f"Your lab’s server is now on BioManager {answer['server']}",
+                f"This computer has {answer['current']}. Update it to {r['version']} so everything the server’s "
+                f"pages offer works here. Your data stays where it is.")
+    return f"BioManager {r['version']} is available", f"You have {answer['current']}. Your data stays where it is."
 
 
 # ---------------------------------------------------------------- Windows and Linux
@@ -467,11 +493,12 @@ def _mac_update_alert(answer: dict, manual: bool) -> None:
     if answer["state"] == "newer":
         r = answer["release"]
         installable = updates.can_install(r)
-        alert.setMessageText_(f"BioManager {r['version']} is available")
-        alert.setInformativeText_(f"You have {answer['current']}. Your data stays where it is.\n\n{r['notes']}".strip())
+        title, said = _newer_words(answer)
+        alert.setMessageText_(title)
+        alert.setInformativeText_(f"{said}\n\n{r['notes']}".strip())
         alert.addButtonWithTitle_("Install and Restart" if installable else "Download")
         alert.addButtonWithTitle_("Later")
-        if not manual:
+        if not manual and not answer.get("server"):
             alert.addButtonWithTitle_("Skip This Version")
         AppKit.NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
         choice = alert.runModal()

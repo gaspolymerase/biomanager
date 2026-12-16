@@ -152,7 +152,8 @@ def start_relay() -> str:
     # This computer's copy of the facility, for the offline screens (app/offline_store.py).
     store = offline_store.Store(lab["server"], token, version=devices.version())
     offline_store.start_background(store)
-    instance = relay.Relay(lab["server"], token=token, version=devices.version(), on_leave=_left, store=store)
+    instance = relay.Relay(lab["server"], token=token, version=devices.version(), on_leave=_left, store=store,
+                           on_server_newer=_server_is_newer)
     from . import ai_relay
     ai_relay.report()           # this computer's CLIs, checked before the window asks (app/ai_relay.py)
     prefs = devices._prefs()
@@ -160,6 +161,15 @@ def start_relay() -> str:
     base = relay.start(instance, int(prefs.get(RELAY_PORT) or 0) if same else 0)
     devices._save_prefs(**{RELAY_PORT: int(base.rsplit(":", 1)[-1]), RELAY_ADDRESS: RELAY_GENERATION})
     return base
+
+
+def _server_is_newer(server_version: str) -> None:
+    """The lab's server was updated past this app: the desktop offers its own update now."""
+    try:
+        import desktop_menu
+    except ImportError:
+        return
+    desktop_menu.server_is_newer(server_version)
 
 
 def _left() -> str:
