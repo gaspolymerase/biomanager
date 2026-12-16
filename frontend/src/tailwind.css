@@ -5566,6 +5566,164 @@
   .home-dbtile-text b { @apply truncate font-medium; }
   .home-dbtile-text small { @apply truncate text-[12px] text-muted; }
 
+  /* --- Databases (organisms/index.html): one quiet card per database --- */
+  .db-section { @apply mb-9 flex flex-col gap-3.5; }
+  .db-section-title { @apply m-0 flex items-baseline gap-2 text-[13px] font-semibold text-muted; }
+  .db-section-title span { @apply font-medium tabular-nums; }
+  .db-grid { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
+  .db-card {
+    @apply relative h-[168px] rounded-xl transition-[box-shadow,transform] duration-150;
+    background: var(--glass-regular);
+    box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--glass-lift);
+  }
+  .db-card:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--shadow-lg); }
+  .db-card:has(details[open]) { @apply z-30; }
+  .db-card.is-hidden .db-card-link { @apply opacity-60; }
+  .db-card-link {
+    @apply absolute inset-0 flex flex-col rounded-xl px-[18px] pb-4 pt-[18px] text-ink no-underline;
+  }
+  .db-card-link:hover { @apply no-underline; }
+  .db-card-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .db-card-mark {
+    @apply grid size-10 shrink-0 place-items-center rounded-[11px];
+    --tone: var(--color-teal-600);
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 13%, transparent);
+  }
+  .db-card-mark .icon { @apply size-[21px]; }
+  .db-card-mark[data-tone="plant"] { --tone: var(--color-lime-700); }
+  .db-card-mark[data-tone="molecular"] { --tone: var(--color-indigo-600); }
+  .db-card-mark[data-tone="supply"] { --tone: var(--color-amber-600); }
+  .db-card-mark[data-tone="blank"] { --tone: var(--color-sand-600); }
+  .db-card-name { @apply mt-3.5 truncate pr-16 text-[15px] font-semibold leading-tight; }
+  .db-card-blurb { @apply mt-1 truncate text-[13px] text-muted; }
+  .db-card-count { @apply mt-auto flex items-baseline gap-1.5; }
+  .db-card-count b { @apply text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums; }
+  .db-card-count small { @apply truncate text-[13px] text-muted; }
+  .db-card-side { @apply absolute right-2.5 top-3 flex items-center gap-1.5; }
+  .db-card-side .badge { @apply max-w-[120px] truncate; }
+  .db-card-due {
+    @apply inline-flex h-[22px] items-center gap-1 rounded-full bg-warn-50 px-2 text-[12px] font-semibold
+           tabular-nums text-warn-700;
+  }
+  .db-card-due .icon { @apply size-[13px]; }
+  .db-card-more { @apply relative; }
+  .db-card-more > summary { @apply size-8 list-none rounded-lg text-muted; }
+  .db-card-more > summary::-webkit-details-marker { @apply hidden; }
+  .db-card-more > summary svg { @apply size-[18px]; }
+  .db-card-more[open] > summary { @apply bg-sand-200 text-ink; }
+  .db-menu-row { @apply flex items-center gap-1.5 px-1.5 py-1; }
+  .db-menu-row > select { @apply field h-7 min-w-0 flex-1 text-[12px]; }
+  .db-card-add {
+    @apply flex flex-col items-center justify-center gap-2.5 bg-transparent text-[13px] font-medium
+           text-ink-soft no-underline;
+    box-shadow: none;
+    border: 1.5px dashed var(--color-sand-300);
+  }
+  .db-card-add:hover { @apply text-ink no-underline; box-shadow: none; border-color: var(--color-brand-400); }
+  .db-card-add-mark { @apply grid size-9 place-items-center rounded-full bg-sand-200 text-ink-soft; }
+  .db-card-add-mark .icon { @apply size-[18px]; }
+
+  /* --- New database (organisms/new.html): a template, then its switches
+     and the questions its reminders are made of ------------------------- */
+  .newdb { @apply flex flex-col gap-5; }
+  .newdb-tabs { @apply self-start; }
+  .newdb-body { @apply flex flex-wrap items-start gap-6; }
+  .newdb-list { @apply min-w-0; flex: 999 1 420px; }
+  .newdb-grid { @apply grid gap-3; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .newdb-grid[hidden] { display: none; }
+  .newdb-tpl {
+    @apply relative flex min-h-[132px] cursor-pointer flex-col items-start gap-1 rounded-xl border-0 px-4 pb-4 pt-4
+           text-left text-ink transition-[box-shadow,transform] duration-150;
+    font: inherit;
+    background: var(--glass-regular);
+    box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--glass-lift);
+  }
+  .newdb-tpl:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--shadow-md); }
+  .newdb-tpl:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .newdb-tpl[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--color-brand-600), 0 0 0 4px color-mix(in srgb, var(--color-brand-600) 14%, transparent), var(--glass-lift);
+  }
+  .newdb-tpl .db-card-mark { @apply mb-2 size-9 rounded-[10px]; }
+  .newdb-tpl .db-card-mark .icon { @apply size-[19px]; }
+  .newdb-tpl-name { @apply flex items-center gap-1.5 text-[15px] font-semibold leading-tight; }
+  .newdb-tpl-blurb {
+    @apply text-[12px] leading-snug text-muted;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .newdb-side {
+    @apply flex min-w-0 flex-col gap-0 overflow-hidden rounded-[14px];
+    flex: 1 1 420px; max-width: 460px;
+    background: var(--glass-regular);
+    box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--glass-lift);
+  }
+  .newdb-panel { @apply flex flex-col gap-4 px-5 pb-2 pt-5; }
+  .newdb-panel[hidden] { display: none; }
+  .newdb-head { @apply flex items-center gap-3; }
+  .newdb-head h2 { @apply m-0 text-[17px] font-semibold leading-tight; }
+  .newdb-head small { @apply mt-0.5 block truncate text-[12px] text-muted; }
+  .newdb-blurb { @apply m-0 text-[13px] leading-relaxed text-ink-soft; }
+  .newdb-sec { @apply flex flex-col gap-2.5 border-t border-hairline pt-4; }
+  .newdb-sec-head { @apply flex items-baseline justify-between gap-2; }
+  .newdb-sec-head h3 { @apply m-0 text-[13px] font-semibold text-ink; }
+  .newdb-sec-head small { @apply text-[12px] text-muted tabular-nums; }
+  .newdb-chips-group { @apply flex flex-col gap-1.5; }
+  .newdb-chips-group h4 { @apply m-0 text-[11px] font-semibold text-muted; }
+  .newdb-chips { @apply flex flex-wrap gap-1.5; }
+  .newdb-chip {
+    @apply inline-flex h-7 cursor-pointer select-none items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-soft
+           transition-colors duration-100;
+    border: 1px dashed var(--color-sand-300);
+  }
+  .newdb-chip:hover { border-color: var(--color-sand-500); @apply text-ink; }
+  .newdb-chip input { @apply sr-only; }
+  .newdb-chip .icon { @apply size-[12px] shrink-0; }
+  .newdb-chip-on { @apply hidden; }
+  .newdb-chip:has(input:checked), .newdb-chip.is-fixed {
+    @apply font-medium text-brand-700;
+    border: 1px solid color-mix(in srgb, var(--color-brand-600) 30%, transparent);
+    background: color-mix(in srgb, var(--color-brand-600) 10%, transparent);
+  }
+  .newdb-chip:has(input:checked) .newdb-chip-on { @apply inline-flex; }
+  .newdb-chip:has(input:checked) .newdb-chip-off { @apply hidden; }
+  .newdb-chip.is-locked, .newdb-chip.is-fixed { @apply cursor-default; }
+  .newdb-chip:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+  .newdb-qs { @apply flex flex-col; }
+  .newdb-q { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5; }
+  .newdb-q + .newdb-q { @apply border-t border-hairline; }
+  .newdb-q[hidden] { display: none; }
+  .newdb-q-text { @apply flex min-w-0 flex-col gap-0.5; flex: 1 1 150px; }
+  .newdb-q-text b { @apply text-[13px] font-medium leading-snug; }
+  .newdb-q-text small { @apply text-[12px] text-muted; }
+  .newdb-step { @apply inline-flex items-center gap-1; }
+  .newdb-step button {
+    @apply grid size-7 cursor-pointer place-items-center rounded-lg border-0 bg-sand-100 p-0 text-[15px] leading-none text-ink
+           transition-colors;
+  }
+  .newdb-step button:hover { @apply bg-sand-200; }
+  .newdb-step input, .newdb-temp input {
+    @apply field h-7 w-14 px-1 text-center text-[13px] font-semibold tabular-nums;
+    -moz-appearance: textfield;
+  }
+  .newdb-step input::-webkit-inner-spin-button, .newdb-temp input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .newdb-step small, .newdb-temp small { @apply text-[12px] text-muted; }
+  .newdb-temps { @apply grid gap-x-3 gap-y-1.5; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+  .newdb-temp { @apply inline-flex items-center gap-1; }
+  .newdb-temp input { @apply w-12; }
+  .newdb-note { @apply m-0 rounded-lg bg-sand-100 px-3 py-2 text-[12px] leading-snug text-muted; }
+  .newdb-note[hidden] { display: none; }
+  .newdb-name { @apply flex flex-col gap-3 border-t border-hairline px-5 pb-5 pt-4; }
+  .newdb-name[hidden] { display: none; }
+  .newdb-go { @apply w-full justify-center; }
+  /* Who it is for: the choices as compact rows; their long hints stay on the pages that explain them. */
+  .newdb-name .audience-choice { @apply flex-row flex-wrap gap-1.5; }
+  .newdb-name .audience-choice legend { @apply mb-1.5; }
+  .newdb-name .audience-option { @apply m-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5; }
+  .newdb-name .audience-option strong { @apply text-[12px] font-medium; }
+  .newdb-name .audience-option:not(.is-disabled) .audience-hint { display: none; }
+  .newdb-name .audience-option.is-disabled { @apply w-full items-start rounded-xl; }
+  .newdb-panel > .newdb-go { @apply mb-3; }
+
   .home-page-row .icon { @apply size-4 shrink-0 text-muted; }
   .home-page-row > span { @apply min-w-0 flex-1 truncate; }
   .home-page-row small { @apply shrink-0 text-[12px] text-muted; }

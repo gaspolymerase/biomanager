@@ -130,12 +130,26 @@ def new_module():
                               name=clash), "error")
                 return redirect(url_for("stocks.new_module", kind=kind))
             module = svc.create_module(session, kind, label, created_by=g.user.username)
+            _take_flip_days(module, request.form)
             lab.set_audience_for_new(session, module, request.form.get("audience", ""))
             session.commit()
             flash(gettext("Created %(name)s. Add an incubator and a rack to start.", name=module.label), "success")
             return redirect(url_for("stocks.module", key=module.key, view="setup"))
         return render_template("stocks/new.html", presets=presets.PRESETS,
                                kind=request.args.get("kind", "fly"), audience=lab_audience(session))
+
+
+def _take_flip_days(module, form) -> None:
+    """The days between flips (or chunks) at each temperature, as New
+    database asked them (flip_<°C>); the preset's where none was sent."""
+    settings = json.loads(module.settings or "{}")
+    changed = False
+    for row in settings.get("temperatures") or []:
+        typed = (form.get(f"flip_{row['temp']}") or "").strip()
+        if typed.isdigit() and 1 <= int(typed) <= 365:
+            row["flip"], changed = int(typed), True
+    if changed:
+        module.settings = json.dumps(settings)
 
 
 # ---------------------------------------------------------------------------
