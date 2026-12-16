@@ -98,6 +98,7 @@ struct Main {
         if (reply === null) return;
         this.controller.runJavaScript(reply.script);
         if (reply.goOnline) this.controller.loadUrl(this.server + '/');
+        if (reply.changeServer) this.changeServer();
       });
     };
 
@@ -137,6 +138,13 @@ struct Main {
 
   // This phone's copy of the facility stays fresh while the app is open.
   onPageShow(): void {
+    // Back from Change server with a new address: its BioManager, here.
+    const saved = Server.saved() ?? '';
+    if (saved && saved !== this.server) {
+      this.server = saved;
+      this.unreachable = false;
+      this.controller.loadUrl(saved + '/');
+    }
     this.stopRefreshing();
     OfflineStore.sync();
     this.timer = setInterval(() => {
@@ -262,8 +270,9 @@ struct Main {
     });
   }
 
+  /** The setup screen, as Change server: Cancel comes back here. */
   private changeServer(): void {
-    router.pushUrl({ url: 'pages/Setup' });
+    router.pushUrl({ url: 'pages/Setup', params: { changing: true } });
   }
 
   @Builder
@@ -275,6 +284,9 @@ struct Main {
         .onClick(() => {
           if (!this.openOffline()) this.toast(this.text($r('app.string.no_copy')));
         })
+      // And Change server while the server answers (a lab that moved, or back to one).
+      MenuItem({ content: $r('app.string.change_server') })
+        .onClick(() => { this.changeServer(); })
     }
   }
 
@@ -371,7 +383,8 @@ struct Main {
         .backgroundColor($r('app.color.window'))
       }
 
-      // Hold it before walking into a facility with no signal: a fresh copy, or its screens now.
+      // Hold it before walking into a facility with no signal: a fresh copy, or its screens now;
+      // or to change server.
       if (!this.pageHasScan && !this.typing && !this.unreachable) {
         Button({ type: ButtonType.Circle }) {
           Image($r('app.media.ic_scan')).width(28).height(28)

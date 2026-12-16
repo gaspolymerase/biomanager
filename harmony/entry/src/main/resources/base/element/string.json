@@ -69,6 +69,14 @@
       "value": "Change server"
     },
     {
+      "name": "cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "leaving_body",
+      "value": "%s doesn't know this phone, so they can't go there. They stay on this phone, and go to %s if you change back to it."
+    },
+    {
       "name": "scan",
       "value": "Scan a cage card"
     },

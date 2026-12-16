@@ -1,0 +1,17 @@
+{
+  "plural": [
+    {
+      "name": "leaving_title",
+      "value": [
+        {
+          "quantity": "one",
+          "value": "%d change made offline hasn't reached the lab"
+        },
+        {
+          "quantity": "other",
+          "value": "%d changes made offline haven't reached the lab"
+        }
+      ]
+    }
+  ]
+}

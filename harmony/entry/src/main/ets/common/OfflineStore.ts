@@ -39,22 +39,32 @@ type Json = any;
 export class StoreReply {
   script: string = '';
   goOnline: boolean = false;
+  /** The offline screens' Change server: the app's setup screen. */
+  changeServer: boolean = false;
 }
 
 let syncing = false;
 let nextRegistration = 0;
 
 // ------------------------------------------------------------ where it lives
-function key(): string {
-  const server = Server.saved();
+/** Each server's copy is kept apart, by its address. */
+function keyOf(server: string | null): string {
   if (!server) return 'lab';
   let h = 0;
   for (let i = 0; i < server.length; i++) h = (Math.imul(31, h) + server.charCodeAt(i)) | 0;
   return (h >>> 0).toString(16);
 }
 
+function key(): string {
+  return keyOf(Server.saved());
+}
+
+function folderOf(k: string): string {
+  return Server.appContext().filesDir + '/offline/' + k;
+}
+
 function folder(): string {
-  return Server.appContext().filesDir + '/offline/' + key();
+  return folderOf(key());
 }
 
 function prefs(): preferences.Preferences {
@@ -73,8 +83,8 @@ function setToken(value: string | null, device: string | null): void {
   p.flush();
 }
 
-function read(name: string): Json {
-  const file = folder() + '/' + name + '.json';
+function read(name: string, dir: string = folder()): Json {
+  const file = dir + '/' + name + '.json';
   try {
     if (!fs.accessSync(file)) return null;
     return JSON.parse(fs.readTextSync(file));
@@ -83,8 +93,7 @@ function read(name: string): Json {
   }
 }
 
-function write(name: string, value: Json): void {
-  const dir = folder();
+function write(name: string, value: Json, dir: string = folder()): void {
   try {
     fs.mkdirSync(dir, true);
   } catch (e) {
@@ -110,6 +119,11 @@ export function snapshot(): Json {
 function queue(): Json[] {
   const value = read('queue');
   return Array.isArray(value) ? value : [];
+}
+
+/** How many changes made here wait for the lab. */
+export function waiting(): number {
+  return queue().length;
 }
 
 function state(): Json {
@@ -151,6 +165,7 @@ export function status(): Json {
     held: s.held || 0,
     refused: Array.isArray(s.refused) ? s.refused : [],
     online: Boolean(s.online),
+    server: Server.saved() ?? '',
   };
 }
 
@@ -198,6 +213,10 @@ export async function answer(message: string): Promise<StoreReply | null> {
         break;
       case 'online':
         reply.goOnline = true;
+        break;
+      case 'change_server':
+        // A lab that moved to a new address is followed from the offline screens too.
+        reply.changeServer = true;
         break;
       default:
         ok = false;
@@ -341,6 +360,74 @@ async function catchUp(): Promise<void> {
   }
   const fresh = await call(http.RequestMethod.GET, '/api/sync/snapshot', null, 300);
   if (fresh.ok) write('snapshot', fresh);
+}
+
+// ------------------------------------------------------------ the lab at a new address
+/**
+ * Change server, to `to`, while changes wait. When it is the same lab (it
+ * knows this phone's device token, as this very device: its /api/devices/me),
+ * the copy, what waits and the token move to it. Otherwise nothing moves and
+ * this answers false: what waits stays on this phone for the old address. The
+ * token is shown only to the address its person typed, after it answered as
+ * BioManager. As the Android app's OfflineStore.follow and the iPhone's.
+ */
+export async function follow(to: string): Promise<boolean> {
+  const from = key();
+  const dest = keyOf(to);
+  const t = token();
+  if (from === dest) return true;
+  if (t === null) return false;
+  // A server error is asked again once: a lab server may answer a device's first
+  // request after five quiet minutes with one (lab_devices.authenticate).
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const request = http.createHttp();
+    try {
+      const answer = await request.request(to + '/api/devices/me', {
+        method: http.RequestMethod.GET,
+        header: { 'Authorization': 'Bearer ' + t, 'Accept': 'application/json' },
+        connectTimeout: 15000,
+        readTimeout: 15000,
+        usingCache: false,
+        expectDataType: http.HttpDataType.STRING,
+      });
+      if (answer.responseCode >= 500) continue;
+      if (answer.responseCode !== 200) return false;
+      const said = String(JSON.parse(String(answer.result)).device || '');
+      const device = prefs().getSync('device-' + from, '') as string;
+      if (!said || (device && device !== said)) return false;
+    } catch (e) {
+      return false;
+    } finally {
+      request.destroy();
+    }
+    move(from, dest);
+    return true;
+  }
+  return false;
+}
+
+function move(from: string, to: string): void {
+  const source = folderOf(from);
+  const target = folderOf(to);
+  // Anything a copy kept for the new address still had waiting goes first.
+  const waitingThere = read('queue', target);
+  const waitingHere = read('queue', source);
+  const all: Json[] = (Array.isArray(waitingThere) ? waitingThere : []).concat(Array.isArray(waitingHere) ? waitingHere : []);
+  try {
+    if (fs.accessSync(target)) fs.rmdirSync(target);
+    fs.renameSync(source, target);
+  } catch (e) {
+    // Nothing kept here yet: what waits is written there below.
+  }
+  write('queue', all, target);
+  const p = prefs();
+  const t = p.getSync('token-' + from, '') as string;
+  const device = p.getSync('device-' + from, '') as string;
+  if (t) p.putSync('token-' + to, t);
+  if (device) p.putSync('device-' + to, device);
+  p.deleteSync('token-' + from);
+  p.deleteSync('device-' + from);
+  p.flush();
 }
 
 // ------------------------------------------------------------ signing in to sync
