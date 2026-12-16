@@ -52,6 +52,27 @@ class Resources(unittest.TestCase):
         self.assertEqual(set(pages), entries)
 
 
+class ThePrivacyNotice(unittest.TestCase):
+    """AppGallery's review wants the notice agreed to before the app does anything."""
+
+    def test_it_comes_before_any_other_page(self):
+        self.assertIn("Server.firstPage()", _text(MAIN / "ets" / "entryability" / "EntryAbility.ets"))
+        first = re.search(r"export function firstPage\(\): string \{(.*?)\n\}", _text(MAIN / "ets" / "common" / "Server.ts"), re.S)
+        self.assertRegex(first.group(1).strip(), r"^if \(!agreedToPrivacy\(\)\) return 'pages/Privacy';")
+
+    def test_it_can_be_declined(self):
+        page = _text(MAIN / "ets" / "pages" / "Privacy.ets")
+        self.assertIn("app.string.privacy_decline", page)
+        self.assertIn("terminateSelf()", page)
+
+    def test_its_links_are_the_website_s_privacy_pages(self):
+        for folder, page in (("base", "privacy.html"), ("zh_CN", "zh/privacy.html")):
+            strings = json.loads(_text(MAIN / "resources" / folder / "element" / "string.json"))["string"]
+            link = next(s["value"] for s in strings if s["name"] == "privacy_url")
+            self.assertEqual(link, "https://biomanager.org/" + page.removesuffix(".html"))
+            self.assertIn("HarmonyOS" if folder == "base" else "鸿蒙", _text(ROOT / "site" / page))
+
+
 class FitsTheServer(unittest.TestCase):
     def test_the_pages_bridges_are_the_android_app_s(self):
         main = _text(MAIN / "ets" / "pages" / "Main.ets")

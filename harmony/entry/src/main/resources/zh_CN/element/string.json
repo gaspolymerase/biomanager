@@ -111,6 +111,62 @@
     {
       "name": "no_copy",
       "value": "这台手机还没有实验室的副本。在有信号的地方登录打开一次 BioManager，它就会保存一份。"
+    },
+    {
+      "name": "privacy_title",
+      "value": "隐私说明"
+    },
+    {
+      "name": "privacy_body",
+      "value": "手机上的 BioManager 打开你实验室自己的 BioManager 服务器。开始之前，这里说明它保存和发送什么。"
+    },
+    {
+      "name": "privacy_records_title",
+      "value": "实验室的记录"
+    },
+    {
+      "name": "privacy_records",
+      "value": "你看到和填写的内容只在这台手机和你填写地址的实验室服务器之间传送。BioManager 的作者从不会收到这些内容，也没有 BioManager 账户或云端。"
+    },
+    {
+      "name": "privacy_phone_title",
+      "value": "这台手机上"
+    },
+    {
+      "name": "privacy_phone",
+      "value": "服务器地址、你在服务器上的登录状态，以及你保存的、没有信号时用的实验室副本。卸载应用就会把它们删除。"
+    },
+    {
+      "name": "privacy_scan_title",
+      "value": "扫描笼卡"
+    },
+    {
+      "name": "privacy_scan",
+      "value": "扫码用手机自带的华为统一扫码服务（Scan Kit），在手机上识别，应用只收到码里的内容。"
+    },
+    {
+      "name": "privacy_permissions_title",
+      "value": "权限"
+    },
+    {
+      "name": "privacy_permissions",
+      "value": "网络：连接实验室服务器，并判断是否离线。没有其他权限：不读位置、通讯录或麦克风。"
+    },
+    {
+      "name": "privacy_read",
+      "value": "阅读完整的隐私政策"
+    },
+    {
+      "name": "privacy_url",
+      "value": "https://biomanager.org/zh/privacy"
+    },
+    {
+      "name": "privacy_agree",
+      "value": "同意并继续"
+    },
+    {
+      "name": "privacy_decline",
+      "value": "不同意并退出"
     }
   ]
 }

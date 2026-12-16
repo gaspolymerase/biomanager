@@ -5534,8 +5534,9 @@ native QR scanner. Links to other hosts open in the system browser.
   an emulator, and the release workflow publishes it.
 - **HarmonyOS** (HarmonyOS 5 / API 12 and later, which no longer run
   Android apps; HarmonyOS 4 and earlier run the APK): `harmony/` is a
-  DevEco Studio project, Stage model, one `EntryAbility` and two pages,
-  `pages/Setup.ets` and `pages/Main.ets` (an ArkWeb `Web`). It lends the
+  DevEco Studio project, Stage model, one `EntryAbility` and three pages,
+  `pages/Privacy.ets`, `pages/Setup.ets` and `pages/Main.ets` (an ArkWeb
+  `Web`). It lends the
   pages the Android app's bridges under the same names,
   `window.BioManagerApp` (`pageHasScan`, `scan`) and `window.BMNative.post`,
   so `shell.js` and the offline screens need nothing of their own; its
@@ -5591,7 +5592,49 @@ native QR scanner. Links to other hosts open in the system browser.
   declaring there too, and DevEco still has the last word on the real one.
   `tests/test_harmony_app.py` checks what the compiler cannot: every resource
   named exists in both languages and themes, the bridges and agent match the
-  server's, the stand-in declares what the app uses.
+  server's, the stand-in declares what the app uses, the privacy notice comes
+  first and links to the website's privacy pages.
+
+  The privacy notice (`pages/Privacy.ets`) is what AppGallery's review asks
+  for on first launch: what the app keeps and sends, a link to the full
+  policy, **Agree and continue** or **Disagree and quit**.
+  `Server.firstPage()` shows it until it is agreed to, by the date in
+  `PRIVACY_VERSION`. When what the app keeps or sends changes, change the
+  notice's strings and the website's "The phone apps" section
+  (`site/privacy.html`, `site/zh/privacy.html`) together, and move the date
+  on so everyone is asked again.
+
+  Releasing it on AppGallery is done from a Huawei developer account and
+  none of it lives here: the key store, certificate and profile stay on the
+  releasing machine, and `build-profile.json5`'s `signingConfigs` is never
+  committed.
+
+  1. In AppGallery Connect, create the HarmonyOS app with the bundle name
+     `org.biomanager.app`. DevEco Studio's **Build → Generate Key and CSR**
+     makes the key store (`.p12`) and a request (`.csr`); AppGallery Connect
+     turns the request into a release certificate (`.cer`) and a release
+     profile (`.p7b`) for the app.
+  2. Listing in mainland China needs the app filed first (APP 备案), through
+     a cloud provider such as Huawei Cloud: platform HarmonyOS, the bundle
+     name, and the release certificate's public key and signature MD5. The
+     provider wants a resource to file against (a server paid for three
+     months or more), and the filer is the developer account's own name.
+  3. Add the release signing config by hand under **Project Structure →
+     Signing Configs** (not automatic signing), then build the package
+     AppGallery takes:
+
+     ```bash
+     cd harmony && hvigorw assembleApp --mode project -p product=default -p buildMode=release --no-daemon
+     ```
+
+     It lands in `build/outputs/default/` (`harmony-default-unsigned.app`
+     without a signing config).
+  4. The listing: icon, screenshots and description in both languages, the
+     privacy policy (`https://biomanager.org/privacy`, in Chinese
+     `https://biomanager.org/zh/privacy`) and the filing number. The app does
+     nothing without a lab server, so the review notes give the reviewers a
+     server they can reach with a demo lab on it (`scripts/demo-data.py`) and
+     an account to sign in with.
 
 ## Shared Server Setup
 
