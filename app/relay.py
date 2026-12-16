@@ -37,6 +37,12 @@ facility and queueing what is done (app/offline_store.py); before there is a
 copy, a page that says the server can't be reached (offline_page). Sign out
 in the window becomes "Sign this computer out of the lab?", which revokes
 the device.
+
+The server's answers say its version (lab_devices.SERVER_VERSION). When it
+is newer than this app, on_server_newer is called, once a version: the
+desktop offers its own update then (desktop_menu.server_is_newer), rather
+than at its next daily check, as the window already shows the newer
+server's pages.
 """
 from __future__ import annotations
 
@@ -57,6 +63,8 @@ from werkzeug.serving import make_server
 from werkzeug.wrappers import Request, Response
 
 from . import ai_relay
+from .lab_devices import SERVER_VERSION
+from .releases import is_newer
 
 HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers",
        "transfer-encoding", "upgrade"}
@@ -84,7 +92,8 @@ class _Headers:
 
 
 class Relay:
-    def __init__(self, server: str, token, version: str = "", on_leave=None, offline=None, store=None):
+    def __init__(self, server: str, token, version: str = "", on_leave=None, offline=None, store=None,
+                 on_server_newer=None):
         self.server = server.rstrip("/")
         split = urlsplit(self.server)
         self.https, self.netloc = split.scheme == "https", split.netloc
@@ -93,6 +102,8 @@ class Relay:
         self.on_leave = on_leave            # called after the device signs out of the lab
         self.offline = offline              # a WSGI app for when the server is out of reach
         self.store = store                  # this computer's copy of the facility (app/offline_store.py)
+        self.on_server_newer = on_server_newer  # called with the server's version when it is newer than this app
+        self._heard: set[str] = set()       # the server's versions seen so far
         self.jar = CookieJar()
         self.base = ""                      # http://127.0.0.1:<port>, once serving
         # One TLS context for every connection: making one reads the trusted
@@ -219,6 +230,7 @@ class Relay:
             conn.request(req.method, path, body=body, headers=headers)
             resp = conn.getresponse()
         self.jar.extract_cookies(_Headers(resp.msg), cookie_req)
+        self._heard_version(resp.getheader(SERVER_VERSION, ""))
         out = Response(status=resp.status)
         # Werkzeug starts every Response as text/plain; added beside the
         # server's own, WebKit (nosniff) took a stylesheet for plain text.
@@ -259,6 +271,19 @@ class Relay:
         out.response = stream()
         out.direct_passthrough = True
         return out
+
+    def _heard_version(self, server_version: str) -> None:
+        """The server's version, from an answer: newer than this app, it is
+        said once (on_server_newer, in its own thread: the page goes on)."""
+        server_version = server_version.strip()[:40]
+        if not server_version or server_version in self._heard:
+            return
+        with self._lock:
+            if server_version in self._heard:
+                return
+            self._heard.add(server_version)
+        if self.on_server_newer is not None and is_newer(server_version, self.version):
+            threading.Thread(target=self.on_server_newer, args=(server_version,), daemon=True).start()
 
     # ------------------------------------------------------------ its own pages
     def _local(self, req: Request) -> Response:

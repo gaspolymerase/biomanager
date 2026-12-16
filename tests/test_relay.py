@@ -138,6 +138,29 @@ class Relay(AppTestCase):
         import json
         self.assertEqual((status, json.loads(body)["online"], json.loads(body)["store"]["has_copy"]), (200, False, False))
 
+    def test_a_server_newer_than_the_app_is_said_once_so_the_app_offers_its_update(self):
+        from app import desktop_join, lab_devices, relay
+        heard = []
+        with LabServer() as lab, mock.patch("app.devices.version", return_value="3.2.0"), \
+                mock.patch("app.desktop_join._server_is_newer", side_effect=heard.append):
+            result = desktop_join.join(lab.url, self.who, PASSWORD)
+            self.assertTrue(result["ok"], result)
+            # A browser isn't told the server's version; a device is.
+            self.assertNotIn(lab_devices.SERVER_VERSION, app.test_client().get("/healthz").headers)
+            base = desktop_join.start_relay()
+            instance = relay._running["relay"]
+            for have, said in (("3.2.0", []), ("3.2.1", []), ("2.14.0", ["3.2.0"])):
+                heard.clear()
+                instance.version, instance._heard = have, set()
+                for _ in range(3):
+                    status, _, _ = ask(base, "GET", "/home", {"Accept": "text/html"})
+                    self.assertEqual(status, 200)
+                deadline = time.time() + 5
+                while len(heard) < len(said) and time.time() < deadline:
+                    time.sleep(0.02)
+                time.sleep(0.05)
+                self.assertEqual(heard, said, have)          # newer than the app, once; never for the same or older
+
     def test_a_wrong_password_joins_nothing(self):
         from app import desktop_join
         with LabServer() as lab:
