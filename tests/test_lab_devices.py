@@ -157,6 +157,23 @@ class ThePhoneApp(AppTestCase):
         self.assertEqual(r.status_code, 200, r.get_json())
         self.assertEqual(one("select platform from lab_devices where public_id=?", r.get_json()["device"]), "harmony")
 
+    def test_at_a_new_address_the_lab_knows_the_phone_by_its_token(self):
+        """Change server in the phone apps (OfflineStore.follow, iPhone and
+        Android) takes what waits to a new address only when it answers
+        /api/devices/me for the phone's token as this very device: the lab at
+        any address does; another lab, or one that signed the phone out, doesn't."""
+        app_agent = {"User-Agent": "Mozilla/5.0 (iPhone) AppleWebKit BioManagerIOS/0.2.0"}
+        body = self.m.post("/api/devices/this-app", json={"name": "Bench iPhone", "platform": "ios"},
+                           headers=app_agent).get_json()
+        token = {"Authorization": f"Bearer {body['token']}", "Accept": "application/json"}
+        moved = app.test_client().get("/api/devices/me", headers=token, base_url="https://biomanager.example.ts.net")
+        self.assertEqual(moved.status_code, 200, moved.get_json())
+        self.assertEqual(moved.get_json()["device"], body["device"])
+        stranger = {"Authorization": "Bearer bmd_" + "x" * 43, "Accept": "application/json"}
+        self.assertEqual(app.test_client().get("/api/devices/me", headers=stranger).status_code, 401)
+        self.assertEqual(app.test_client().post("/api/devices/leave", headers=token).status_code, 200)
+        self.assertEqual(app.test_client().get("/api/devices/me", headers=token).status_code, 401)
+
     def test_only_the_app_s_own_window_asks(self):
         self.assertEqual(self.m.post("/api/devices/this-app", json={}).status_code, 403)
         self.assertEqual(app.test_client().post("/api/devices/this-app", json={},

@@ -43,15 +43,20 @@ final class OfflineStore {
     // ------------------------------------------------------------ where it lives
     private var server: URL? { Server.saved }
 
-    private var key: String {
+    /// Each server's copy is kept apart, by its host and port.
+    private func key(for server: URL?) -> String {
         guard let server else { return "lab" }
         return (server.host ?? "lab") + "-" + String(server.port ?? 0)
     }
 
-    private var folder: URL {
+    private var key: String { key(for: server) }
+
+    private func folder(for key: String) -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("offline", isDirectory: true).appendingPathComponent(key, isDirectory: true)
     }
+
+    private var folder: URL { folder(for: key) }
 
     var token: String? {
         get { Keychain.read("device-token-" + key) }
@@ -115,7 +120,8 @@ final class OfflineStore {
         let st = state()
         return ["waiting": queue().count, "taken": snap?["taken"] ?? "", "cursor": snap?["cursor"] ?? NSNull(),
                 "has_copy": snap != nil, "last_sync": st["last_sync"] ?? "", "error": st["error"] ?? "",
-                "held": st["held"] ?? 0, "refused": st["refused"] ?? [], "online": st["online"] ?? false]
+                "held": st["held"] ?? 0, "refused": st["refused"] ?? [], "online": st["online"] ?? false,
+                "server": server?.absoluteString ?? ""]
     }
 
     /// The bundle's words in the phone's language (app/translations/zh/js-offline.json).
@@ -263,6 +269,63 @@ final class OfflineStore {
         }
         let fresh = try await call("GET", "/api/sync/snapshot", timeout: 300)
         if (fresh["ok"] as? Bool) == true { write("snapshot", fresh) }
+    }
+
+    // ------------------------------------------------------------ the lab at a new address
+    /// Change server, to `newServer`, while changes wait. When it is the same
+    /// lab (it knows this phone's device token, as this very device: its
+    /// /api/devices/me), the copy, what waits and the token move to it, and go
+    /// there. Otherwise nothing moves and this answers false: what waits stays
+    /// on this phone for the old address. The token is shown only to the
+    /// address its person typed, after it answered as BioManager.
+    func follow(to newServer: URL) async -> Bool {
+        let from = key, to = key(for: newServer)
+        if from == to { return true }               // the same copy (http and https of one host)
+        guard let token else { return false }
+        var request = URLRequest(url: newServer.appendingPathComponent("api/devices/me"))
+        request.timeoutInterval = 15
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.httpShouldHandleCookies = false
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        // A server error is asked again once: a lab server may answer a device's first
+        // request after five quiet minutes with one (lab_devices.authenticate).
+        for _ in 0..<2 {
+            guard let reply = try? await URLSession.shared.data(for: request) else { return false }
+            let code = (reply.1 as? HTTPURLResponse)?.statusCode ?? 0
+            if code >= 500 { continue }
+            guard code == 200,
+                  let answer = (try? JSONSerialization.jsonObject(with: reply.0)) as? [String: Any],
+                  let device = answer["device"] as? String, deviceId == nil || deviceId == device
+            else { return false }
+            move(from: from, to: to)
+            return true
+        }
+        return false
+    }
+
+    private func move(from: String, to: String) {
+        lock.lock(); defer { lock.unlock() }
+        let files = FileManager.default
+        let source = folder(for: from), target = folder(for: to)
+        func waiting(_ dir: URL) -> [Any] {
+            (try? Data(contentsOf: dir.appendingPathComponent("queue.json")))
+                .flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [Any] ?? []
+        }
+        // Anything a copy kept for the new address still had waiting goes first.
+        let queue = waiting(target) + waiting(source)
+        try? files.removeItem(at: target)
+        try? files.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? files.moveItem(at: source, to: target)
+        if let data = try? JSONSerialization.data(withJSONObject: queue) {
+            try? data.write(to: target.appendingPathComponent("queue.json"),
+                            options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+        Keychain.write("device-token-" + to, Keychain.read("device-token-" + from))
+        Keychain.write("device-token-" + from, nil)
+        let defaults = UserDefaults.standard
+        defaults.set(defaults.string(forKey: "device-id-" + from), forKey: "device-id-" + to)
+        defaults.removeObject(forKey: "device-id-" + from)
     }
 
     // ------------------------------------------------------------ signing in to sync

@@ -2799,9 +2799,24 @@ pages' own routes. Nothing is merged; the lab keeps one master copy.
   `harmony/entry/src/main/ets/common/OfflineStore.ts`, the same as
   Android's (files in the app's el2 storage, `netAvailable`, a 15-minute
   interval while the page shows), the bundle in `rawfile/offline/`.
+- **A lab at a new address.** A phone keeps each server's copy apart (by
+  its address), and with a copy it opens the offline screens rather than its
+  own "can't reach" screen, so the screens offer **Change server** (on
+  **Sent**, which shows the address from the store's `status.server`, and
+  after a failed **Try again**): the `change_server` call opens the app's
+  setup screen, which has **Cancel**. The Scan button's press-and-hold menu
+  has it too, for while a server answers. Connecting elsewhere while changes wait,
+  `OfflineStore.follow` asks the new address `GET /api/devices/me` with the
+  phone's token: answered as this very device, it is the same lab, and the
+  copy, the queue and the token move to the new address's key (a server
+  error is asked again once: `lab_devices.authenticate` errs on a device's
+  first request after five quiet minutes). Otherwise nothing moves and the
+  setup screen asks first; the changes stay for the old address. The token goes only to an address its person typed, after its
+  `/healthz` answered, and only while something waits.
 
 `tests/test_sync.py` covers the rules; `tests/test_relay.py` the desktop
-going offline and back.
+going offline and back; `tests/js/offline.check.mjs` the screens' Change
+server, and `tests/test_lab_devices.py` the token check it relies on.
 
 ## Notifications
 

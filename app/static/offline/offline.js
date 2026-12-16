@@ -9,6 +9,9 @@
  *   the desktop's relay   fetch /_relay/store, /_relay/store/queue, /_relay/sync (app/relay.py)
  *   a phone app           window.webkit.messageHandlers.bmStore (iPhone) or window.BMNative (Android),
  *                         answering through window.BMStoreReply(id, ok, value)
+ *
+ * A phone app also offers Change server here (its setup screen): a lab whose
+ * server moved to a new address is followed from these screens too.
  */
 (function () {
   "use strict";
@@ -50,7 +53,8 @@
     sync: function () { return native("sync"); },            // {ok, status}
     status: function () { return native("status"); },        // {online, store}
     strings: function () { return native("strings"); },      // {lang, words}
-    backOnline: function () { return native("online"); }
+    backOnline: function () { return native("online"); },
+    changeServer: function () { return native("change_server"); }   // the app's setup screen
   } : {
     load: function () { return json("/_relay/store"); },
     add: function (op) {
@@ -60,7 +64,8 @@
     sync: function () { return json("/_relay/sync", { method: "POST" }); },
     status: function () { return json("/_relay/status"); },
     strings: function () { return json("/_offline/strings.json"); },
-    backOnline: function () { location.href = from || "/"; }
+    backOnline: function () { location.href = from || "/"; },
+    changeServer: null                                       // the desktop joins its lab elsewhere
   };
 
   // ------------------------------------------------------------ words
@@ -401,7 +406,17 @@
       (status.held ? '<p class="note">' + esc(t("%(n)s changes need your decision: open Needs your decision once you are back online.", { n: status.held })) + "</p>" : "") +
       (refused.length ? "<h3>" + esc(t("Refused by the lab")) + '</h3><div class="list">' + refused.map(function (r) {
         return '<div class="item"><span class="grow"><span class="sub">' + esc(r.message) + "</span></span></div>";
-      }).join("") + "</div>" : "");
+      }).join("") + "</div>" : "") + serverCard();
+  }
+
+  // Where what waits goes (a phone app): the lab's server, and Change server
+  // for a lab that moved to a new address.
+  function serverCard() {
+    if (!store.changeServer) return "";
+    return "<h3>" + esc(t("The lab's server")) + '</h3><div class="item"><span class="grow"><span class="title addr">' +
+      esc(status.server || "") + '</span><span class="sub wrap">' +
+      esc(t("Moved to a new address? Change to it here: what is waiting goes there too.")) + "</span></span>" +
+      '<button class="btn small" type="button" data-change-server>' + esc(t("Change server")) + "</button></div>";
   }
 
   var ACTION_NAMES = { mouse_weight: "Weight", mice_died: "Died", mice_move: "Moved", note_add: "Note",
@@ -563,8 +578,13 @@
 
   // ------------------------------------------------------------ events
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-open-cage], [data-act], [data-home], [data-tab]");
+    var el = e.target.closest("[data-open-cage], [data-act], [data-home], [data-tab], [data-change-server]");
     if (!el) return;
+    if (el.hasAttribute("data-change-server")) {
+      e.preventDefault();
+      store.changeServer().catch(function (err) { note(err.message); });
+      return;
+    }
     if (el.dataset.tab) { tab = el.dataset.tab; document.getElementById("find").value = ""; location.hash = ""; render(); return; }
     if (el.hasAttribute("data-home")) { location.hash = ""; return; }
     if (el.dataset.openCage) {
@@ -600,7 +620,14 @@
     retry.disabled = true;
     return store.status().then(function (s) {
       if (!s.online) {
-        if (byHand) note(t("The lab's server still can't be reached. Everything you do here is kept and sent later."));
+        if (byHand) {
+          note(t("The lab's server still can't be reached. Everything you do here is kept and sent later."));
+          // A lab that moved to a new address never answers here again.
+          if (store.changeServer) {
+            document.getElementById("online-note").insertAdjacentHTML("beforeend", " " + esc(t("Has it moved?")) +
+              ' <a href="#" data-change-server>' + esc(t("Change server")) + "</a>");
+          }
+        }
         return;
       }
       note(t("Back online: sending what waits…"));

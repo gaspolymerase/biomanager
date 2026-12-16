@@ -95,5 +95,9 @@
   "Correct the litter born %(day)s": "更正 %(day)s 出生的那一窝",
   "This cage has a litter born %(day)s, not yet weaned. This one is:": "这个笼已有一窝 %(day)s 出生、尚未断奶。这一窝是：",
   "This cage has litters born %(days)s, not yet weaned. This one is:": "这个笼已有 %(days)s 出生、尚未断奶的几窝。这一窝是：",
-  "Which litter": "哪一窝"
+  "Which litter": "哪一窝",
+  "The lab's server": "实验室的服务器",
+  "Moved to a new address? Change to it here: what is waiting goes there too.": "服务器换了新地址？在这里改用新地址，等待中的更改也会发到那里。",
+  "Change server": "更换服务器",
+  "Has it moved?": "是不是换了地址？"
 }
