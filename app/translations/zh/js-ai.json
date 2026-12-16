@@ -238,11 +238,8 @@
   "Low": "低",
   "effort::Medium": "中",
   "High": "高",
-  "Default model": "默认模型",
   "Its own default": "它自己的默认",
   "Loading the models…": "正在读取模型……",
-  "Higher effort thinks longer before it answers: better on hard questions, slower and costlier.": "强度越高，回答前想得越久：难题答得更好，但更慢、更贵。",
-  "This provider has no effort setting.": "这个服务商没有思考强度设置。",
   "Saved: from your next message.": "已保存：从你的下一条消息开始生效。",
   "Asked. You get a notification when an admin answers.": "已申请。管理员答复后你会收到通知。",
   "Your models, in order": "你的模型（按顺序）",
@@ -277,5 +274,13 @@
   "Check it answers": "检查能否回答",
   "Remove…": "移除…",
   "Copied: %(cmd)s": "已复制：%(cmd)s",
-  "Run this in Terminal:": "在终端里运行："
+  "Run this in Terminal:": "在终端里运行：",
+  "Find a model": "查找模型",
+  "Model name": "模型名称",
+  "Add a photo or file": "添加照片或文件",
+  "%(model)s, the one its makers suggest": "%(model)s，服务商推荐的",
+  "Pasted image": "粘贴的图片",
+  "Stays in the lab": "留在实验室内",
+  "Add at most %(n)s files to one message.": "一条消息最多添加 %(n)s 个文件。",
+  "Remove": "移除"
 }

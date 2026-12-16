@@ -299,3 +299,58 @@ class ItsInstructions(unittest.TestCase):
             agent._tool_done(1, {"id": "c2", "name": "whats_due"}, result)
         self.assertEqual(emit.call_args_list[0].kwargs["refs"], [])
         self.assertEqual(len(emit.call_args_list[1].kwargs["refs"]), 2)
+
+
+class FilesInTheBox(PanelBase):
+    """A file added to the box is kept as a capture; the message names it and
+    the model reads it with get_capture."""
+
+    def add(self, client, name, body):
+        return client.post("/ai/files", data={"file": (io.BytesIO(body), name)}, content_type="multipart/form-data")
+
+    def test_kept_as_a_capture_and_read_with_get_capture(self):
+        r = self.add(self.m, "weights.csv", b"mouse,g\n1043,21.5\n")
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        f = r.get_json()
+        self.assertEqual((f["name"], f["kind"]), ("weights.csv", "text"))
+        model = self.script([call("c1", "get_capture", capture_id=f["id"])], say("Mouse 1043 weighs 21.5 g."))
+        self.model(self.m)
+        conv = self.m.post("/ai/conversations").get_json()["conversation"]
+        r = self.m.post(f"/ai/conversations/{conv['id']}/messages",
+                        json={"text": "What does it weigh?", "captures": [f["id"]]})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        asked = model.seen[0][-1]["content"]
+        self.assertEqual(asked, f"What does it weigh?\n\n[Attached: capture #{f['id']}, weights.csv]")
+        self.assertIn("1043,21.5", model.seen[1][-1]["content"])      # get_capture's answer: the file's text
+
+    def test_a_file_alone_is_enough_and_only_ones_own(self):
+        f = self.add(self.m, "gel.png", b"\x89PNG\r\n\x1a\n").get_json()
+        self.assertEqual(f["kind"], "image")
+        self.script(say("A gel."))
+        self.model(self.m)
+        conv = self.m.post("/ai/conversations").get_json()["conversation"]
+        self.assertEqual(self.m.post(f"/ai/conversations/{conv['id']}/messages",
+                                     json={"captures": [f["id"]]}).status_code, 200)
+        other = self.o.post("/ai/conversations").get_json()["conversation"]
+        r = self.o.post(f"/ai/conversations/{other['id']}/messages", json={"text": "hi", "captures": [f["id"]]})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(self.add(self.m, "notes.exe", b"MZ").status_code, 400)
+        self.assertEqual(self.m.post("/ai/files").status_code, 400)
+
+
+class Auto(unittest.TestCase):
+    def test_auto_stands_for_the_suggested_model_or_a_clis_own(self):
+        self.assertEqual(ai_settings.auto_model("anthropic"), ai_settings.PROVIDERS["anthropic"]["placeholder"])
+        self.assertEqual(providers.for_settings({"provider": "anthropic", "model": ""}, "k").model,
+                         ai_settings.auto_model("anthropic"))
+        self.assertEqual(providers.for_settings({"provider": "openai", "model": "gpt-x"}, "k").model, "gpt-x")
+        self.assertTrue(ai_settings.has_auto("claude_code"))
+        self.assertEqual(ai_settings.auto_model("claude_code"), "")
+        for provider in ("local", "other"):      # only the server knows what it has: chosen, never Auto
+            self.assertFalse(ai_settings.has_auto(provider))
+
+    def test_the_line_under_the_box_is_short(self):
+        cli = ai_settings.destination({"provider": "claude_code"})
+        self.assertEqual(cli["short"], "Goes to Anthropic (US)")
+        self.assertIn("through Claude Code", cli["text"])
+        self.assertEqual(ai_settings.destination({"provider": "local"})["short"], "Stays in the lab")

@@ -371,6 +371,7 @@ def view(regions: set[str] | None, with_balance: bool = True) -> dict:
                                          "monthly_limit", "exhausted_until", "exhausted_reason")}
         row.update(name=info.get("label", a["provider"]), region=region_of(a), usage=usage_of(data, a["id"]),
                    why=why_not(data, a, regions, clis), destination=ai_settings.destination(model_of(a, {}))["text"],
+                   destination_short=ai_settings.destination(model_of(a, {}))["short"],
                    # The lab's approval is what it waits for: an admin is pointed to the lab's own choice.
                    needs_approval=regions is not None
                    and not ai_settings.needed_regions(a["provider"], a.get("base_url", "")) <= regions,
@@ -388,7 +389,9 @@ def view(regions: set[str] | None, with_balance: bool = True) -> dict:
         order.append({**e, "label": label_of(account(data, a["id"]), e), "provider": a["provider"], "why": a["why"],
                       "needs_approval": a["needs_approval"],
                       "efforts": list(ai_settings.EFFORTS) if ai_settings.takes_effort(a["provider"]) else [],
-                      "destination": a["destination"]})
+                      "destination": a["destination"], "destination_short": a["destination_short"],
+                      "has_auto": ai_settings.has_auto(a["provider"]),
+                      "auto_model": ai_settings.auto_model(a["provider"])})
     first = next((o for o in order if not o["why"]), None)
     return {"accounts": accounts, "order": order, "first": first, "ready": first is not None,
             "clis": {name: ai_cli.status(name) for name in ai_cli.CLIS}}

@@ -39,7 +39,8 @@ line what you proposed. The person already sees each tool's answer in full, draw
 a record's card, a checklist of what's due, numbers, bars, a plate, a family). So never list its records or \
 numbers again, in a table, a list or one by one: answer in two or three sentences, saying only what matters most \
 (what stands out, what to do next). To show something you put together from several answers, call show rather \
-than writing a table."""
+than writing a table. A line "[Attached: capture #12, gel.png]" in the person's message is a file they \
+added to it: read it with get_capture before you answer."""
 
 
 class ThreadApi(tools.Api):
@@ -346,8 +347,10 @@ def _run_tool(api, conversation_id: int, call: dict, out=None) -> dict:
             args["_source"] = "AI panel"
         args.pop("_unreadable", None)
         result = tools.call_tool(api, name, args)
-    if isinstance(result, dict):
-        result.pop("_content", None)        # a capture's photo: not for a text-only model
+    if isinstance(result, dict) and result.pop("_content", None) is not None:
+        # A capture's photo: this model is sent text only, so it must not think it saw it.
+        result["photo"] = ("A photo this model can't see here. Say so, and ask the person what it shows, "
+                           "or to choose a CLI (Claude Code, Codex) in Settings → AI panel, which can.")
     out.tool_done(call, result)
     return result
 

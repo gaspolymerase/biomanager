@@ -30,7 +30,11 @@
   var NAME = t('Cyto');
   function eachCell(fn) { [cells.fab, cells.head].forEach(function (c) { if (c) { fn(c); } }); }
 
-  var state = { conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {},
+  // What the box takes, as Capture does (app/captures.py): photos, a CSV or text file, a Sanger read.
+  var FILE_TYPES = 'image/*,.heic,.heif,.csv,.tsv,.txt,.md,.json,.fa,.fasta,.seq,.ab1,.abi';
+  var MAX_FILES = 10;
+  var ATTACHED = /^\[Attached: capture #(\d+), (.*)\]$/;
+  var state = { files: [], conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {},
                 revise: null, history: false };
   var el = {};
 
@@ -135,32 +139,43 @@
       '<header class="ai-head">' +
         '<h2>' + (window.BioCell ? '<canvas class="ai-head-cell" aria-hidden="true"></canvas>' : icon('sparkle')) +
           esc(NAME) + '</h2>' +
-        '<button type="button" class="ai-model-chip" aria-haspopup="dialog" aria-expanded="false" title="' +
-          esc(t('Model and effort')) + '"></button>' +
         '<button type="button" class="ai-icon-btn" data-ai="history" aria-pressed="false" title="' + esc(t('History')) + '">' + icon('history') + '</button>' +
         '<button type="button" class="ai-icon-btn" data-ai="new" title="' + esc(t('New conversation')) + '">' + icon('plus') + '</button>' +
         '<a class="ai-icon-btn" data-ai="gear" href="/settings#ai" title="' + esc(t('Model: Settings → AI panel')) + '">' + icon('settings') + '</a>' +
         '<button type="button" class="ai-icon-btn" data-ai="close" title="' + esc(t('Close (⌘J)')) + '">' + icon('close') + '</button>' +
       '</header>' +
-      '<div class="ai-pick" role="dialog" aria-label="' + esc(t('Model and effort')) + '" hidden>' +
-        '<ul class="ai-pick-list" role="radiogroup" aria-label="' + esc(t('Your models, in order')) + '" hidden></ul>' +
-        '<label class="ai-pick-row"><span>' + esc(t('Model')) + '</span><select class="ai-pick-model"></select>' +
-          '<input class="ai-pick-typed" list="ai-pick-list" autocomplete="off" spellcheck="false" hidden><datalist id="ai-pick-list"></datalist></label>' +
-        '<div class="ai-pick-row ai-pick-effort-row"><span>' + esc(t('Effort')) + '</span>' +
-          '<div class="ai-pick-effort" role="radiogroup" aria-label="' + esc(t('Effort')) + '"></div></div>' +
-        '<p class="ai-pick-note"></p>' +
-        '<a class="ai-pick-more" href="/settings#ai">' + esc(t('Change provider in Settings')) + '</a>' +
-      '</div>' +
       '<div class="ai-setup" hidden><p></p><a class="ai-send" href="/settings#ai">' + esc(t('Choose a model')) + '</a></div>' +
       '<div class="ai-log" aria-live="polite"></div>' +
       '<div class="ai-history" hidden></div>' +
       '<div class="ai-status" hidden><span class="ai-status-text"></span><button type="button" class="ai-stop">' + esc(t('Stop')) + '</button></div>' +
       '<form class="ai-compose">' +
+        // The model and how hard it thinks: a menu over the box, opened from its chip.
+        '<div class="ai-pick" role="dialog" aria-label="' + esc(t('Model and effort')) + '" hidden>' +
+          '<ul class="ai-pick-list" role="radiogroup" aria-label="' + esc(t('Your models, in order')) + '" hidden></ul>' +
+          '<input class="ai-pick-find" type="search" autocomplete="off" spellcheck="false" placeholder="' +
+            esc(t('Find a model')) + '" hidden>' +
+          '<div class="ai-pick-models" role="radiogroup" aria-label="' + esc(t('Model')) + '"></div>' +
+          '<input class="ai-pick-typed" autocomplete="off" spellcheck="false" placeholder="' + esc(t('Model name')) + '" hidden>' +
+          '<div class="ai-pick-effort-row"><span>' + esc(t('Effort')) + '</span>' +
+            '<div class="ai-pick-effort" role="radiogroup" aria-label="' + esc(t('Effort')) + '"></div></div>' +
+          '<p class="ai-pick-note"></p>' +
+          '<a class="ai-pick-more" href="/settings#ai">' + icon('settings') + esc(t('Change provider in Settings')) + '</a>' +
+        '</div>' +
         '<div class="ai-context"><span class="ai-chip"></span>' +
           '<span class="ai-chip ai-revise" hidden><span></span><button type="button" aria-label="' + esc(t('Cancel')) + '">×</button></span></div>' +
+        '<div class="ai-files" hidden></div>' +
         '<textarea rows="2" placeholder="' + esc(t('Ask about this page, or tell it what you did…')) + '"></textarea>' +
-        '<div class="ai-row"><span class="ai-where"></span><button type="submit" class="ai-send">' + esc(t('Send')) + '</button></div>' +
-      '</form>';
+        '<div class="ai-row">' +
+          '<button type="button" class="ai-attach" title="' + esc(t('Add a photo or file')) + '" aria-label="' +
+            esc(t('Add a photo or file')) + '">' + icon('plus') + '</button>' +
+          '<input type="file" class="ai-file-input" multiple hidden accept="' + FILE_TYPES + '">' +
+          '<button type="button" class="ai-model-chip" aria-haspopup="dialog" aria-expanded="false" title="' +
+            esc(t('Model and effort')) + '"></button>' +
+          '<button type="submit" class="ai-send ai-send-round" aria-label="' + esc(t('Send')) + '" title="' + esc(t('Send')) + '">' +
+            icon('arrow-up') + '</button>' +
+        '</div>' +
+      '</form>' +
+      '<p class="ai-where"></p>';
     document.body.appendChild(panel);
     el.panel = panel;
     el.chip = panel.querySelector('.ai-model-chip');
@@ -174,7 +189,11 @@
       var b = e.target.closest('[data-entry]');
       if (b && !b.disabled) { useFirst(b.dataset.entry); }
     });
-    el.pick.querySelector('.ai-pick-model').addEventListener('change', function (e) { choose({ model: e.target.value }); });
+    el.pick.querySelector('.ai-pick-models').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-model]');
+      if (b) { choose({ model: b.dataset.model }); }
+    });
+    el.pick.querySelector('.ai-pick-find').addEventListener('input', function (e) { filterModels(e.target.value); });
     el.pick.querySelector('.ai-pick-typed').addEventListener('change', function (e) { choose({ model: e.target.value.trim() }); });
     el.pick.querySelector('.ai-pick-effort').addEventListener('click', function (e) {
       var b = e.target.closest('[data-effort]');
@@ -189,7 +208,30 @@
     el.compose = panel.querySelector('.ai-compose');
     el.input = el.compose.querySelector('textarea');
     el.send = el.compose.querySelector('.ai-send');
-    el.where = el.compose.querySelector('.ai-where');
+    el.where = panel.querySelector('.ai-where');
+    el.files = el.compose.querySelector('.ai-files');
+    el.fileInput = el.compose.querySelector('.ai-file-input');
+    el.compose.querySelector('.ai-attach').addEventListener('click', function () { el.fileInput.click(); });
+    el.fileInput.addEventListener('change', function () { addFiles(el.fileInput.files); el.fileInput.value = ''; });
+    // A file dropped on the box, or pasted into it (a screenshot), is added as one chosen.
+    el.compose.addEventListener('dragover', function (e) {
+      if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) {
+        e.preventDefault(); el.compose.classList.add('is-drop');
+      }
+    });
+    el.compose.addEventListener('dragleave', function () { el.compose.classList.remove('is-drop'); });
+    el.compose.addEventListener('drop', function (e) {
+      el.compose.classList.remove('is-drop');
+      if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); }
+    });
+    el.input.addEventListener('paste', function (e) {
+      var files = e.clipboardData && e.clipboardData.files;
+      if (files && files.length) { e.preventDefault(); addFiles(files); }
+    });
+    el.files.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-drop]');
+      if (b) { state.files.splice(+b.dataset.drop, 1); drawFiles(); }
+    });
     el.context = el.compose.querySelector('.ai-context .ai-chip');
     el.reviseChip = el.compose.querySelector('.ai-revise');
     el.reviseChip.querySelector('button').addEventListener('click', function () { revise(null); });
@@ -290,14 +332,15 @@
       var first = local.first;
       // The chip, the line under it and the chooser read the first that can answer.
       state.model = first ? { provider: first.provider, model: first.model, effort: first.effort, efforts: first.efforts,
-                              ready: true, label: first.label, destination: { text: first.destination }, entry: first.id }
+                              has_auto: first.has_auto, auto_model: first.auto_model, ready: true, label: first.label,
+                              destination: { text: first.destination, short: first.destination_short }, entry: first.id }
         : { ready: false, model: '', local: true };
       showModel();
     }).catch(function (err) { errorLine(err.message); });
   }
   function useFirst(entry) {
     api('POST', '/ai/local/entries/' + entry, { first: true }).then(loadLocal).then(function () { showPick(true); })
-      .catch(function (err) { el.pick.querySelector('.ai-pick-note').textContent = err.message; });
+      .catch(function (err) { pickNote(err.message); });
   }
   function drawList() {
     var list = el.pick.querySelector('.ai-pick-list');
@@ -313,13 +356,17 @@
   }
   function showModel() {
     var m = state.model || {};
-    var name = m.model || (m.provider && (m.provider === 'claude_code' || m.provider === 'codex' ||
-      m.provider === 'gemini_cli' || m.provider === 'qwen_code') ? t('Default model') : '');
+    var name = m.model || (m.provider && m.has_auto ? t('Auto') : '');
     el.chip.hidden = !name;
-    el.chip.innerHTML = esc(name) + (m.effort ? ' <span class="ai-chip-effort">· ' + esc(EFFORT_WORDS()[m.effort] || m.effort) + '</span>' : '') +
-      ' <span class="ai-chip-caret" aria-hidden="true">▾</span>';
-    el.where.textContent = m.ready && m.destination ? m.destination.text : '';
-    el.where.dataset.region = (m.destination && m.destination.region) || '';
+    el.chip.innerHTML = '<span class="ai-chip-name">' + esc(name) + '</span>' +
+      (m.effort ? '<span class="ai-chip-effort">' + esc(EFFORT_WORDS()[m.effort] || m.effort) + '</span>' : '') +
+      icon('chevron-down');
+    // One short line under the box (where what is written goes); in full on hover.
+    var dest = m.ready && m.destination ? m.destination : null;
+    el.where.textContent = dest ? (dest.short || dest.text) : '';
+    el.where.title = dest ? dest.text : '';
+    el.where.hidden = !dest;
+    el.where.dataset.region = (dest && dest.region) || '';
     // Not ready: say what is missing, with the way to Settings → AI panel.
     el.setup.hidden = !!m.ready;
     el.setup.querySelector('p').textContent = m.local
@@ -354,18 +401,27 @@
       drawPick(state.model, data.models || [], data.message || '');
     }).catch(function (err) { drawPick(m, [m.model].filter(Boolean), err.message); });
   }
+  // Like Claude's own: a list to pick from, Auto first where the provider has
+  // one, a tick on the one chosen; a box to type in when the provider gave
+  // no list (a CLI that doesn't say, a server not reached).
   function drawPick(m, models, note) {
-    var select = el.pick.querySelector('.ai-pick-model');
     var typed = el.pick.querySelector('.ai-pick-typed');
+    var find = el.pick.querySelector('.ai-pick-find');
     var list = models.slice();
     if (m.model && list.indexOf(m.model) < 0) { list.unshift(m.model); }
-    var cli = /^(claude_code|codex|gemini_cli|qwen_code)$/.test(m.provider || '');
-    // A list to choose from; with none (a CLI that doesn't say, a server not reached), a box to type in.
-    select.hidden = !list.length && !cli;
-    typed.hidden = !select.hidden;
-    select.innerHTML = (cli ? '<option value="">' + esc(t('Its own default')) + '</option>' : '') +
-      list.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
-    select.value = m.model || '';
+    var chosen = m.model || '';
+    var rows = (m.has_auto ? [{ value: '', name: t('Auto'),
+      about: m.auto_model ? t('%(model)s, the one its makers suggest', { model: m.auto_model }) : t('Its own default') }] : [])
+      .concat(list.map(function (x) { return { value: x, name: x, about: '' }; }));
+    el.pick.querySelector('.ai-pick-models').innerHTML = rows.map(function (r) {
+      var on = r.value === chosen;
+      return '<button type="button" role="radio" class="ai-pick-opt" data-model="' + esc(r.value) + '" aria-checked="' + on + '">' +
+        '<span class="ai-pick-opt-text"><span class="ai-pick-opt-name">' + esc(r.name) + '</span>' +
+        (r.about ? '<small>' + esc(r.about) + '</small>' : '') + '</span>' + (on ? icon('check') : '') + '</button>';
+    }).join('');
+    find.hidden = list.length <= 8;
+    if (find.hidden) { find.value = ''; } else { filterModels(find.value); }
+    typed.hidden = list.length > 0;
     typed.value = m.model || '';
     var efforts = m.efforts || [];
     var row = el.pick.querySelector('.ai-pick-effort-row');
@@ -375,17 +431,27 @@
       return '<button type="button" role="radio" data-effort="' + esc(lv) + '" aria-checked="' +
         ((m.effort || '') === lv ? 'true' : 'false') + '">' + esc(words[lv] || lv) + '</button>';
     }).join('');
-    el.pick.querySelector('.ai-pick-note').textContent = note ||
-      (efforts.length ? t('Higher effort thinks longer before it answers: better on hard questions, slower and costlier.')
-        : t('This provider has no effort setting.'));
+    // Only what is worth saying: loading, an error, "Saved".
+    var p = el.pick.querySelector('.ai-pick-note');
+    p.textContent = note || '';
+    p.hidden = !note;
+  }
+  function filterModels(q) {
+    q = (q || '').trim().toLowerCase();
+    el.pick.querySelectorAll('.ai-pick-opt').forEach(function (b) {
+      b.hidden = !!q && b.dataset.model !== '' && b.dataset.model.toLowerCase().indexOf(q) < 0;
+    });
+  }
+  function shownModels() {
+    return Array.prototype.map.call(el.pick.querySelectorAll('.ai-pick-opt'), function (b) { return b.dataset.model; })
+      .filter(Boolean);
   }
   function choose(change) {
     var m = state.model || {};
     if (state.desktop && m.entry) {
       api('POST', '/ai/local/entries/' + m.entry, change).then(loadLocal).then(function () {
-        drawPick(state.model, Array.prototype.map.call(el.pick.querySelectorAll('.ai-pick-model option'),
-          function (o) { return o.value; }).filter(Boolean), t('Saved: from your next message.'));
-      }).catch(function (err) { el.pick.querySelector('.ai-pick-note').textContent = err.message; });
+        drawPick(state.model, shownModels(), t('Saved: from your next message.'));
+      }).catch(function (err) { pickNote(err.message); });
       return;
     }
     api('POST', '/ai/choice', { model: 'model' in change ? change.model : m.model,
@@ -393,9 +459,13 @@
       .then(function (data) {
         state.model = data.model;
         showModel();
-        drawPick(state.model, Array.prototype.map.call(el.pick.querySelectorAll('.ai-pick-model option'),
-          function (o) { return o.value; }).filter(Boolean), t('Saved: from your next message.'));
-      }).catch(function (err) { el.pick.querySelector('.ai-pick-note').textContent = err.message; });
+        drawPick(state.model, shownModels(), t('Saved: from your next message.'));
+      }).catch(function (err) { pickNote(err.message); });
+  }
+  function pickNote(text) {
+    var p = el.pick.querySelector('.ai-pick-note');
+    p.textContent = text;
+    p.hidden = !text;
   }
 
   // ------------------------------------------------------------------ the conversation
@@ -447,9 +517,46 @@
       .catch(function (err) { errorLine(err.message); });
   }
 
+  // ------------------------------------------------------------------ files in the box
+  // Each is kept at once as one of the person's captures (POST /ai/files), so
+  // the AI reads it with get_capture; the message names them (captures: ids).
+  function addFiles(list) {
+    Array.prototype.slice.call(list || []).forEach(function (f) {
+      if (state.files.length >= MAX_FILES) { return; }
+      var item = { name: f.name || t('Pasted image'), kind: /^image\//.test(f.type) ? 'image' : 'text', busy: true, id: null,
+                   thumb: /^image\/(png|jpe?g|gif|webp)$/.test(f.type) && window.URL ? URL.createObjectURL(f) : '' };
+      state.files.push(item);
+      var form = new FormData();
+      form.append('file', f, f.name || 'pasted.png');
+      fetch('/ai/files', { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json' }, body: form })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (data) {
+            if (!r.ok) { throw new Error(data.error || t('The server answered %(code)s.', { code: r.status })); }
+            return data;
+          });
+        })
+        .then(function (data) { item.busy = false; item.id = data.id; item.kind = data.kind; drawFiles(); })
+        .catch(function (err) { item.busy = false; item.error = err.message; drawFiles(); });
+    });
+    drawFiles();
+  }
+  function fileChip(item, i) {
+    var pic = item.thumb ? '<img src="' + esc(item.thumb) + '" alt="">' : icon(item.kind === 'image' ? 'image' : 'file');
+    return '<span class="ai-file' + (item.busy ? ' is-busy' : '') + (item.error ? ' is-error' : '') + '"' +
+      (item.error ? ' title="' + esc(item.error) + '"' : '') + '>' + pic + '<span class="ai-file-name">' + esc(item.name) + '</span>' +
+      (i == null ? '' : '<button type="button" data-drop="' + i + '" aria-label="' + esc(t('Remove')) + '">' + icon('close') + '</button>') +
+      '</span>';
+  }
+  function drawFiles() {
+    el.files.hidden = !state.files.length;
+    el.files.innerHTML = state.files.map(fileChip).join('');
+  }
+
   function send(text) {
     text = (text || '').trim();
-    if (!text || state.running) { return; }
+    var files = state.files.filter(function (f) { return f.id; });
+    if (state.files.some(function (f) { return f.busy; })) { return; }      // still being added
+    if ((!text && !files.length) || state.running) { return; }
     if (!state.model || !state.model.ready) {
       showModel();
       return;
@@ -460,12 +567,15 @@
       if (!state.conv) { setConversation(conv); }
       var hint = el.log.querySelector('.ai-empty');
       if (hint) { hint.remove(); }
-      userLine(text);
+      userLine(text, files);
       eachCell(function (c) { c.event('phago'); });     // it takes in what was sent
       el.input.value = '';
+      state.files = [];
+      drawFiles();
       setRunning(true);
       state.reply = null;
       var body = { text: text, context: pageContext() };
+      if (files.length) { body.captures = files.map(function (f) { return f.id; }); }
       if (state.revise) { body.revise = state.revise.id; }
       return api('POST', '/ai/conversations/' + conv.id + '/messages', body);
     }).then(function (data) {
@@ -665,10 +775,32 @@
     scrollDown();
   }
 
-  function userLine(text) {
+  // The person's words; the files added to them (sent, or "[Attached: …]"
+  // lines as the server keeps them) as chips under the words.
+  function userLine(text, files) {
+    files = (files || []).slice();
+    var words = (text || '').split('\n').filter(function (line) {
+      var m = ATTACHED.exec(line.trim());
+      if (m) { files.push({ id: +m[1], name: m[2], kind: /\.(png|jpe?g|gif|webp|heic|heif)$/i.test(m[2]) ? 'image' : 'text' }); }
+      return !m;
+    }).join('\n').trim();
     var d = document.createElement('div');
     d.className = 'ai-user';
-    d.textContent = text;
+    if (words) {
+      var p = document.createElement('div');
+      p.textContent = words;
+      d.appendChild(p);
+    }
+    if (files.length) {
+      var row = document.createElement('div');
+      row.className = 'ai-user-files';
+      row.innerHTML = files.map(function (f) {
+        return '<a class="ai-file" href="/captures/' + esc(String(f.id)) + '/file" target="_blank" rel="noopener">' +
+          (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="">' : icon(f.kind === 'image' ? 'image' : 'file')) +
+          '<span class="ai-file-name">' + esc(f.name) + '</span></a>';
+      }).join('');
+      d.appendChild(row);
+    }
     el.log.appendChild(d);
     scrollDown();
   }
