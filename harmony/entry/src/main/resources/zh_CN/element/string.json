@@ -1,0 +1,172 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "手机上的 BioManager：实验室的服务器、笼卡扫码和无信号时的动物房副本。"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "你实验室的 BioManager"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "BioManager"
+    },
+    {
+      "name": "setup_title",
+      "value": "连接你的实验室"
+    },
+    {
+      "name": "setup_body",
+      "value": "手机上的 BioManager 打开你实验室的 BioManager 服务器。服务器地址请问实验室的 BioManager 管理员。"
+    },
+    {
+      "name": "setup_hint",
+      "value": "biomanager.example.edu"
+    },
+    {
+      "name": "setup_connect",
+      "value": "连接"
+    },
+    {
+      "name": "setup_checking",
+      "value": "正在检查…"
+    },
+    {
+      "name": "setup_footnote",
+      "value": "在自己电脑上用 BioManager 桌面版？那份数据只在那台电脑上。要在手机上也用，你的实验室需要一台 BioManager 服务器。"
+    },
+    {
+      "name": "err_empty",
+      "value": "请输入实验室服务器的地址。"
+    },
+    {
+      "name": "err_not_biomanager",
+      "value": "这个地址有回应，但它不是 BioManager 服务器。"
+    },
+    {
+      "name": "err_unreachable",
+      "value": "连不上 %s。请检查地址，以及手机是否在实验室的网络或 VPN 上。"
+    },
+    {
+      "name": "err_certificate",
+      "value": "这台手机不信任服务器的证书。如果你的实验室用自己的证书，请在 设置 → 安全 → 更多安全设置 → 加密和凭据 中安装它，然后再试。"
+    },
+    {
+      "name": "warn_http",
+      "value": "这个地址不是 https，密码会以明文发送。只在你信任的网络上使用。"
+    },
+    {
+      "name": "offline_title",
+      "value": "连不上实验室服务器"
+    },
+    {
+      "name": "retry",
+      "value": "重试"
+    },
+    {
+      "name": "change_server",
+      "value": "更换服务器"
+    },
+    {
+      "name": "scan",
+      "value": "扫描笼卡"
+    },
+    {
+      "name": "scan_unavailable",
+      "value": "扫码无法启动。也可以用相机应用扫描笼卡。"
+    },
+    {
+      "name": "scan_other_server",
+      "value": "这个码属于另一台服务器：%s"
+    },
+    {
+      "name": "scan_not_link",
+      "value": "这个码不是 BioManager 链接。"
+    },
+    {
+      "name": "downloading",
+      "value": "正在下载 %s…"
+    },
+    {
+      "name": "download_failed",
+      "value": "无法下载 %s。"
+    },
+    {
+      "name": "saved",
+      "value": "已保存 %s。"
+    },
+    {
+      "name": "get_ready",
+      "value": "准备进动物房"
+    },
+    {
+      "name": "work_offline",
+      "value": "离线工作"
+    },
+    {
+      "name": "ready",
+      "value": "好了：这台手机有一份最新的实验室副本，没有信号也能用。"
+    },
+    {
+      "name": "no_copy",
+      "value": "这台手机还没有实验室的副本。在有信号的地方登录打开一次 BioManager，它就会保存一份。"
+    },
+    {
+      "name": "privacy_title",
+      "value": "隐私说明"
+    },
+    {
+      "name": "privacy_body",
+      "value": "手机上的 BioManager 打开你实验室自己的 BioManager 服务器。开始之前，这里说明它保存和发送什么。"
+    },
+    {
+      "name": "privacy_records_title",
+      "value": "实验室的记录"
+    },
+    {
+      "name": "privacy_records",
+      "value": "你看到和填写的内容只在这台手机和你填写地址的实验室服务器之间传送。BioManager 的作者从不会收到这些内容，也没有 BioManager 账户或云端。"
+    },
+    {
+      "name": "privacy_phone_title",
+      "value": "这台手机上"
+    },
+    {
+      "name": "privacy_phone",
+      "value": "服务器地址、你在服务器上的登录状态，以及你保存的、没有信号时用的实验室副本。卸载应用就会把它们删除。"
+    },
+    {
+      "name": "privacy_scan_title",
+      "value": "扫描笼卡"
+    },
+    {
+      "name": "privacy_scan",
+      "value": "扫码用手机自带的华为统一扫码服务（Scan Kit），在手机上识别，应用只收到码里的内容。"
+    },
+    {
+      "name": "privacy_permissions_title",
+      "value": "权限"
+    },
+    {
+      "name": "privacy_permissions",
+      "value": "网络：连接实验室服务器，并判断是否离线。没有其他权限：不读位置、通讯录或麦克风。"
+    },
+    {
+      "name": "privacy_read",
+      "value": "阅读完整的隐私政策"
+    },
+    {
+      "name": "privacy_url",
+      "value": "https://biomanager.org/zh/privacy"
+    },
+    {
+      "name": "privacy_agree",
+      "value": "同意并继续"
+    },
+    {
+      "name": "privacy_decline",
+      "value": "不同意并退出"
+    }
+  ]
+}

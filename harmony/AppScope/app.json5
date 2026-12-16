@@ -1,0 +1,11 @@
+{
+  "app": {
+    "bundleName": "org.biomanager.app",
+    "vendor": "biomanager",
+    // Set at release time like the Android app's (android.yml): 3.0.0 is 30000.
+    "versionCode": 1,
+    "versionName": "0.0.0-dev",
+    "icon": "$media:layered_image",
+    "label": "$string:app_name"
+  }
+}

@@ -589,7 +589,8 @@ database has a name of its own (one another database has is refused), so
 - **Numbered by type** — a new Samples asks which types the lab keeps and a
   **Prefix** for each. A sample left without a Sample ID is named after its
   type's prefix and that type's next number (tissue T1, T2…; blood BL1…),
-  however it was added; one you type is kept, and a deleted one's name is
+  however it was added (a notebook page's **Samples** block too); one you
+  type is kept, and a deleted one's name is
   not given again. Configure changes a type's prefix; the # stays each
   sample's number in Samples as a whole.
 - **Split notes** — a sheet brought in from somewhere else often left
@@ -776,10 +777,12 @@ database has a name of its own (one another database has is refused), so
   (`@mouse 12`, `@antibodies 5`): type **@** and a name (written as it is,
   `anti-β-actin` or `Waf1/Cip1`), a catalogue number or lot, a database's
   name (`@antib` offers Antibodies and lists its records) or a colleague's
-  name, for `@jordan`; the chip shows the
+  name, for `@jordan` (**@** alone lists first what you made or changed in
+  the last 30 days); the chip shows the
   record's name after its number, and its popover shows its lot and place. The record's
   dialog lists the pages that link it (**Used in notebook pages**), so the
-  record and the notes point at each other. A colleague's `@name` is shown in
+  record and the notes point at each other. A page an AI assistant writes
+  links the records it is about the same way. A colleague's `@name` is shown in
   their colour, and hovering it shows who they are: name, what they do,
   admin, member or guest, email, project groups and since when. Type **/** on a new line for
   everything below (Chinese words find things too, `/分栏`).
@@ -851,6 +854,10 @@ database has a name of its own (one another database has is refused), so
     Zotero has to sync to zotero.org, and BioManager has to reach it.
   - **Protocols** with numbered versions. **Start experiment**
     copies the steps as a checklist and records which version was followed.
+    An AI assistant can write up a run the same way, from your notes or
+    captures, with the capture's files (an instrument's export, a gel
+    photo) kept in the page: its *Write up a run from its data* command
+    also records the readouts on the experiment and the samples taken.
     **Protocols** in the notebook's sidebar opens the lab's protocols as a
     page of their own, as cards with a sketch of their steps and their
     version: search them, open one to read or change it, make one with
@@ -891,8 +898,11 @@ database has a name of its own (one another database has is refused), so
     sidebar opens that library, each recipe a card with its volume, pH and
     what goes in it: open a recipe to change it, make one with
     **New recipe**, sort them into folders as protocols are, and **Save a
-    copy** of a built-in one to make it yours. **Load from library** in a
-    recipe block lists them by folder.
+    copy** of a built-in one to make it yours. **New recipe** asks whether
+    it is made **By volume** (a buffer or medium) or **By mass** (a
+    formulation of chemicals, which opens as a Formulation does).
+    **Load from library** in a recipe block lists the buffer recipes by
+    folder.
   - **Formulations** (`/formulation`): what goes into a reaction or a batch,
     by mass. Type a chemical's name, abbreviation or CAS number and pick it
     from the lab's **Chemicals** database; its molecular weight, purity,
@@ -900,6 +910,17 @@ database has a name of its own (one another database has is refused), so
     or mark one row as the basis and give the others in equivalents, and
     the mass to weigh follows. Each row shows its weight %, a liquid its
     volume, and the chemical lists the page under **Used in notebook
+    pages**. A by-product given off (the water of a condensation) is a
+    negative mass, and the total is then the net, what the batch weighs;
+    **Make** scales every row to a new total. **Load from library** (or
+    the formulation's name, typed at the top) brings in one of the lab's
+    as a copy to change: the block says *Based on PET*, and *(changed)*
+    once it is. **Save to library** keeps one there.
+  - **Samples** (`/samples`): what an experiment made, stored in one of
+    the lab's Samples databases: a Sample ID (left empty, named after its
+    type, T3), a name (in a column you pick, or Notes) and a type per row.
+    **Store** adds them with the page as their source; each row then links
+    to its record, and the sample lists the page under **Used in notebook
     pages**.
   - **Calculators**: dilution (C₁V₁ = C₂V₂), molarity, master mix, serial
     dilution, ligation insert, cell counting and seeding, agarose gel,
@@ -911,13 +932,19 @@ database has a name of its own (one another database has is refused), so
     headings, steps and table headers and leaves out the results, ticks,
     readings, pictures and the writing under Results, Observations or
     Conclusion; **Who can use it** is you, the whole lab or a project
-    group.
+    group. An AI assistant can make one too, from what you describe or
+    from a page's layout.
   - **Timers**: every duration written in a step ("incubate 30 min") gets a
     ⏱ button, named from the step's words; timers keep running across pages and ring, vibrate and notify
     when they end.
   - **Daily log**: *Today* at the foot of the sidebar, **Today's log** on
     Home, or **Daily log** in New page opens the day's page (one a day, in
-    Inbox); each quick entry is added with the time.
+    Inbox); each quick entry is added with the time. Its Plan starts with
+    what's on your calendar that day (events, to-dos, experiment and
+    protocol steps, equipment booked) and the lines your last log left
+    unticked. With **Open the notebook on each day’s log** ticked, the
+    first time you open the notebook each day it makes that day's log and
+    opens it.
   - **Meetings and seminars** (kept in the calendar: **New event →
     Meeting**, and **Meetings** in its side panel): a rotation of who
     presents next, notes for each meeting (a notebook page shared with
@@ -959,7 +986,8 @@ database has a name of its own (one another database has is refused), so
   digests, ligation, HiFi/Gibson, agarose gels), PCR and qPCR (master mixes,
   ΔΔCt from a pasted table of Cts, efficiency, equal RNA input), protein
   (A₂₈₀ with ε from the sequence, BCA/Bradford curves with replicates,
-  equal loading, SDS-PAGE, concentrating and dialysis), cell culture
+  equal loading, SDS-PAGE from the usual stocks or the lab's own,
+  concentrating and dialysis), cell culture
   (counts, seeding, splitting for a day, drug and vehicle including a
   constant-DMSO dose series, transfection and lentivirus packaging, MOI
   and titer, freezing), bacteria (OD₆₀₀, antibiotics, pouring plates), and
@@ -1142,7 +1170,7 @@ database has a name of its own (one another database has is refused), so
   <tr>
     <td valign="top">
       <h4>🤖 Tell an AI assistant what you did</h4>
-      BioManager has no AI inside it, but Claude, ChatGPT, Cursor or another
+      Claude, ChatGPT, Cursor or another
       assistant you already use can connect to your lab (<b>Help → Connect
       an AI assistant</b>). Tell it what you did, in your words or with a
       photo of your notebook, and it sends one proposal: you <b>Approve</b>
@@ -1158,6 +1186,18 @@ database has a name of its own (one another database has is refused), so
       methods with its ARRIVE checklist, the animal-use report for your
       annual review (animals per protocol, counted by BioManager), and a
       handover when someone leaves.
+          <br><br>An <b>AI panel</b> inside the app: a button in the
+      bottom-right corner opens it beside the page, answered by your own
+      model: Claude Code, Codex, Gemini CLI or Qwen Code on your own
+      subscription, your API key for Anthropic, OpenAI, Gemini, DeepSeek,
+      Qwen, Kimi, GLM, Doubao or MiniMax, or a model on your computer or the
+      lab's network (Ollama, LM Studio, vLLM). The desktop app keeps your
+      models on your own computer, never on the lab's server, and asks
+      them from there, also when it works on a lab server: several
+      accounts in the order you choose, the next taking over when one is
+      out of quota, with what each used. It outlines each record it reads on the page and sends changes
+      as proposals, approved in the panel. On in every lab, with models in the
+      lab only until an admin allows others; an admin can turn it off.
     </td>
     <td valign="top">
       <h4>↕️ Your sidebar, your order</h4>
@@ -1165,6 +1205,25 @@ database has a name of its own (one another database has is refused), so
       order is saved at once (or <b>All databases → Order in the
       sidebar</b>). It is the lab's order, the same for everyone, and Home
       and ⌘1–⌘9 follow it.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <h4>📁 Projects and folders</h4>
+      <b>Projects</b>, under Workspace in the sidebar, keeps experiments by
+      the work they are for: a project (a grant, a paper, a line of work)
+      holds folders named as you like (<i>Aim 1</i>, <i>Pilot</i>,
+      <i>Reviewer requests</i>), and folders hold folders. Each experiment,
+      on any database's animals, is in one folder; <b>New experiment</b> on a
+      folder's page starts one there, and its page's <b>Folder</b> moves it,
+      as does dragging its row onto a folder. Its animals, readings and
+      notebook pages go with it. A folder's page adds up everything in it
+      and below it: experiments, animals used, the notebook pages that show
+      or link them, analyses (pages tagged <i>analysis</i>, such as a report
+      sent back from BioAnalyst) and what the orders filed in it cost. It
+      also has its notebook topic, where its files are kept, and a note on
+      what it is for. The API lists them (<code>/api/v1/projects</code>) and
+      finds experiments by folder (<code>?folder=</code>).
     </td>
   </tr>
 </table>
@@ -1234,7 +1293,9 @@ becomes a card with its columns under their names, and rack grids get a
 - **On a phone**: Android has its own app (**BioManager-Android.apk** from
   the download page; **Scan** reads cage cards). On an iPhone or iPad, open
   the lab server in Safari and **Share → Add to Home Screen**: it opens
-  full screen like an app, and the camera scans the cards. Phones reach a
+  full screen like an app, and the camera scans the cards. Huawei phones on
+  HarmonyOS 4 and earlier run the Android app; on HarmonyOS 5, add the server
+  to the home screen from the browser's menu. Phones reach a
   lab server, or a desktop that shares its lab on the network. A bar at the
   bottom of the screen holds **Home**, **Calendar**, **Databases**,
   **Notebook** and **Scan**, with **Search** beside it.

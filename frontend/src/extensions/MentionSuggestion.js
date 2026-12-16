@@ -7,7 +7,8 @@
 //   2. Unified: "@" / "@123" / "@DBH-Cre"
 //                — fetches /notebook/search/all?q=<q> which merges mouse +
 //                  plasmid + order results (and, once something is typed,
-//                  every inventory's). Each item carries its own
+//                  every inventory's; a bare "@" puts what the person made
+//                  or changed lately first). Each item carries its own
 //                  `type`. Picker inserts `@<type> <id>` so the
 //                  MentionDecoration plugin still styles the chip.
 //

@@ -30,7 +30,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
 
@@ -91,9 +91,11 @@ def _platform() -> str:
     where = "desktop app" if current_app.config.get("LOCAL_SETUP") or engine.dialect.name == "sqlite" else "lab server"
     agent = request.user_agent.string or ""
     browser = next((name for key, name in (("BioManagerIOS", "iPhone app"), ("BioManagerAndroid", "Android app"),
+                                           ("BioManagerHarmony", "HarmonyOS app"), ("HuaweiBrowser/", "Huawei Browser"),
                                            ("Edg/", "Edge"), ("Firefox/", "Firefox"), ("Chrome/", "Chrome"),
                                            ("Safari/", "Safari")) if key in agent), "a browser")
-    system = next((name for key, name in (("iPhone", "iOS"), ("iPad", "iPadOS"), ("Android", "Android"),
+    system = next((name for key, name in (("OpenHarmony", "HarmonyOS"), ("HarmonyOS", "HarmonyOS"),
+                                          ("iPhone", "iOS"), ("iPad", "iPadOS"), ("Android", "Android"),
                                           ("Mac OS X", "macOS"), ("Windows", "Windows"), ("Linux", "Linux"))
                    if key in agent), "")
     return f"{where} · {browser}" + (f" on {system}" if system else "") + f" · {engine.dialect.name}"
@@ -261,6 +263,13 @@ def _week_start(day: date) -> date:
     return day - timedelta(days=day.weekday())
 
 
+def _local_day(stamp: datetime) -> date:
+    """The lab's own day (the server's TZ) of a stamp the app made with
+    datetime.utcnow(): weeks are the lab's weeks, so a Sunday evening west
+    of UTC is still that week, not the next."""
+    return stamp.replace(tzinfo=timezone.utc).astimezone().date()
+
+
 def _area(table: str) -> str | None:
     for name, prefixes in AREAS:
         if any(table == p or table.startswith(p) for p in prefixes):
@@ -276,12 +285,13 @@ def usage(session, today: date | None = None) -> dict:
     today = today or date.today()
     first = _week_start(today) - timedelta(weeks=WEEKS - 1)
     weeks = [first + timedelta(weeks=i) for i in range(WEEKS)]
-    since = datetime.combine(first, datetime.min.time())
+    # The first week's local midnight, as the naive UTC the stamps are kept in.
+    since = datetime.combine(first, datetime.min.time()).astimezone(timezone.utc).replace(tzinfo=None)
     people = set(session.scalars(select(UserAccount.username)))   # not "system", nor a guest
     rows = {w: {"people": set(), "areas": {name: 0 for name, _ in AREAS}, "pages": 0, "events": 0} for w in weeks}
     for table, who, when in session.execute(select(AuditEntry.table_name, AuditEntry.changed_by, AuditEntry.changed_at)
                                             .where(AuditEntry.changed_at >= since)):
-        week = rows.get(_week_start(when.date()))
+        week = rows.get(_week_start(_local_day(when)))
         area = _area(table)
         if week is None or area is None:
             continue
@@ -289,11 +299,11 @@ def usage(session, today: date | None = None) -> dict:
         if who in people:
             week["people"].add(who)
     for (when,) in session.execute(select(NotebookPage.created_at).where(NotebookPage.created_at >= since)):
-        week = rows.get(_week_start(when.date())) if when else None
+        week = rows.get(_week_start(_local_day(when))) if when else None
         if week is not None:
             week["pages"] += 1
     for (when,) in session.execute(select(CalendarEvent.created_at).where(CalendarEvent.created_at >= since)):
-        week = rows.get(_week_start(when.date())) if when else None
+        week = rows.get(_week_start(_local_day(when))) if when else None
         if week is not None:
             week["events"] += 1
     count = lambda stmt: session.scalar(stmt) or 0  # noqa: E731

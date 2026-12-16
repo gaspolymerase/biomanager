@@ -24,7 +24,7 @@
   <link rel="icon" href="../../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
   <link rel="preload" href="../../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=f06fa51175">
+  <link rel="stylesheet" href="../../style.css?v=cce3bf2ba0">
 </head>
 <body class="docs-page">
 
@@ -124,6 +124,7 @@
         <li class="docs-group"><span>AI 助手</span>
           <ol>
             <li><a href="ai-assistants.html" aria-current="page">AI 助手</a></li>
+            <li><a href="ai-panel.html">AI 面板</a></li>
             <li><a href="connect-an-ai-assistant.html">连接 AI 助手</a></li>
           </ol></li>
         <li class="docs-group"><span>帮助</span>
@@ -140,12 +141,13 @@
     <h1>AI 助手</h1>
     <p class="summary">告诉 AI 助手你做了什么，或者请它帮你计划；它提出记录，由你在 BioManager 里批准。</p>
     <div class="badges"><span class="badge">实验室服务器或桌面版</span></div>
-    <figure class="doc-clip"><div class="window"><video muted loop playsinline preload="none" width="1280" height="786" poster="../assets/clips/assistant.webp" data-clip-src="../assets/clips/assistant"></video></div></figure>
+    <figure class="doc-clip"><div class="window"><video muted loop playsinline preload="none" width="1280" height="786" poster="../../assets/clips/assistant.webp" data-clip-src="../../assets/clips/assistant"></video></div></figure>
 
-      <p>BioManager 里面没有 AI。如果你已经在用某个助手（Claude、ChatGPT、Codex、Cursor、Cherry Studio 或其他支持 MCP 的应用），
+      <p>如果你已经在用某个助手（Claude、ChatGPT、Codex、Cursor、Cherry Studio 或其他支持 MCP 的应用），
         可以把它连到你的实验室。用你自己的话、或者拍一张实验记录本的照片告诉它你做了什么（<i>102 号笼昨天产仔，7 只；
         把两只老繁殖鼠从 88 号笼移到 91 号笼；今天早上给 TMX 组打了第 3 天的针</i>），它会把这些变成记录：作为一个提议，
-        由你在 BioManager 里批准。它自己什么都不会改。</p>
+        由你在 BioManager 里批准。它自己什么都不会改。BioManager 也有一个装在应用里的助手：
+        <a href="ai-panel.html">AI 面板</a>。</p>
 
       <h2 id="connect">连接助手</h2>
       <p>打开 <b>帮助 → 连接 AI 助手</b>（也在 <b>设置 → AI 助手与令牌</b> 里）。它会列出连接你的 BioManager 的几种方式，地址已经填好。
@@ -162,6 +164,8 @@
             可能对应多条记录时会问你，然后发一个提议。</td></tr>
           <tr><th>根据照片记录</th><td>实验记录本、白板或笼卡的照片。它会读出数字，看不清的会问你，然后提议。</td></tr>
           <tr><th>处理我的速记</th><td>你在实验台记下或拍下的内容（<a href="#captures">见下文</a>）变成记录。</td></tr>
+          <tr><th>写好一次实验</th><td>照实验室某个流程做的一次实验，从你的速记变成它的实验页面：流程的步骤、你的结果和偏差、仪器导出的文件、
+            记到实验上的读数，以及它用到的每只动物、每个样本和试剂的链接，都在一个提议里（<a href="#captures">见下文</a>）。</td></tr>
           <tr><th>安排明天</th><td>待办事项，按房间和时间分组，逾期的在前。</td></tr>
           <tr><th>本周实验室检查</th><td>本周的检查（<a href="#review">见下文</a>），以及一个用于清理的提议。</td></tr>
           <tr><th>设计实验并安排好</th><td>从一个问题到一个计划中的实验，连同它需要的繁育、待办和日历（<a href="#plan">见下文</a>）。</td></tr>
@@ -182,6 +186,9 @@
           会附上它说的是哪个笼、鱼缸或果蝇管。按 <b>保存</b>。</li>
         <li>之后在办公桌前，对助手说 <i>处理我的速记</i>。它会读每一条速记（包括照片和文件），发一个提议；每一处修改都会写明
           来自哪条速记。</li>
+        <li>照实验室某个流程做的一次实验，会变成它的实验页面，和在流程上按 <b>开始实验</b> 得到的一样：跟着流程的版本，
+          带可勾选的步骤，并写好你的结果和偏差。速记里的文件（酶标仪导出的文件、胶图）留在页面的 <b>Attachments</b>
+          （附件）一节里，能打开这个页面的人都能打开。</li>
         <li><b>速记</b> 页面列出你的速记，待处理的在前。批准提议后，它用到的速记会标为已使用，并关联到这个提议；<b>搁置</b>
           可以把一条放到一边（<b>放回待处理</b> 再拿回来）。只有你能看到自己的速记。</li>
       </ul>
@@ -199,12 +206,15 @@
         <li>在质粒里：新质粒（可粘贴 GenBank 或 FASTA 序列）、修改、甘油菌、引物或一对引物。</li>
         <li>在实验里：完成一个步骤（连同所用试剂和批号：默认是这一步自己的，除非你说明换了另一瓶或另一个批号；没有的批号会被拒绝，
           同名的有好几瓶时会问是哪一瓶）、观测指标、加入动物、实验状态、备注；以及一个新的 <b>计划中</b> 的实验（<a href="#plan">见下文</a>）。</li>
-        <li>在实验记录本里：在今天的每日记录里加一行；新建一页（标明由助手起草，从不签名）；给一页加一节，除非有人正开着它。
+        <li>在实验记录本里：在今天的每日记录里加一行；新建一页（标明由助手起草，从不签名）、照实验室某个流程做的实验页面，以及把你速记里的文件留在页面里（<a href="#captures">见上文</a>）。它写的页面里提到的小鼠、质粒、订购和库存记录都会链接起来，
+          和你输入 <code>@</code> 一样（见<a href="notebook.html">实验记录本</a>），所以每条记录都会在 <b>引用此记录的实验记录本页面</b>
+          下列出这一页。给一页加一节，除非有人正开着它。为以后还要再做的实验建一个模板：可以按你的描述来写，也可以从某一页生成、只保留它的结构
+          （和 <b>另存为模板</b> 时选 <b>仅结构</b> 一样），给你自己用或全实验室用。
           要修正它建的页面或你自己的页面时，它会直接修改那一页，而不是再建一页：标题、类型、标签，或正文（全部或其中几处，比如把步骤
           改写成清单，<b>运行</b> 模式就能逐项勾选）。每处更改的前后你都能看到；原来的正文保存在页面的 <b>历史</b> 里；已签署的页面和
           有人正开着的页面不会被改。它还能在 <b>实验流程</b> 里建文件夹，并把流程放进去。</li>
         <li>在日历里：一个事件、一条待办（你自己的，或实验室共享的），或一次仪器预约。</li>
-        <li>它不能删除任何东西、签名、开始实验，也不能改变谁能看到什么。</li>
+        <li>它不能删除任何东西、签名、在计划中的实验上按 <b>开始</b>，也不能改变谁能看到什么。</li>
       </ul>
 
       <h2 id="plan">计划：繁殖、分组、实验</h2>
@@ -264,6 +274,8 @@
         <li>如果提议之后它涉及的某条记录被改过，或者某处修改已经无法完成，就什么都不会应用，页面会说明是哪条记录、为什么。</li>
         <li>只有你本人能批准你的提议，而且必须登录 BioManager：任何令牌都不能批准。放着不管的提议会等两周，然后过期。</li>
       </ul>
+      <h2 id="panel">AI 面板</h2>
+      <p>BioManager 里也有一个助手：每个页面右下角的圆形按钮会在页面旁边打开一个面板，由你自己的模型回答（你电脑或实验室网络上的模型、你自己的 API 密钥，或者在桌面版里用你自己的 Claude、ChatGPT、Google 或通义千问订阅）。它和助手应用用的是同一套工具，也和助手应用一样只会提议；你就在面板里批准它的提议。怎样选模型、内容发送到哪里、管理员能决定什么，见 <a href="ai-panel.html">AI 面板</a>。</p>
     <section class="trouble">
       <h2 id="troubleshooting">疑难解答</h2>
       <h3>助手连不上 BioManager，或者好像不认识它</h3>
@@ -274,7 +286,7 @@
       <p>请它用 BioManager 的工具来算（繁殖计划、每组需要多少只、分组），并说明假设。装了插件的话它会自己这样做。</p>
     </section>
     <!-- /page -->
-      <nav class="pager" aria-label="上一页 / 下一页"><a class="prev" href="scripts-and-api.html"><small>上一页</small>脚本与 API</a><a class="next" href="connect-an-ai-assistant.html"><small>下一页</small>连接 AI 助手</a></nav>
+      <nav class="pager" aria-label="上一页 / 下一页"><a class="prev" href="scripts-and-api.html"><small>上一页</small>脚本与 API</a><a class="next" href="ai-panel.html"><small>下一页</small>AI 面板</a></nav>
       <div class="helpful" data-pagefind-ignore>
         <span>这一页对你有帮助吗？</span>
         <button type="button" data-helpful="yes" aria-pressed="false">有</button>
@@ -282,7 +294,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="本页内容">
-      <p>本页内容 · 阅读约 9 分钟</p>
+      <p>本页内容 · 阅读约 11 分钟</p>
       <ol>
         <li class="lvl2"><a href="#connect">连接助手</a></li>
         <li class="lvl2"><a href="#use-it">可以怎么说</a></li>
@@ -292,6 +304,7 @@
         <li class="lvl2"><a href="#review">每周检查</a></li>
         <li class="lvl2"><a href="#write">撰写</a></li>
         <li class="lvl2"><a href="#approving">批准</a></li>
+        <li class="lvl2"><a href="#panel">AI 面板</a></li>
         <li class="lvl2"><a href="#troubleshooting">疑难解答</a></li>
       </ol>
     </nav>
@@ -341,6 +354,6 @@
     <p class="footer-legal">以 <a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT 许可证</a>发布。图标来自 <a href="https://lucide.dev">Lucide</a>（ISC 许可证），实验室用的图标为 BioManager 自绘。文字字体为 <a href="https://vercel.com/font">Geist</a>（SIL 开源字体许可证）。截图和视频中的人员和记录均为虚构。</p>
   </div>
 </footer>
-<script src="../../site.js?v=7007a18846"></script>
+<script src="../../site.js?v=cf9389eeb2"></script>
 </body>
 </html>

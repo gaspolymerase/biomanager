@@ -1042,6 +1042,26 @@ class RecipeAndMarkdownTests(Notebook):
         # Someone else's recipe is not theirs to delete.
         self.assertEqual(self.post_json(client_for(make_user()), f"/notebook/api/recipes/{rid}/delete").status_code, 403)
 
+    def test_a_formulation_made_by_mass_is_kept_in_the_library_as_one(self):
+        # GitHub #170: PET by mass, the water given off as a negative mass.
+        name = uniq("PET")
+        components = [
+            {"name": "Ethylene glycol", "ref": "@chemicals 3", "mw": "62", "mass": "186", "unit": "g", "given": "mass"},
+            {"name": "Terephthalic acid", "mw": "166", "eq": "0.6667", "unit": "g", "given": "eq"},
+            {"name": "Water", "mw": "18", "mass": "-72", "unit": "g", "given": "mass"},
+        ]
+        rid = self.post_json(self.m, "/notebook/api/recipes", {"name": name, "data": {
+            "kind": "formulation", "basis": 0, "notes": "Under nitrogen", "components": components,
+            "volume": 1, "ph": "7"}}).get_json()["id"]
+        kept = next(x for x in self.m.get("/notebook/api/recipes").get_json()["recipes"] if x["id"] == rid)
+        self.assertEqual(kept["data"], {"kind": "formulation", "name": name, "basis": 0, "notes": "Under nitrogen",
+                                        "components": components})
+        # A kind the library doesn't know is kept as a buffer recipe, by volume.
+        other = self.post_json(self.m, "/notebook/api/recipes", {"name": uniq("TBS"), "data": {
+            "kind": "nonsense", "basis": 0, "volume": 1, "volumeUnit": "L", "components": []}}).get_json()["id"]
+        data = json.loads(one("select data from notebook_recipes where id=?", other))
+        self.assertEqual(sorted(data), ["components", "name", "volume", "volumeUnit"])
+
     def test_export_writes_front_matter_and_import_reads_it_back(self):
         page = self.new_page(self.m, title="Cloning log")
         self.save(self.m, page, body="# Cloning log\n\nSome text")

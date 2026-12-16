@@ -1,0 +1,15 @@
+/node_modules
+/oh_modules
+/.hvigor
+/.idea
+/build
+/entry/build
+/entry/oh_modules
+/local.properties
+/oh-package-lock.json5
+*.p12
+*.p7b
+*.cer
+# Copied from app/static/offline at each build (entry/hvigorfile.ts)
+/entry/src/main/resources/rawfile/offline/
+/entry/src/main/resources/rawfile/js-offline.json

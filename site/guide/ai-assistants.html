@@ -24,7 +24,7 @@
   <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=f06fa51175">
+  <link rel="stylesheet" href="../style.css?v=cce3bf2ba0">
 </head>
 <body class="docs-page">
 
@@ -124,6 +124,7 @@
         <li class="docs-group"><span>AI assistants</span>
           <ol>
             <li><a href="ai-assistants.html" aria-current="page">AI assistants</a></li>
+            <li><a href="ai-panel.html">The AI panel</a></li>
             <li><a href="connect-an-ai-assistant.html">Connect an AI assistant</a></li>
           </ol></li>
         <li class="docs-group"><span>Help</span>
@@ -142,11 +143,12 @@
     <div class="badges"><span class="badge">Lab server or desktop</span></div>
     <figure class="doc-clip"><div class="window"><video muted loop playsinline preload="none" width="1280" height="786" poster="../assets/clips/assistant.webp" data-clip-src="../assets/clips/assistant"></video></div></figure>
 
-      <p>BioManager has no AI inside it. If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or
+      <p>If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or
         another app that speaks MCP), you can connect it to your lab. Tell it what you did, in your own words or with a photo
         of your notebook (<i>litter in 102 yesterday, 7 pups; moved the two old breeders from 88 to 91; injected day 3 of the
         TMX cohort this morning</i>), and it turns that into records: as one proposal, which you approve in BioManager. It
-        never changes anything itself.</p>
+        never changes anything itself. BioManager also has an assistant of its own, inside the app:
+        <a href="ai-panel.html">the AI panel</a>.</p>
 
       <h2 id="connect">Connect an assistant</h2>
       <p>Open <b>Help → Connect an AI assistant</b> (also under <b>Settings → AI assistant &amp; tokens</b>). It shows the ways
@@ -168,6 +170,10 @@
             about any it can't read, and proposes.</td></tr>
           <tr><th>Process my captures</th><td>What you wrote down or photographed at the bench (<a href="#captures">below</a>)
             becomes records.</td></tr>
+          <tr><th>Write up a run</th><td>A run you did by one of the lab's protocols becomes its experiment page, from your
+            captures: the protocol's steps, your results and deviations, the instrument's files, the readouts on the
+            experiment and links to every animal, sample and reagent it used, in one proposal
+            (<a href="#captures">below</a>).</td></tr>
           <tr><th>Plan tomorrow</th><td>What's due, grouped by room and time, overdue first.</td></tr>
           <tr><th>Review the lab this week</th><td>The week's checks (<a href="#review">below</a>), and one proposal for the
             clean-up.</td></tr>
@@ -198,6 +204,10 @@
           vial it's about. <b>Save</b>.</li>
         <li>Later, at your desk, tell the assistant <i>process my captures</i>. It reads each, photos and files included, and
           sends one proposal; each change says which capture it came from.</li>
+        <li>A run you did by one of the lab's protocols becomes its experiment page, as <b>Start experiment</b> on the
+          protocol makes it: it follows the protocol's version, with the steps to tick, and your results and deviations
+          written in. The capture's file (the plate reader's export, the gel photo) is kept in the page, under
+          <b>Attachments</b>, for whoever may open the page.</li>
         <li><b>Captures</b> lists yours, waiting ones first. Approving a proposal marks the captures it used as used, with the
           proposal; <b>Dismiss</b> sets one aside (<b>Keep it waiting</b> brings it back). Only you see your captures.</li>
       </ul>
@@ -221,14 +231,19 @@
         <li>In an experiment: a step done (with the reagent and lot used: the step's own, unless you name another bottle or
           lot; an unknown lot is refused, and with several bottles of the same name it asks which), a readout, animals
           added, its status, a note; and a new, <b>planned</b> experiment (<a href="#plan">below</a>).</li>
-        <li>In the notebook: a line in today's daily log; a new page (marked <i>Drafted by</i> the assistant, never signed); a
-          section added to a page, unless someone has it open. To fix a page it made, or one of yours, it changes that page
+        <li>In the notebook: a line in today's daily log; a new page (marked <i>Drafted by</i> the assistant, never signed), an experiment's page following one of the
+          lab's protocols, and your captures' files kept in a page (<a href="#captures">above</a>). The mice, plasmids, orders
+          and inventory records a page it writes is about are linked, as if you'd typed <code>@</code>
+          (<a href="notebook.html">Notebook</a>), so each record lists the page under <b>Used in notebook pages</b>. A
+          section added to a page, unless someone has it open. A template, for a run you'll do again: written from what you
+          describe, or made from a page with only its layout (as <b>Save as template</b> with <b>Structure only</b>), for you
+          or the whole lab. To fix a page it made, or one of yours, it changes that page
           rather than making another: its title, kind, tags, or its text, all of it or a few parts (steps rewritten as a
           checklist, so <b>Run</b> can tick them off). You see each change before and after; the text as it was is kept in the
           page's <b>History</b>, and a signed page, or one someone has open, is left alone. It can also make a folder in
           <b>Protocols</b> and file protocols in it.</li>
         <li>In the calendar: an event, a to-do (yours, or the lab's), or an instrument booking.</li>
-        <li>It can't delete anything, sign a page, start an experiment, or change who may see what.</li>
+        <li>It can't delete anything, sign a page, press <b>Start</b> on a planned experiment, or change who may see what.</li>
       </ul>
 
       <h2 id="plan">Planning: breeding, cohorts, experiments</h2>
@@ -317,6 +332,12 @@
         <li>Only you can approve your proposals, and only signed in to BioManager: no token can. A proposal you leave waits two
           weeks, then expires.</li>
       </ul>
+      <h2 id="panel">The AI panel</h2>
+      <p>BioManager also has an assistant inside the app: a round button in the bottom-right corner of every page opens a
+        panel beside the page, answered by a model of your own (one on your computer or the lab's network, your own API
+        key, or in the desktop app your own Claude, ChatGPT, Google or Qwen subscription). It uses the same tools as an
+        assistant app and, like one, only proposes; you approve its proposals right there in the panel. How to choose a
+        model, what it sends where, and what an admin decides: <a href="ai-panel.html">The AI panel</a>.</p>
     <section class="trouble">
       <h2 id="troubleshooting">Troubleshooting</h2>
       <h3>The assistant can't reach BioManager, or doesn't seem to know it</h3>
@@ -329,7 +350,7 @@
         the plugin it does so on its own.</p>
     </section>
     <!-- /page -->
-      <nav class="pager" aria-label="Previous / Next"><a class="prev" href="scripts-and-api.html"><small>Previous</small>Scripts and the API</a><a class="next" href="connect-an-ai-assistant.html"><small>Next</small>Connect an AI assistant</a></nav>
+      <nav class="pager" aria-label="Previous / Next"><a class="prev" href="scripts-and-api.html"><small>Previous</small>Scripts and the API</a><a class="next" href="ai-panel.html"><small>Next</small>The AI panel</a></nav>
       <div class="helpful" data-pagefind-ignore>
         <span>Was this page helpful?</span>
         <button type="button" data-helpful="yes" aria-pressed="false">Yes</button>
@@ -337,7 +358,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 12 min read</p>
+      <p>On this page · 14 min read</p>
       <ol>
         <li class="lvl2"><a href="#connect">Connect an assistant</a></li>
         <li class="lvl2"><a href="#use-it">What to say</a></li>
@@ -347,6 +368,7 @@
         <li class="lvl2"><a href="#review">A weekly review</a></li>
         <li class="lvl2"><a href="#write">Write-ups</a></li>
         <li class="lvl2"><a href="#approving">Approving</a></li>
+        <li class="lvl2"><a href="#panel">The AI panel</a></li>
         <li class="lvl2"><a href="#troubleshooting">Troubleshooting</a></li>
       </ol>
     </nav>
@@ -396,6 +418,6 @@
     <p class="footer-legal">Released under the <a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT licence</a>. Icons from <a href="https://lucide.dev">Lucide</a> (ISC licence), with the lab's own drawn for BioManager. Text in <a href="https://vercel.com/font">Geist</a> (SIL Open Font Licence). The people and records in the screenshots and clips are made up.</p>
   </div>
 </footer>
-<script src="../site.js?v=7007a18846"></script>
+<script src="../site.js?v=cf9389eeb2"></script>
 </body>
 </html>

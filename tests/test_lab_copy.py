@@ -318,7 +318,14 @@ class MemberCopyTests(CopyCase):
             self.assertNotIn(self.words["event-theirs"], events)
 
     def test_an_admin_s_copy_is_the_whole_lab(self):
+        # ... but for conversations in the AI panel, which no copy holds (NEVER_COPIED).
+        execute("insert into ai_conversations (owner_username, title, provider, model, status, "
+                      "stop_requested, kept, created_at, updated_at) values (?, 'a conversation', 'local', '', "
+                      "'idle', ?, ?, ?, ?)", self.member, False, False, datetime.utcnow(), datetime.utcnow())
+        self.addCleanup(execute, "delete from ai_conversations where title='a conversation'")
         with self.copy(self.make_key()) as con:
+            self.assertEqual(con.execute("select count(*) from ai_conversations").fetchone()[0], 0)
+            self.assertEqual(con.execute("select count(*) from ai_messages").fetchone()[0], 0)
             titles = {t for (t,) in con.execute("select title from notebook_pages")}
             self.assertTrue({self.words["private"], self.words["shared"], self.words["own"]} <= titles)
             self.assertIn(self.words["feedback"], {t for (t,) in con.execute("select text from feedback")})

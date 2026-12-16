@@ -37,7 +37,7 @@
   "New primer %(name)s (%(n)s nt)": "新引物 %(name)s（%(n)s nt）",
   "A pair is a forward and a reverse, each the other's Pair: leave out direction and pair.": "一对引物是一条正向、一条反向，互为配对引物：请不要给 direction 和 pair。",
   "%(field)s is a time of day, like 14:30, not “%(value)s”.": "%(field)s 应是一天中的时间，如 14:30，而不是“%(value)s”。",
-  "end_time and end_date go with a start time.": "end_time 和 end_date 需要有开始时间。",
+  "end_time goes with a start time.": "end_time 需要有开始时间。",
   "end_date goes with end_time.": "end_date 需要和 end_time 一起给。",
   "Calendar: “%(title)s”, %(when)s%(whose)s": "日历：“%(title)s”，%(when)s%(whose)s",
   " (only you)": "（仅自己可见）",

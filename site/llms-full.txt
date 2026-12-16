@@ -95,7 +95,7 @@ Install the desktop app, open it the first time, and set up your lab.
 | What's new | After an update, on a desktop or a lab server, the first page you open shows a short **What's new**: what is new, what works differently and what was fixed, with a link to the full notes. **Got it** closes it for good; **Help → What's new** opens it again. |
 | A lab server | Nothing to install: open the address your admin gives you. It opens on your lab's sign-in, with its name and what it keeps; new to the lab, choose **Ask to join**. Setting one up is on [Run it for your lab](https://biomanager.org/server). |
 | Updating a lab server | The server looks for a new version once a day and tells its admins. They find it in **Settings → Version**, with what's new and a link to the release notes. **Update now** takes a backup, installs the new version and restarts the server; BioManager is away for a minute or two, and the page comes back by itself on the new version. The phone apps open the server, so they follow it. Turn the daily look off with **Check for new versions every day**. |
-| Phones | The Android app, or your lab server added to an iPhone's home screen: see [Phones and cage cards](https://biomanager.org/guide/phones-and-cage-cards). |
+| Phones | The Android app (also on HarmonyOS 4 and earlier), or your lab server added to the home screen of an iPhone or a HarmonyOS 5 phone: see [Phones and cage cards](https://biomanager.org/guide/phones-and-cage-cards). |
 
 > **Why the warning on a computer?** The apps aren't signed by Apple or Microsoft, so the system asks you to confirm once per version.
 
@@ -675,6 +675,8 @@ Who and where: Lab server for phones
 
 - **iPhone and iPad**: Open the server in **Safari** and tap **Share → Add to Home Screen**. BioManager gets its own icon and opens full screen like an app; your camera scans cage cards. (Android without the app: Chrome → **⋮ → Install app**.)
 
+- **HarmonyOS (Huawei)**: On HarmonyOS 4 and earlier, install the Android app as above. HarmonyOS 5 and later don't install .apk files: open the server in the phone's browser and add it to the home screen from the browser's menu; point the camera at a cage card to open it. **Your devices** lists it as a HarmonyOS phone.
+
 - **Getting around**: A bar at the bottom holds **Home**, **Calendar**, **Databases** (a list of the lab's databases), **Notebook** and **Scan**, with **Search** in the round button beside it; it shrinks while you read down a page. **Scan** uses the app's scanner, or the phone's camera; in Safari on an iPhone it reminds you to point the **Camera** app at the card, which opens it here. **☰** at the top left brings in the whole sidebar.
 
 - **Working offline**: Animal facilities often have no signal. The Android app and the desktop app keep a copy of what you need there: the colony's racks, cages, mice, litters and recent weights, your to-dos for the next two weeks, fly and worm vials and fish tanks, as you may see them. They refresh it when they open, when the network comes back, and every 15 minutes on a phone or 5 on the desktop. Before going down, press and hold the **Scan** button and choose **Get ready for the facility** for a fresh copy. When the lab's server can't be reached, the app shows its offline screens instead of an error, marked **Offline** with when the copy was made (amber once it is more than a day old). Find a cage by its ID, card or a mouse's number, or scan its card, and record what you do: **Record a weight**, **Died**, **Move**, a **Note**; on a Breeding cage **Litter born**, **Genotyping** (the pups appear at once, ready to weigh) and **Wean**; tick a to-do; **Flipped** or **Discard** a vial; a note on a tank. Each shows at once, marked **waiting**, and the bar counts the changes waiting. Nothing is lost if the app closes. A Breeding cage lists each litter not yet weaned. With one there, **Litter born** asks whether this is **Another litter** or corrects its date; with two, **Genotyping** and **Wean** ask **Which litter**, the oldest first, as the pages do ([Record a litter](https://biomanager.org/guide/record-a-litter)). Back in signal, the changes go to the lab in the order you made them, each through the same rules as the pages, as you, with the time you did it. If someone changed the same thing meanwhile (marked the mouse Breeder while you marked it dead, recorded another birth date), yours waits under **Needs your decision** in your account menu, and on Home after three days: it shows what you saw, what is there now and who changed it, with **Keep mine**, **Keep theirs** or **Edit**. A different field changed meanwhile is simply kept along with yours. Something the lab refuses (a cage that isn't a Breeding cage any more) is listed on the same page with the reason.
@@ -1057,7 +1059,7 @@ Tissue blocks and tubes of DNA are kept differently and described differently, s
 
 A new Samples starts with no types. The first time it is opened it asks **Which samples does the lab keep?**: tick the ones you need (tissue, blood, serum, DNA, RNA, protein, organoid, cells, other), add any of your own, and give each a **Prefix**, then **Use these types**. Anyone who uses Samples can do it, once; afterwards **+** adds a type and **Configure** changes them.
 
-- **Each type is numbered on its own.** A new sample left without a Sample ID is named after its type's prefix and the next number of that type: tissue T1, T2, T3…, blood BL1, BL2…, whoever adds it and however (the dialog, **Add many**, an import, an experiment's samples). The dialog says the name before you save. A Sample ID you type is kept, and moves the count on (type T41 and the next tissue is T42); a deleted sample's name is never given again, as its tube may still say it. A type with no prefix isn't numbered: you name its samples yourself. The **#** column stays the number of each sample in Samples as a whole, which notebook links and labels go by.
+- **Each type is numbered on its own.** A new sample left without a Sample ID is named after its type's prefix and the next number of that type: tissue T1, T2, T3…, blood BL1, BL2…, whoever adds it and however (the dialog, **Add many**, an import, an experiment's samples, a notebook page's **Samples**). The dialog says the name before you save. A Sample ID you type is kept, and moves the count on (type T41 and the next tissue is T42); a deleted sample's name is never given again, as its tube may still say it. A type with no prefix isn't numbered: you name its samples yourself. The **#** column stays the number of each sample in Samples as a whole, which notebook links and labels go by.
 
 - **Change a prefix** in **Configure**, under *Type choices*: the **Prefix** beside each type. A lab that already named its tissue B1, B2… gives tissue the prefix B, and the next tissue sample is one past the highest B number. Two types can't share a prefix, and a prefix can't end in a digit. An AI assistant can propose a prefix too ([what it can propose](https://biomanager.org/guide/ai-assistants#what-it-can-do)).
 
@@ -1309,6 +1311,22 @@ From then on, four changes ask for a one-line reason, because each can change wh
 
 - **Add to notebook** makes your notebook page for the experiment, with a live view of its manipulations and readout (`/experiment` adds one to any page; **Freeze a copy** keeps it as it is now).
 
+### Projects and folders
+
+A grant or a paper is many experiments, often on different animals and run by different people. **Projects**, in the sidebar under Workspace, keeps them by the work they are for: a project holds folders you name as you like (*Aim 1*, *Pilot*, *Reviewer requests*, a figure), and folders can hold folders.
+
+- **New project**, then **New folder** on its page. Anyone in the lab may make one; whoever made it, whoever made its project, or an admin may rename, move or delete it (**•••**).
+
+- Each experiment is in one folder, or in no project. **New experiment** on a folder's page starts one there, on the animals of the database you pick; an experiment you already have goes in from its page, under **Folder**. Moving it is dragging its row onto a folder's card, or changing its **Folder**; nothing else needs moving, because its animals, readings and notebook pages go with it.
+
+- A folder's page adds up everything in it and in every folder inside it: **Experiments** (and how many are active), **Animals used**, **Notebook pages** that show or link one of its experiments, **Analyses** (pages tagged *analysis*, such as a report sent back from BioAnalyst), and what its orders cost (**Spent**, and what is still asked for).
+
+- Beside them: **About**, what it is for; its **Notebook topic** (**Make a topic for it** makes one in your notebook, inside the project's topic when that is yours); the **Data folder**, where its files are kept on a shared drive or a link, with a button that copies it; and its **Orders**, where **File an order here** counts an order toward this work.
+
+- Deleting a folder moves its folders and experiments up into the folder it was in. Deleting a project takes its folders with it; its experiments and orders are kept, in no project. Either is one step in **Batch history**, so **Undo** takes it back.
+
+- The API gives the same: `GET /api/v1/projects`, `GET /api/v1/projects/{id}` with the totals, and `?folder=` on `/api/v1/experiments` ([Scripts and the API](https://biomanager.org/guide/scripts-and-api)).
+
 Source: https://biomanager.org/guide/experiments
 
 ---
@@ -1353,7 +1371,7 @@ Notebook pages, paper notes, protocols, data sheets, signing, and the bench calc
 
 **Start from** lists the built-in starters of that kind (an Experiment can start as *Cloning*, *Western blot* or *qPCR*), an empty page, and your templates of that kind. **Import .md** at the bottom brings in a Markdown file instead. Type **/** at the start of a line for a menu of blocks: tables, plots, protocols, calculators and the rest below.
 
-- **Templates**: ⋯ → **Save as template** asks for a name and **Who can use it** (just you, everyone in the lab, or a project group); a name you already use asks before replacing that template. It keeps the page's kind (an Experiment template makes Experiments) and is listed under **Start from** for that kind. **Structure only** keeps the headings, steps and table headers and leaves out the results, ticks, readings, pictures and what was written under Results, Observations or Conclusion.
+- **Templates**: ⋯ → **Save as template** asks for a name and **Who can use it** (just you, everyone in the lab, or a project group); a name you already use asks before replacing that template. It keeps the page's kind (an Experiment template makes Experiments) and is listed under **Start from** for that kind. **Structure only** keeps the headings, steps and table headers and leaves out the results, ticks, readings, pictures and what was written under Results, Observations or Conclusion. An [AI assistant](https://biomanager.org/guide/ai-assistants) can make one too, once you approve it.
 
 - In the row at the top of the window, the page's place reads like a file path: the topics its topic sits in, its topic, then the pages it sits in. Click the star there to make it a favourite. Click the topic to move the page: search your topics, or type a new name to make one. The pages inside it move with it. Above the title is the page's kind: click it to change it, which never moves the page. Hover there for **Add cover**, a picture across the top of the page (uploaded, or one of the page's own pictures); **Change cover** and **Remove** are on the cover. The title wraps onto as many lines as it needs. Under it are its date, status and tags; once other pages link to it, **Linked from** lists them.
 
@@ -1385,9 +1403,11 @@ The formatting bar floats at the bottom of the window, in one row:
 
 On a narrow screen it scrolls sideways. All of it stays readable Markdown: a callout is GitHub's `> [!WARNING]`, a toggle is `<details>`, and columns are Pandoc's `::: column`, so an exported page reads anywhere.
 
-- Type `@` to link a mouse, plasmid, order or any inventory record — an antibody, a sample, a primer (`@antibodies 5`), found by its name, catalogue number or lot (a lot or catalogue number typed in full, like `@0012`, comes first; names such as *anti-β-actin* or *Waf1/Cip1* are found as written), a database by its name (`@antib` offers *Antibodies*, and picking it lists its records), or a colleague (`@jordan`). A colleague is shown in their colour, and hovering the name shows who they are: name, what they do, admin, member or guest, email, project groups, and how long they've been in the lab. They're told they were mentioned, and an action item names them. The page and a record then point at each other, and the record lists the page under **Used in notebook pages**. The chip shows the record's name after its number (*@antibodies 5 · anti-p53*). Hover over one for its details; clicking it opens the record, and **↗** (or `⌘`/`Ctrl`-click) opens it in a new BioManager tab.
+- Type `@` to link a mouse, plasmid, order or any inventory record — an antibody, a sample, a primer (`@antibodies 5`), found by its name, catalogue number or lot (a lot or catalogue number typed in full, like `@0012`, comes first; names such as *anti-β-actin* or *Waf1/Cip1* are found as written), a database by its name (`@antib` offers *Antibodies*, and picking it lists its records), or a colleague (`@jordan`). `@` alone lists first the records you made or changed in the last 30 days, so today's samples and reagents are a key away. A colleague is shown in their colour, and hovering the name shows who they are: name, what they do, admin, member or guest, email, project groups, and how long they've been in the lab. They're told they were mentioned, and an action item names them. The page and a record then point at each other, and the record lists the page under **Used in notebook pages**; a page an [AI assistant](https://biomanager.org/guide/ai-assistants) writes links its records the same way. The chip shows the record's name after its number (*@antibodies 5 · anti-p53*). Hover over one for its details; clicking it opens the record, and **↗** (or `⌘`/`Ctrl`-click) opens it in a new BioManager tab.
 
-- **Daily log** (*Today*) and meeting notes: a meeting series is kept in the [calendar](https://biomanager.org/guide/calendar) (**New event → Meeting**), with its presenter rotation; **Notes for the next meeting** there makes the meeting's page here, shared with everyone in it. Action items in any page (`- [ ] @name …, due …`) go to that person's to-dos, with ⋯ → **Send @name tasks as to-dos**.
+- **Daily log** (*Today*): made the first time you open it each day. Its **Plan** starts with what's on your calendar that day (your events and to-dos, experiment and protocol steps, equipment you booked; a step links to its experiment), then the lines your last log left unticked. Tick **Open the notebook on each day’s log** under the box at its top that logs a line, and the first time you open the notebook each day it makes that day's log and opens it; after that the notebook opens on its home as before.
+
+- Meeting notes: a meeting series is kept in the [calendar](https://biomanager.org/guide/calendar) (**New event → Meeting**), with its presenter rotation; **Notes for the next meeting** there makes the meeting's page here, shared with everyone in it. Action items in any page (`- [ ] @name …, due …`) go to that person's to-dos, with ⋯ → **Send @name tasks as to-dos**.
 
 - An AI assistant you connected can add lines to the **Log** of today's daily log, once you approve them ([AI assistants](https://biomanager.org/guide/ai-assistants)). If the page is open, the line appears in it within a few seconds.
 
@@ -1411,7 +1431,7 @@ On a narrow screen it scrolls sideways. All of it stays readable Markdown: a cal
 
 - **Colony experiment** (`/experiment`) shows an experiment on any of your animals in the page: each day's manipulation, the reagent and lot it used (*(expired)* when the lot was past its expiry that day), when it was done and by whom, the amount each mouse got, and the body weights as a table and a chart (grams or % of the first weight, with the manipulation days marked). When the experiment has other measures beside its main readout (an ELISA a plate filled), a button for each switches the table and chart to it, and the page keeps the one you picked. It stays up to date; **Freeze a copy** keeps what it shows now in the page, so later changes to the experiment don't alter your record. On the experiment itself, **Add to notebook** makes your page for it with this block already in.
 
-- **Protocols** with numbered versions. **Start experiment**, in the protocol's bar, copies the steps as a checklist and records the version; **Run mode** takes you through it at the bench, one step at a time. What is written for a step is shown with it, as it reads in the page: its sub-bullets and notes, and a table, picture, callout or calculator under it, such as the master mix for that step. Put it after the step and before the next one; a heading (or a line, `---`) ends it, so the Results table and the Notes stay out. Change it in the page.
+- **Protocols** with numbered versions. **Start experiment**, in the protocol's bar, copies the steps as a checklist and records the version; **Run mode** takes you through it at the bench, one step at a time. What is written for a step is shown with it, as it reads in the page: its sub-bullets and notes, and a table, picture, callout or calculator under it, such as the master mix for that step. Put it after the step and before the next one; a heading (or a line, `---`) ends it, so the Results table and the Notes stay out. Change it in the page. An [AI assistant](https://biomanager.org/guide/ai-assistants#captures) can write up a run the same way, from your notes or captures.
 
 - **Protocols** in the sidebar opens the lab's protocols as a page, laid out as the notebook's home: each protocol a card with a sketch of its steps, its version (or *Draft*), who keeps it and when it last changed. Search them, open one to read or change it, or make one with **New protocol**. A protocol is kept here wherever you start it: **New page → Protocol** in a topic, or **P** on the notebook's home, puts it in Protocols too. Protocol pages kept in a topic from before, and any page tagged *#protocol*, are listed under **In your topics**, each saying which topic, with **Move to Protocols** to keep it here with the rest. **Timelines on the calendar** lists the calendar's protocols, steps counted in days from a day 0: **Start** one, open one to edit it, or make a **New timeline**. Sort them into folders: **New folder**, then drag a protocol onto it, or pick its folder with the folder button on its card or in the protocol's own bar. Pick a folder's icon when you make it, and change its name or icon with **Edit folder** inside it. Folders are shared with the whole lab; you file the protocols you can edit. Below are a dozen common protocols built in: open one to read it, and **Copy** it to make your own. In a page, `/protocol` lists the same protocols beside it, folder by folder, to insert one. Your protocols live here rather than in *Inbox*.
 
@@ -1419,9 +1439,11 @@ On a narrow screen it scrolls sideways. All of it stays readable Markdown: a cal
 
 - **Data sheets**: paste from Excel or a CSV, add formula columns, and get a plot (bar, dot, box, scatter, line) with error bars, a fitted line and a t-test, Mann–Whitney or ANOVA. Paste a log with its headers (time down the first column, readings such as temperature and pressure beside it) and it is drawn as a line over time; **Y** picks the reading. **Plate reader** and **qPCR** blocks read concentrations off a standard curve and ΔΔCt fold changes. A column's kind (*Aa* text, *123* number, *ƒx* formula) is the small mark at the end of its name, and a number's unit sits beside the name (*dF/F %*); both show in full when you point at the column.
 
-- **Formulation** (`/formulation`): what goes into a reaction or a batch, by mass. In **Component**, type a chemical's name, abbreviation or CAS number and pick it from the lab's [Chemicals](https://biomanager.org/guide/samples-and-orders) database: its molecular weight, purity, density and lot come with it, and the chemical's **Used in notebook pages** lists the page. Type the **Mass** you weigh and **Amount** gives the moles. Mark one row as the basis (the round button beside **Equiv.**) and give the others in equivalents: the mass to weigh follows, and changes when the basis does. Each row shows its **wt %**, a liquid its volume, and the total is underneath.
+- **Formulation** (`/formulation`): what goes into a reaction or a batch, by mass. In **Component**, type a chemical's name, abbreviation or CAS number and pick it from the lab's [Chemicals](https://biomanager.org/guide/samples-and-orders) database: its molecular weight, purity, density and lot come with it, and the chemical's **Used in notebook pages** lists the page. Type the **Mass** you weigh and **Moles** gives the moles. Mark one row as the basis (the round button beside **Equiv.**) and give the others in equivalents: the mass to weigh follows, and changes when the basis does. Each row shows its **wt %**, a liquid its volume, and the total is underneath. A by-product given off, such as the water of a condensation, is a negative mass: its moles still show, and the total is then the net, what the batch weighs, with what went in and what came off beside it. **Make** at the top scales every row to a new total (type *1 kg*), as **½×**, **2×** and **10×** do; rows in equivalents follow. **Load from library** brings in one of the lab's formulations from **Recipes**, or type its name at the top and pick it: it is a copy, so change the amounts or add and remove materials here and the library's stays as it was. The block then says *Based on PET*, and *(changed)* once you have changed it; making more or less of it doesn't count. **Save to library** keeps this one there.
 
-- **Buffer recipes** scale with the volume; common buffers are built in and the lab's own are shared. **Recipes** in the sidebar opens them, each a card with its volume, pH and what goes in it: open one to change it, make one with **New recipe**, sort them into folders as protocols are, or **Save a copy** of a built-in one. **Load from library** in a recipe block lists them by folder. **Calculators** for dilution, molarity, master mix, serial dilution, ligation, cells, gels, DNA/RNA and **Protein (A₂₈₀)**: paste the sequence (or give ε and MW) and the reading, and it gives µM and mg/mL. Durations in a step get a **⏱** timer, named from the step's own words; time points (*6, 24, 48 h*, *at 24 h*, *the 48 h samples*) don't. Times on a page (*started 16:00*) are on the lab's clock, whatever your computer's time zone.
+- **Samples** (`/samples`): what the experiment made, stored in one of the lab's [Samples](https://biomanager.org/guide/samples-and-orders) databases. Pick the database in **Store in**, and in **Name goes in** which of its columns a sample's name goes in (Notes, unless it has a column for it). Each row is a Sample ID, a name and a type; leave the ID empty and the sample is named after its type, as *T3*. **Store** adds the samples, with this page as their source and today as the day collected: each row then links to its record, and the sample lists the page under **Used in notebook pages**. A row the database refuses says why, and the others are stored. A page made into a template keeps the database and each row's name and type, not the samples stored.
+
+- **Buffer recipes** scale with the volume; common buffers are built in and the lab's own are shared. **Recipes** in the sidebar opens them, each a card with its volume, pH and what goes in it: open one to change it, make one with **New recipe**, sort them into folders as protocols are, or **Save a copy** of a built-in one. **New recipe** asks how it is made: **By volume**, a buffer or medium, or **By mass**, a formulation of chemicals, which opens as a Formulation does and whose card shows the mass it makes. **Load from library** in a recipe block lists the buffer recipes by folder. **Calculators** for dilution, molarity, master mix, serial dilution, ligation, cells, gels, DNA/RNA and **Protein (A₂₈₀)**: paste the sequence (or give ε and MW) and the reading, and it gives µM and mg/mL. Durations in a step get a **⏱** timer, named from the step's own words; time points (*6, 24, 48 h*, *at 24 h*, *the 48 h samples*) don't. Times on a page (*started 16:00*) are on the lab's clock, whatever your computer's time zone.
 
 ### Signing a page
 
@@ -1445,7 +1467,7 @@ A tool opens on a worked example, with the answer beside what you type, and chan
 
 - **PCR & qPCR**: Master mixes; ΔΔCt from a pasted table of Ct values (sample, gene, Ct; replicates averaged, fold change ± SD) or from four numbers; qPCR efficiency from a standard curve; equal RNA or DNA input for an RT.
 
-- **Protein**: Concentration from A₂₈₀, with ε and MW from the sequence (cysteines paired or reduced); a BCA, Bradford or ELISA curve read off for your samples, replicates averaged; equal loading for a gel; SDS-PAGE recipes; concentrating and dialysis.
+- **Protein**: Concentration from A₂₈₀, with ε and MW from the sequence (cysteines paired or reduced); a BCA, Bradford or ELISA curve read off for your samples, replicates averaged; equal loading for a gel; SDS-PAGE recipes, from the usual stocks or, under **Your own recipe**, your lab's (40 % acrylamide, another Tris, a 4 % stack), which it keeps for next time; concentrating and dialysis.
 
 - **Cell culture**: Counting cells; seeding plates; splitting so a flask is ready on the day, and doubling time; drug and vehicle, one dose or a dose series that keeps the DMSO the same in every well; transfection, scaled or for lentivirus packaging; virus for an MOI, and the titer from a dilution series; freezing down; antibiotics for selection.
 
@@ -1507,7 +1529,7 @@ Experiments, to-dos and bookings, with the colony's dates filled in for you.
 
 - In Week, Day and List, beside the grid are a small month to jump around, a **Show** list with a colour and a count for each kind (events, to-dos, the colony, stocks and organisms, supplies, protocols, equipment, time away, connected calendars), the instruments and the protocols under way.
 
-- **New event** offers an event, a to-do (due today, tomorrow, next week, or a date), a **Meeting**, **Book equipment**, **Time away** and **Start a protocol**. Drag an event, to-do or booking to move it.
+- **New event** offers an event, a to-do (due today, tomorrow, next week, or a date), a **Meeting**, **Book equipment**, **Time away** and **Start a protocol**. Drag an event, to-do or booking to move it. An event ticked **All day** that ends on a later day covers every day in between; in Month, drag across the days to make one.
 
 - **Meetings**: a lab meeting or journal club that comes round every week. Give it its day, time and place, and the people who present in turn. **Meetings** in the side panel lists each with who presents next; open one to move the rotation on (**Skip ›**) or back (**‹**), make the **Notes for the next meeting** (a notebook page shared with everyone in it), **Put the next meetings on the calendar**, each naming its presenter, or read the notes of past ones. A meeting's event links to its notes.
 
@@ -1522,6 +1544,8 @@ Experiments, to-dos and bookings, with the colony's dates filled in for you.
 - **Time away**: leave or a conference. **Away soon** lists what of theirs falls due meanwhile — animals, vials, to-dos, bookings, protocol steps — and asks who covers it; that person is told.
 
 - **Connected calendars** shows Google Calendar and any iCal subscription alongside, read-only.
+
+- **Proposed changes**, once an assistant has proposed something to you: what your pending proposals would put on the calendar, dashed and read-only, until you approve or discard them. Click one to open its proposal ([Proposals in the panel](https://biomanager.org/guide/ai-panel#panel-proposals)).
 
 - **On your phone**: a private link (just your things, or the whole lab's) for Apple, Google or Outlook Calendar. It updates about every hour. **Make a new link** stops the old one working. Google fetches the link from the internet, so it works only when the server is open to the internet; with no server, use **Mac Calendar**.
 
@@ -1863,7 +1887,7 @@ Every computer, phone and browser you are signed in on is one of your devices, l
 
 ### What BioManager sends its makers
 
-Your records never leave your computer or your lab's server. BioManager is free, and a few anonymous counts are how its makers can show that labs rely on it and see which parts to improve first. Each installation sends one short message a day, with counts only:
+Your records never leave your computer or your lab's server, except where you send them yourself: a calendar or email you connect, or an AI model outside the lab that you choose ([The AI panel](https://biomanager.org/guide/ai-panel#model)). None of it goes to BioManager's makers. BioManager is free, and a few anonymous counts are how its makers can show that labs rely on it and see which parts to improve first. Each installation sends one short message a day, with counts only:
 
 - the version, whether it is the desktop app or a server, the operating system and the kind of database;
 
@@ -1961,7 +1985,7 @@ Tell an AI assistant what you did, or ask it to plan; it proposes the records, a
 
 Who and where: Lab server or desktop
 
-BioManager has no AI inside it. If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or another app that speaks MCP), you can connect it to your lab. Tell it what you did, in your own words or with a photo of your notebook (*litter in 102 yesterday, 7 pups; moved the two old breeders from 88 to 91; injected day 3 of the TMX cohort this morning*), and it turns that into records: as one proposal, which you approve in BioManager. It never changes anything itself.
+If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio or another app that speaks MCP), you can connect it to your lab. Tell it what you did, in your own words or with a photo of your notebook (*litter in 102 yesterday, 7 pups; moved the two old breeders from 88 to 91; injected day 3 of the TMX cohort this morning*), and it turns that into records: as one proposal, which you approve in BioManager. It never changes anything itself. BioManager also has an assistant of its own, inside the app: [the AI panel](https://biomanager.org/guide/ai-panel).
 
 ### Connect an assistant
 
@@ -1977,6 +2001,7 @@ Talk to it as you would to a colleague who keeps the records. The plugin also gi
 |---|---|
 | Log from a photo | A photo of your notebook, the whiteboard or cage cards. It reads the numbers, asks about any it can't read, and proposes. |
 | Process my captures | What you wrote down or photographed at the bench ([below](https://biomanager.org/guide/ai-assistants#captures)) becomes records. |
+| Write up a run | A run you did by one of the lab's protocols becomes its experiment page, from your captures: the protocol's steps, your results and deviations, the instrument's files, the readouts on the experiment and links to every animal, sample and reagent it used, in one proposal ([below](https://biomanager.org/guide/ai-assistants#captures)). |
 | Plan tomorrow | What's due, grouped by room and time, overdue first. |
 | Review the lab this week | The week's checks ([below](https://biomanager.org/guide/ai-assistants#review)), and one proposal for the clean-up. |
 | Design an experiment and set it up | From a question to a planned experiment, with the breeding, to-dos and calendar it needs ([below](https://biomanager.org/guide/ai-assistants#plan)). |
@@ -1994,6 +2019,8 @@ At the rack you rarely have time for a conversation. **Capture** keeps what you'
 
 - Later, at your desk, tell the assistant *process my captures*. It reads each, photos and files included, and sends one proposal; each change says which capture it came from.
 
+- A run you did by one of the lab's protocols becomes its experiment page, as **Start experiment** on the protocol makes it: it follows the protocol's version, with the steps to tick, and your results and deviations written in. The capture's file (the plate reader's export, the gel photo) is kept in the page, under **Attachments**, for whoever may open the page.
+
 - **Captures** lists yours, waiting ones first. Approving a proposal marks the captures it used as used, with the proposal; **Dismiss** sets one aside (**Keep it waiting** brings it back). Only you see your captures.
 
 ### What it can propose
@@ -2006,11 +2033,11 @@ At the rack you rarely have time for a conversation. **Capture** keeps what you'
 
 - In an experiment: a step done (with the reagent and lot used: the step's own, unless you name another bottle or lot; an unknown lot is refused, and with several bottles of the same name it asks which), a readout, animals added, its status, a note; and a new, **planned** experiment ([below](https://biomanager.org/guide/ai-assistants#plan)).
 
-- In the notebook: a line in today's daily log; a new page (marked *Drafted by* the assistant, never signed); a section added to a page, unless someone has it open. To fix a page it made, or one of yours, it changes that page rather than making another: its title, kind, tags, or its text, all of it or a few parts (steps rewritten as a checklist, so **Run** can tick them off). You see each change before and after; the text as it was is kept in the page's **History**, and a signed page, or one someone has open, is left alone. It can also make a folder in **Protocols** and file protocols in it.
+- In the notebook: a line in today's daily log; a new page (marked *Drafted by* the assistant, never signed), an experiment's page following one of the lab's protocols, and your captures' files kept in a page ([above](https://biomanager.org/guide/ai-assistants#captures)). The mice, plasmids, orders and inventory records a page it writes is about are linked, as if you'd typed `@` ([Notebook](https://biomanager.org/guide/notebook)), so each record lists the page under **Used in notebook pages**. A section added to a page, unless someone has it open. A template, for a run you'll do again: written from what you describe, or made from a page with only its layout (as **Save as template** with **Structure only**), for you or the whole lab. To fix a page it made, or one of yours, it changes that page rather than making another: its title, kind, tags, or its text, all of it or a few parts (steps rewritten as a checklist, so **Run** can tick them off). You see each change before and after; the text as it was is kept in the page's **History**, and a signed page, or one someone has open, is left alone. It can also make a folder in **Protocols** and file protocols in it.
 
 - In the calendar: an event, a to-do (yours, or the lab's), or an instrument booking.
 
-- It can't delete anything, sign a page, start an experiment, or change who may see what.
+- It can't delete anything, sign a page, press **Start** on a planned experiment, or change who may see what.
 
 ### Planning: breeding, cohorts, experiments
 
@@ -2060,6 +2087,10 @@ A proposal tells you (the bell) and waits under **Proposed changes** in your acc
 
 - Only you can approve your proposals, and only signed in to BioManager: no token can. A proposal you leave waits two weeks, then expires.
 
+### The AI panel
+
+BioManager also has an assistant inside the app: a round button in the bottom-right corner of every page opens a panel beside the page, answered by a model of your own (one on your computer or the lab's network, your own API key, or in the desktop app your own Claude, ChatGPT, Google or Qwen subscription). It uses the same tools as an assistant app and, like one, only proposes; you approve its proposals right there in the panel. How to choose a model, what it sends where, and what an admin decides: [The AI panel](https://biomanager.org/guide/ai-panel).
+
 ### Troubleshooting
 
 #### The assistant can't reach BioManager, or doesn't seem to know it
@@ -2075,6 +2106,118 @@ Someone (or you) changed it meanwhile, so the proposal may be out of date. **Dis
 Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions. With the plugin it does so on its own.
 
 Source: https://biomanager.org/guide/ai-assistants
+
+---
+
+## The AI panel
+
+An assistant inside BioManager, beside the page you are on, answered by a model of your own: it reads what you may read, and a change comes as a proposal you approve.
+
+Who and where: Lab server or desktop
+
+Ask about the page you are on, or say what you did in your own words (*litter in 102 yesterday, 7 pups*), and the AI panel turns it into records: as a proposal, approved right there in the panel. It is on in every lab unless an admin turns it off. Until you choose a model it answers nothing, and a lab allows only models on its own computers until an admin allows others, for everyone or for the people who ask ([For admins](https://biomanager.org/guide/ai-panel#admins)). If you already use an assistant app (Claude, ChatGPT, Codex, Cursor…), you can connect that instead, or as well: [AI assistants](https://biomanager.org/guide/ai-assistants).
+
+### Open it
+
+- The round button in the bottom-right corner of every page (or **⌘J**, **Ctrl+J**) opens the panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a phone it comes up from the bottom.
+
+- On the button lives **Cyto** (元胞), the panel's own cell in a round dish, drawn in pixels. At rest it breathes and now and then does something of its own: a filopodium probes, it drinks or sends out a vesicle, looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points, and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose in **Settings → AI panel** (fluorescence unless you choose). With reduced motion on in your system's settings, it only breathes.
+
+### Choose your model
+
+Your models are kept by the BioManager desktop app, on your own computer, and every answer is asked from there: in the desktop app's own lab, and when it works on your lab's server. In **Settings → AI panel** (the gear in the panel opens it), under **Add a model** (open by itself until you have one; after that, press **+ Add a model**), choose how, then a provider, paste your API key if it needs one, give the model's name if you like, and press **Connect and check**. Pick a model that can call tools.
+
+**Your models, in order** lists what you added. The first one that can answer does. When its account is out of quota or credit, or the provider says too many requests, the next one takes over and the panel says which. Above the list, Settings names the one that answers, and any it skipped and why. Beside each it shows what it has used this month (a bar against its monthly limit, if it has one), the balance where the provider says (DeepSeek, Kimi, OpenRouter), and, when it can't answer, why: *needs an admin's approval*, *not installed*, *not signed in*, *its monthly limit is used up*, *out of quota until 15:02*. Drag one by its handle to change the order, or press ↑ or ↓ on the handle. Its **⋯** menu has **Monthly limit…** (how many tokens the account may use in a month), **Check it answers** and **Remove…**, which takes it off this computer. You can add several accounts of one provider: two keys, or a second Claude Code or Codex account (**Another account**), which Settings then gives you the command to sign in to, once, in Terminal. The model chip in the panel's head shows the one that answers; click it to put another first, or change its model and effort.
+
+In a browser, the panel answers only with a model in the lab that your lab's server reaches; your keys and subscriptions stay in the desktop app.
+
+- **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`), and its key if it asks for one (vLLM started with `--api-key`, LM Studio with authentication on). Nothing you write, and nothing it reads, leaves the lab.
+
+- **Your subscription**: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (a Gemini API key or a Google Cloud project) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't. When the desktop app works on your lab's server, the CLI still runs on your own computer, signed in as you: the lab's server keeps the conversation and checks what the lab allows, and your computer sends it each step as the CLI takes it.
+
+- **Your own API key**. **US**: Anthropic (Claude), OpenAI, Google Gemini, xAI, OpenRouter. **China**: DeepSeek, Qwen (阿里云百炼), Kimi, GLM (智谱), Doubao (火山方舟), MiniMax; Qwen, Kimi, GLM, Doubao and MiniMax also offer their international region. **Other**: any OpenAI-compatible server, over https.
+
+Under the box where you write, the panel says where your words go (*Goes to DeepSeek (China)*). What you write and the records it reads go to that provider, under your own account and its terms, and you pay for what you use there.
+
+### Ask, or say what you did
+
+- It knows which page you are on. Each record it reads is outlined on the page as it reads it, and listed under the step (*Find records*, *Read a record*…); click a name to go to it on the page. **Stop** ends it after the step it is on.
+
+- It works out numbers with BioManager's own tools (animals per group, breeding plans, groups, what is due), and says the assumptions.
+
+- **It changes nothing itself.** It reads only what you may read, and a change comes as a proposal card in the panel ([below](https://biomanager.org/guide/ai-panel#panel-proposals)).
+
+- **+** starts a new conversation.
+
+### Proposals in the panel
+
+- A card lists each change, with BioManager's own warnings, or the reason one can't be applied. Under **Will change** are the records it changes; on the page they are outlined, dashed, as the card arrives. Click one to see it again.
+
+- **Approve** makes every change at once, as for any proposal: it is in Batch history, where it can be undone as one. Then **Reload the page to see it**. **Discard** drops it. **Open in Proposed changes** shows it in full, before and after ([Approving](https://biomanager.org/guide/ai-assistants#approving)).
+
+- **Ask for changes**, then say what is wrong (*it was two days ago*): the proposal goes back with your words, and the AI proposes again in its place. The old card says *Replaced by a newer one*.
+
+- On the [Calendar](https://biomanager.org/guide/calendar), what your pending proposals would put there (to-dos, events, bookings, a planned experiment's regimen days) shows dashed, under **Proposed changes**, until you approve or discard it.
+
+- If one of its records changed after the proposal was made, nothing is applied and the card says so: discard it and ask again.
+
+### Past conversations
+
+- The clock button at the top of the panel opens **History**: your conversations, newest first. Click one to go on with it. History lists only your own.
+
+- A conversation is deleted 90 days after your last message in it, with everything said. History shows the day. To hold on to one, press its pin: **Keep it**. Press the pin again to let it go.
+
+- The bin deletes one now. The proposals it made stay, in **Proposed changes** and, once approved, in Batch history.
+
+- Conversations are kept on the lab's server only: no copy of the lab holds them, an admin's included, and the server's backups leave them out.
+
+### Your API key
+
+- It is kept on your own computer by the desktop app, encrypted with that computer's own secret, never on the lab's server nor in any copy of the lab, and never shown again: Settings shows only its last four characters.
+
+- Only your own conversations use it, and only to call that provider at its own address, from your computer; BioManager doesn't follow a redirect elsewhere.
+
+- A key you saved on the lab's server before is listed under **Keys still kept on the lab's server**: add it again on this computer, then press **Remove from the server**. The server no longer uses it.
+
+### For admins
+
+- **On or off**: **Settings → People & access → Everyone may use the AI panel** (on a first run, **Lab setup → What may members do?**). Off, no one sees the button. Guests and accounts waiting for approval never do.
+
+- **Models the lab allows**, under **Settings → AI panel → For the whole lab**: **Local only** (the default: nothing leaves the lab) or **Any provider**, which lets each person use their own key or, in the desktop app, their own subscription.
+
+- **Cloud models, person by person**: with **Local only**, someone who needs a provider's model presses **Ask an admin** in their Settings → AI panel, saying which (in the US, in China, or both) and why. Every admin gets a notification, and the request waits under **For the whole lab**: **Approve**, **US only**, **China only** or **Decline**. An approval is that person's alone; **Take back** ends it, and their next message no longer goes out.
+
+- An admin can't read or use anyone's key or see anyone's conversations. While keys from before are still kept on the lab's server, **Everyone’s API keys → Remove them all** removes them at once; each person adds theirs again in their desktop app.
+
+Still to come, in this order: writing straight into your notebook; planning an experiment from scratch onto the calendar; and remembering the experiments you usually run.
+
+### Troubleshooting
+
+#### There is no AI button
+
+An admin has turned the panel off for the lab ([For admins](https://biomanager.org/guide/ai-panel#admins)), or you are signed in as a guest. It isn't shown on printed pages or cage cards.
+
+#### The AI panel says it can't reach the model
+
+For a model in the lab: start your model server (for Ollama: open the app, or run `ollama serve`), check the address in Settings → AI panel ends in `/v1`, and that the model's name is one **Connect and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
+
+#### Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in
+
+They are offered only in the desktop app, on the computer they are installed on (in its own lab, or in your lab's server once it has joined it), and only once an admin allows **Any provider**. In a browser Settings says **In the desktop app only.**, with a link to get it; a desktop app too old to run them for the lab's server says **Update the desktop app to use it with the lab’s server.** Install the one you want (**Copy the install command** on its tile), open a terminal, run it once and sign in (for example `claude`, then `/login`), then press **Connect and check** again. Gemini CLI no longer answers on a personal Google sign-in (Google ended it): when you run `gemini`, choose a Gemini API key (from Google AI Studio) or Vertex AI.
+
+#### It says the provider refused the key, or is out of credit
+
+Copy the key again from the provider's page (**Get a key** beside the field) and paste it in Settings → AI panel. A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.
+
+#### The provider I want is greyed out
+
+Each greyed-out provider says why on its tile. *Needs an admin's approval*: your lab allows only models in the lab; press **Ask an admin** below the providers, and you get a notification when one answers. An admin sees *allow it below* instead: choose under **For the whole lab → Models the lab allows**. *Desktop app only* or *not installed*: a subscription CLI runs on your own computer, in the desktop app, once it is installed there.
+
+#### It worked out a number itself
+
+Ask it to use BioManager's tool for it (breeding plan, animals per group, groups), and to say the assumptions.
+
+Source: https://biomanager.org/guide/ai-panel
 
 ---
 

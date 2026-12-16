@@ -359,6 +359,11 @@
             <input id="nb-quicklog-input" placeholder="{{ _('Log a line; the time is added') }}" autocomplete="off" aria-label="{{ _('Log entry') }}">
             <button type="submit" class="btn btn-primary">{{ _('Log') }}</button>
           </form>
+          {% if p.real_role == 'owner' %}
+            <label class="nb-daily-start" title="{{ _('The first time you open the notebook each day, it makes that day’s log, with what’s due and what’s left from the last one, and opens it.') }}">
+              <input type="checkbox" id="nb-daily-start"{% if p.daily_start %} checked{% endif %}> {{ _('Open the notebook on each day’s log') }}
+            </label>
+          {% endif %}
         {% endif %}
         {% if not can_edit and not p.locked %}
           <div class="nb-callout is-quiet">{{ icon('eye') }} {% trans owner=p.owner_name %}You can read and comment; {{ owner }} can let you edit.{% endtrans %}</div>

@@ -22,11 +22,13 @@ assert.equal(L.estimate({}, 'POST /proposals/:n/approve'), 3000);
 assert.equal(L.estimate({}, 'GET /colony'), 0);
 assert.equal(L.estimate({ 'GET /colony': 420 }, 'GET /colony'), 420);
 
-// More than half a second expected: at once. Otherwise only once half a second has gone by,
-// which loader.css counts itself (.ld-later): the same half second there.
-assert.equal(L.THRESHOLD, 500);
-assert.equal(L.delayFor(800), 0);
-assert.equal(L.delayFor(500), L.THRESHOLD);
+// Two seconds or more expected: at once. Otherwise only once 0.8 s has gone by,
+// which loader.css counts itself (.ld-later): the same 0.8 s there.
+assert.equal(L.THRESHOLD, 800);
+assert.equal(L.delayFor(3000), 0);
+assert.equal(L.delayFor(2000), 0);
+assert.equal(L.delayFor(1999), L.THRESHOLD);
+assert.equal(L.delayFor(600), L.THRESHOLD);
 assert.equal(L.delayFor(0), L.THRESHOLD);
 for (const [rule, frames] of [['.ld-overlay.ld-later { animation: ld-fade-later', 'ld-fade-later'], ['.ld-later .ld { animation: ld-enter-later', 'ld-enter-later']]) {
   const seconds = parseFloat(CSS.split(rule)[1]);
@@ -47,6 +49,16 @@ for (const href of ['/colony/mice/export', '/plasmids/3/download.gb', '/qr.svg',
   assert.ok(L.isDownload(href, 'http://lab.test/'), href);
 for (const href of ['/colony', '/proposals/2/approve', '/notebook/12'])
   assert.ok(!L.isDownload(href, 'http://lab.test/'), href);
+
+// Fifty lines to say while it waits, each once, each with its Chinese.
+const ZH = JSON.parse(readFileSync(new URL('../../app/translations/zh/js-loader.json', import.meta.url), 'utf8'));
+assert.equal(L.LINES.length, 50);
+assert.equal(new Set(L.LINES).size, 50);
+for (const line of L.LINES) {
+  assert.ok(ZH[line], `Chinese for ${line}`);
+  assert.ok(line.endsWith('…') && ZH[line].endsWith('…'), line);
+  assert.ok(line.length <= 44, `short enough to fit under the picture: ${line}`);
+}
 
 // Ten animations, never the same twice in a row; with none before, any of the ten.
 assert.equal(L.LOADERS.length, 10);
@@ -102,11 +114,16 @@ const shown = (w) => w.document.querySelector('.ld-overlay');
   await wait(w, 20);
   assert.ok(shown(w), 'a slow page shows the animation at once');
   assert.ok(!shown(w).classList.contains('ld-later'));
-  assert.equal(shown(w).querySelector('.ld-label').textContent, 'Opening…');
+  const said = shown(w).querySelector('.ld-label').textContent;
+  assert.ok(L.LINES.includes(said), `one of the lines: ${said}`);
   assert.ok(shown(w).querySelector('.ld-art .ld-stage .ld-p'));
   assert.equal(JSON.parse(w.sessionStorage.getItem('biomanager:loading')).key, 'GET /colony/cage/:n');
   w.BiomanagerLoader.stop();
   assert.equal(shown(w), null);
+  click(w, 'cage');
+  await wait(w, 20);
+  assert.notEqual(shown(w).querySelector('.ld-label').textContent, said, 'never the same line twice in a row');
+  w.BiomanagerLoader.stop();
 }
 
 // A page that is usually quick: put in at once, but clear for its first half second
@@ -116,6 +133,15 @@ const shown = (w) => w.document.querySelector('.ld-overlay');
   click(w, 'cage');
   await wait(w, 20);
   assert.ok(shown(w) && shown(w).classList.contains('ld-later'), 'no flash for a quick page');
+  w.BiomanagerLoader.stop();
+}
+
+// A page that once took a second or so is not slow: it still waits its 0.8 s.
+{
+  const w = page({ 'GET /colony/cage/:n': 1200 });
+  click(w, 'cage');
+  await wait(w, 20);
+  assert.ok(shown(w) && shown(w).classList.contains('ld-later'), 'a second or so waits too');
   w.BiomanagerLoader.stop();
 }
 

@@ -225,6 +225,10 @@ def build_server(api: Api):
     def process_captures() -> str:
         return PROMPTS["process_captures"][2]({})
 
+    @server.prompt(name="write_up_run", description=PROMPTS["write_up_run"][0])
+    def write_up_run(run: str = "") -> str:
+        return PROMPTS["write_up_run"][2]({"run": run})
+
     @server.prompt(name="plan_tomorrow", description=PROMPTS["plan_tomorrow"][0])
     def plan_tomorrow() -> str:
         return PROMPTS["plan_tomorrow"][2]({})

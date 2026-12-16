@@ -22,12 +22,12 @@ from . import assistant_tools as tools
 # The newest first: an unknown version asked for gets the newest we speak.
 PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 READ_ONLY = {"lab_overview", "resolve", "get", "list", "whats_due", "list_actions", "proposal_status",
-             "list_captures", "get_capture"}
+             "list_captures", "get_capture", "show"}
 TITLES = {"lab_overview": "Lab overview", "resolve": "Find records", "get": "Read a record",
           "list": "List records", "whats_due": "What's due", "list_actions": "What can be proposed",
           "propose_changes": "Propose changes", "proposal_status": "A proposal's status",
           "discard_proposal": "Withdraw a proposal", "list_captures": "Captures from the bench",
-          "get_capture": "Read a capture"}
+          "get_capture": "Read a capture", "show": "Show"}
 # The tools that look things up and work things out (app/assistant_compute.py): all read-only.
 COMPUTE_TITLES = {"search": "Search", "history": "A record's history", "lineage": "Family tree",
                   "availability": "Animals available", "breeding_plan": "Breeding plan",
@@ -74,10 +74,17 @@ def _api() -> InProcessApi:
     return InProcessApi(raw)
 
 
+def _in_panel() -> bool:
+    """A CLI in the AI panel (app/ai_cli.py), on the panel's own token."""
+    return getattr(g.get("api_token"), "kind", "") == "ai_panel"
+
+
 def _tool_list() -> list[dict]:
     api = _api()
     out = []
     for name, (_desc, schema, _fn) in tools.TOOLS.items():
+        if name in tools.PANEL_ONLY and not _in_panel():
+            continue
         out.append({"name": name, "title": TITLES.get(name, name), "description": tools.description(api, name),
                     "inputSchema": schema,
                     "annotations": {"title": TITLES.get(name, name), "readOnlyHint": name in READ_ONLY,
@@ -87,12 +94,14 @@ def _tool_list() -> list[dict]:
 
 def _call(params: dict) -> dict:
     name = params.get("name")
-    if name not in tools.TOOLS:
+    if name not in tools.TOOLS or (name in tools.PANEL_ONLY and not _in_panel()):
         raise LookupError(f"There is no tool called {name!r}.")
     args = dict(params.get("arguments") or {})
     if name == "propose_changes":
         # Proposals are signed with the connection's name ("Claude").
         args["_source"] = (g.api_token.label or "AI assistant") if g.get("api_token") else "AI assistant"
+        if _in_panel():
+            args["_source"] = "AI panel"        # a CLI in the AI panel (app/ai_cli.py), as its own turns are
     out = tools.call_tool(_api(), name, args)
     # A tool may add MCP content of its own after the text: get_capture's
     # photo, as {"type": "image", "data", "mimeType"} (assistant_tools).
@@ -126,7 +135,7 @@ def handle(message) -> dict | None:
                 "protocolVersion": asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],
                 "capabilities": {"tools": {"listChanged": False}, "prompts": {"listChanged": False}},
                 "serverInfo": {"name": "BioManager", "title": "BioManager", "version": app_version()},
-                "instructions": tools.INSTRUCTIONS})
+                "instructions": tools.instructions()})
         if method == "ping":
             return _result(msg_id, {})
         if method == "tools/list":

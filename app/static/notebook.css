@@ -418,6 +418,8 @@ body:has(#nb-shell) #app-toolbar { container: nb-bar / inline-size; }
 .nb-quicklog .icon { width: 14px; height: 14px; color: var(--color-muted); }
 .nb-quicklog input { flex: 1; border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: 13px; }
 .nb-quicklog input:focus { outline: none; }
+.nb-daily-start { display: inline-flex; align-items: center; gap: 6px; margin: -10px 0 14px 2px; color: var(--color-muted); font-size: 12px; cursor: pointer; }
+.nb-daily-start input { accent-color: var(--color-brand-600); }
 
 /* ---------------------------------------------------------------- welcome */
 
@@ -625,7 +627,7 @@ a.nb-starter { text-decoration: none; }
 }
 
 @media print {
-  .notebook-sidebar, .nb-page-tools, .nb-drawer, .nb-callout, .nb-quicklog, .editor-toolbar, .nb-timers, .app-rail, .app-tabbar { display: none !important; }
+  .notebook-sidebar, .nb-page-tools, .nb-drawer, .nb-callout, .nb-quicklog, .nb-daily-start, .editor-toolbar, .nb-timers, .app-rail, .app-tabbar { display: none !important; }
   .notebook-shell { display: block !important; }
   .notebook-editor { max-width: none !important; padding: 0 !important; }
 }

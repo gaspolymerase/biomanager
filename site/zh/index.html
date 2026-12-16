@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=f06fa51175">
+  <link rel="stylesheet" href="../style.css?v=cce3bf2ba0">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -81,7 +81,7 @@
       <canvas class="hero-helix"></canvas>
     </div>
     <div class="wrap">
-      <p class="release" data-latest><span class="release-v">版本 <b data-version>2.14.0</b></span><a data-notes href="https://github.com/gaspolymerase/biomanager/releases/tag/v2.14.0">这个版本的更新内容</a></p>
+      <p class="release" data-latest><span class="release-v">版本 <b data-version>3.1.0</b></span><a data-notes href="https://github.com/gaspolymerase/biomanager/releases/tag/v3.1.0">这个版本的更新内容</a><a class="release-new" href="#ai">新功能：装在 BioManager 里的 AI ↓</a></p>
       <h1>实验室的动物、品系和物资，<span class="grad">一处管好。</span></h1>
       <p class="lede">大多数实验室还在靠 Excel 表、白板和纸质笼卡，BioManager 把它们都替换掉。
         记录像表格一样直接改，背后却是一个数据库：哪只小鼠在哪个笼、
@@ -144,6 +144,26 @@
     </div>
   </section>
 
+  <!-- ============================================================ new in 3.0: the AI panel -->
+  <section id="ai" class="section ai-new" aria-labelledby="ai-title">
+    <div class="wrap ai-new-row">
+      <div class="ai-new-copy">
+        <p class="ai-new-tag"><span>3.0 新功能</span>装在 BioManager 里的 AI</p>
+        <h2 id="ai-title">在任何页面旁边提问。 <span class="mute">说说你做了什么，再批准它的提议。</span></h2>
+        <ul class="ai-new-points">
+          <li><span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#sparkle"/></svg></span><div><b>问问你看到的</b><span>它按你的权限读取记录，读到哪条，就在页面上标出哪条。</span></div></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#check"/></svg></span><div><b>每一处修改都由你批准</b><span>用自己的话说说你做了什么，它会整理成一张提议卡片。你点 批准 之前，什么都不会改。</span></div></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#chart"/></svg></span><div><b>能直接用的答案</b><span>可以排序、筛选的表格，待办清单，数字和图表，都来自你自己的记录。</span></div></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#laptop"/></svg></span><div><b>用你选的模型</b><span>你的 Claude、ChatGPT、Gemini 或通义千问订阅，你自己的 API 密钥，或者实验室自己的模型，数据不出实验室。</span></div></li>
+        </ul>
+        <p class="ai-new-cta"><a class="btn btn-primary" href="guide/ai-panel.html">阅读指南</a><a class="btn" href="download.html">免费下载</a></p>
+      </div>
+      <figure class="ai-new-clip"><div class="window"><video muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1" data-clip-still preload="none" width="1440" height="900" poster="../assets/clips/ai-panel.zh.webp" data-clip-src="../assets/clips/ai-panel.zh"></video></div>
+        <figcaption>在 BioManager 里录制，用 Claude Code 回答：问一个笼子，说说称了什么，批准卡片，打开历史。等待模型的部分已加速。</figcaption></figure>
+    </div>
+  </section>
+
+
   <!-- ============================================================ audience -->
   <section class="band">
     <div class="wrap trio">
@@ -189,6 +209,7 @@
         <li><a href="guide/calendar.html"><span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#calendar"/></svg></span><b>日历</b><span class="what">实验、待办和仪器预约；断奶、鉴定基因型、转管和试剂过期等日期自动排上。</span></a></li>
         <li><a href="guide/notebook.html"><span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#notebook"/></svg></span><b>实验记录本与工具</b><span class="what">实验记录页、论文笔记、实验流程、数据表、签名，以及实验计算器。</span></a></li>
         <li><a href="guide/phones-and-cage-cards.html"><span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#qrcode"/></svg></span><b>手机与笼卡</b><span class="what">在手机上用 BioManager，打印扫码即可打开记录的笼卡和标签。</span></a></li>
+        <li><a href="guide/ai-panel.html"><span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#sparkle"/></svg></span><b>AI 面板</b><span class="what">每个页面旁边的助手，用你自己的模型：问它，或者说说你做了什么，再批准它的提议。</span></a></li>
       </ul>
       <div class="cta" style="margin-top: 28px">
         <a class="btn" href="features.html">查看功能</a>
@@ -203,7 +224,7 @@
         <h2>数据是你的。<span class="mute">永久免费，随时带走。</span></h2>
       </div>
       <ul class="promises promises-row">
-          <li><b>数据归你。</b>除非你接入日历或邮箱，记录不会离开你的电脑或实验室服务器。BioManager 每天向开发者发送一次
+          <li><b>数据归你。</b>除非你接入日历或邮箱，或者选用实验室以外的 AI 模型，记录不会离开你的电脑或实验室服务器。BioManager 每天向开发者发送一次
             <a href="guide/your-data.html#counts">匿名统计</a>，不含任何姓名，管理员可以关闭。</li>
           <li><b>不会被锁定。</b>在<strong>设置 → 导出我的数据</strong>，随时下载你保存的全部记录。</li>
           <li><b>永久免费。</b>以 MIT 许可证发布：可以自由使用、分享和修改。</li>
@@ -274,6 +295,6 @@
   </div>
 </footer>
 
-<script src="../site.js?v=7007a18846"></script>
+<script src="../site.js?v=cf9389eeb2"></script>
 </body>
 </html>

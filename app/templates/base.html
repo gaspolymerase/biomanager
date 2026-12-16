@@ -24,7 +24,7 @@
     <style>@layer properties, theme, base, vendor, components, utilities;</style>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='tailwind.css') }}?v={{ asset_version('tailwind.css') }}">
-    {# A small animation while a page takes more than a second to come (static/loader.js). #}
+    {# A small animation while a page is slow to come; static/loader.js says when. #}
     <link rel="stylesheet" href="{{ url_for('static', filename='loader.css') }}?v={{ asset_version('loader.css') }}">
     {# Settings → Appearance (app/appearance.py): dark mode when it is chosen
        rather than the computer's (theme-dark.css, built from tailwind.css by
@@ -412,6 +412,15 @@
     <script src="{{ url_for('static', filename='record-forms.js') }}?v={{ asset_version('record-forms.js') }}" defer></script>
     <script src="{{ url_for('static', filename='csv-import.js') }}?v={{ asset_version('csv-import.js') }}" defer></script>
     <script src="{{ url_for('static', filename='global-search.js') }}?v={{ asset_version('global-search.js') }}" defer></script>
+    {% if ai_panel_shown() %}
+      {# The AI panel (app/ai_*.py): the button bottom-right, the panel it opens on the right. #}
+      <link rel="stylesheet" href="{{ url_for('static', filename='ai-panel.css') }}?v={{ asset_version('ai-panel.css') }}">
+      <script src="{{ url_for('static', filename='ai-cell.js') }}?v={{ asset_version('ai-cell.js') }}" defer></script>
+      <script src="{{ url_for('static', filename='ai-blocks.js') }}?v={{ asset_version('ai-blocks.js') }}" defer></script>
+      <script src="{{ url_for('static', filename='ai-panel.js') }}?v={{ asset_version('ai-panel.js') }}"
+              data-sprite="{{ url_for('static', filename='icons.svg') }}?v={{ asset_version('icons.svg') }}"
+              data-cell="{{ ai_cell_palette() }}" defer></script>
+    {% endif %}
     {% block body_end %}{% endblock %}
     {% endfilter %}
   </body>

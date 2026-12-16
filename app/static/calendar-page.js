@@ -22,11 +22,12 @@
   const LAYER_KEY = 'biomanager:cal-layers';
   const VIEW_KEY = 'biomanager:cal-view';
   const LAYER_COLORS = Object.assign({
-    events: '#17a38f', tasks: '#007aff', auto: '#ff9500', subs: '#34c759', done: '#8e8e93',
+    events: '#17a38f', tasks: '#007aff', auto: '#ff9500', subs: '#34c759', done: '#8e8e93', proposed: '#af52de',
   }, DATA.colors || {});
   const LAYER_NAMES = {
     events: t('Event'), tasks: t('To-do'), auto: t('Colony'), stocks: t('Stocks & organisms'), supplies: t('Supplies'),
     protocols: t('Protocol'), bookings: t('Equipment booking'), away: t('Time away'), subs: t('Connected calendar'),
+    proposed: t('Proposed changes'),
   };
   // Dates, months and weekdays in the page's language (app/i18n.py); the
   // browser's own when the page is in English.
@@ -79,6 +80,7 @@
       case 'protocol': return 'protocols';
       case 'booking': return 'bookings';
       case 'away': return 'away';
+      case 'proposed': return 'proposed';      // a pending proposal's (app/proposal_preview.py)
       default: return 'subs';
     }
   }
@@ -128,6 +130,11 @@
     // A repeat is changed from its dialog, not by dragging one occurrence.
     if (item.raw && item.raw.occurrence) out.isReadOnly = true;
     if (item.kind === 'away' || item.kind === 'protocol' || item.kind === 'agenda' || item.kind === 'auto') out.isReadOnly = true;
+    // Not there yet: dashed, until its proposal is approved.
+    if (item.kind === 'proposed') {
+      out.isReadOnly = true;
+      out.customStyle = { borderStyle: 'dashed', borderWidth: '1px', opacity: '0.85' };
+    }
     // Someone else's to-do, or a group's you are not in: shown, not changed.
     if ((item.kind === 'task' || item.kind === 'event') && item.raw && item.raw.readOnly) out.isReadOnly = true;
     return out;
@@ -236,7 +243,7 @@
   // A timed item in week and day: its title, then its hours in mono.
   function timedBlock(ev) {
     const item = findItem(ev.id) || ev;
-    return `<span class="cal-tev" data-item-id="${ev.id}"><b class="cal-tev-t">${escapeHtml(ev.title || '')}</b>
+    return `<span class="cal-tev${item.kind === 'proposed' ? ' cal-tev-proposed' : ''}" data-item-id="${ev.id}"><b class="cal-tev-t">${escapeHtml(ev.title || '')}</b>
       <span class="cal-tev-time">${hm(new Date(item.start))} – ${hm(new Date(item.end))}</span></span>`;
   }
   function hm(d) { return Number.isNaN(d.getTime()) ? '' : `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
@@ -262,7 +269,7 @@
           // In the month grid a timed item is a dot and its title, as a
           // due one is; its hours are in the day beside and the quick look.
           const item = findItem(ev.id) || ev;
-          return `<span class="cal-chip cal-chip-timed" data-item-id="${ev.id}" title="${escapeHtml(fmtTime(item.start))}" style="background:${paint(item).backgroundColor}">
+          return `<span class="cal-chip cal-chip-timed${item.kind === 'proposed' ? ' cal-chip-proposed' : ''}" data-item-id="${ev.id}" title="${escapeHtml(fmtTime(item.start))}" style="background:${paint(item).backgroundColor}">
               <i class="cal-chip-dot" style="background:${paint(item).borderColor}"></i>
               <span class="cal-chip-t">${escapeHtml(ev.title || '')}</span></span>`;
         },
@@ -491,6 +498,9 @@
     if (currentView === 'list' || !calendar) return [addDays(listAnchor, -1), addDays(listAnchor, 42)];
     return [addDays(tuiToDate(calendar.getDateRangeStart()), -7), addDays(tuiToDate(calendar.getDateRangeEnd()), 7)];
   }
+
+  // A proposal made or decided in the AI panel (static/ai-panel.js): what it would put here, again.
+  window.addEventListener('bioai:proposals', () => fetchAndRender());
 
   function fetchAndRender() {
     const [s, e] = visibleRange();
@@ -926,6 +936,7 @@
       }
       case 'auto':
       case 'agenda':
+      case 'proposed':
         if (raw.href) window.location.href = raw.href;
         return undefined;
       default:
@@ -946,7 +957,7 @@
   let peeked = null;
   const KIND_WORDS = { event: t('Event'), task: t('To-do'), booking: t('Booking'), away: t('Away'),
     protocol: t('Protocol'), auto: t('Mouse colony'), agenda: t('Due'), subscription: t('Connected calendar'),
-    google: t('Connected calendar'), meeting: t('Meeting') };
+    google: t('Connected calendar'), meeting: t('Meeting'), proposed: t('Proposed, not approved yet') };
 
   function closePeek() { peekEl.hidden = true; peeked = null; }
   document.addEventListener('pointerdown', (e) => {

@@ -24,7 +24,7 @@
   <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=f06fa51175">
+  <link rel="stylesheet" href="../style.css?v=cce3bf2ba0">
 </head>
 <body class="docs-page">
 
@@ -124,6 +124,7 @@
         <li class="docs-group"><span>AI assistants</span>
           <ol>
             <li><a href="ai-assistants.html">AI assistants</a></li>
+            <li><a href="ai-panel.html">The AI panel</a></li>
             <li><a href="connect-an-ai-assistant.html">Connect an AI assistant</a></li>
           </ol></li>
         <li class="docs-group"><span>Help</span>
@@ -202,7 +203,7 @@
           or a project group); a name you already use asks before replacing that template. It keeps the page's kind (an Experiment
           template makes Experiments) and is listed under <b>Start from</b> for that kind. <b>Structure only</b> keeps the headings,
           steps and table headers and leaves out the results, ticks, readings, pictures and what was written under Results,
-          Observations or Conclusion.</li>
+          Observations or Conclusion. An <a href="ai-assistants.html">AI assistant</a> can make one too, once you approve it.</li>
         <li>In the row at the top of the window, the page's place reads like a file path: the topics its topic sits in, its topic,
           then the pages it sits in. Click the star there to make it a favourite. Click the topic to move
           the page: search your topics, or type a new name to make one. The pages inside it move with it. Above the title is the
@@ -245,14 +246,21 @@
         <li>Type <code>@</code> to link a mouse, plasmid, order or any inventory record — an antibody, a sample, a primer
           (<code>@antibodies 5</code>), found by its name, catalogue number or lot (a lot or catalogue number typed in full, like
           <code>@0012</code>, comes first; names such as <i>anti-β-actin</i> or <i>Waf1/Cip1</i> are found as written), a database by its
-          name (<code>@antib</code> offers <i>Antibodies</i>, and picking it lists its records), or a colleague (<code>@jordan</code>). A
-          colleague is shown in their colour, and hovering the name shows who they are: name, what they do, admin, member or guest,
+          name (<code>@antib</code> offers <i>Antibodies</i>, and picking it lists its records), or a colleague (<code>@jordan</code>).
+          <code>@</code> alone lists first the records you made or changed in the last 30 days, so today's samples and reagents
+          are a key away. A colleague is shown in their colour, and hovering the name shows who they are: name, what they do, admin, member or guest,
           email, project groups, and how long they've been in the lab. They're told they were mentioned, and an action item names
           them. The page and a record then point at each other,
-          and the record lists the page under <b>Used in notebook pages</b>. The chip shows the record's name after its number
+          and the record lists the page under <b>Used in notebook pages</b>; a page an
+          <a href="ai-assistants.html">AI assistant</a> writes links its records the same way. The chip shows the record's name after its number
           (<i>@antibodies 5 · anti-p53</i>). Hover over one for
           its details; clicking it opens the record, and <b>↗</b> (or <kbd>⌘</kbd>/<kbd>Ctrl</kbd>-click) opens it in a new BioManager tab.</li>
-        <li><b>Daily log</b> (<i>Today</i>) and meeting notes: a meeting series is kept in the <a href="calendar.html">calendar</a>
+        <li><b>Daily log</b> (<i>Today</i>): made the first time you open it each day. Its <b>Plan</b> starts with what's on
+          your calendar that day (your events and to-dos, experiment and protocol steps, equipment you booked; a step links to its
+          experiment), then the lines your last log left unticked. Tick <b>Open the notebook on each day’s log</b> under the
+          box at its top that logs a line, and the first time you open the notebook each day it makes that day's log and opens it; after that the
+          notebook opens on its home as before.</li>
+        <li>Meeting notes: a meeting series is kept in the <a href="calendar.html">calendar</a>
           (<b>New event → Meeting</b>), with its presenter rotation; <b>Notes for the next meeting</b> there makes the meeting's page here,
           shared with everyone in it. Action items in any page (<code>- [ ] @name …, due …</code>) go to that person's to-dos, with ⋯ →
           <b>Send @name tasks as to-dos</b>.</li>
@@ -312,7 +320,8 @@
           version; <b>Run mode</b> takes you through it at the bench, one step at a time. What is written for a step is shown with it,
           as it reads in the page: its sub-bullets and notes, and a table, picture, callout or calculator under it, such as the
           master mix for that step. Put it after the step and before the next one; a heading (or a line, <code>---</code>) ends it, so
-          the Results table and the Notes stay out. Change it in the page.</li>
+          the Results table and the Notes stay out. Change it in the page. An
+          <a href="ai-assistants.html#captures">AI assistant</a> can write up a run the same way, from your notes or captures.</li>
         <li><b>Protocols</b> in the sidebar opens the lab's protocols as a page, laid out as the notebook's home: each protocol a card
           with a sketch of its steps, its version (or <i>Draft</i>), who keeps it and when it last changed. Search them, open one to
           read or change it, or make one with <b>New protocol</b>. A protocol is kept here wherever you start it: <b>New page →
@@ -337,12 +346,28 @@
         <li><b>Formulation</b> (<code>/formulation</code>): what goes into a reaction or a batch, by mass. In <b>Component</b>, type a
           chemical's name, abbreviation or CAS number and pick it from the lab's <a href="samples-and-orders.html">Chemicals</a>
           database: its molecular weight, purity, density and lot come with it, and the chemical's <b>Used in notebook pages</b> lists
-          the page. Type the <b>Mass</b> you weigh and <b>Amount</b> gives the moles. Mark one row as the basis (the round button
+          the page. Type the <b>Mass</b> you weigh and <b>Moles</b> gives the moles. Mark one row as the basis (the round button
           beside <b>Equiv.</b>) and give the others in equivalents: the mass to weigh follows, and changes when the basis does.
-          Each row shows its <b>wt %</b>, a liquid its volume, and the total is underneath.</li>
+          Each row shows its <b>wt %</b>, a liquid its volume, and the total is underneath. A by-product given off, such as the
+          water of a condensation, is a negative mass: its moles still show, and the total is then the net, what the batch
+          weighs, with what went in and what came off beside it. <b>Make</b> at the top scales every row to a new total (type
+          <i>1 kg</i>), as <b>½×</b>, <b>2×</b> and <b>10×</b> do; rows in equivalents follow. <b>Load from library</b> brings in
+          one of the lab's formulations from <b>Recipes</b>, or type its name at the top and pick it: it is a copy, so change the
+          amounts or add and remove materials here and the library's stays as it was. The block then says <i>Based on PET</i>,
+          and <i>(changed)</i> once you have changed it; making more or less of it doesn't count. <b>Save to library</b> keeps
+          this one there.</li>
+        <li><b>Samples</b> (<code>/samples</code>): what the experiment made, stored in one of the lab's
+          <a href="samples-and-orders.html">Samples</a> databases. Pick the database in <b>Store in</b>, and in <b>Name goes in</b>
+          which of its columns a sample's name goes in (Notes, unless it has a column for it). Each row is a Sample ID, a name
+          and a type; leave the ID empty and the sample is named after its type, as <i>T3</i>. <b>Store</b> adds the samples,
+          with this page as their source and today as the day collected: each row then links to its record, and the sample
+          lists the page under <b>Used in notebook pages</b>. A row the database refuses says why, and the others are stored.
+          A page made into a template keeps the database and each row's name and type, not the samples stored.</li>
         <li><b>Buffer recipes</b> scale with the volume; common buffers are built in and the lab's own are shared. <b>Recipes</b> in
           the sidebar opens them, each a card with its volume, pH and what goes in it: open one to change it, make one with <b>New recipe</b>, sort them into folders as protocols are,
-          or <b>Save a copy</b> of a built-in one. <b>Load from library</b> in a recipe block lists them by folder. <b>Calculators</b>
+          or <b>Save a copy</b> of a built-in one. <b>New recipe</b> asks how it is made: <b>By volume</b>, a buffer or medium, or
+          <b>By mass</b>, a formulation of chemicals, which opens as a Formulation does and whose card shows the mass it makes.
+          <b>Load from library</b> in a recipe block lists the buffer recipes by folder. <b>Calculators</b>
           for dilution, molarity, master mix, serial dilution, ligation, cells, gels, DNA/RNA and <b>Protein (A₂₈₀)</b>: paste the
           sequence (or give ε and MW) and the reading, and it gives µM and mg/mL. Durations in a step get a
           <b>⏱</b> timer, named from the step's own words; time points (<i>6, 24, 48 h</i>, <i>at 24 h</i>, <i>the 48 h samples</i>) don't. Times on a page (<i>started
@@ -391,8 +416,9 @@
         <dt>PCR &amp; qPCR</dt><dd>Master mixes; ΔΔCt from a pasted table of Ct values (sample, gene, Ct; replicates averaged, fold
           change ± SD) or from four numbers; qPCR efficiency from a standard curve; equal RNA or DNA input for an RT.</dd>
         <dt>Protein</dt><dd>Concentration from A₂₈₀, with ε and MW from the sequence (cysteines paired or reduced); a BCA, Bradford or
-          ELISA curve read off for your samples, replicates averaged; equal loading for a gel; SDS-PAGE recipes; concentrating and
-          dialysis.</dd>
+          ELISA curve read off for your samples, replicates averaged; equal loading for a gel; SDS-PAGE recipes, from the usual stocks or, under
+          <b>Your own recipe</b>, your lab's (40 % acrylamide, another Tris, a 4 % stack), which it keeps for next time; concentrating
+          and dialysis.</dd>
         <dt>Cell culture</dt><dd>Counting cells; seeding plates; splitting so a flask is ready on the day, and doubling time; drug
           and vehicle, one dose or a dose series that keeps the DMSO the same in every well; transfection, scaled or for lentivirus
           packaging; virus for an MOI, and the titer from a dilution series; freezing down; antibiotics for selection.</dd>
@@ -421,7 +447,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 23 min read</p>
+      <p>On this page · 26 min read</p>
       <ol>
         <li class="lvl2"><a href="#pages">Pages</a></li>
         <li class="lvl2"><a href="#reading">Paper notes and Reading</a></li>
@@ -478,6 +504,6 @@
     <p class="footer-legal">Released under the <a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT licence</a>. Icons from <a href="https://lucide.dev">Lucide</a> (ISC licence), with the lab's own drawn for BioManager. Text in <a href="https://vercel.com/font">Geist</a> (SIL Open Font Licence). The people and records in the screenshots and clips are made up.</p>
   </div>
 </footer>
-<script src="../site.js?v=7007a18846"></script>
+<script src="../site.js?v=cf9389eeb2"></script>
 </body>
 </html>

@@ -192,6 +192,8 @@ export function mountRecipe(host, ctx) {
     box.innerHTML = '<p class="nb-muted">Loading…</p>';
     try {
       const res = await api('/notebook/api/recipes');
+      // Buffer recipes only: a formulation (made by mass) is loaded in a Formulation block.
+      res.recipes = res.recipes.filter((r) => r.data.kind !== 'formulation');
       libraryItems = [...res.recipes, ...res.presets];
       const row = (r, tag) => `<button type="button" class="nb-lib-item" data-pick="${escapeHtml(r.id)}"><b>${escapeHtml(r.name)}</b><small>${tag} · ${(r.data.components || []).length} components · ${escapeHtml(fmt(toNumber(r.data.volume)))} ${escapeHtml(r.data.volumeUnit || '')}</small></button>`;
       // The lab's recipes as the Recipes page files them: each folder, then the rest.

@@ -860,6 +860,10 @@ class Experiment(Base):
     plan_json: Mapped[str] = mapped_column(Text, default="")
     readout_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
     planned_test: Mapped[str] = mapped_column(String(20), default="")
+    # The project or folder it is kept in (ProjectFolder, app/projects.py,
+    # revision 0058); None: in no project. No foreign key: deleting a
+    # folder moves what was in it up to the folder it was in.
+    folder_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
 
     memberships: Mapped[list["ExperimentMouse"]] = relationship(
         back_populates="experiment", cascade="all, delete-orphan"
@@ -879,6 +883,36 @@ class Experiment(Base):
     plate_layouts: Mapped[list["PlateLayout"]] = relationship(
         back_populates="experiment", cascade="all, delete-orphan", order_by="PlateLayout.id",
     )
+
+
+class ProjectFolder(Base):
+    """A project (no parent) or a folder in one (app/projects.py): the
+    lab's experiments kept by the work they are for. A folder holds
+    folders, named as the lab likes (an aim, a pilot, a paper's figures);
+    an experiment is in one of them (Experiment.folder_id), and an order
+    can be filed in one (InventoryItem.folder_id). The lab shares them:
+    anyone may make one; its maker or an admin renames, moves or deletes
+    it, and what was in a deleted one moves up to the folder it was in."""
+    __tablename__ = "project_folders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # The folder it is in; None: a project. No foreign key, as above.
+    parent_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String(120), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    # Its pages in the notebook: a topic (NotebookTab) its page links to.
+    notebook_tab_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Where its files are on the lab's storage, as the lab writes it: a
+    # path on a shared drive, a network share or a link.
+    storage_path: Mapped[str] = mapped_column(String(500), default="")
+    created_by: Mapped[str] = mapped_column(String(80), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    @property
+    def audit_label(self) -> str:
+        return (self.name or "")[:200]
 
 
 class ExperimentDeviation(Base):
@@ -1903,6 +1937,9 @@ class InventoryItem(Base, _JsonAttrs):
     # Shared with one project group (app/groups.py) rather than the lab;
     # empty: the lab. No foreign key: deleting a group clears it here.
     share_group_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    # An order filed in a project or folder (ProjectFolder, app/projects.py,
+    # revision 0058), so the folder's page adds up what it cost.
+    folder_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     quantity: Mapped[str] = mapped_column(String(60), default="")
     unit: Mapped[str] = mapped_column(String(30), default="")
     # "Low at": when the quantity reads as a number and falls to this (same
@@ -2254,6 +2291,10 @@ class ApiToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     hint: Mapped[str] = mapped_column(String(16), default="")         # its first characters, to tell tokens apart
     scope: Mapped[str] = mapped_column(String(10), default="read")    # read | write | propose
+    # "" for a token someone made; "ai_panel" for the one the AI panel makes
+    # for a single turn of a conversation and deletes after it (app/ai_agent.py):
+    # not listed in Settings, and it works while the lab has the panel on.
+    kind: Mapped[str] = mapped_column(String(20), default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -2330,6 +2371,73 @@ class Capture(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     proposal_id_fk: Mapped[int | None] = mapped_column(Integer, nullable=True)   # the proposal that used it
     batch_id_fk: Mapped[int | None] = mapped_column(Integer, nullable=True)      # and its batch
+
+
+class AiConversation(Base):
+    """A conversation in the AI panel (app/ai_*.py), its person's own, answered
+    by the model they chose in Settings → AI, and found again in the panel's
+    History until they delete it or it expires."""
+    __tablename__ = "ai_conversations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_username: Mapped[str] = mapped_column(String(80), index=True)
+    title: Mapped[str] = mapped_column(String(200), default="")
+    provider: Mapped[str] = mapped_column(String(40), default="")    # "local"
+    model: Mapped[str] = mapped_column(String(120), default="")
+    # idle | running: a turn is being answered in the background
+    status: Mapped[str] = mapped_column(String(20), default="idle")
+    stop_requested: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Kept by its person (History): else it is deleted EXPIRES after its last
+    # message (app/ai_history.py).
+    kept: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AiMessage(Base):
+    """One message of a conversation, as the model is sent it: the person's
+    words, the model's reply and the tools it called, and each tool's answer."""
+    __tablename__ = "ai_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id_fk: Mapped[int] = mapped_column(ForeignKey("ai_conversations.id", ondelete="CASCADE"),
+                                                    index=True)
+    role: Mapped[str] = mapped_column(String(20), default="user")    # user | assistant | tool
+    content: Mapped[str] = mapped_column(Text, default="")
+    tool_calls_json: Mapped[str] = mapped_column(Text, default="")   # the assistant's [{id, name, arguments}]
+    tool_call_id: Mapped[str] = mapped_column(String(80), default="")  # a tool message: the call it answers
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AiEvent(Base):
+    """What the AI is doing, as it happens (app/ai_feed.py): the panel reads
+    them in order by id, so every server process sees the same feed."""
+    __tablename__ = "ai_events"
+    __table_args__ = (Index("ix_ai_events_conversation", "conversation_id_fk", "id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id_fk: Mapped[int] = mapped_column(ForeignKey("ai_conversations.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(20), default="")
+    data_json: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AiKey(Base):
+    """A person's own API key for a model provider (app/ai_settings.py), one
+    per provider. Encrypted at rest and blanked in every lab copy
+    (EncryptedText); never sent back to a browser, which sees only `last4`.
+    Removed with Remove, when the account is disabled, or by a lab admin for
+    everyone at once."""
+    __tablename__ = "ai_keys"
+    __table_args__ = (UniqueConstraint("owner_username", "provider", name="uq_ai_keys_owner_provider"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_username: Mapped[str] = mapped_column(String(80), index=True)
+    provider: Mapped[str] = mapped_column(String(30), default="")
+    key: Mapped[str] = mapped_column(EncryptedText, default="")
+    last4: Mapped[str] = mapped_column(String(8), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class UploadOwner(Base):
@@ -2663,8 +2771,10 @@ class NotebookComment(Base):
 
 
 class NotebookRecipe(Base):
-    """A buffer or media recipe in the lab's library. `data` is the recipe
-    block's JSON: {"volume", "volumeUnit", "components": [...], "notes"}."""
+    """A buffer or media recipe in the lab's library, or a formulation made
+    by mass. `data` is the recipe block's JSON: {"volume", "volumeUnit",
+    "components": [...], "notes"}; a formulation's is the Formulation
+    block's, with "kind": "formulation" (lab_notebook._clean_recipe)."""
     __tablename__ = "notebook_recipes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -2783,7 +2893,7 @@ def _autoincrement_before_create(metadata, connection, tables=(), **kw) -> None:
 
 class LabDevice(Base):
     """A device someone uses the lab from: the desktop app on a computer,
-    the iPhone or Android app, or a browser. An app joins with a device token
+    the iPhone, Android or HarmonyOS app, or a browser. An app joins with a device token
     (only its hash is kept); a browser is its sign-in. Signing one out
     (revoked_at) ends it alone."""
     __tablename__ = "lab_devices"
@@ -2792,7 +2902,7 @@ class LabDevice(Base):
     public_id: Mapped[str] = mapped_column(String(32), unique=True, index=True)
     user_id_fk: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(80), default="")
-    platform: Mapped[str] = mapped_column(String(20), default="")      # mac, windows, linux, ios, android, web
+    platform: Mapped[str] = mapped_column(String(20), default="")      # mac, windows, linux, ios, android, harmony, web
     kind: Mapped[str] = mapped_column(String(12), default="app")        # app | browser
     app_version: Mapped[str] = mapped_column(String(40), default="")
     user_agent: Mapped[str] = mapped_column(String(300), default="")

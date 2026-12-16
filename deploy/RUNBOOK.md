@@ -142,7 +142,10 @@ files bring the lab's key back, so later backups open by themselves.
 2. Give it the same name people use. With Tailscale:
    `sudo tailscale up --hostname=biomanager`, after **deleting the old
    machine** in the Tailscale admin console so the new one gets the name;
-   disable its key expiry. Otherwise point the DNS name at the new machine.
+   disable its key expiry. A lab computer that offered its lab address over
+   Tailscale needs that address again (from IT) and the same
+   `--advertise-routes=<lab-ip>/32`, its route ticked again under
+   **Edit route settings**. Otherwise point the DNS name at the new machine.
    On your own computer, forget the old machine's SSH key:
    `ssh-keygen -R <its name>`.
 3. **server** put the same version of BioManager in place as before (the
@@ -242,7 +245,10 @@ checked first; if anything can't go in, nothing changes. Stored connections
 
 1. Make sure they can reach the server: on the campus network or VPN, or,
    with Tailscale, admin console → Machines → the server → **Share**, and
-   send them the invite (sharing gives them this machine only).
+   send them the invite (sharing gives them this machine only). A lab
+   computer reached at its lab address over Tailscale (`--advertise-routes`)
+   can't be shared that way: invite them to the tailnet instead (**Users →
+   Invite users**).
 2. Send them the address, `https://DOMAIN`, and the user guide.
 3. When they sign up, approve them in **Settings → People & access**. Give
    animal-facility staff the *Animal care* or *Facility manager* role there.

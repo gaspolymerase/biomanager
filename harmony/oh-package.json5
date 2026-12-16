@@ -1,0 +1,6 @@
+{
+  "modelVersion": "5.0.0",
+  "description": "BioManager for HarmonyOS phones: the lab server's BioManager, a cage-card scanner and an offline copy of the facility.",
+  "dependencies": {},
+  "devDependencies": {}
+}

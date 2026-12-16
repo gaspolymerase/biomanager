@@ -704,10 +704,127 @@ def _daily_page(session, me: str, day: date) -> NotebookPage:
                                  NotebookPageInfo.day == day).limit(1))
     if page is None:
         tab = folder_for(session, me)
-        page = new_page(session, tab, _today_label(day), STARTERS["daily"]["body"], kind="daily", day=day)
+        page = new_page(session, tab, _today_label(day), daily_body(session, me, day), kind="daily", day=day)
         page.entry_date = day
         session.flush()
     return page
+
+
+# ---------------------------------------------------------------- the daily log's Plan (GitHub #181)
+
+DAILY_PLACEHOLDER = "What to get done today"
+PLAN_HEADING = re.compile(r"^#{1,6}\s+plan\s*$", re.I | re.M)
+PLAN_TASK = re.compile(r"[-*] \[([ xX])\] ?(.*)")
+
+
+def unticked_plan(markdown: str) -> list[str]:
+    """A daily log's Plan lines still to do: each unticked task, with the
+    lines indented under it; a ticked one goes with what is under it."""
+    heading = PLAN_HEADING.search(markdown or "")
+    if heading is None:
+        return []
+    rest = markdown[heading.end():]
+    following = re.search(r"^#{1,6}\s", rest, re.M)
+    out, keep = [], False
+    for line in (rest[:following.start()] if following else rest).splitlines():
+        if not line.strip():
+            continue
+        if line[0] in " \t":
+            if keep:
+                out.append(line)
+            continue
+        task = PLAN_TASK.fullmatch(line)
+        keep = bool(task) and task.group(1) == " " and task.group(2).strip() not in ("", DAILY_PLACEHOLDER)
+        if keep:
+            out.append(line)
+    return out
+
+
+def _plan_text(title: str) -> str:
+    return re.sub(r"([\[\]])", r"\\\1", " ".join(str(title or "").split()))
+
+
+def due_today_lines(session, me: str, day: date) -> list[str]:
+    """The day's own things from the calendar as Plan lines: events and
+    to-dos, experiment and protocol steps, equipment booked, fly or supply
+    dates. The whole-day ones first, then by time; each that has a page is
+    a link to it. Not to-dos without a day, done ones or days away."""
+    from .calendar_routes import calendar_items
+    undated = set(session.scalars(select(TaskItem.id).where(
+        TaskItem.owner == me, TaskItem.due_date.is_(None), TaskItem.start_at.is_(None))))
+    whole_day, timed = [], []
+    for item in calendar_items(session, day, day, owner=me, external=False):
+        raw = item.get("raw") or {}
+        if item.get("kind") == "away" or raw.get("done") or (item.get("kind") == "task" and raw.get("rowId") in undated):
+            continue
+        text = _plan_text(item.get("title"))
+        if not text:
+            continue
+        if raw.get("href"):
+            text = f"[{text}]({raw['href']})"
+        start = str(item.get("start") or "")
+        if item.get("isAllday") or start[:10] != day.isoformat():
+            whole_day.append(f"- [ ] {text}")
+        else:
+            timed.append((start, f"- [ ] {start[11:16]} {text}"))
+    return whole_day + [line for _start, line in sorted(timed, key=lambda t: t[0])]
+
+
+def daily_body(session, me: str, day: date) -> str:
+    """A new daily log: its Plan holds what is due that day and the lines
+    left unticked in the last log before it."""
+    try:
+        due = due_today_lines(session, me, day)
+    except Exception:   # the day's log opens whatever the calendar does
+        from flask import current_app
+        current_app.logger.exception("Could not list what is due for the daily log")
+        due = []
+    last = session.scalar(select(NotebookPage)
+                          .join(NotebookTab, NotebookPage.tab_id_fk == NotebookTab.id)
+                          .join(NotebookPageInfo, NotebookPageInfo.page_id_fk == NotebookPage.id)
+                          .where(NotebookTab.owner_username == me, NotebookPageInfo.kind == "daily",
+                                 NotebookPageInfo.day < day)
+                          .order_by(NotebookPageInfo.day.desc()).limit(1))
+    carried = unticked_plan(last.body) if last is not None else []
+    seen = set(due)
+    carried = [line for line in carried if line not in seen]
+    plan = due + carried
+    body = STARTERS["daily"]["body"]
+    return body.replace(f"- [ ] {DAILY_PLACEHOLDER}", "\n".join(plan)) if plan else body
+
+
+def daily_start_key(username: str) -> str:
+    return f"notebook.daily-start.{username}"
+
+
+def opens_on_daily_log(session, username: str) -> bool:
+    """Whether the person has the notebook open on each day's log."""
+    from . import inventory_service
+    return inventory_service.get_setting(session, daily_start_key(username), "") == "1"
+
+
+def daily_log_waiting(session, me: str) -> bool:
+    """The notebook opened with nothing asked for, by someone who keeps a
+    daily log this way, before today's is made: it opens on today's."""
+    if not opens_on_daily_log(session, me):
+        return False
+    return session.scalar(select(NotebookPage.id)
+                          .join(NotebookTab, NotebookPage.tab_id_fk == NotebookTab.id)
+                          .join(NotebookPageInfo, NotebookPageInfo.page_id_fk == NotebookPage.id)
+                          .where(NotebookTab.owner_username == me, NotebookPageInfo.kind == "daily",
+                                 NotebookPageInfo.day == date.today()).limit(1)) is None
+
+
+@bp.post("/api/daily-start")
+def daily_start():
+    """Open the notebook on each day's log, the first time it is opened
+    that day, or not."""
+    from . import inventory_service
+    on = bool(_json_body().get("on"))
+    with SessionLocal() as s:
+        inventory_service.set_setting(s, daily_start_key(_me()), "1" if on else "")
+        s.commit()
+    return jsonify({"ok": True, "on": on})
 
 
 @bp.post("/api/pages/<int:page_id>/sync/compact")
@@ -777,6 +894,8 @@ def page_payload(session, page: NotebookPage, role: str) -> dict:
         "presenter_name": names.get(info.presenter, "") if info and info.presenter else "",
         "series_id": info.series_id if info else None,
         "day": _iso(info.day if info else None),
+        # A daily log: whether its owner has the notebook open on each day's.
+        "daily_start": bool(info and info.kind == "daily" and opens_on_daily_log(session, owner)),
         "edited_by": info.edited_by if info else "",
         "edited_by_name": names.get(info.edited_by, "") if info and info.edited_by else "",
         "gen": info.collab_generation if info else 0,
@@ -1376,7 +1495,8 @@ def _empty_block(kind: str, raw: str) -> str:
     """A block with its setup kept and its results gone: a data sheet keeps
     its columns and each row's first cell; a plate reader its layout of
     standards and blanks; a qPCR block its reference gene and control; a
-    formulation its chemicals and equivalents."""
+    formulation its chemicals and equivalents; a Samples block where its
+    samples go and each row's name and type, not the records it stored."""
     try:
         data = json.loads(raw)
     except ValueError:
@@ -1399,6 +1519,8 @@ def _empty_block(kind: str, raw: str) -> str:
             if isinstance(c, dict):
                 c.pop("done", None)
                 c.pop("lot", None)
+    elif kind == "samples" and isinstance(data.get("rows"), list):
+        data["rows"] = [{k: r[k] for k in ("name", "type") if k in r} for r in data["rows"] if isinstance(r, dict)]
     else:
         return raw
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -2498,10 +2620,66 @@ def steps_as_checklist(body: str, title: str = "") -> str:
     return "\n".join(out).strip("\n")
 
 
+# An experiment page's sections, as Start experiment lays them out (the
+# protocol's steps go under Protocol).
+EXPERIMENT_SECTIONS = (
+    ("Aim", ""),
+    ("Samples & materials", "| Reagent / sample | Lot | Amount | Note |\n| --- | --- | --- | --- |\n|  |  |  |  |"),
+    ("Protocol", ""),
+    ("Deviations", ""),
+    ("Results", ""),
+    ("Conclusion", ""),
+)
+_H2_RE = re.compile(r"^##\s+(.+?)\s*#*\s*$")
+
+
+def split_sections(text: str) -> tuple[str, list[tuple[str, str]]]:
+    """Markdown as what comes before its first `## ` heading, and each
+    `## ` section after it (heading, text); headings inside fenced blocks
+    are text."""
+    lead, sections, in_fence = [], [], False
+    for line in (text or "").split("\n"):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+        heading = None if in_fence else _H2_RE.match(line)
+        if heading:
+            sections.append((heading.group(1).strip(), []))
+        elif sections:
+            sections[-1][1].append(line)
+        else:
+            lead.append(line)
+    return "\n".join(lead).strip("\n"), [(h, "\n".join(lines).strip("\n")) for h, lines in sections]
+
+
+def experiment_body(header: str, sections: list[tuple[str, str]], fill: str = "") -> str:
+    """An experiment page's text: `fill` (an assistant's Markdown) written
+    into it. What comes before its first `## ` heading goes at the top; a
+    section named as one of the page's (Aim, Samples & materials,
+    Deviations, Results, Conclusion; any case) takes that section's place;
+    any other section goes at the end. The Protocol section stays the
+    protocol's own steps."""
+    lead, given = split_sections(fill)
+    out = [(name, text) for name, text in sections]
+    places = {name.lower(): i for i, (name, _text) in enumerate(out) if name != "Protocol"}
+    extra = []
+    for heading, text in given:
+        i = places.get(heading.lower())
+        if i is None:
+            extra.append((heading, text))
+        else:
+            out[i] = (out[i][0], text)
+    parts = [lead] if lead else []
+    parts.append(header)
+    parts += [f"## {name}\n\n{text}".rstrip() + "\n" for name, text in out + extra]
+    return "\n\n".join(parts).rstrip("\n") + "\n"
+
+
 @bp.post("/api/pages/<int:page_id>/start-experiment")
 def start_experiment(page_id: int):
     """A new experiment page that follows this protocol, at its latest
-    numbered version (numbering the current text v1 if it has none)."""
+    numbered version (numbering the current text v1 if it has none). An
+    assistant's text (`body`, app/actions.py notebook_page_new) is written
+    into its sections (experiment_body), and `tags` join the protocol's."""
     data = _json_body()
     with SessionLocal() as s:
         protocol, role = load_page(s, page_id)
@@ -2521,22 +2699,22 @@ def start_experiment(page_id: int):
         version = f" · v{number}" if number else ""
         header = (f"> **Protocol:** [{protocol.title}]({page_url(protocol.id)}){version} · "
                   f"**Started:** {_clock(started)} by {who}")
-        body = "\n\n".join([
-            header,
-            "## Aim\n\n",
-            "## Samples & materials\n\n| Reagent / sample | Lot | Amount | Note |\n| --- | --- | --- | --- |\n|  |  |  |  |",
-            "## Protocol\n\n" + steps_as_checklist(source_body, protocol.title),
-            "## Deviations\n\n",
-            "## Results\n\n",
-            "## Conclusion\n\n",
-        ])
+        sections = [(name, text) for name, text in EXPERIMENT_SECTIONS]
+        sections[2] = ("Protocol", steps_as_checklist(source_body, protocol.title))
+        fill = str(data.get("body") or "").replace("\r\n", "\n")
+        if len(fill) > 2 * 1024 * 1024:
+            return _fail(gettext("That file is over 2 MB."), 413)
+        body = experiment_body(header, sections, fill)
         title = str(data.get("title") or "").strip() or f"{protocol.title} — {started:%d %b %Y}"
         tab = folder_for(s, me, protocol)
         page = new_page(s, tab, title, body, kind="experiment", status="running", started_at=_now(),
                         protocol_page_id=protocol.id, protocol_version=number)
         info = info_for(s, protocol.id)
-        if info is not None and info.tags:
-            info_for(s, page.id).tags = info.tags
+        tags = tag_list(info.tags) if info is not None else []
+        if isinstance(data.get("tags"), list):
+            tags += [str(t) for t in data["tags"]]
+        if tags:
+            info_for(s, page.id).tags = normalize_tags(tags)
         record_edit(s, page)
         s.commit()
         return jsonify({"ok": True, "page_id": page.id, "url": page_url(page.id)})
@@ -2873,13 +3051,23 @@ def recipes():
                         "presets": [{"id": f"preset:{key}", "name": p["name"], "data": p} for key, p in PRESET_RECIPES.items()]})
 
 
+# What the library keeps of each kind: a buffer recipe's block, made by
+# volume, or a formulation's (kind "formulation", GitHub #170), made by
+# mass, with a basis row and by-products as negative masses.
+RECIPE_FIELDS = {
+    "": ("name", "volume", "volumeUnit", "components", "notes", "ph"),
+    "formulation": ("kind", "name", "basis", "components", "notes"),
+}
+
+
 def _clean_recipe(data) -> dict | None:
     if not isinstance(data, dict):
         return None
     components = data.get("components")
     if not isinstance(components, list):
         return None
-    return {k: data[k] for k in ("name", "volume", "volumeUnit", "components", "notes", "ph") if k in data}
+    kind = data.get("kind") if data.get("kind") in RECIPE_FIELDS else ""
+    return {k: data[k] for k in RECIPE_FIELDS[kind] if k in data}
 
 
 @bp.post("/api/recipes")
@@ -2920,6 +3108,111 @@ def recipe_delete(recipe_id: int):
         s.delete(recipe)
         s.commit()
         return jsonify({"ok": True})
+
+
+# ---------------------------------------------------------------- samples from a page
+
+# A Samples block (GitHub #170) stores what an experiment made as records
+# in a samples inventory, each linked back to the page. The sample's name
+# (its own words, not its Sample ID) goes in a text column the block picks
+# once, or in Notes.
+SAMPLE_NAME_WORDS = ("name", "sample name", "description", "名称", "样品名称", "描述")
+
+
+def _sample_name_fields(mv) -> list[dict]:
+    return ([{"key": f"attr_{f['key']}", "label": i18n.translate_value(f["label"])}
+             for f in mv.fields if f["type"] == "text"]
+            + [{"key": "notes", "label": gettext("Notes")}])
+
+
+@bp.get("/api/sample-inventories")
+def sample_inventories():
+    """The inventories a page's samples can be stored in: Samples, or any
+    with a Source column, as an experiment's samples; each with its types
+    (and the prefix a sample left without an ID is named after) and the
+    columns its name can go in, the likeliest first."""
+    from . import inventory_service as inventories
+    from . import lab
+    with SessionLocal() as s:
+        out = []
+        for module in inventories.list_modules(s):
+            if not lab.can_see(module):
+                continue
+            mv = inventories.view(module)
+            if module.kind != "samples" and not any(f["type"] == "source" for f in mv.fields):
+                continue
+            fields = _sample_name_fields(mv)
+            fields.sort(key=lambda f: f["key"] != "notes" and f["label"].casefold() not in SAMPLE_NAME_WORDS)
+            out.append({"key": module.key, "label": i18n.translate_value(mv.label),
+                        "id_label": i18n.translate_value(mv.name_label),
+                        "types": [{"name": c, "label": i18n.translate_value(c, "inventory"), "prefix": mv.prefix_for(c)}
+                                  for c in mv.categories],
+                        "fields": fields})
+        return jsonify({"ok": True, "inventories": out})
+
+
+@bp.post("/api/pages/<int:page_id>/samples")
+def page_samples(page_id: int):
+    """Store a Samples block's rows ({id, name, type}) in the inventory
+    chosen, each a new record through the inventory's own save code, as an
+    experiment's samples are (experiment_steps.make_samples), so required
+    columns and permissions hold. A Sample ID left empty is named after its
+    type's prefix (T3). The page is each one's source; the block keeps the
+    "@<key> <number>" it answers, so the sample lists the page under Used
+    in notebook pages. A row refused is said, and the others are stored."""
+    from . import inventory_service as inventories
+    from . import lab
+    from .inventory_items import Refused, item_from_form
+    from .models import InventoryItem
+    body = _json_body()
+    rows = body.get("rows") if isinstance(body.get("rows"), list) else []
+    with SessionLocal() as s:
+        page, _role = load_page(s, page_id, need="edit")
+        module = inventories.get_module(s, str(body.get("inventory") or ""))
+        if module is None or not lab.can_see(module):
+            return _fail(gettext("There is no such inventory for the samples."))
+        mv = inventories.view(module)
+        name_field = str(body.get("name_field") or "")
+        if name_field not in {f["key"] for f in _sample_name_fields(mv)}:
+            name_field = "notes"
+        source = next((f for f in mv.fields if f["type"] == "source"), None)
+        dated = next((f for f in mv.fields if f["type"] == "date" and f["key"] in ("collected_on", "collected", "date")), None)
+        title = page.title or gettext("Untitled page")
+        made, problems = [], []
+        for i, row in enumerate(rows[:200]):
+            if not isinstance(row, dict):
+                continue
+            sample_id, name = str(row.get("id") or "").strip()[:200], str(row.get("name") or "").strip()
+            kind = str(row.get("type") or "").strip()[:80]
+            if not (sample_id or name or kind):
+                continue
+            item = InventoryItem(module_id_fk=module.id, number=inventories.next_number(s, module.id), owner=_me(),
+                                 status=mv.statuses[0] if mv.statuses else "")
+            s.add(item)
+            s.flush()
+            note = gettext("From the notebook page “%(title)s”.", title=title)
+            form = {"name": sample_id, "category": kind, "owner": _me(), "notes": note}
+            if name:
+                if name_field == "notes":
+                    form["notes"] = f"{name}\n{note}"
+                else:
+                    form[name_field] = name[:200]
+            if source:
+                form[f"attr_{source['key']}_kind"], form[f"attr_{source['key']}_ref"] = "other", title[:200]
+            if dated:
+                form[f"attr_{dated['key']}"] = date.today().isoformat()
+            savepoint = s.begin_nested()
+            try:
+                item_from_form(s, mv, item, form, creating=True)
+                savepoint.commit()
+                made.append({"row": i, "number": item.number, "name": item.name, "ref": f"@{module.key} {item.number}",
+                             "url": url_for("inventory.module", key=module.key, open=item.id)})
+            except Refused as error:
+                savepoint.rollback()
+                s.delete(item)
+                problems.append({"row": i, "error": str(error)})
+        s.commit()
+        return jsonify({"ok": True, "made": made, "problems": problems, "inventory": i18n.translate_value(mv.label)})
 
 
 # ---------------------------------------------------------------- library folders

@@ -16,7 +16,7 @@ needs from app/web.py and never import app.py, which imports them.
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import abort, flash, g, jsonify, redirect, render_template, request, url_for
 from sqlalchemy import case, delete, func, select, update
@@ -25,6 +25,7 @@ from .db import SessionLocal
 from . import access, i18n, lab
 from .i18n import gettext
 from .models import (
+    AuditEntry,
     InventoryItem,
     InventoryModule,
     MouseRecord,
@@ -80,6 +81,12 @@ NOTEBOOK_LIBRARIES = {
 @app.route("/notebook")
 @login_required
 def notebook():
+    # Someone who keeps a daily log this way: the first time the notebook is
+    # opened each day, it makes the day's log and opens it (GitHub #181).
+    if not request.args:
+        with SessionLocal() as db_session:
+            if lab_notebook.daily_log_waiting(db_session, g.user.username):
+                return redirect(url_for("nb.today"))
     return _notebook_page()
 
 
@@ -732,6 +739,64 @@ def _mention_items(db_session, module: InventoryModule, query: str, limit: int) 
     return list(db_session.scalars(stmt.order_by(InventoryItem.number.desc()).limit(limit)))
 
 
+def _mouse_mention(m: MouseRecord) -> dict:
+    return {"type": "mouse", "id": m.mouse_id,
+            "label": f"Mouse #{m.mouse_id} · {m.gender or '?'} · {m.genotype or '(no genotype)'}"}
+
+
+def _plasmid_mention(p: PlasmidRecord) -> dict:
+    return {"type": "plasmid", "id": p.plasmid_id,
+            "label": f"Plasmid #{p.plasmid_id} · {p.name or '(no name)'} · {p.backbone or '?'}"}
+
+
+def _order_mention(o: InventoryItem) -> dict:
+    return {"type": "order", "id": o.number, "label": f"Order #{o.number} · {o.vendor or '?'} · {o.name or '(no item)'}"}
+
+
+# How far back a bare "@" looks for what the person made or changed.
+RECENT_MENTION_DAYS = 30
+
+
+def _recent_mentions(db_session, me: str, limit: int) -> list[dict]:
+    """What this person made or changed lately, newest first, from the audit
+    log: mice, plasmids, orders and any inventory's records (samples stored
+    from a page, a reagent's new lot). A bare "@" lists these first, so
+    today's are a key away (GitHub #181)."""
+    from . import inventory_service as inventories
+    since = datetime.utcnow() - timedelta(days=RECENT_MENTION_DAYS)
+    rows = db_session.execute(select(AuditEntry.table_name, AuditEntry.record_id)
+                              .where(AuditEntry.changed_by == me, AuditEntry.changed_at >= since,
+                                     AuditEntry.table_name.in_(("mice", "plasmids", "inventory_items")),
+                                     AuditEntry.action.in_(("create", "update")))
+                              .order_by(AuditEntry.id.desc()).limit(300)).all()
+    modules = {m.id: m for m in _mention_modules(db_session).values()}
+    orders = inventories.first_of_kind(db_session, "orders")
+    seen, out = set(), []
+    for table, record_id in rows:
+        if (table, record_id) in seen or len(out) >= limit:
+            continue
+        seen.add((table, record_id))
+        if table == "mice":
+            mouse = db_session.get(MouseRecord, record_id)
+            hit = _mouse_mention(mouse) if mouse is not None and mouse.mouse_id else None
+        elif table == "plasmids":
+            plasmid = db_session.get(PlasmidRecord, record_id)
+            hit = _plasmid_mention(plasmid) if plasmid is not None and plasmid.plasmid_id else None
+        else:
+            item = db_session.get(InventoryItem, record_id)
+            module = item and modules.get(item.module_id_fk)
+            if item is not None and orders is not None and item.module_id_fk == orders.id:
+                hit = _order_mention(item)
+            elif module is not None:
+                hit = {"type": module.key, "type_label": module.label, "id": item.number,
+                       "label": _mention_label(module, item, True)}
+            else:
+                hit = None
+        if hit is not None:
+            out.append(hit)
+    return out
+
+
 def _mention_label(module: InventoryModule, item: InventoryItem, with_noun: bool = False) -> str:
     parts = [f"{module.item_noun.capitalize()} #{item.number}" if with_noun else f"#{item.number}",
              item.name or "(no name)"]
@@ -998,11 +1063,7 @@ def notebook_search_entity(entity_type: str):
                 )
             mouse_stmt = mouse_stmt.order_by(MouseRecord.mouse_id.desc()).limit(per_type_limit)
             for m in db_session.scalars(mouse_stmt).all():
-                items.append({
-                    "type": "mouse",
-                    "id": m.mouse_id,
-                    "label": f"Mouse #{m.mouse_id} · {m.gender or '?'} · {m.genotype or '(no genotype)'}",
-                })
+                items.append(_mouse_mention(m))
 
             plasmid_stmt = select(PlasmidRecord)
             if number is not None:
@@ -1014,21 +1075,19 @@ def notebook_search_entity(entity_type: str):
                 )
             plasmid_stmt = plasmid_stmt.order_by(PlasmidRecord.plasmid_id.desc()).limit(per_type_limit)
             for p in db_session.scalars(plasmid_stmt).all():
-                items.append({
-                    "type": "plasmid",
-                    "id": p.plasmid_id,
-                    "label": f"Plasmid #{p.plasmid_id} · {p.name or '(no name)'} · {p.backbone or '?'}",
-                })
+                items.append(_plasmid_mention(p))
 
             for o in _order_items_query(db_session, query, per_type_limit):
-                items.append({
-                    "type": "order",
-                    "id": o.number,
-                    "label": f"Order #{o.number} · {o.vendor or '?'} · {o.name or '(no item)'}",
-                })
+                items.append(_order_mention(o))
+
+            # A bare "@": what this person made or changed lately comes first,
+            # then the newest mice, plasmids and orders not among them.
+            if not query:
+                mine = _recent_mentions(db_session, g.user.username, limit)
+                items = mine + [i for i in items if (i["type"], i["id"]) not in {(m["type"], m["id"]) for m in mine}]
 
             # Every other inventory, most recent first; a bare "@" keeps to
-            # the three above so the list stays short.
+            # the person's own and the three above so the list stays short.
             if query:
                 # Each database's matches, taken in turn, so one with many
                 # (six SO-RNA tubes) fills the list when the others have few.

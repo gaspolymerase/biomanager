@@ -1604,6 +1604,15 @@
     input.value = '';
     input.focus();
   });
+  // Open the notebook on each day's log (lab_notebook.daily_start).
+  var dailyStart = $('#nb-daily-start');
+  if (dailyStart) dailyStart.addEventListener('change', function () {
+    var on = dailyStart.checked;
+    api('/notebook/api/daily-start', { method: 'POST', body: { on: on } }).catch(function (err) {
+      dailyStart.checked = !on;
+      toast(esc(t('Could not save: %(error)s', { error: err.message })), true);
+    });
+  });
 
   // Run mode button.
   var runBtn = $('#nb-run');

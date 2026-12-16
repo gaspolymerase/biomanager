@@ -282,6 +282,10 @@ app.register_blueprint(lab_icon.bp)
 # The lab's vendors: details, renaming and merging spellings (app/vendors.py).
 from . import vendors  # noqa: E402
 app.register_blueprint(vendors.bp)
+# Projects and their folders: experiments kept by the work they are for (app/projects.py).
+from . import projects  # noqa: E402
+app.register_blueprint(projects.bp)
+app.jinja_env.globals["project_choices"] = projects.picker_choices
 # A sheet's saved views, each person's own (app/sheet_views.py).
 from . import sheet_views  # noqa: E402
 app.register_blueprint(sheet_views.bp)
@@ -320,6 +324,13 @@ app.register_blueprint(lab_proposals.bp)
 # Captures: what someone wrote down or photographed at the bench, for an assistant (app/captures.py).
 from . import captures as lab_captures  # noqa: E402
 app.register_blueprint(lab_captures.bp)
+# The AI panel: an assistant inside the app on each person's own model (app/ai_*.py).
+from . import ai_routes  # noqa: E402
+app.register_blueprint(ai_routes.bp)
+from . import ai_relay  # noqa: E402
+app.register_blueprint(ai_relay.bp)        # a relayed turn's steps, from the person's own desktop
+app.jinja_env.globals["ai_panel_shown"] = ai_routes.panel_shown
+app.jinja_env.globals["ai_cell_palette"] = ai_routes.cell_palette
 # Assistant apps signing in to use BioManager as a connector (app/oauth.py).
 from . import oauth as lab_oauth  # noqa: E402
 app.register_blueprint(lab_oauth.bp)
@@ -612,6 +623,9 @@ NAV_SECTIONS: list[dict] = [
              "endpoint": "calendar", "feature": "calendar"},
             {"key": "notebook", "label": "Notebook", "icon": "notebook", "feature": "notebook",
              "endpoint": "notebook", "match": ("notebook", "notebook_templates", "notebook_library")},
+            {"key": "projects", "label": "Projects", "icon": "folder", "endpoint": "projects.index",
+             "match": ("projects.index", "projects.folder"),
+             "hint": "Experiments, analyses and orders kept by project and folder"},
             {"key": "utilities", "label": "Utilities", "icon": "calculator", "endpoint": "utilities",
              "hint": "Bench calculators and reference data"},
         ],
@@ -655,6 +669,7 @@ TAB_ICON_RULES: list[tuple[str, str]] = [
     ("/home", "home"),
     ("/calendar", "calendar"),
     ("/notebook", "notebook"),
+    ("/projects", "folder"),
     ("/colony", "mouse"),
     ("/colony/experiments", "flask"),
     ("/zebrafish", "fish"),
