@@ -1,7 +1,9 @@
 package org.biomanager.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -23,7 +25,11 @@ import java.util.concurrent.Executors;
 
 import javax.net.ssl.SSLException;
 
-/** Asks for the lab server's address and checks it is a BioManager server before saving it. */
+/**
+ * Asks for the lab server's address and checks it is a BioManager server before saving it.
+ * As Change server (Back returns to the server it has), it asks first before leaving
+ * changes made offline behind.
+ */
 public class SetupActivity extends Activity {
     private final ExecutorService background = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -69,24 +75,46 @@ public class SetupActivity extends Activity {
 
         background.execute(() -> {
             String problem = probe(address);
+            // Changes still waiting go along when the new address is the same lab;
+            // otherwise ask before leaving them behind.
+            String saved = Server.get(this);
+            OfflineStore store = OfflineStore.get(this);
+            int waiting = problem == null && saved != null && !saved.equals(address) ? store.queue().length() : 0;
+            boolean leaving = waiting > 0 && !store.follow(address);
             main.post(() -> {
+                if (isFinishing() || isDestroyed()) return;   // Back while it checked
                 connect.setEnabled(true);
                 connect.setText(R.string.setup_connect);
                 if (problem != null) {
                     show(problem);
-                    return;
+                } else if (leaving) {
+                    askFirst(address, saved, waiting);
+                } else {
+                    use(address);
                 }
-                Server.set(this, address);
-                if (address.startsWith("http://")) {
-                    Toast.makeText(this, R.string.warn_http, Toast.LENGTH_LONG).show();
-                }
-                // A fresh task holding only the main screen: nothing (an earlier setup
-                // screen, the old server's page) is left underneath for Back to reveal.
-                startActivity(new Intent(this, MainActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                finish();
             });
         });
+    }
+
+    private void askFirst(String address, String saved, int waiting) {
+        new AlertDialog.Builder(this)
+                .setTitle(getResources().getQuantityString(R.plurals.leaving_title, waiting, waiting))
+                .setMessage(getString(R.string.leaving_body, Uri.parse(address).getAuthority(), Uri.parse(saved).getAuthority()))
+                .setPositiveButton(R.string.change_server, (dialog, which) -> use(address))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void use(String address) {
+        Server.set(this, address);
+        if (address.startsWith("http://")) {
+            Toast.makeText(this, R.string.warn_http, Toast.LENGTH_LONG).show();
+        }
+        // A fresh task holding only the main screen: nothing (an earlier setup
+        // screen, the old server's page) is left underneath for Back to reveal.
+        startActivity(new Intent(this, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        finish();
     }
 
     /** Null when the address answers /healthz like BioManager does, otherwise why not. */

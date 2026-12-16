@@ -48,6 +48,8 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: v
 .item .grow { flex: 1; min-width: 0; }
 .item .title { display: block; font-weight: 600; }
 .item .sub { display: block; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .sub.wrap { white-space: normal; }
+.item .addr { overflow-wrap: anywhere; }
 .tag { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
 .tag.warn { background: var(--warn-soft); color: var(--warn); }
 .tag.wait { background: var(--warn-soft); color: var(--warn); }

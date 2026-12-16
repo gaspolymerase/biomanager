@@ -32,6 +32,9 @@ class PageScripts(unittest.TestCase):
     def test_the_ai_panels_blocks_sort_filter_and_tell_the_ai(self):
         self.check("ai-blocks.check.mjs")
 
+    def test_the_phone_s_offline_screens_offer_change_server(self):
+        self.check("offline.check.mjs")
+
 
 class OneEscape(unittest.TestCase):
     def test_page_scripts_escape_html_with_the_one_helper(self):
