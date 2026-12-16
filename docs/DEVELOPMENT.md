@@ -3081,7 +3081,16 @@ whoever may edit its page, a recipe for its owner or an admin. The
 column from before 0.8) holds them: `[{"key", "value"}]` for a kind's
 fields (`KIND_FIELDS`: a reading page's authors, journal, year, DOI, link
 and Zotero link; a seminar's speaker, affiliation and link) and `cover`,
-an uploaded picture's address, which any page may have. Entries from before
+an uploaded picture's address, which any page may have. A reading page may
+also keep its paper's PDF, as `pdf` (the upload's address) and `pdf_name`
+(the file's name as uploaded): the **PDF** row (`pdfRow` in
+`notebook-page.js`) sends it to `/notebook/upload-pdf`, which takes only a
+file whose first bytes say PDF and makes the page its owner at once (as
+`upload-image` does for a picture). `/api/reading` gives each paper's `pdf`
+(a talk's is always ""), for Reading's mark and its **With a PDF** /
+**Without a PDF** filter. Uploads are served inline when they are PDFs
+(`security.INLINE_UPLOADS`); a too-large one is refused in JSON to any
+request that asks for JSON (`security.too_large`). Entries from before
 (`{"name", "type", "value"}`) are kept as they were and shown as rows.
 `clean_properties` trims whatever is sent (`/update`, `/api/pages/new`):
 text only, an empty field dropped, at most 40. The uploads hook owns a cover

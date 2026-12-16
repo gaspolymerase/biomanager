@@ -1,6 +1,6 @@
 # Plan: papers you can open, search and ask
 
-Status: proposed 2026-12-14. Nothing built yet.
+Status: proposed 2026-12-14. Step 1 (the PDF on its note) built 2026-12-16; the rest is still to come.
 
 **Reading** already keeps a lab's papers: a reading page per paper with its
 authors, journal, year, DOI and Zotero link, filled in from a DOI or from
@@ -57,17 +57,21 @@ Things that are not there: no PDF library in `requirements.txt`; `zotero.py`
 skips `attachment` and `annotation` items (`SKIP_TYPES`); a paper's PDF is
 never fetched from Zotero.
 
-## 1. The PDF on its note
+## 1. The PDF on its note (built)
 
-- A reading page gets a **Paper** slot under its details: **Add PDF**
-  (upload or drop), and once there **Open PDF** (inline, a new tab) and
-  **Replace**. Stored as an upload owned by the page (`UploadOwner`), its
-  path in the page's properties as `pdf`, so copying, sharing and deleting
-  the page carry it the way they carry the cover.
-- Reading's list shows which papers have their PDF (a small mark), and its
-  filter offers **With PDF** / **Without PDF**.
+- A reading page has a **PDF** row under its details: **Add PDF** (or drop
+  the file on the row); once there, its name opens it (a tab of its own;
+  saved where the person chooses in the desktop app, as attachments are),
+  with **Replace** and **Remove** beside it. `/notebook/upload-pdf` takes
+  only a file whose first bytes say PDF, and the page owns it at once
+  (`UploadOwner`). Its address and name are the page's properties `pdf` and
+  `pdf_name`, so copying, sharing and deleting the page carry it the way
+  they carry the cover.
+- Reading's cards carry a **PDF** mark, and **With a PDF** / **Without a
+  PDF** narrow the list (talks have no PDF).
 - Size: the server's upload limit applies; a PDF over it is refused in
-  words, with the limit.
+  words, with the limit (`security.too_large` now answers JSON to a page
+  that asks for it).
 - Who sees it: whoever can open the note, as for anything attached to a
   page. No public link to a paper's PDF, ever.
 

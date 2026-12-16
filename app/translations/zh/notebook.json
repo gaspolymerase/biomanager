@@ -161,7 +161,7 @@
   "Just the page, nothing added": "只有页面本身，不加别的",
   "Status, Start and Finish times, the protocol it follows": "状态、开始和结束时间、所遵循的实验流程",
   "Numbered versions; Run steps; start experiments from it": "带编号的版本；逐步运行；可由它开始实验",
-  "A paper: authors, DOI, Zotero link and cover; in Reading": "一篇论文：作者、DOI、Zotero 链接和封面；列在“文献”中",
+  "A paper: authors, DOI, Zotero link, cover and PDF; in Reading": "一篇论文：作者、DOI、Zotero 链接、封面和 PDF；列在“文献”中",
   "Presenter rotation; @name tasks go to their calendars": "轮流报告；@某人的任务进入其日历",
   "Speaker and affiliation; in Reading beside papers": "报告人和单位；与论文一起列在“文献”中",
   "One page a day; the Log box adds lines with the time": "每天一页；记录框添加带时间的行",
@@ -260,5 +260,7 @@
   "Already in your Reading:": "你的“文献”里已有：",
   "From the notebook page “%(title)s”.": "来自实验记录本页面“%(title)s”。",
   "Open the notebook on each day’s log": "每天打开记录本时先进入当天的日志",
-  "The first time you open the notebook each day, it makes that day’s log, with what’s due and what’s left from the last one, and opens it.": "每天第一次打开记录本时，自动建好当天的日志并打开它，计划里已填好当天要做的事和上一篇日志里没勾掉的事项。"
+  "The first time you open the notebook each day, it makes that day’s log, with what’s due and what’s left from the last one, and opens it.": "每天第一次打开记录本时，自动建好当天的日志并打开它，计划里已填好当天要做的事和上一篇日志里没勾掉的事项。",
+  "Choose a PDF.": "请选择一个 PDF。",
+  "That file is not a PDF.": "这个文件不是 PDF。"
 }

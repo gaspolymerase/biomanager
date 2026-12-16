@@ -1394,6 +1394,7 @@
     };
     propsBox.innerHTML = FIELDS.map(function (f) { return row(f[0], tc('notebook', f[1]), prop(f[0]), FIELD_ICONS[f[0]]); }).join('') +
       old.map(function (p) { return row(p.name, p.name, p.value || '', 'tag', true); }).join('') +
+      pdfRow() +
       (canEdit && page.kind === 'reading' ? '<div class="nb-prop nb-prop-fill"><span class="nb-prop-label">' + icon('sparkle') + t('Fill in') + '</span>' +
         '<input class="nb-prop-value" id="nb-cite" placeholder="' + t('Paste a DOI, link or an item copied from Zotero, then Enter') + '" aria-label="' + t('Fill in from a DOI or Zotero') + '"></div>' : '');
   }
@@ -1430,6 +1431,94 @@
           answer.already.forEach(function (note) { toast(note); });
         });
       }).catch(function (err) { input.disabled = false; toast(esc(err.message), true); });
+    });
+  }
+
+  // ---- the paper's PDF: its note's Paper slot (properties "pdf", the
+  // upload's address, and "pdf_name"). Opens in a tab of its own; in the
+  // desktop app's window it is saved instead, as attachments are (#183).
+  function pdfRow() {
+    if (page.kind !== 'reading') return '';
+    var src = prop('pdf');
+    if (!src && !canEdit) return '';
+    var name = prop('pdf_name') || t('Paper PDF');
+    return '<div class="nb-prop nb-prop-pdf" data-pdf-row><span class="nb-prop-label">' + icon('file') + 'PDF</span>' +
+      (src
+        ? '<button type="button" class="nb-pdf-open" data-pdf="open" title="' + t('Open the PDF') + '">' + esc(name) + icon('external') + '</button>' +
+          (canEdit ? '<button type="button" class="nb-pdf-act" data-pdf="replace">' + t('Replace') + '</button>' +
+            '<button type="button" class="nb-pdf-act" data-pdf="remove">' + t('Remove') + '</button>' : '')
+        : '<button type="button" class="nb-pdf-add" data-pdf="add">' + icon('upload') + t('Add PDF') + '</button>' +
+          '<span class="nb-pdf-hint">' + t('or drop it here') + '</span>') + '</div>';
+  }
+  function openPdf() {
+    var src = prop('pdf');
+    if (!src) return;
+    if (window.pywebview) {
+      var a = document.createElement('a');
+      a.href = src;
+      a.download = prop('pdf_name') || '';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else {
+      window.open(src, '_blank', 'noopener');
+    }
+  }
+  function setPdf(src, name) {
+    setProp('pdf', src);
+    setProp('pdf_name', src ? name : '');
+    return saveProps().then(drawProps);
+  }
+  function uploadPdf(file) {
+    if (!file) return;
+    var row = $('[data-pdf-row]');
+    if (row) row.classList.add('is-busy');
+    var form = new FormData();
+    form.append('file', file);
+    form.append('page_id', page.id);
+    api('/notebook/upload-pdf', { form: form })
+      .then(function (d) { return setPdf(d.url, d.name).then(function () { toast(t('PDF added.')); }); })
+      .catch(function (err) {
+        if (row) row.classList.remove('is-busy');
+        toast(esc(err.message && err.status ? err.message : t('Could not upload that PDF.')), true);
+      });
+  }
+  function choosePdf() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/pdf,.pdf';
+    input.addEventListener('change', function () { uploadPdf(input.files[0]); });
+    input.click();
+  }
+  if (propsBox && page.kind === 'reading') {
+    propsBox.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pdf]');
+      if (!b) return;
+      if (b.dataset.pdf === 'open') openPdf();
+      else if (!canEdit) return;
+      else if (b.dataset.pdf === 'remove') setPdf('', '');
+      else choosePdf();
+    });
+    // A PDF dragged from the Finder or the browser's downloads onto the row.
+    var dragging = function (e) {
+      return canEdit && e.target.closest && e.target.closest('[data-pdf-row]') &&
+        e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0;
+    };
+    propsBox.addEventListener('dragover', function (e) {
+      if (!dragging(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      e.target.closest('[data-pdf-row]').classList.add('is-drop');
+    });
+    propsBox.addEventListener('dragleave', function (e) {
+      var row = e.target.closest && e.target.closest('[data-pdf-row]');
+      if (row && !row.contains(e.relatedTarget)) row.classList.remove('is-drop');
+    });
+    propsBox.addEventListener('drop', function (e) {
+      if (!dragging(e)) return;
+      e.preventDefault();
+      e.target.closest('[data-pdf-row]').classList.remove('is-drop');
+      uploadPdf(e.dataTransfer.files[0]);
     });
   }
 

@@ -632,12 +632,17 @@
   function readingView() { try { return localStorage.getItem(READ_VIEW_KEY) === 'pictures' ? 'pictures' : 'cards'; } catch (_) { return 'cards'; } }
   function reading() {
     view = null;
-    var state = { q: '', only: '', layout: readingView(), items: null, shown: READ_PAGE };
+    var state = { q: '', only: '', pdf: '', layout: readingView(), items: null, shown: READ_PAGE };
     root.innerHTML = head([], searchBox(t('Title, author, journal, DOI or tag'), '') +
       '<div class="seg" role="group" aria-label="' + t('Show') + '">' +
       '<button type="button" class="seg-item is-active" data-only="">' + t('All') + '</button>' +
       '<button type="button" class="seg-item" data-only="reading">' + t('Papers') + '</button>' +
       '<button type="button" class="seg-item" data-only="seminar">' + t('Talks') + '</button></div>' +
+      // A paper's PDF, kept with its note (notebook-page.js): only papers have one.
+      '<select class="nb-read-pdf-filter" data-pdf-filter aria-label="PDF">' +
+      '<option value="">' + t('With or without a PDF') + '</option>' +
+      '<option value="with">' + t('With a PDF') + '</option>' +
+      '<option value="without">' + t('Without a PDF') + '</option></select>' +
       '<div class="seg" role="group" aria-label="' + t('Layout') + '">' +
       '<button type="button" class="seg-item" data-layout="cards" title="' + t('Cards') + '">' + icon('grid') + '</button>' +
       '<button type="button" class="seg-item" data-layout="pictures" title="' + t('Pictures') + '">' + icon('image') + '</button></div>' +
@@ -665,7 +670,8 @@
     function card(x) {
       var pic = x.cover || (x.images[0] && x.images[0].src) || '';
       return '<a class="nb-read-card" href="' + esc(x.url) + '">' +
-        '<span class="nb-read-cover' + (pic ? '' : ' is-empty') + '">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : icon(x.kind === 'seminar' ? 'person-chalkboard' : 'book-open')) + '</span>' +
+        '<span class="nb-read-cover' + (pic ? '' : ' is-empty') + '">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : icon(x.kind === 'seminar' ? 'person-chalkboard' : 'book-open')) +
+        (x.pdf ? '<span class="nb-read-pdf" title="' + t('Its PDF is kept with the note') + '">' + icon('file') + 'PDF</span>' : '') + '</span>' +
         '<span class="nb-read-body"><b>' + esc(x.title) + '</b>' +
         (byline(x) ? '<span class="nb-read-by">' + esc(byline(x)) + '</span>' : '') +
         (source(x) ? '<small>' + esc(source(x)) + '</small>' : '') +
@@ -700,7 +706,10 @@
       root.querySelectorAll('[data-layout]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.layout === state.layout); });
       if (!state.items) return;
       var q = state.q.toLowerCase();
-      var list = state.items.filter(function (x) { return (!state.only || x.kind === state.only) && matches(text(x), q); });
+      var list = state.items.filter(function (x) {
+        var pdf = !state.pdf || (x.kind === 'reading' && !!x.pdf === (state.pdf === 'with'));
+        return (!state.only || x.kind === state.only) && pdf && matches(text(x), q);
+      });
       var total = document.getElementById('nb-read-total');
       if (total) total.textContent = state.items.length ? String(list.length) : '';
       if (!state.items.length) {
@@ -731,7 +740,12 @@
     window.addEventListener('nb:zotero-made', load);
     var search = document.getElementById('nb-lib-q');
     search.addEventListener('input', function () { state.q = search.value.trim(); state.shown = READ_PAGE; paint(); });
-    root.onchange = null;
+    root.onchange = function (e) {
+      if (!e.target.matches('[data-pdf-filter]')) return;
+      state.pdf = e.target.value;
+      state.shown = READ_PAGE;
+      paint();
+    };
     root.onclick = function (e) {
       var only = e.target.closest('[data-only]');
       var layout = e.target.closest('[data-layout]');
