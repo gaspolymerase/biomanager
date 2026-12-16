@@ -677,10 +677,14 @@ tr.ai-will-change > td {
 .ai-ask > .btn { align-self: flex-start; }
 .ai-cloud-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .ai-route:has(input:disabled):hover, .ai-tile:has(input:disabled):hover { border-color: var(--color-hairline); }
-.ai-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.ai-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
 .ai-tile { padding: 10px 12px; }
 .ai-tile[hidden] { display: none; }
 .ai-tile-name { font-size: 13px; font-weight: 500; color: var(--color-ink); }
+.ai-tile-sub { margin-top: -3px; font-size: 11px; color: var(--color-muted); }
+.ai-tile-copy { align-self: flex-start; padding: 0; border: 0; background: none; font: inherit; font-size: 11px; color: var(--color-brand-700); cursor: pointer; }
+.ai-tile-copy:hover { text-decoration: underline; }
+.ai-route small a, .ai-ask a { color: var(--color-brand-700); text-decoration: underline; text-underline-offset: 2px; }
 .ai-tile-meta { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; color: var(--color-muted); }
 .ai-tag { display: inline-block; border-radius: 999px; padding: 0 7px; font-size: 11px; background: var(--color-recess); color: var(--color-ink-soft, var(--color-ink)); }
 .ai-tag[data-tone="ok"] { color: var(--color-brand-700); background: color-mix(in srgb, var(--color-brand-500) 13%, var(--color-surface)); }
@@ -690,3 +694,52 @@ tr.ai-will-change > td {
 .ai-presets .ai-key-field { gap: 6px; }
 .ai-onboard .ai-settings-msg { padding: 0 14px 12px; margin: 0; }
 .ai-onboard .ai-settings-msg:empty { display: none; }
+
+/* Settings → AI panel in the desktop app: the person's models, in order (ai-settings.js). */
+.ai-mine { margin-bottom: 8px; }
+.ai-mine[hidden], .ai-add[hidden] { display: none; }
+.ai-mine-head, .ai-add-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 4px 8px; }
+.ai-mine-head .ai-setup-step, .ai-add-head .ai-setup-step { margin: 0; }
+.ai-mine-head .btn[hidden], .ai-add-head .btn[hidden] { display: none; }
+.ai-mine-hint { margin: 0 4px 8px; font-size: 12px; color: var(--color-muted); }
+.ai-order { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-hairline); border-radius: 12px; overflow: hidden; background: var(--color-surface); }
+.ai-order-row { display: grid; grid-template-columns: auto 18px 1fr auto; gap: 8px; align-items: center; padding: 10px 10px 10px 6px; font-size: 13px; background: var(--color-surface); }
+.ai-order-row + .ai-order-row { border-top: 0.5px solid var(--color-hairline); }
+.ai-order-row[data-off="1"] .ai-order-line b { color: var(--color-muted); }
+.ai-order-row.is-dragging { position: relative; z-index: 1; box-shadow: 0 6px 18px rgb(0 0 0 / 0.12); border-radius: 10px; }
+.ai-order-grip { display: grid; place-items: center; width: 18px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none;
+  color: var(--color-muted); cursor: grab; touch-action: none; }
+.ai-order-grip svg { width: 8px; height: 13px; fill: currentColor; }
+.ai-order-grip:hover, .ai-order-grip:focus-visible { color: var(--color-ink); background: var(--color-recess); }
+.ai-order-row.is-dragging .ai-order-grip { cursor: grabbing; }
+.ai-order-row:not(:has(.ai-order-grip)) { grid-template-columns: 18px 1fr auto; padding-left: 12px; }
+.ai-order-n { font-variant-numeric: tabular-nums; color: var(--color-muted); text-align: center; font-size: 12px; }
+.ai-order-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ai-order-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.ai-order-line button.ai-tag { border: 0; cursor: pointer; font: inherit; font-size: 11px; }
+.ai-order-line button.ai-tag:hover { text-decoration: underline; }
+.ai-order-main small { color: var(--color-muted); font-size: 11px; }
+.ai-order-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 11px; color: var(--color-muted); }
+.ai-use { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.ai-use-bar { display: inline-block; width: 64px; height: 4px; border-radius: 999px; background: var(--color-recess); overflow: hidden; }
+.ai-use-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--color-brand-500); }
+.ai-use-bar[data-tone="warn"] i { background: var(--color-warn-600, #d4a017); }
+.ai-chip { display: inline-block; padding: 0 6px; border-radius: 6px; border: 0.5px solid var(--color-hairline); font-variant-numeric: tabular-nums; }
+.ai-order-cmd { margin-top: 4px; font-size: 11px; padding: 3px 6px; border-radius: 6px; background: var(--color-recess); user-select: all; overflow-wrap: anywhere; }
+.ai-order-more { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--color-muted); font-size: 16px; line-height: 1; cursor: pointer; }
+.ai-order-more:hover, .ai-order-more[aria-expanded="true"], .ai-order-more:focus-visible { color: var(--color-ink); background: var(--color-recess); }
+.menu.ai-order-menu { position: fixed; right: auto; top: auto; width: 190px; z-index: 60; }
+.ai-server-keys { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 12px; background: color-mix(in srgb, var(--color-warn-600, #d4a017) 10%, var(--color-surface)); }
+.ai-server-keys p { margin: 0 0 6px; }
+.ai-server-key { display: inline-flex; align-items: center; gap: 6px; margin: 2px 10px 2px 0; }
+/* The panel's list of models, in its chooser. */
+.ai-pick-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ai-pick-list button {
+  width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; font: inherit; font-size: 12px;
+  padding: 5px 8px; border: 0; border-radius: 7px; background: none; cursor: pointer; color: var(--color-ink);
+}
+.ai-pick-list button:hover:not(:disabled) { background: var(--color-recess); }
+.ai-pick-list button[aria-checked="true"] { color: var(--color-brand-700); font-weight: 600; background: color-mix(in srgb, var(--color-brand-500) 12%, var(--color-surface)); }
+.ai-pick-list button:disabled { cursor: default; color: var(--color-muted); }
+.ai-pick-list small { color: var(--color-muted); font-weight: 400; white-space: nowrap; }
+.ai-took-over { margin: 6px 0; font-size: 12px; color: var(--color-muted); }

@@ -123,6 +123,7 @@ class Approving(CloudBase):
 
 
 class Reasons(CloudBase):
+    ON_THE_DESKTOP = False      # a lab server's page in a browser
     def test_a_cli_says_where_it_runs(self):
         page = self.get_ok(self.m, "/settings")
         self.assertIn("Desktop app only", page.split('value="claude_code"')[1][:900])

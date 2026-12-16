@@ -26,7 +26,9 @@ The AI panel is these modules (the plan: docs/plans/ai-inside.md):
     POST /ai/conversations/<id>/delete      delete it now, with its messages
     POST /ai/conversations/<id>/messages    the person's words (text, context): starts a turn;
                                             with revise=<proposal id>, they send that proposal
-                                            back as the reason, and the AI proposes again
+                                            back as the reason, and the AI proposes again.
+                                            A CLI in a desktop's relayed window: the turn is
+                                            run there (app/ai_relay.py), the answer carries it
     GET  /ai/conversations/<id>/events      the feed after ?since=<seq>, and whether it still runs
     POST /ai/conversations/<id>/stop        stop after the current step
     POST /ai/proposals/<id>/approve         approve one of the person's proposals from its card
@@ -54,6 +56,7 @@ from .models import AiConversation, AiMessage, Proposal
 from .i18n import gettext
 from . import devices
 from . import ai_agent as agent, ai_blocks, ai_cli, ai_feed as feed, ai_history, ai_providers as providers, ai_settings
+from . import ai_relay
 from . import proposal_preview, proposals
 
 bp = Blueprint("ai", __name__, url_prefix="/ai")
@@ -185,6 +188,24 @@ def option_states(s, username: str, here: bool, clis: dict) -> dict:
     return out
 
 
+@bp.route("/local/<path:sub>", methods=["GET", "POST"])
+def local(sub: str):
+    """The models kept on this computer (app/ai_accounts.py), in the desktop
+    app's own window; for a lab server's window the relay answers these itself."""
+    if not devices.on_this_computer():
+        return _error(404, gettext("Your models are kept in the BioManager desktop app, on your own computer."))
+    from . import ai_accounts
+    with SessionLocal() as s:
+        regions = ai_relay.regions_allowed(s, g.user.username)
+    status, body = ai_accounts.handle(request.method, sub, request.get_json(silent=True), regions)
+    return jsonify(body), status
+
+
+def desktop_models() -> bool:
+    """The person's models are kept by the desktop app showing this page."""
+    return devices.on_this_computer() or ai_relay.relayed()
+
+
 @bp.get("/state")
 def state():
     with SessionLocal() as s:
@@ -196,7 +217,8 @@ def state():
             latest = _own(s, latest.id)
         return jsonify({"model": model_view(s, g.user.username), "conversation": _conversation(s, latest),
                         "cell": ai_settings.cell_palette(s, g.user.username),
-                        "cloud": ai_settings.cloud_state(s, g.user.username)})
+                        "cloud": ai_settings.cloud_state(s, g.user.username),
+                        "desktop": desktop_models(), "regions": sorted(ai_relay.regions_allowed(s, g.user.username))})
 
 
 @bp.post("/settings")
@@ -205,8 +227,11 @@ def save_settings():
     one; then ask the provider for its models, to say whether it answers."""
     body = request.get_json(silent=True) or {}
     provider = str(body.get("provider") or "local")
-    if ai_settings.is_cli(provider) and not devices.on_this_computer():
-        return _error(400, gettext("A CLI answers only in the desktop app, on the computer it is installed on. Choose another model in Settings → AI panel."))  # noqa: E501
+    if ai_settings.is_cli(provider) and ai_relay.unavailable():
+        return _error(400, ai_relay.refused())
+    if body.get("key") and not devices.on_this_computer():
+        # Keys are kept on the person's own computer now (app/ai_accounts.py), never on a lab's server.
+        return _error(400, gettext("API keys are kept in the BioManager desktop app, on your own computer, not on the lab’s server. Add it there under Settings → AI panel."))  # noqa: E501
     with SessionLocal() as s:
         try:
             saved = ai_settings.save_model_settings(s, g.user.username, body.get("base_url", ""),
@@ -219,7 +244,7 @@ def save_settings():
         s.commit()
         view = model_view(s, g.user.username, saved)
         if ai_settings.is_cli(saved["provider"]):
-            found = ai_cli.status(saved["provider"])
+            found = ai_relay.status(saved["provider"])     # on the computer the person is using
             info = ai_cli.CLIS[saved["provider"]]
             if not found["installed"]:
                 return jsonify({"model": view, "reachable": False, "models": [],
@@ -439,10 +464,16 @@ def send(conversation_id: int):
         feed.forget_before(s, conv.id, seq)
         s.add(AiMessage(conversation_id_fk=conv.id, role="user", content=text))
         model = ai_settings.model_settings(s, g.user.username)
-        if ai_settings.is_cli(model["provider"]):
-            if not devices.on_this_computer():
-                return _error(400, gettext("A CLI answers only in the desktop app, on the computer it is installed on. Choose another model in Settings → AI panel."))  # noqa: E501
+        # The person's own desktop runs the turn, with the models it keeps
+        # (app/ai_accounts.py): the window of a lab server through its relay,
+        # or its own window once it has a list. The lab's server checks the
+        # region of each model before it is called (ai_relay.apply).
+        relayed = ai_relay.relayed()
+        own = devices.on_this_computer() and ai_relay.has_list()
+        if devices.on_this_computer():
             context = {**(context or {}), "this_computer": True}
+        elif not relayed and ai_settings.is_cli(model["provider"]):
+            return _error(400, ai_relay.refused())
         conv.status, conv.stop_requested = "running", False
         conv.provider, conv.model = model["provider"], model["model"]
         conv.updated_at = datetime.utcnow()
@@ -450,6 +481,22 @@ def send(conversation_id: int):
             conv.title = " ".join(text.split())[:80]
         s.commit()
     feed.emit(conversation_id, "turn", text=text)
+    if own:
+        ai_relay.start_own(current_app._get_current_object(), conversation_id, g.user.id, request.url_root, context)
+        return jsonify({"ok": True, "since": seq})
+    if relayed:
+        try:
+            job = agent.relayed_job(conversation_id, g.user.id, context)
+            job.pop("token_id", None)
+        except Exception as e:  # noqa: BLE001 - the person must hear that it stopped
+            current_app.logger.exception("AI panel: a relayed turn couldn't start")
+            feed.emit(conversation_id, "error", message=f"Something went wrong: {e}")
+            agent.finish(conversation_id, "error")
+            return jsonify({"ok": True, "since": seq})
+        out = jsonify({"ok": True, "since": seq, "local_turn": job})
+        out.headers[ai_relay.TURN] = "1"
+        out.headers["Cache-Control"] = "no-store"
+        return out
     agent.start(current_app._get_current_object(), conversation_id, g.user.id, request.url_root, context)
     return jsonify({"ok": True, "since": seq})
 
@@ -499,6 +546,10 @@ def discard(proposal_id: int):
     return _decide(proposal_id, lambda s, pid: proposals.discard(s, pid, g.user.username))
 
 
+# Where someone in a web browser gets the desktop app, which keeps their models and runs their CLIs.
+DESKTOP_DOWNLOAD = "https://biomanager.org/download.html"
+
+
 def settings_pane(s, user) -> dict | None:
     """Settings → AI panel, or None where it isn't shown: for whoever may use
     the panel, and for admins always (the lab's choices are theirs)."""
@@ -508,10 +559,36 @@ def settings_pane(s, user) -> dict | None:
         return None
     from .models import AiKey
     from sqlalchemy import func
-    here = devices.on_this_computer()
-    clis = {name: {**ai_cli.status(name), **info} for name, info in ai_cli.CLIS.items()} if here else {}
+    # The computer the person is using: this one (the desktop app's own window),
+    # or the one whose relay shows this server and reports its CLIs (app/ai_relay.py).
+    unavailable = ai_relay.unavailable()
+    here = not unavailable
+    desktop = desktop_models()
+    clis = {name: {**ai_relay.status(name), **info} for name, info in ai_cli.CLIS.items()} if here else {}
+    options = option_states(s, user.username, here, clis)
+    for key, info in ai_settings.PROVIDERS.items():
+        opt = options[key]
+        if info["adapter"] == "cli" and unavailable and unavailable != gettext("In the desktop app only."):
+            # A desktop app from before: it shows this server but can't run the CLI.
+            opt.update(off=True, tag=gettext("desktop app too old"), why=ai_relay.refused(), detail=unavailable, ask=False)
+        elif ai_settings.needs_key(key) and not desktop and not opt["off"]:
+            # Keys are kept on each person's own computer, never on a lab's server.
+            opt.update(off=True, tag=gettext("Desktop app only"), ask=False, detail="",
+                       why=gettext("API keys are kept in the BioManager desktop app, on your own computer, not on the lab’s server. Add it there under Settings → AI panel."))  # noqa: E501
+    # The lab's approval is said once, beneath the tiles (the ask card), not on each. An admin is the
+    # one who approves: their own tiles point to the lab's choice below.
+    waiting = {gettext("needs an admin's approval"), gettext("not approved for you"), gettext("waiting for approval")}
+    for opt in options.values():
+        if opt["off"] and (opt["tag"] in waiting or opt["tag"] == gettext("Desktop app only")):
+            opt["detail"] = ""   # said once on the way's own tile, with where to get the app
+            if admin:
+                opt.update(tag=gettext("allow it below"), ask=False,
+                           why=gettext("Your lab allows local models only. Allow cloud providers under “Models the lab allows”, below."))  # noqa: E501
     return {"allowed": allowed, "admin": admin, "panel_on": ai_settings.panel_on(s), "this_computer": here,
-            "clis": clis, "options": option_states(s, user.username, here, clis),
+            "download_url": DESKTOP_DOWNLOAD,
+            "cli_unavailable": unavailable, "desktop": desktop,
+            "regions": sorted(ai_relay.regions_allowed(s, user.username)),
+            "clis": clis, "options": options,
             "cloud": ai_settings.cloud_state(s, user.username),
             "cloud_people": ai_settings.cloud_people(s) if admin else {"requests": [], "granted": []},
             "model": model_view(s, user.username), "key_hints": ai_settings.key_hints(s, user.username),
