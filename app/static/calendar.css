@@ -895,3 +895,10 @@ body.cal-is-board .cal { grid-template-columns: minmax(0, 1fr); }
 /* Today's column is tinted from its name down, through the Due row. */
 .cal-tui .toastui-calendar-day-name-item:has(.cal-wd.is-today),
 .cal-tui .toastui-calendar-panel-grid.cal-is-today { background: color-mix(in srgb, var(--color-brand-600) 5%, var(--color-surface)) !important; }
+
+/* What a pending proposal would put here (app/proposal_preview.py): dashed,
+   in the AI's tint, until it is approved. */
+.cal-chip-proposed { outline: 1px dashed #af52de; outline-offset: -1px; border-radius: 4px; }
+.cal-tev-proposed { outline: 1px dashed #af52de; outline-offset: -2px; border-radius: 4px; }
+.cal-tui [class*="toastui-calendar"]:has(> .cal-chip-proposed),
+.cal-tui [class*="toastui-calendar"]:has(> .cal-tev-proposed) { opacity: 0.9; }

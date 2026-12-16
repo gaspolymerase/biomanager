@@ -34,7 +34,7 @@
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=f06fa51175">
+  <link rel="stylesheet" href="style.css?v=cce3bf2ba0">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -91,7 +91,7 @@
       <canvas class="hero-helix"></canvas>
     </div>
     <div class="wrap">
-      <p class="release" data-latest><span class="release-v">Version <b data-version>2.15.0</b></span><a data-notes href="https://github.com/gaspolymerase/biomanager/releases/tag/v2.15.0">What's new in this version</a></p>
+      <p class="release" data-latest><span class="release-v">Version <b data-version>3.1.0</b></span><a data-notes href="https://github.com/gaspolymerase/biomanager/releases/tag/v3.1.0">What's new in this version</a><a class="release-new" href="#ai">New: AI inside BioManager ↓</a></p>
       <h1>Your lab's animals, stocks and supplies. <span class="grad">In one place.</span></h1>
       <p class="lede">BioManager replaces the spreadsheets, whiteboards and paper cage cards
         most labs run on. Edit records like a spreadsheet — underneath is a database that knows
@@ -154,6 +154,26 @@
     </div>
   </section>
 
+  <!-- ============================================================ new in 3.0: the AI panel -->
+  <section id="ai" class="section ai-new" aria-labelledby="ai-title">
+    <div class="wrap ai-new-row">
+      <div class="ai-new-copy">
+        <p class="ai-new-tag"><span>New in 3.0</span>AI inside BioManager</p>
+        <h2 id="ai-title">Ask beside any page. <span class="mute">Say what you did, and approve what it proposes.</span></h2>
+        <ul class="ai-new-points">
+          <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#sparkle"/></svg></span><div><b>Ask about what you see</b><span>It reads your records as you may read them, and outlines each one on the page as it reads it.</span></div></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#check"/></svg></span><div><b>You approve every change</b><span>Say what you did in your own words: it comes back as one proposal card. Nothing changes until you press Approve.</span></div></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#chart"/></svg></span><div><b>Answers you can use</b><span>Tables that sort and filter, checklists of what’s due, numbers and charts, drawn from your own records.</span></div></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#laptop"/></svg></span><div><b>On a model you choose</b><span>Your Claude, ChatGPT, Gemini or Qwen subscription, your own API key, or a model in your lab, where nothing leaves it.</span></div></li>
+        </ul>
+        <p class="ai-new-cta"><a class="btn btn-primary" href="guide/ai-panel.html">Read the guide</a><a class="btn" href="download.html">Download for free</a></p>
+      </div>
+      <figure class="ai-new-clip"><div class="window"><video muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1" data-clip-still preload="none" width="1440" height="900" poster="assets/clips/ai-panel.webp" data-clip-src="assets/clips/ai-panel"></video></div>
+        <figcaption>Recorded in BioManager, answering on Claude Code: ask about a cage, say what you weighed, approve the card, open History. Waits for the model are sped up.</figcaption></figure>
+    </div>
+  </section>
+
+
   <!-- ============================================================ audience -->
   <section class="band">
     <div class="wrap trio">
@@ -199,6 +219,7 @@
         <li><a href="guide/calendar.html"><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#calendar"/></svg></span><b>Calendar</b><span class="what">Experiments, to-dos and bookings, with the colony&#x27;s dates filled in for you.</span></a></li>
         <li><a href="guide/notebook.html"><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#notebook"/></svg></span><b>Notebook and utilities</b><span class="what">Notebook pages, paper notes, protocols, data sheets, signing, and the bench calculators.</span></a></li>
         <li><a href="guide/phones-and-cage-cards.html"><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#qrcode"/></svg></span><b>Phones and cage cards</b><span class="what">Use BioManager on a phone, and print cage cards and labels that open records when scanned.</span></a></li>
+        <li><a href="guide/ai-panel.html"><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#sparkle"/></svg></span><b>The AI panel</b><span class="what">An assistant beside every page, on a model of your own: ask, or say what you did, and approve what it proposes.</span></a></li>
       </ul>
       <div class="cta" style="margin-top: 28px">
         <a class="btn" href="features.html">See the features</a>
@@ -214,7 +235,7 @@
       </div>
       <ul class="promises promises-row">
           <li><b>Your data stays yours.</b>Your records never leave your computer or your lab's server unless you
-            connect a calendar or email. Once a day BioManager sends its makers <a href="guide/your-data.html#counts">anonymous counts</a>,
+            connect a calendar or email, or choose an AI model outside the lab. Once a day BioManager sends its makers <a href="guide/your-data.html#counts">anonymous counts</a>,
             never names, which an admin can switch off.</li>
           <li><b>Nothing is locked in.</b><strong>Settings → Export my data</strong> downloads every record you
             keep, whenever you like.</li>
@@ -286,6 +307,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=7007a18846"></script>
+<script src="site.js?v=cf9389eeb2"></script>
 </body>
 </html>

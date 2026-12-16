@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import re
 import unittest
+from unittest import mock
 
 from tests.base import *  # noqa: F401,F403
 
@@ -325,7 +326,19 @@ class OneWeaningListTests(AppTestCase):
         col = self.make_colony(self.m, self.member, purpose="Breeding", n_mice=2, dob=days_ago(18))
         titles = self.calendar_weans(self.m)
         self.assertIn(f"Wean - Litter {col['litter']} · cage {col['cage']}", titles)
-        self.assertIn(f"Litter {col['litter']}", self.get_ok(self.m, "/home"))
+        self.assertIn(f"Litter {col['litter']}", self.home_with_only(col["litter_id"]))
+
+    def home_with_only(self, litter_id: int) -> str:
+        """Home, its weanings card showing this litter alone: the card lists
+        the first ten due, soonest first, and other tests' litters in the
+        shared database may be due before a litter three days off."""
+        from app import home_routes
+        real = home_routes.weaning_due
+
+        def mine(session, start, end):
+            return [i for i in real(session, start, end) if i["litter"] is not None and i["litter"].id == litter_id]
+        with mock.patch.object(home_routes, "weaning_due", mine):
+            return self.get_ok(self.m, "/home")
 
     def test_a_litter_in_a_cage_with_its_date_counts_once(self):
         col = self.make_colony(self.m, self.member, purpose="Breeding", n_mice=2, dob=days_ago(18), date_give_birth=days_ago(18))

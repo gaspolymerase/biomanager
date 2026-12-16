@@ -670,10 +670,13 @@ class ThePrimersAGibsonNeeds(AppTestCase):
 
     def primers(self, plasmid_row: int | None = None):
         """The Primers database's records, or those made against this plasmid
-        (their template: its number, primer_records.TEMPLATE_KEY)."""
+        (their template: its number, primer_records.TEMPLATE_KEY). The lab's
+        own, as inventory_service.first_of_kind picks it: someone's personal
+        Primers database, or a project group's, made by another test, isn't it."""
         from app.primer_records import TEMPLATE_KEY
         found = rows("select name, status, attrs from inventory_items where module_id_fk="
-                     "(select id from inventory_modules where kind='primers') order by id")
+                     "(select id from inventory_modules where kind='primers' and private_to='' "
+                     "and share_group_id is null order by position, id limit 1) order by id")
         if plasmid_row is None:
             return found
         number = str(one("select plasmid_id from plasmids where id=?", plasmid_row))

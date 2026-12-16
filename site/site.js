@@ -49,14 +49,18 @@ document.documentElement.classList.add('js');
   });
 })();
 
-// The header: dark while it is over the front page's dark opening.
+// The header island: clear at the very top of the page, a pane of glass once
+// it scrolls, and dark while it is over the front page's dark opening.
 (function () {
-  var nav = document.querySelector('.nav'), band = document.querySelector('.hero-night');
-  if (!nav || !band) return;
-  var ticking = false;
+  var nav = document.querySelector('.nav');
+  if (!nav) return;
+  var band = document.querySelector('.hero-night'), ticking = false;
   var update = function () {
     ticking = false;
-    nav.classList.toggle('on-dark', band.getBoundingClientRect().bottom > nav.offsetHeight / 2);
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+    if (!band) return;
+    var box = nav.getBoundingClientRect();
+    nav.classList.toggle('on-dark', band.getBoundingClientRect().bottom > box.top + box.height / 2);
   };
   update();
   window.addEventListener('scroll', function () {

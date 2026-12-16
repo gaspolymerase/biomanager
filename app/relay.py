@@ -24,6 +24,13 @@ an idle connection only between requests, so the first never reached it).
 A body over REPLAY_MAX (an upload) is not held to send twice: it always
 gets a new connection.
 
+The AI panel's turns run here, not on the server (app/ai_relay.py), on the
+models this computer keeps (app/ai_accounts.py, answered at /ai/local/…
+here, never forwarded): each request tells the server what this computer's
+CLIs are (ai_relay.REPORT), and an answer that carries a turn to run
+(ai_relay.TURN) is taken out of the page's answer and run on this computer,
+its steps sent to the server (send_json).
+
 When the server can't be reached, the window gets the offline screens
 (app/static/offline/, at /_offline/) working on this computer's copy of the
 facility and queueing what is done (app/offline_store.py); before there is a
@@ -49,15 +56,18 @@ from urllib.parse import quote, urlsplit
 from werkzeug.serving import make_server
 from werkzeug.wrappers import Request, Response
 
+from . import ai_relay
+
 HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers",
        "transfer-encoding", "upgrade"}
-DROPPED_UP = HOP | {"host", "cookie", "authorization", "content-length"}
-DROPPED_DOWN = HOP | {"set-cookie", "strict-transport-security", "content-length"}
+DROPPED_UP = HOP | {"host", "cookie", "authorization", "content-length", ai_relay.REPORT.lower()}
+DROPPED_DOWN = HOP | {"set-cookie", "strict-transport-security", "content-length", ai_relay.TURN.lower()}
 CHUNK = 64 * 1024
 IDLE_REUSE = 30.0             # seconds a kept connection may wait to be used again
 KEEP_AT_MOST = 6              # kept connections, at most (the window asks for a few things at once)
 REPLAY_MAX = 2 * 1024 * 1024  # a request body up to this is held, so it can go again
 LOCAL = "/_relay/"
+AI_LOCAL = "/ai/local/"         # the person's models, kept on this computer (app/ai_accounts.py): answered here
 OFFLINE = "/_offline/"
 BUNDLE = Path(__file__).resolve().parent / "static" / "offline"
 STRINGS_ZH = Path(__file__).resolve().parent / "translations" / "zh" / "js-offline.json"
@@ -149,6 +159,8 @@ class Relay:
             return Response("This change came from another website, so it was refused.", 403)(environ, start_response)
         if req.path.startswith(LOCAL):
             return self._local(req)(environ, start_response)
+        if req.path.startswith(AI_LOCAL):
+            return self._ai_local(req)(environ, start_response)
         if req.path == OFFLINE[:-1] or req.path.startswith(OFFLINE):
             return self._bundle(req)(environ, start_response)
         if req.path == "/logout":
@@ -174,6 +186,8 @@ class Relay:
         headers["Host"] = self.netloc
         headers["Authorization"] = f"Bearer {self.token()}"
         headers["X-BioManager-Version"] = self.version
+        # This computer's CLIs; checked again now when the person saves their model.
+        headers[ai_relay.REPORT] = ai_relay.report(fresh=req.method == "POST" and req.path == "/ai/settings")
         if "Origin" in headers:
             headers["Origin"] = self.server
         if "Referer" in headers:
@@ -216,6 +230,16 @@ class Relay:
             if low == "location" and value.startswith(self.server):
                 value = self.base + value[len(self.server):]
             out.headers.add(key, value)
+        if resp.getheader(ai_relay.TURN):
+            # The panel's words, answered with a turn for this computer's CLI:
+            # run here, and the page gets the answer without it (its token).
+            body = resp.read()
+            if resp.will_close:
+                conn.close()
+            else:
+                self._keep(conn)
+            out.set_data(ai_relay.take(body, self.server, self.send_json)[0])
+            return out
 
         def stream():
             done = False
@@ -273,6 +297,21 @@ class Relay:
             return _json({"ok": True, "status": self.store.sync()})
         return Response("Not found.", 404)
 
+    def _ai_local(self, req: Request) -> Response:
+        """The person's models, accounts and usage: this computer's, never
+        the server's. `regions`: what the lab allows, as the page was told."""
+        from . import ai_accounts
+        regions = req.args.get("regions")
+        try:
+            body = json.loads(req.get_data(as_text=True) or "{}") if req.method == "POST" else {}
+        except ValueError:
+            body = {}
+        status, answer = ai_accounts.handle(req.method, req.path[len(AI_LOCAL):], body if isinstance(body, dict) else {},
+                                            {r for r in regions.split(",") if r} if regions is not None else None)
+        out = _json(answer, status)
+        out.headers["Cache-Control"] = "no-store"
+        return out
+
     def _bundle(self, req: Request) -> Response:
         """The offline screens (app/static/offline/) and their words."""
         name = req.path[len(OFFLINE):] or "index.html"
@@ -288,6 +327,43 @@ class Relay:
         out = Response(path.read_bytes(), 200, mimetype=kind)
         out.headers["Cache-Control"] = "no-store"
         return out
+
+    def send_json(self, path: str, body) -> dict:
+        """POST `body` to the server as this device, on a kept connection
+        (a relayed turn's steps, several a second); its JSON answer.
+        Raises OSError when the server can't be reached."""
+        data = json.dumps(body, ensure_ascii=False, default=str).encode("utf-8")
+        headers = {"Authorization": f"Bearer {self.token()}", "Host": self.netloc, "Accept": "application/json",
+                   "Content-Type": "application/json", "Content-Length": str(len(data)),
+                   "X-BioManager-Version": self.version}
+        conn = self._take()
+        reused = conn is not None
+        for attempt in (1, 2):
+            if conn is None:
+                conn = self._connect(timeout=30)
+            try:
+                conn.request("POST", path, body=data, headers=headers)
+                resp = conn.getresponse()
+                answer = resp.read()
+                break
+            except (OSError, http.client.HTTPException) as error:
+                conn.close()
+                conn = None
+                if attempt == 2 or not reused:     # a kept one the server had closed: once more, on a new one
+                    raise OSError(str(error)) from None
+        if resp.will_close:
+            conn.close()
+        else:
+            self._keep(conn)
+        try:
+            parsed = json.loads(answer.decode("utf-8") or "{}")
+        except (ValueError, UnicodeDecodeError):
+            parsed = {}
+        if not isinstance(parsed, dict):
+            parsed = {}
+        if resp.status >= 400:
+            parsed.setdefault("ok", False)
+        return parsed
 
     def _call(self, method: str, path: str) -> tuple[int, bytes]:
         conn = self._connect(timeout=15)

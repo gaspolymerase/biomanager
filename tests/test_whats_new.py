@@ -53,6 +53,21 @@ class TheNotesAreWritten(unittest.TestCase):
         for version, note in whats_new.NOTES.items():
             self.assertTrue(any(note.get(key) for key in ("new", "changed", "fixed")), version)
 
+    def test_a_feature_has_its_video_in_both_languages_and_chapters_in_order(self):
+        static = Path(__file__).resolve().parent.parent / "app" / "static" / "whats-new"
+        for version, note in whats_new.NOTES.items():
+            hero = note.get("hero")
+            if not hero:
+                continue
+            for name in (hero["video"], hero["video"] + ".zh"):
+                for ext in (".mp4", ".webp"):
+                    self.assertTrue((static / (name + ext)).is_file(), f"{version}: app/static/whats-new/{name}{ext}")
+            for column in (1, 2):
+                times = [c[column] for c in hero["chapters"]]
+                self.assertEqual(times, sorted(times), version)
+                self.assertEqual(times[0], 0, version)
+            self.assertEqual(len(hero["points"]), 3, version)
+
 
 class ThePopup(AppTestCase):
     def setUp(self):
@@ -97,8 +112,39 @@ class ThePopup(AppTestCase):
         self.assertNotIn("data-open-now", self.dialog(html).group(0))
         # Help → What's new still has something to say: the newest note its code carries.
         newest = max(whats_new.NOTES, key=whats_new.parse)
-        self.assertIn(f"What's new in BioManager {newest}", html)
+        hero = whats_new.NOTES[newest].get("hero")
+        self.assertIn(hero["title"] if hero else f"What's new in BioManager {newest}", html)
         self.assertNotIn("Nothing to tell about this version", html)
+
+    def test_a_release_with_a_feature_opens_on_its_video_with_chapters(self):
+        welcomed(self.who, "2.14.0")
+        with mock.patch(RUNNING, return_value="3.0.0"):
+            html = self.get_ok(self.c, "/home")
+            self.assertIn("whats-new-hero", self.dialog(html).group(0))
+            self.assertIn("/static/whats-new/3.0.0.mp4", html)
+            self.assertIn('data-wn-at="19.6"', html)                       # Approve, in the English video
+            self.assertIn("AI inside BioManager", html)
+            self.assertIn("Also in 3.0.0", html)
+            self.assertIn("<b>Projects</b>", html)
+            self.assertIn('<h4 class="whats-new-version">2.15.1</h4>', html)  # a skipped version, after it
+            self.assertIn("data-wn-try", html)
+            # Three pages side by side, turned left and right: the video, what it means, the rest.
+            self.assertEqual(html.count('<section class="wn-page'), 3)
+            self.assertEqual(html.count("<button type=\"button\" data-wn-dot"), 3)
+            self.assertIn("data-wn-next>", html)
+            self.assertIn("data-wn-back ", html)
+            self.c.post("/language", data={"language": "zh"})
+            html = self.get_ok(self.c, "/home")
+            self.c.post("/language", data={"language": "en"})
+        self.assertIn("/static/whats-new/3.0.0.zh.mp4", html)
+        self.assertIn('data-wn-at="18.8"', html)                           # Approve, in the Chinese one
+        self.assertIn("BioManager 里的 AI", html)
+
+    def test_a_release_without_one_keeps_the_short_note(self):
+        welcomed(self.who, "1.0.2")
+        html = self.get_ok(self.c, "/home")
+        self.assertNotIn("whats-new-hero", self.dialog(html).group(0))
+        self.assertNotIn('class="wn-video', html)
 
     def test_signed_out_there_is_none(self):
         from app.app import app

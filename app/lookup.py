@@ -70,12 +70,27 @@ INVENTORY_WORDS = {"sample": "samples", "order": "orders", "reagent": "reagents"
 KIND_WORDS.update({word: ["inventory_item"] for word in INVENTORY_WORDS})
 
 
-def _hit(kind: str, row, label: str, database: str, exact: bool, path: str | None = None) -> dict:
-    """A match: its reference (for proposals, history and lineage) and,
-    for a kind the API reads one at a time, the path `get` reads it at."""
+def _hit(kind: str, row, label: str, database: str, exact: bool, path: str | None = None,
+         mention: str | None = None) -> dict:
+    """A match: its reference (for proposals, history and lineage), for a
+    kind the API reads one at a time the path `get` reads it at, and for a
+    kind a notebook page can link the `@` text that links it (@mouse 1043)."""
     path = path or path_of(None, kind, row)
     return {"kind": kind, "id": row.id, "ref": {"kind": kind, "id": row.id}, "label": label,
-            "database": database, "exact": exact, **({"path": path} if path else {})}
+            "database": database, "exact": exact, **({"path": path} if path else {}),
+            **({"mention": mention} if mention else {})}
+
+
+def _mention_word(session, module) -> str | None:
+    """The word after @ that links this inventory's records in a notebook
+    page (app._mention_modules): its key, or "order" for the orders
+    inventory @order reads; None for one a page can't link."""
+    from . import database_keys
+    from . import inventory_service as isvc
+    if module.kind == "orders":
+        first = isvc.first_of_kind(session, "orders")
+        return "order" if first is not None and first.id == module.id else None
+    return None if module.key in database_keys.MENTION_WORDS | {"all"} else module.key
 
 
 def path_of(session, kind: str, row) -> str | None:
@@ -141,7 +156,8 @@ def resolve(session, q: str, kinds: set[str] | None = None) -> list[dict]:
                 bits = [f"Mouse #{m.mouse_id}", m.gender or "", m.genotype or "",
                         f"cage {m.cage.cage_id}" if m.cage else "", m.status or "",
                         "dead" if m.date_of_death else "", m.owner or ""]
-                out.append(_hit("mouse", m, " · ".join(b for b in bits if b), colony, True))
+                out.append(_hit("mouse", m, " · ".join(b for b in bits if b), colony, True,
+                                mention=f"@mouse {m.mouse_id}"))
         if want("cage"):
             rows = natural_sorted(session.scalars(select(CageRecord).where(or_(_match(CageRecord.cage_id, q),
                                                                                _match(CageRecord.card_id, q)))).all(),
@@ -252,6 +268,7 @@ def _resolve_inventories(session, q: str, want, only_kind: str | None = None) ->
         if not lab.can_see(module) or (only_kind and module.kind != only_kind):
             continue
         mv = isvc.view(module)
+        word = _mention_word(session, module)
         stmt = select(InventoryItem).where(InventoryItem.module_id_fk == module.id)
         if number.isdigit():
             stmt = stmt.where(InventoryItem.number == int(number))
@@ -264,7 +281,8 @@ def _resolve_inventories(session, q: str, want, only_kind: str | None = None) ->
                     " ".join(b for b in (i.quantity or "", i.unit or "") if b), where, i.owner or ""]
             out.append(_hit("inventory_item", i, " · ".join(b for b in bits if b), module.label,
                             number.isdigit() or (i.name or "").lower() == q.lower(),
-                            path=f"inventories/{module.key}/items/{i.number}"))
+                            path=f"inventories/{module.key}/items/{i.number}",
+                            mention=f"@{word} {i.number}" if word else None))
     return out
 
 
@@ -285,7 +303,8 @@ def _resolve_plasmids(session, q: str, want) -> list[dict]:
         bits = [f"Plasmid #{p.plasmid_id}", p.name or "", p.backbone or "", p.storage_box or p.location or "",
                 f"{len(p.full_sequence)} bp" if p.full_sequence else "", p.owner or ""]
         out.append(_hit("plasmid", p, " · ".join(b for b in bits if b), "Plasmids",
-                        number.isdigit() or (p.name or "").lower() == q.lower()))
+                        number.isdigit() or (p.name or "").lower() == q.lower(),
+                        mention=f"@plasmid {p.plasmid_id}"))
     return out
 
 

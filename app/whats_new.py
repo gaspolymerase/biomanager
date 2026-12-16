@@ -30,6 +30,59 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.1.0": {
+        "new": [
+            "The AI panel draws its answers: tables that sort and filter, record cards, checklists of what's due, numbers and bars.",
+            "**Settings → AI panel** sets it up in a minute: choose a way, a provider, and press **Connect and check**.",
+            "Choose the model and how hard it thinks from the model's name at the top of the panel.",
+        ],
+    },
+    "3.0.1": {
+        "fixed": [
+            "Gemini CLI works in the AI panel: it gets BioManager's tools, and only those.",
+        ],
+    },
+    "3.0.0": {
+        # A release with a feature of its own opens on it: a video recorded in the app
+        # (app/static/whats-new/<version>[.zh].mp4, by scripts/whats-new-video.py) with
+        # chapters to jump to, a line or two, and three points. Its lines below are the rest.
+        "hero": {
+            "eyebrow": "New in 3.0",
+            "title": "AI inside BioManager",
+            "lede": "Cyto, the AI panel, works beside every page. Ask about what you see, or say what you did in "
+                    "your own words: it reads your lab's records and proposes the changes, and nothing is saved "
+                    "until you approve.",
+            "video": "3.0.0",
+            "caption": "Recorded in BioManager, answering on Claude Code. Waits for the model are sped up.",
+            "chapters": [("Open it", 0, 0), ("Ask", 3.4, 3.4), ("Say what you did", 11.3, 10.9),
+                         ("Approve", 19.6, 18.8), ("History", 23.0, 22.3)],
+            "points": [
+                ("sparkle", "Ask beside any page",
+                 "Press ⌘J or the round button. It outlines each record it reads on the page."),
+                ("check", "You approve every change",
+                 "What you did comes back as a card: Approve, Ask for changes or Discard."),
+                ("key", "On a model you choose",
+                 "One in your lab, your own API key, or Claude Code, Codex, Gemini CLI or Qwen Code on your computer."),
+            ],
+        },
+        "new": [
+            "**History** in the panel keeps your conversations for 90 days, or for good if you **Keep** one.",
+            "**Projects** keeps experiments in folders by the work they are for, with each folder's totals.",
+        ],
+        "changed": [
+            "The AI panel is on unless an admin turns it off, and allows only models in the lab until an admin "
+            "allows others, in **Settings → AI panel**.",
+        ],
+        "fixed": [
+            "A reply's tables show as tables, and its steps in your language.",
+            "The usage report counts a Sunday evening west of UTC in its own week.",
+        ],
+    },
+    "2.15.1": {
+        "new": [
+            "**SDS-PAGE gel** in **Utilities** has **Your own recipe**, for your lab's own stocks: 40 % acrylamide, another Tris, a 4 % stack.",
+        ],
+    },
     "2.15.0": {
         "new": [
             "**New recipe** in **Recipes** can make a formulation **By mass**, and a page's **Formulation** block loads and saves the library's.",
@@ -872,7 +925,7 @@ def due(seen: str | None, now: tuple[int, ...] | None = None) -> list[dict]:
         if v is None or v > now:
             continue
         if (last is None and v == now) or (last is not None and v > last):
-            out.append({"version": version, "url": RELEASES_URL.format(version=version),
+            out.append({"version": version, "url": RELEASES_URL.format(version=version), "hero": note.get("hero"),
                         "sections": [(title, note.get(key, [])) for key, title in HEADINGS if note.get(key)]})
     return sorted(out, key=lambda n: parse(n["version"]), reverse=True)
 

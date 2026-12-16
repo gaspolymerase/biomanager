@@ -237,6 +237,8 @@ def write_snapshot(path: Path, user: UserAccount | None = None) -> dict[str, int
                 if src.dialect.name == "sqlite":
                     src.exec_driver_sql("BEGIN")    # pysqlite only begins before a write
                 for table in Base.metadata.sorted_tables:
+                    if table.name in NEVER_COPIED:
+                        continue
                     secret = [c.name for c in table.columns if isinstance(c.type, EncryptedText)]
                     result = src.execution_options(stream_results=True).execute(select(table))
                     while True:
@@ -257,6 +259,11 @@ def write_snapshot(path: Path, user: UserAccount | None = None) -> dict[str, int
     return counts
 
 
+# What no copy holds, an admin's either: conversations in the AI panel are
+# their person's own, and kept on the lab's server only (deploy/backup/backup.sh
+# leaves them out of its backups too). A copy has the tables, empty.
+NEVER_COPIED = ("ai_conversations", "ai_messages", "ai_events")
+
 # What a member's copy leaves out (write_snapshot). Everything else is the
 # lab's shared records, which every member sees in the app anyway.
 # tests/test_lab_copy.py checks that each table holding someone's own rows
@@ -264,7 +271,12 @@ def write_snapshot(path: Path, user: UserAccount | None = None) -> dict[str, int
 ADMIN_ONLY = ("api_tokens", "lab_copy_keys", "guest_passes", "user_identities", "feedback", "audit_log",
               "proposal_changes", "proposals", "oauth_clients", "oauth_codes", "oauth_grants", "oauth_link_codes",
               # Devices, their sign-ins and what they did offline, and the lab's key.
-              "lab_devices", "device_pairings", "sync_ops", "held_changes", "lab_keys")
+              "lab_devices", "device_pairings", "sync_ops", "held_changes", "lab_keys",
+              # Conversations in the AI panel (app/ai_*.py): each person's own, and not
+              # needed in a copy kept as a backup.
+              "ai_conversations", "ai_messages", "ai_events",
+              # Each person's own API keys for the AI panel (blanked in every copy too: EncryptedText).
+              "ai_keys")
 OWN_ROWS = {"notifications": "recipient_username", "calendar_subscriptions": "owner",
             "google_calendar_links": "owner", "calendar_feeds": "owner", "notebook_templates": "owner_username",
             # Someone's Zotero library, read to make their paper notes (its key is blanked in every copy).

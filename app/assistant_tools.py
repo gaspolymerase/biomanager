@@ -51,6 +51,14 @@ with get at the path resolve gives it.
 To correct something already there, change it rather than making it again: a notebook page or protocol with \
 notebook_page_change (read its text first with get, at the path resolve gives it), a protocol's folder with \
 protocol_file, an inventory's numbering with inventory_renumber.
+A run done by a protocol in the notebook is written up as notebook_page_new with protocol (the page follows \
+it, laid out as the protocol's experiments are: your results go under its ## Results); a capture's file (an \
+instrument's export, a gel photo) is kept in the page with attachments.
+In a notebook page's text, write each mouse, plasmid, order or inventory record the page is about as the \
+mention resolve gives it (@mouse 1043, @antibodies 12), not as plain words: the page links to the record and \
+the record lists the page. Never write a mention resolve didn't give you.
+A layout the person wants for every such run is a notebook template (notebook_template_new: from your text, \
+or from a page, its layout without the results), not a page to copy.
 
 BioManager computes; you talk. Never work out a number yourself that a BioManager tool can: how many \
 animals fit (availability), breeding odds and matings (breeding_plan), group allocation (randomize), \
@@ -60,6 +68,26 @@ reader's or qPCR export on a plate layout (plate_readout), animals used per \
 protocol for a review (animal_use), what someone leaving looks after (handover). Call the tool, give its \
 numbers with the \
 assumptions it states, and say so when it can't answer rather than estimating."""
+
+# In the AI panel a proposal shows as a card the person approves right there (app/ai_agent.py, and a CLI's
+# turns through /api/v1/mcp with the panel's token), so step 5 says so instead of giving the review link.
+_REVIEW_STEP = ("5. End by telling the person what you proposed and giving them the review link: nothing has "
+                "changed until they press Approve there.")
+assert _REVIEW_STEP in INSTRUCTIONS
+PANEL_INSTRUCTIONS = INSTRUCTIONS.replace(_REVIEW_STEP, (
+    "5. End by saying in a line what you proposed. It shows in the AI panel as a card under your message, and "
+    "nothing changes until the person presses Approve on it, so don't give them the review link."))
+
+
+def instructions(api=None) -> str:
+    """How to work, for whoever asks: the AI panel's own turns (an Api with
+    in_panel) and a CLI in the panel (the request's ai_panel token) get the
+    panel's step 5."""
+    from flask import g, has_request_context
+    if getattr(api, "in_panel", False) or (has_request_context()
+                                           and getattr(g.get("api_token"), "kind", "") == "ai_panel"):
+        return PANEL_INSTRUCTIONS
+    return INSTRUCTIONS
 
 
 class ApiError(Exception):
@@ -131,7 +159,7 @@ def lab_overview(api: Api) -> dict:
     # half overdue first.
     due.sort(key=lambda i: (not i["mine"], i.get("status") != "overdue"))
     return {"you": me, "lab": api.request("GET", "vocabulary"), "due_today": due[:DUE_TODAY],
-            "due_today_more": max(0, len(due) - DUE_TODAY), "how_to_work": INSTRUCTIONS}
+            "due_today_more": max(0, len(due) - DUE_TODAY), "how_to_work": instructions(api)}
 
 
 def resolve(api: Api, q: str, kinds: str = "") -> list:
@@ -276,7 +304,8 @@ TOOLS = {
     "resolve": (
         "Find the records a phrase means (\"cage 88\", \"#1043\", \"FV12\", a line or experiment's name), each with "
         "the reference to use in a proposal, and (for a mouse, cage, plasmid, inventory item, experiment or notebook "
-        "page) the path to read it with get. kinds narrows it (comma-separated: cage, mouse, litter, tank, "
+        "page) the path to read it with get, and (for a mouse, plasmid, order or inventory item) the mention that "
+        "links it in a notebook page's text (@mouse 1043). kinds narrows it (comma-separated: cage, mouse, litter, tank, "
         "stock_unit, experiment, notebook_page, protocol_folder…). Several matches: ask the person which.",
         _obj({"q": {"type": "string", "description": "What the person called it"},
               "kinds": {"type": "string", "description": "Only these kinds, comma-separated"}}, ("q",)),
@@ -711,6 +740,13 @@ TOOLS.update({
         lambda api, a: verify_sequencing(api, a)),
 })
 
+# Only in the AI panel (ai_agent's own loop, and a CLI there over MCP with the
+# panel's token): what it draws for the person. Other assistants aren't offered it.
+from . import ai_blocks  # noqa: E402
+
+PANEL_ONLY = {"show"}
+TOOLS["show"] = (ai_blocks.SHOW_DESCRIPTION, ai_blocks.SHOW_SCHEMA, lambda api, a: ai_blocks.show(a.get("blocks")))
+
 
 def propose_description(api: Api) -> str:
     try:
@@ -757,6 +793,20 @@ PROMPTS = {
                    "bench), resolve every record it mentions, read numbers carefully and ask me about any you can't "
                    "read, then send one proposal made from them, each change with its evidence, and give me the "
                    "link to approve it.")),
+    "write_up_run": (
+        "Write up a run from its data",
+        [{"name": "run", "description": "What you ran, and the protocol you followed", "required": False}],
+        lambda a: ("Write up a run I did as its notebook page in BioManager. Read my waiting captures (list_captures, "
+                   "get_capture) for its notes and its files: an instrument's export, a gel photo, a read. Resolve the "
+                   "protocol I followed, the experiment it is part of, and every animal, sample, reagent and plasmid "
+                   "it used, and ask me when something could be more than one record. Let BioManager work out the "
+                   "numbers: an export on its plate layout with plate_readout, a derived readout with derive; never "
+                   "compute them yourself. Then send one proposal: the page with notebook_page_new, following the "
+                   "protocol (protocol; what happened goes under ## Results and ## Deviations), with the captures' "
+                   "files kept in it (attachments) and each record written as the mention resolve gives it; each "
+                   "animal's readout on the experiment (experiment_reading); and a sample for anything taken from an "
+                   "animal (sample_from_animal). Give each change its evidence, and give me the link to approve it."
+                   + (f"\n\nThe run: {a['run']}" if a.get("run") else ""))),
     "plan_tomorrow": (
         "Plan tomorrow from what's due", [],
         lambda a: ("Look at what is due in BioManager over the next two days and plan my tomorrow: group the work by "

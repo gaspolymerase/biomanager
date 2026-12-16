@@ -150,6 +150,13 @@ class ThePhoneApp(AppTestCase):
         self.assertNotEqual(app.test_client().get("/api/sync/snapshot", headers=token).status_code, 200)
         self.assertTrue(again["token"].startswith("bmd_"))
 
+    def test_the_harmonyos_app_joins_as_a_harmonyos_device(self):
+        agent = {"User-Agent": "Mozilla/5.0 (Phone; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) "
+                               "Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1 Mobile BioManagerHarmony/3.0.0"}
+        r = self.m.post("/api/devices/this-app", json={"name": "Mate 70", "platform": "harmony"}, headers=agent)
+        self.assertEqual(r.status_code, 200, r.get_json())
+        self.assertEqual(one("select platform from lab_devices where public_id=?", r.get_json()["device"]), "harmony")
+
     def test_at_a_new_address_the_lab_knows_the_phone_by_its_token(self):
         """Change server in the phone apps (OfflineStore.follow, iPhone and
         Android) takes what waits to a new address only when it answers
@@ -171,3 +178,18 @@ class ThePhoneApp(AppTestCase):
         self.assertEqual(self.m.post("/api/devices/this-app", json={}).status_code, 403)
         self.assertEqual(app.test_client().post("/api/devices/this-app", json={},
                                                 headers={"User-Agent": "BioManagerIOS/1"}).status_code, 401)
+
+
+class Describing(AppTestCase):
+    def test_harmonyos_phones_tablets_and_the_app_are_named(self):
+        from app.lab_devices import describe
+        with app.test_request_context():
+            ark = "Mozilla/5.0 ({}; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1"
+            self.assertEqual(describe(ark.format("Phone") + " Mobile BioManagerHarmony/3.0.0"), ("harmony", "HarmonyOS app"))
+            self.assertEqual(describe(ark.format("Phone") + " Mobile HuaweiBrowser/5.0.4.300"),
+                             ("harmony", "Huawei Browser on a HarmonyOS phone"))
+            self.assertEqual(describe(ark.format("Tablet")), ("harmony", "Chrome on a HarmonyOS tablet"))
+            older = ("Mozilla/5.0 (Linux; Android 10; HarmonyOS; NOH-AN00) AppleWebKit/537.36 (KHTML, like Gecko) "
+                     "Chrome/99.0.4844.88 Mobile Safari/537.36")
+            self.assertEqual(describe(older), ("harmony", "Chrome on a HarmonyOS phone"))
+            self.assertEqual(describe("Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/120.0 Mobile Safari/537.36")[0], "android")

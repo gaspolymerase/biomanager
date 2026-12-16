@@ -30,6 +30,7 @@ pages. Those are in their own modules, which `app.py` imports:
 | `app/zebrafish_routes.py` | The zebrafish database |
 | `app/plasmid_routes.py` | Plasmids: the sheet, boxes, the detail page and the writes behind it |
 | `app/vendors.py` | The lab's vendors: the list, details, renaming and merging |
+| `app/projects.py` | Projects and their folders: the pages, filing experiments and orders, and a folder's totals |
 | `app/calendar_routes.py` | The calendar's events and to-dos, subscriptions, the Google link; who may see a to-do |
 | `app/notebook_routes.py` | The notebook's tabs, pages, templates, uploads and links between records |
 | `app/account_routes.py` | Signing in and out, Settings, the admin's pages, starting or restoring a lab |
@@ -2502,6 +2503,13 @@ names as links, its note, Mark done for a to-do, Open → `openOnce`). The
 hover card is the List view's only. The small month bands the week on
 show.)
 
+An all-day event of one day is its `event_date` alone (`start_at` and
+`end_at` null); one that ends on a later day keeps its first midnight and
+the last second of its last day there, still `is_all_day`
+(`calendar_routes._whole_days`), and `calendar_items` also returns one that
+began before the range and is still going. An assistant asks for it with
+`calendar_event_new`'s `date` and `end_date` and no times.
+
 `app/lab_calendar.py`. A repeating event is one `calendar_events` row and a
 `calendar_repeats` row (`freq` daily, weekly, monthly or `nthweekday` —
 every month on the weekday of the first date, "the fifth" read as the
@@ -2713,7 +2721,8 @@ jar, rewrites `Location`, and refuses another Host (421) and cross-site
 writes (403), the same check the server makes. `/logout` becomes
 `/_relay/leave` (Sign this computer out of the lab?), which revokes the
 device and forgets the lab. `tests/test_relay.py` runs it against a real
-server thread.
+server thread. It also carries the AI panel's turns on the person's own
+CLI, run on this computer (`app/ai_relay.py`, under the AI panel).
 
 The relay keeps its connections to the server open and uses them again
 (`Relay._take` / `_keep`, at most `KEEP_AT_MOST`), with one TLS context
@@ -2786,7 +2795,10 @@ pages' own routes. Nothing is merged; the lab keeps one master copy.
   `ios/BioManager/OfflineStore.swift` (Keychain token, files with Data
   Protection, `NWPathMonitor`, `BGAppRefreshTask`). Android:
   `OfflineStore.java` (private storage, a network callback, a 15-minute
-  timer); Gradle copies the bundle into the assets.
+  timer); Gradle copies the bundle into the assets. HarmonyOS:
+  `harmony/entry/src/main/ets/common/OfflineStore.ts`, the same as
+  Android's (files in the app's el2 storage, `netAvailable`, a 15-minute
+  interval while the page shows), the bundle in `rawfile/offline/`.
 - **A lab at a new address.** A phone keeps each server's copy apart (by
   its address), and with a copy it opens the offline screens rather than its
   own "can't reach" screen, so the screens offer **Change server** (on
@@ -3244,6 +3256,27 @@ animals it starts with.
 | `experiment_step_records` | one per step and day done: date, who, and per mouse the weight used and the amount and volume given (`mice`, JSON) |
 | `plate_layouts` | a plate layout kept with an experiment: name, format (24/48/96/384), `wells` (JSON: each well's role, `sample` with its animal's key, `blank`, or `standard` with `conc`), `used_at` (the last read onto) |
 | `plate_reads` | a plate read onto a layout and saved as readings: the layout as it was, the day and readout, the choices (`options`), every well's value as exported (`data`), each animal's value (`results`), and the file (`file_path`, an upload) |
+| `project_folders` | a project (`parent_id` null) or a folder in one (revision 0058): name, description, position among the folders beside it, a notebook topic (`notebook_tab_id`), where its files are (`storage_path`, as typed), who made it |
+
+**Projects and folders** (`app/projects.py`, `projects.html`,
+`project_folder.html`, `static/projects-page.js`; ADR 0008). An experiment's
+`folder_id` names the project or folder it is in, and an order's
+`inventory_items.folder_id` the one it is filed in; neither has a foreign
+key, because deleting a folder moves what was in it up a level
+(`projects.delete`, in one audit batch so Undo takes it back). `load_tree()`
+reads every row once into a `Tree` (`path`, `label`, `below`, `walk`), and
+`request_tree()` keeps it for a request: the API's `experiment_json` gives
+each experiment's `folder` (`folder_ref`: id, name, the names and ids from
+its project down). A folder's totals (`contents()`) are for it and every
+folder below it: experiments by status, animals (`experiment_mice` rows, and
+`experiment_subjects` by `start_count`, one where none), the notebook pages
+whose body shows an experiment block or links to an experiment
+(`experiment_ids_in`), those tagged `analysis`, and the orders' cost as
+`order_spending` works it out (spent and asked for). The pickers (New
+experiment's, through `_folder_choice.html`, and the page's **Folder**)
+read the jinja global `project_choices()`. Anyone but a guest makes one;
+`may_change` is its maker, its project's maker or an admin; filing an
+experiment needs `access.can_edit_experiment`.
 
 A `reading` step (`weigh` in the first version) writes the readout when recorded.
 A step may name the inventory item it uses (`reagent_item_id_fk`); a record
@@ -3735,7 +3768,12 @@ from `ENDPOINTS`, so a new endpoint goes there too.
   each with a reference `{"kind", "id"}` (the kinds are `actions.KINDS`)
   and, for a kind read one at a time, the `path` GET reads it at
   (`lookup.path_of`: `cages/<code>`, `mice/<number>`, `plasmids/<number>`,
-  `inventories/<key>/items/<number>`, `experiments/<id>`); `/path?kind=&id=`
+  `inventories/<key>/items/<number>`, `experiments/<id>`) and, for a record a
+  notebook page can link, the `mention` that links it (`@mouse <number>`,
+  `@plasmid <number>`, `@<inventory key> <number>`, or `@order <number>` in the
+  first orders inventory: `lookup._mention_word`, as `app._mention_modules`
+  reads them), which the instructions tell an assistant to write in a page's
+  text; `/path?kind=&id=`
   gives that path for a reference, which is how the `get` tool reads a
   `ref`. `/vocabulary` is the lab's own words (a mouse's statuses as the
   sheet offers them: built-in, the lab's dropdown, then any in use);
@@ -3812,7 +3850,28 @@ page itself.
   Import, from a template or starter if given, starting with "Drafted by
   <source>" and never signed; with `folder` (kind protocol only) Import also
   files it in that folder of the protocol library (`folder_id` on the
-  import form). `notebook_page_append` adds a section with the
+  import form). With `protocol` (a protocol page the person may open) it
+  goes through the protocol's **Start experiment** instead
+  (`/notebook/api/pages/<id>/start-experiment` with `body` and `tags`):
+  the page follows the protocol's numbered version, and
+  `lab_notebook.experiment_body` writes the assistant's Markdown into its
+  `EXPERIMENT_SECTIONS` (text before the first `## ` at the top, a
+  section named as one of the page's in its place, the rest at the end;
+  Protocol stays the steps). `attachments` (capture ids, the person's,
+  with a file) adds an Attachments section linking each capture's file
+  (`/static/uploads/…`, a picture as an image): named in the page's text,
+  the file becomes the page's too (`app/uploads.py`), and the proposal
+  counts those captures as its own, so approving marks them used.
+  `notebook_template_new` saves a template through Save as template's
+  route (`/notebook/templates/create`): from `body`, or from a page the
+  person may open (`from_page`, through `lab_notebook.structure_only`
+  unless `structure_only` is false, its kind unless `kind` is given), with
+  a leading "Drafted by" line (either language, `_DRAFTED_TOP`) left out so
+  pages made from it don't carry it. `lab` shares it with the lab (not a
+  project group). One of the person's own of that title is refused unless
+  `replace`, which posts `replace=1`. A later change in the same proposal
+  starts a page from it by title (`notebook_page_new` `template`).
+  `notebook_page_append` adds a section with the
   plain-text save and is refused while the page is open in the editor.
   `notebook_page_change` fixes a page instead of making a new one: its
   `title`, `kind`, `tags` and its text, all of it (`body`; a "Drafted by"
@@ -3906,7 +3965,10 @@ approved proposal doesn't take a note back out.
 
 What an assistant gets, standard library only so both servers below share
 it: `INSTRUCTIONS` (resolve every record, ask rather than guess, send one
-proposal, give the review link), `PROMPTS`, and `TOOLS`, each a
+proposal, give the review link), `PROMPTS` (each names only tools and
+actions that exist: `tests/test_proposals_more.py` checks every
+snake_case word; `write_up_run` turns a run's captures into one proposal of
+its page following the protocol, its readouts and samples), and `TOOLS`, each a
 description, an input JSON Schema and a function over `Api` (a small
 urllib client of `/api/v1`): `lab_overview` → `/me`, `/vocabulary` and
 today's part of `/due` (`DUE_TODAY` at most; the person's own first, each
@@ -4157,6 +4219,319 @@ redirect.
   `propose`), after which `api/token.html` shows the address-and-header
   setup and the local server's.
 - The four tables are admin-only in a lab copy (`lab_copy.ADMIN_ONLY`).
+
+## The AI panel
+
+An assistant inside the app, on each person's own model, working on the
+page they are looking at: the 3.0 part of `docs/plans/ai-inside.md`, decided
+in `docs/adr/0009-ai-inside-on-the-persons-own-model.md`. On unless an admin
+turns off **Lab setup → What may members do? → Everyone may use the AI
+panel** (`lab.MEMBER_PERMISSIONS["ai_panel"]`, default on from 3.0), with
+models in the lab only (`ai_models` "local") until an admin allows others.
+The guide is `site/guide/ai-panel.html`. Conversations are in no copy of the
+lab (`lab_copy.NEVER_COPIED`) nor the server's backups
+(`deploy/backup/backup.sh`'s `--exclude-table-data`).
+
+- **Modules.** `ai_settings.py` (the switch, `panel_allowed`; `PROVIDERS`;
+  the lab's `ai_models` choice; each person's model in `app_settings`
+  `ai_model:<username>` and their keys in `ai_keys`); `ai_providers.py` (one
+  event stream whatever answers: `text` deltas, whole `tool_call`s,
+  `usage`; `OpenAIProvider` for Chat Completions, `LocalProvider` the same
+  checked local on every call, `AnthropicProvider` for the Messages API;
+  `ScriptedProvider` plays replies given in advance, and
+  `providers.override` puts one in for tests); `ai_feed.py`; `ai_agent.py`;
+  `ai_history.py` (History); `ai_routes.py` (`/ai/...`); `static/ai-panel.js` and `ai-panel.css`,
+  included by `base.html` when `ai_panel_shown()`; Settings → AI panel
+  (`settings.html` `#ai`, `ai_routes.settings_pane`, `static/ai-settings.js`).
+- **Providers** (`ai_settings.PROVIDERS`): `local` (an OpenAI-compatible
+  server; `check_local` refuses an address that isn't loopback, private or
+  link-local; a key is optional, for a server started with one such as
+  vLLM's `--api-key`, kept in `ai_keys` like any other); Anthropic, OpenAI, Gemini, xAI, OpenRouter (US); DeepSeek,
+  Qwen, Kimi, GLM, Doubao, MiniMax (China); `other` (any OpenAI-compatible
+  server, https unless it is in the lab). Everything but Anthropic goes
+  through `OpenAIProvider`; `messages` and `tools` are always kept in
+  OpenAI's shape, and `anthropic_request` turns them into the Messages
+  API's (system blocks with `cache_control`, `tool_use` / `tool_result`,
+  turns merged so they alternate, ids made safe). A preset's `base_urls`
+  are the only addresses its key is sent to (the first is the default,
+  the others its own other regions); `check_destination` checks that when
+  the model is saved and again at the start of every turn, along with the
+  lab's choice (`ai_models`: `local`, the default, or `any`) and, under
+  `local`, the person's own approval: `cloud_allowed` is both regions
+  under `any`, else the regions in `app_settings` `ai_cloud:<username>`
+  (`{"regions", "by", "at"}`). `needed_regions` is a provider's own region,
+  both for an outside `other` server, none in the lab; `refusal` says why
+  one is refused. A person asks with `POST /ai/cloud/request`
+  (`ai_cloud_request:<username>`; every admin gets an `account`
+  notification) and an admin answers with `POST /ai/lab/cloud` (regions,
+  or none to decline or take back; `grant_cloud` tells the person);
+  `cloud_people` lists both for Settings, and `forget_cloud` runs when an
+  account is disabled. `ai_routes.option_states` gives each provider's tile
+  in Settings whether it can be chosen and why (`tag` on the tile, `why`
+  beneath it). The model
+  list in Settings comes from the provider's own `/models` after saving;
+  `placeholder` is the recommended model: Settings' setup (a way, `sub`,
+  `key` or `lab`, then a provider's tile, then **Connect and check**)
+  saves it when the person leaves the model empty and the provider offers
+  it (else the closest name, else the first). **Effort** (`EFFORTS`: low,
+  medium, high; "" is the provider's own) is saved with the model and sent
+  only where `EFFORT_STYLE` says how: Anthropic's `output_config.effort`,
+  `reasoning_effort` (OpenAI, Gemini, xAI), OpenRouter's `reasoning.effort`,
+  Claude Code's `--effort` and Codex's `model_reasoning_effort`
+  (`ai_cli.with_effort`). The panel's model chip opens a chooser:
+  `GET /ai/models` (the provider's models, a CLI's `CLI_MODELS`) and
+  `POST /ai/choice` (model and effort; the provider stays as Settings has it). `stream_options` is dropped and the
+  call made again when a server refuses it. Every call goes through
+  `providers._open`, an opener that refuses redirects, so a key is never
+  carried to another address; tests replace `_open` with recorded streams.
+- **Keys** (`ai_keys`, one per person and provider): `key` is
+  `EncryptedText`, so encrypted at rest and blanked in every lab copy, and
+  the table is `lab_copy.ADMIN_ONLY` too. Write-only: no route returns a
+  key, only `last4` (`ai_routes.model_view`); `key_for_call` decrypts it
+  only for its owner's own turn (and the check after saving) and stamps
+  `last_used_at`. Removed by its owner, with the account when it is
+  disabled (`admin_toggle_disabled`), or all at once by an admin
+  (`POST /ai/lab/remove-keys`, logged). An admin can't read or use one.
+- **A turn** runs in a background thread (`ai_agent.start`), never in the
+  request: a lab server's gunicorn has a 60-second timeout and few threads.
+  It makes an `api_tokens` row of `kind="ai_panel"`, scope `propose`, for
+  this turn alone, and deletes it when the turn ends. The tools are
+  `assistant_tools.TOOLS`, the same as MCP's, each calling `/api/v1` in
+  this process with that token (`ThreadApi`, the request's own address as
+  base so review links are right). So the panel can do nothing the API
+  wouldn't, and a change is a proposal (`source` "AI panel"). Such a token
+  authenticates while the panel is on, whatever `members_api_tokens` says,
+  and Settings' token list leaves it out. At most `MAX_STEPS` model calls;
+  a tool's answer is cut at `TOOL_TEXT_MAX` characters for the model; a
+  model's `<think>…</think>` never reaches the feed or the history.
+- **The feed** is rows in `ai_events`, not memory, because the panel's
+  next request may reach another process. Kinds: `turn`, `text`, `tool`,
+  `tool_done` (with `refs`: the `{kind, id, label}`s in the tool's answer,
+  from `feed.refs_in`), `block`, `proposal`, `error`, `usage`, `end`. The panel
+  reads `/ai/conversations/<id>/events?since=<seq>` every 400 ms while a
+  turn runs (short polls: a long poll would hold one of few threads). A
+  new turn deletes the last one's events; `ai_messages` keep what was
+  said (in the model's own format: user, assistant with `tool_calls`,
+  tool), and `/ai/state` draws it again, with each proposal's status now.
+  A turn whose conversation hasn't been touched for `STALE` (a process that
+  died) counts as idle.
+- **Blocks** (`ai_blocks.py`, drawn by `static/ai-blocks.js`). A tool's
+  answer, as BioManager gave it (not the model's copy), becomes typed
+  blocks under its step: `table` (columns of kind text, number, date,
+  status, record or sex; at most `MAX_ROWS` rows, the rest in `more`),
+  `record`, `stats`, `checklist`, `bars`, `plate`, `family`, `timeline`.
+  `for_result(name, args, answer)` has a builder per tool in `BUILDERS`
+  (get, list, search, resolve with several matches, whats_due, lab_checks,
+  availability, breeding_plan, randomize, power_analysis, reorder_forecast,
+  spending, lineage, history, plate_readout); an answer of another shape
+  draws nothing. `_tool_done` emits one `block` event each (with its
+  `call`), and `/ai/state` draws them again from each kept tool message.
+  Links are paths on this server (`_local`); a record is `{label, ref,
+  href}`. The **show** tool (`PANEL_ONLY`: listed over MCP only to the
+  panel's own token, not in `mcp/biomanager_mcp.py`) lets the model draw
+  what it put together: `checked` keeps each block to its known fields,
+  plain values and sizes, says what was wrong, and answers the model only
+  `{"shown": n}`; the panel draws it from the call's arguments. In the
+  panel a table sorts by a column (numbers high first), filters from 8
+  rows, shows 10 then **Show all**, copies as CSV and opens in its sheet;
+  a record chip outlines the record on the page when it's there and opens
+  it when it isn't; ticking a job puts "Done: …" in the box for the AI; a
+  plate says each well's value. Its words are English, said through `t()`
+  (`translations/zh/js-ai.json`; `tests/test_ai_blocks.py` checks each has
+  its Chinese). The same tool called again right after folds into one step
+  ("Read a record ×4"); a running step's ring turns and a light passes over
+  its words (none with reduced motion). Checked in Node:
+  `tests/js/ai-blocks.check.mjs`.
+- **Proposals in the panel** (`proposal_preview.py`). A card is
+  `panel_card`: each change (summary, ok, errors, warnings), `replaces`, and
+  `will_change`, the references of the records the preview changed or
+  deleted (from each change's `records_json`, by table: `actions.KINDS`'
+  models plus a few more), outlined dashed (`ai-will-change`) when it
+  arrives. The `proposal` feed event carries the whole card.
+  `POST /ai/proposals/<id>/approve` and `/discard` call `proposals.approve`
+  and `discard` as the signed-in person, and answer the card as it is now
+  (409 with the reason and the card when refused; no card for someone
+  else's). A message with `revise=<id>` sends that proposal back
+  (`proposals.send_back`, its words the reason) and puts a line in the
+  turn's system prompt asking for one new proposal with `replaces`; the
+  new card marks the old one superseded. The panel fires `bioai:proposals`
+  on `window` whenever a proposal arrives or is decided.
+- **CLIs on the person's own subscription** (`ai_cli.py`): Claude Code,
+  Codex, Gemini CLI, Qwen Code (`CLIS`; providers of adapter `cli` in
+  `ai_settings.PROVIDERS`). Offered, saved and run only when
+  `devices.on_this_computer()` (the desktop app's own window): the route
+  checks it and adds `this_computer` to the turn's context, which a page
+  can't send (the context is cut to path, title and selection); and only
+  where the person may use the CLI's region (`ai_settings.cloud_allowed`). `find` looks on the PATH and where CLIs are
+  usually installed (a desktop app opened from the Finder has a short
+  PATH); `status` runs `--version`, kept a minute. A turn
+  (`ai_agent._cli_loop`) starts the CLI headless in an empty temporary
+  folder, in its own process group (Stop ends the group, `_Run`), with no
+  built-in tools and only BioManager's MCP server (`/api/v1/mcp` in this
+  process, with the turn's Propose-only token; written to a 0600 file, or
+  passed in the environment, never on the command line; Gemini CLI's in
+  the turn folder's `.gemini/settings.json`, its workspace, since it skips
+  a system settings file outside a folder root owns; trusted by
+  `GEMINI_CLI_TRUST_WORKSPACE` in its environment (`ENVIRONMENT`), as 0.73
+  loads settings before it reads `--skip-trust`; its `tools.core` is
+  `mcp_biomanager_*`, because that list also denies every MCP tool not on
+  it), the panel's
+  instructions, and the conversation so far as a transcript on stdin
+  (`prompt_for`). Each driver turns its CLI's stream into `text`,
+  `tool_call`, `tool_result` and `usage`; the loop saves and feeds them as
+  the direct loop does. Qwen Code 0.30 reaches MCP tools through its own
+  `tool_search` and `tool_call` and gives each answer twice:
+  `qwen_events` drops the search, names the tool it called and keeps one
+  answer (`_once`), or a proposal would have no card. A proposal over MCP from a panel token is signed
+  "AI panel" (`g.api_token.kind`). A CLI that fails says why
+  (`_stopped`: its first error line, not the warnings before it; `_Run`
+  waits for the last of its stderr).
+- **The person's models, kept on their own computer** (`ai_accounts.py`).
+  The desktop app keeps them in `ai-accounts.json` in its data folder,
+  never in a lab's database: `accounts` (a provider; an API key encrypted
+  with `security.encrypt_text`, shown by `last4`; an address; for Claude
+  Code and Codex optionally a folder of its own, `config_dir`, passed as
+  `CLAUDE_CONFIG_DIR` / `CODEX_HOME` by `ai_cli.home_env`, so one computer
+  holds several accounts of a CLI, each signed in once in Terminal with
+  `sign_in_command`; a `monthly_limit` in tokens; `exhausted_until` after
+  a quota error, for `REST`), `order` (entries: an account, a model, an
+  effort) and `usage` (tokens per account per day). `candidates(regions)`
+  is the order with `why_not` for each ("needs an admin's approval", "no
+  key", "not installed", "not signed in", "its monthly limit is used up",
+  "out of quota until …"); `balance` asks DeepSeek, Kimi and OpenRouter,
+  kept five minutes. `handle()` answers `/ai/local/…` (state, accounts,
+  order, entries, an entry's models): in the desktop's own window through
+  `ai_routes.local` (only `on_this_computer`), and in a lab server's
+  window by the relay itself (`Relay._ai_local`, never forwarded), with
+  the regions the page was told (`/ai/state` `regions`). `view` marks an
+  entry `needs_approval` when the lab's regions are what stops it.
+  Settings → AI panel draws the list (`ai-settings.js` `drawMine`): the
+  status card names the first that answers by the list's own label, and
+  those skipped before it, grouped by reason; a row is dragged by its
+  handle (or ↑/↓ on it) and its ⋯ menu sets the monthly limit, checks it
+  or removes it; usage is a bar against the limit, compact numbers,
+  amber from 80 %. "+ Add a model" opens the form (`[data-ai-add]`), open
+  by itself only while the list is empty. An admin's tiles and rows say
+  "allow it below" and scroll to "Models the lab allows" (`data-ai-to-lab`)
+  instead of asking an admin; the lab's reason is said once, beneath the
+  tiles, not on each (`settings_pane` clears a tile's `detail`).
+- **Every turn runs on the person's desktop** (`ai_relay.py`). A desktop
+  that joined a lab server shows the server's pages through its relay,
+  where `on_this_computer()` is false. The relay sends
+  `X-BioManager-Local-AI` on every request it forwards:
+  `{"v": 1, "clis": {name: {installed, version, signed_in}}}` from
+  `ai_relay.report()` (`find` at once, `ai_cli.status` in a thread every
+  `REPORT_EVERY`, again at once for `POST /ai/settings`; warmed when the
+  relay starts). The server reads it only on a device-token request
+  (`g.device`, kind app: `reported()`, `relayed()`). On such a window
+  `send` starts no thread: it answers with `local_turn`
+  (`ai_agent.relayed_job`: the Propose-only token, `mcp_path`, `regions`
+  from `regions_allowed`, the system prompt and history) and
+  `X-BioManager-Local-Turn: 1`. The relay reads that answer whole, takes
+  `local_turn` out (the page never sees the token) and runs
+  `ai_relay.LocalTurn` → `run_here`: for each candidate that can answer
+  it first tells the server `out.model(label, switched, provider,
+  base_url)`, then runs `ai_agent._cli_loop` (a CLI, its MCP at the lab
+  server's `/api/v1/mcp`) or `ai_agent._loop` (a key or a lab model, its
+  tools through `PanelApi`, the lab server's `/api/v1` over HTTP), both
+  with `out=Counting(Remote)` (usage counted on this computer). A
+  `ProviderError` that `ai_accounts.exhausted` recognises (429, usage or
+  rate limit, quota, credit) marks the account and goes on to the next,
+  with the same messages, so the next continues where it stopped; the
+  panel draws a `model` event ("… took over"). `Remote` POSTs each step to
+  `/api/devices/ai-turns/<id>` with the device token (`Relay.send_json`,
+  on a kept connection), and an empty one every `HEARTBEAT` s; the
+  answer's `stop` is the panel's Stop. The server (`ai_relay.apply`) keeps
+  the steps through `ai_agent.Here`, only for a running conversation of
+  the device's person; refuses a `model` the lab doesn't allow this
+  person (`ai_settings.refusal` on its provider and address, the same
+  check as a turn the server runs; `regions_allowed` is
+  `ai_settings.cloud_allowed`, sent in the job so the desktop skips what
+  would be refused, `ai_accounts.why_not` with `needed_regions`); draws a proposal's card only for
+  one of theirs (`_tool_done` checks the owner); and `end` deletes the
+  token by its hash and calls `ai_agent.finish`. The desktop's own window
+  runs the same `run_here` (`start_own`, with `Here` and `ThreadApi`)
+  once it keeps a list. A desktop that vanishes mid-turn leaves the
+  conversation to `STALE` and the token to its two hours.
+- **A lab server keeps no keys.** `/ai/settings` refuses a key unless
+  `on_this_computer`, and `run_turn` calls a model that needs a key only
+  for the desktop's own window (`context["this_computer"]`, set by
+  `send`): a browser's panel answers with a model in the lab. Keys kept
+  before are listed in the desktop's Settings ("Keys still kept on the
+  lab's server") with **Remove from the server** (`/ai/keys/remove`).
+  Why it is built so:
+  `docs/adr/0010-the-persons-models-live-on-their-own-computer.md`.
+- **元胞 (Cyto), on the button** (`static/ai-cell.js`). `createSim` is the
+  cell with no drawing: a 30 × 30 grid of pixel roles (membrane, cytoplasm,
+  nucleus, nucleolus, organelles, adhesions, food) filled each step from
+  distance fields (a round cell, and a crawling one along the glass whose
+  thickness profile `T(s)` runs from rear to front; the two are blended to
+  go between them). At rest it picks one of `REST` every second or two;
+  thinking (`state('think')`) it crawls (adhesions form behind the
+  advancing front, the rearmost lets go once it is stretched, leaving a
+  fading footprint) and picks among `THINK`; `event()` plays `EVENTS`
+  from rest, thinking waiting for it. Reduced motion (`calm`): it only
+  breathes. `mount` draws one on a canvas at about 30 frames a second;
+  `ai-panel.js` mounts one on the button and one in the title (each paused
+  while the other shows), sets thinking with `setRunning`, and plays
+  `phago` on sending, `div` on a pending proposal, `err` on a feed error.
+  Colours: `PALETTES` (the same keys as `ai_settings.CELL_PALETTES`; the
+  first is the default), each person's in app_settings `ai_cell:<username>`
+  (`POST /ai/cell`, `data-cell` on the panel's script tag). Its name is
+  Cyto in English (cyto-, of the cell), 元胞 in Chinese: a word of its own,
+  so a lab's own "Cell" (a field, a column) stays as typed. `tests/js/cell.check.mjs` runs every motion
+  in Node.
+- **Calendar previews.** `/calendar/events.json`, and only it (never a
+  phone feed, a copy or `calendar_items`), adds
+  `proposal_preview.calendar_items`: the dated things in the person's own
+  pending proposals, from each change's request (`task_new`,
+  `calendar_event_new`, `equipment_booking_new`; `experiment_new` with a
+  `start_date`: each regimen day and the readout day), as read-only items
+  of kind `proposed`, drawn dashed in the AI's tint under a **Proposed
+  changes** layer (shown once the person has any proposal), opening their
+  proposal. `calendar-page.js` fetches again on `bioai:proposals`.
+- **Outlines.** `ai-panel.js` finds a ref on the page by
+  `[data-ref="kind:id"]`, or for cages and mice by the attributes their row
+  writers already put out (`data-cage-row-id`, `data-cage-card`; a mouse
+  row's `data-id` with `data-mouse_id`), and adds `ai-reading` for a few
+  seconds. A page that wants its records outlined adds `data-ref`.
+- **History** (`ai_history.py`, the panel's clock button): the person's
+  conversations with at least one message, newest first
+  (`GET /ai/conversations`), opened again (`GET /ai/conversations/<id>`),
+  kept (`/keep`, `kept=false` to let it go again) or deleted (`/delete`,
+  refused while it answers). One not kept is deleted `EXPIRES` (90 days)
+  after its `updated_at`, the person's last message, with its messages and
+  events, deleted by hand rather than by `ondelete` (a SQLite lab may not
+  enforce foreign keys); its proposals stay. `purge()` runs when the panel
+  opens or History is listed, and on anyone's first page of the day
+  (`lab_routes.remind_once_a_day`), so a person who never comes back still
+  loses theirs.
+- **Tables** (revision `0059_ai_panel`): `ai_conversations` (owner,
+  status idle|running, `stop_requested`), `ai_messages`, `ai_events`;
+  `api_tokens.kind`; revision `0060_ai_keys`: `ai_keys`; revision
+  `0061_ai_history`: `ai_conversations.kept`. All are
+  `lab_copy.ADMIN_ONLY`.
+- **Tests**: `tests/test_ai_panel.py`, with `ScriptedProvider` and the
+  turn run in the test's own thread; `tests/test_ai_keys.py` (keys,
+  destinations, each adapter on a recorded stream, a turn on a key);
+  `tests/test_ai_proposals.py` (cards, approving and discarding there,
+  asking for changes, calendar previews); `tests/test_ai_cell.py` (元胞's colours,
+  and its motions in Node); `tests/test_ai_cli.py` (where a CLI
+  is offered, each driver on recorded events, the command lines, a real
+  process stopped); `tests/test_ai_relay.py` (the desktop's models and
+  turns: the report, Settings and its reasons, keys refused by a server,
+  the turn handed over with a Propose-only token, regions refused, its
+  steps kept, Stop, whole turns through a real relay and server on a CLI
+  and on a key, the next model taking over, monthly limits, the order,
+  and the desktop's own window); `tests/test_ai_scenarios.py` (the panel and the
+  database: every test of the actions runs again with its changes
+  proposed, drawn as a card and approved as the panel does, so every kind
+  of change is checked through it; undo, a record changed after the
+  proposal, two proposals on one record, a second Approve; an older lab's
+  database upgraded to the panel's revisions); `tests/test_ai_history.py`
+  (History: listing, opening, keeping, deleting, and expiry, including for
+  someone who never opens the panel again). A new action needs a test
+  that applies it, in a module `HARVESTED` lists, or the scenarios fail.
 
 ## Feedback and the usage report
 
@@ -5016,7 +5391,14 @@ above the list of files on the release page. Its few-line summary goes in
 `tests/test_whats_new.py` fails until the newest release notes have one.
 Each person sees it once after the update (`users.whats_new_seen`, revision
 0016; a new account is stamped when its welcome tour ends), and Help →
-What's new opens it again. A server knows its version from the `VERSION`
+What's new opens it again. A release with a feature of its own gives its
+note a `hero`: the dialog then opens on a video of the feature recorded live
+in the app (`app/static/whats-new/<version>.mp4` and `.zh.mp4`, with `.webp`
+posters, made by `scripts/whats-new-video.py`, which records a fresh demo lab
+on a real model and prints each chapter's start), chapters that fill as it
+plays and jump when pressed, a lede and three points; the note's lines follow
+under *Also in*. A test checks both videos are there and every word has its
+Chinese. A server knows its version from the `VERSION`
 file the release workflow writes into the image (`BIOMANAGER_VERSION`
 build arg); a build from source says `server` and shows none.
 The website names the version too (`<b data-version>` on the Download page
@@ -5147,8 +5529,8 @@ The script installs `pywebview` + `pyinstaller`, ensures the frontend bundle is 
 
 ## The phone apps
 
-`android/` (Kotlin, Gradle) and `ios/` (SwiftUI, XcodeGen) are the same
-small thing: a setup screen that asks for the lab server's address and
+`android/` (Kotlin, Gradle), `ios/` (SwiftUI, XcodeGen) and `harmony/`
+(ArkTS, hvigor) are the same small thing: a setup screen that asks for the lab server's address and
 checks `/healthz` answers `ok`, then a web view of that server, plus a
 native QR scanner. Links to other hosts open in the system browser.
 
@@ -5165,6 +5547,109 @@ native QR scanner. Links to other hosts open in the system browser.
   needs an Apple developer account (`DEVELOPMENT_TEAM`).
 - **Android**: `.github/workflows/android.yml` builds the APK, checks it in
   an emulator, and the release workflow publishes it.
+- **HarmonyOS** (HarmonyOS 5 / API 12 and later, which no longer run
+  Android apps; HarmonyOS 4 and earlier run the APK): `harmony/` is a
+  DevEco Studio project, Stage model, one `EntryAbility` and three pages,
+  `pages/Privacy.ets`, `pages/Setup.ets` and `pages/Main.ets` (an ArkWeb
+  `Web`). It lends the
+  pages the Android app's bridges under the same names,
+  `window.BioManagerApp` (`pageHasScan`, `scan`) and `window.BMNative.post`,
+  so `shell.js` and the offline screens need nothing of their own; its
+  user agent ends `BioManagerHarmony/<version>` (`lab_devices.APP_AGENTS`)
+  and it joins as platform `harmony`. The scanner is Scan Kit's
+  `startScanForResult`, behind `canIUse` because HarmonyOS PCs (`2in1`) have
+  no code scanner (there Scan says so; its long press still holds the offline
+  menu); downloads go through the system's save dialog.
+  `common/Server.ts` and `common/OfflineStore.ts` are plain TypeScript (all
+  JSON, no ArkTS strict typing). `entry/hvigorfile.ts` copies the offline
+  screens and `js-offline.json` into `rawfile/` at each build. Build it in
+  DevEco Studio (open `harmony/`, add a signing config under Project
+  Structure → Signing Configs, run on a phone or the emulator). Without
+  opening it, DevEco Studio's own tools build an unsigned `.hap` (macOS):
+
+  ```bash
+  A=/Applications/DevEco-Studio.app/Contents
+  export DEVECO_SDK_HOME=$A/sdk PATH=$A/tools/node/bin:$A/tools/ohpm/bin:$A/tools/hvigor/bin:$PATH
+  cd harmony && ohpm install && hvigorw --mode module -p module=entry@default -p product=default assembleHap --no-daemon
+  ```
+
+  It lands in `entry/build/default/outputs/default/entry-default-unsigned.hap`;
+  with a signing config it signs it too.
+
+  The emulator takes the unsigned `.hap` as it is: automatic signing is only
+  needed for a phone, and asks for one connected. Make a phone emulator in
+  DevEco's Device Manager and download its image (the arrow in its row), start
+  it, then, with `hdc` from
+  `$A/sdk/default/openharmony/toolchains/`:
+
+  ```bash
+  hdc tconn 127.0.0.1:5555            # the emulator, which hdc doesn't list until then
+  hdc install -r entry/build/default/outputs/default/entry-default-unsigned.hap
+  hdc rport tcp:5077 tcp:5077         # the emulator's 127.0.0.1:5077 is this Mac's
+  hdc shell aa start -a EntryAbility -b org.biomanager.app
+  ```
+
+  With a demo server on port 5077 (`scripts/demo-data.py`), the setup screen
+  takes `http://127.0.0.1:5077`. `hdc shell snapshot_display -f
+  /data/local/tmp/s.jpeg` and `hdc file recv` take a screenshot;
+  `hdc shell uitest uiInput click <x> <y>` and `inputText <x> <y> <text>` tap
+  and type, in the screen's own pixels. A password field brings up the secure
+  keyboard, which blanks screenshots until it closes.
+  `.github/workflows/harmony.yml` compiles it on every change, with the
+  OpenHarmony SDK (API 12, public, no Huawei account): `harmony/ci/compile.sh`
+  runs the ArkTS checker DevEco runs, the resource compiler on
+  `module.json5`, `app.json5` and the resources, then the code to
+  `modules.abc`, and fails on any error. Run it locally on an unpacked SDK
+  (its `ets/` and `toolchains/`): `harmony/ci/compile.sh <sdk dir>`. It packs
+  and signs nothing (HarmonyOS's own command-line tools and signing need a
+  Huawei developer account), and Scan Kit, which is HarmonyOS's alone, is the
+  stand-in in `harmony/ci/scankit/`: a call the app starts using needs
+  declaring there too, and DevEco still has the last word on the real one.
+  `tests/test_harmony_app.py` checks what the compiler cannot: every resource
+  named exists in both languages and themes, the bridges and agent match the
+  server's, the stand-in declares what the app uses, the privacy notice comes
+  first and links to the website's privacy pages.
+
+  The privacy notice (`pages/Privacy.ets`) is what AppGallery's review asks
+  for on first launch: what the app keeps and sends, a link to the full
+  policy, **Agree and continue** or **Disagree and quit**.
+  `Server.firstPage()` shows it until it is agreed to, by the date in
+  `PRIVACY_VERSION`. When what the app keeps or sends changes, change the
+  notice's strings and the website's "The phone apps" section
+  (`site/privacy.html`, `site/zh/privacy.html`) together, and move the date
+  on so everyone is asked again.
+
+  Releasing it on AppGallery is done from a Huawei developer account and
+  none of it lives here: the key store, certificate and profile stay on the
+  releasing machine, and `build-profile.json5`'s `signingConfigs` is never
+  committed.
+
+  1. In AppGallery Connect, create the HarmonyOS app with the bundle name
+     `org.biomanager.app`. DevEco Studio's **Build → Generate Key and CSR**
+     makes the key store (`.p12`) and a request (`.csr`); AppGallery Connect
+     turns the request into a release certificate (`.cer`) and a release
+     profile (`.p7b`) for the app.
+  2. Listing in mainland China needs the app filed first (APP 备案), through
+     a cloud provider such as Huawei Cloud: platform HarmonyOS, the bundle
+     name, and the release certificate's public key and signature MD5. The
+     provider wants a resource to file against (a server paid for three
+     months or more), and the filer is the developer account's own name.
+  3. Add the release signing config by hand under **Project Structure →
+     Signing Configs** (not automatic signing), then build the package
+     AppGallery takes:
+
+     ```bash
+     cd harmony && hvigorw assembleApp --mode project -p product=default -p buildMode=release --no-daemon
+     ```
+
+     It lands in `build/outputs/default/` (`harmony-default-unsigned.app`
+     without a signing config).
+  4. The listing: icon, screenshots and description in both languages, the
+     privacy policy (`https://biomanager.org/privacy`, in Chinese
+     `https://biomanager.org/zh/privacy`) and the filing number. The app does
+     nothing without a lab server, so the review notes give the reviewers a
+     server they can reach with a demo lab on it (`scripts/demo-data.py`) and
+     an account to sign in with.
 
 ## Shared Server Setup
 

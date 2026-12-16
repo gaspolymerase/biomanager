@@ -159,3 +159,40 @@ class Usage(AppTestCase):
         text = feedback.usage_text(report)
         self.assertNotIn(self.admin, text)
         self.assertIn("Mice alive", text)
+
+    def test_weeks_are_the_labs_own(self):
+        """Stamps are kept in UTC; a lab west of UTC counts a Sunday evening
+        in that week, not the next (it did, every Sunday night in New York)."""
+        import os
+        import time
+        from datetime import date, datetime
+        from app import feedback
+        from app.db import SessionLocal
+        from app.models import AuditEntry
+        before = os.environ.get("TZ")
+        os.environ["TZ"] = "America/New_York"
+        time.tzset()
+        try:
+            sunday, monday = date(2026, 11, 22), date(2026, 11, 16)
+
+            def mouse_counts():
+                with SessionLocal() as s:
+                    weeks = feedback.usage(s, today=sunday)["weeks"]
+                return {row["week"]: row["areas"]["Mouse colony"] for row in weeks}
+
+            start = mouse_counts()
+            with SessionLocal() as s:
+                for stamp in (datetime(2026, 11, 23, 3, 0),     # Sunday 22:00 in New York
+                              datetime(2026, 11, 17, 3, 0),     # Monday 22:00
+                              datetime(2026, 11, 16, 3, 0)):    # Sunday the 15th, 22:00
+                    s.add(AuditEntry(table_name="mice", record_id=0, changed_by="system", changed_at=stamp))
+                s.commit()
+            end = mouse_counts()
+            self.assertEqual(end[monday] - start[monday], 2)
+            self.assertEqual(end[date(2026, 11, 9)] - start[date(2026, 11, 9)], 1)
+        finally:
+            if before is None:
+                os.environ.pop("TZ", None)
+            else:
+                os.environ["TZ"] = before
+            time.tzset()

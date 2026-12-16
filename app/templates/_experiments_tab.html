@@ -13,7 +13,7 @@
       </div>
     </div>
 
-    <form method="post" action="{{ url_for('experiments.create', db_key=place.key) }}" class="inline-create-grid experiment-create-form">
+    <form method="post" action="{{ url_for('experiments.create', db_key=place.key) }}" class="inline-create-grid experiment-create-form" id="new-experiment">
       <input name="name" placeholder="{{ _('Experiment name (e.g. %(example)s)', example={'fish': 'Tricaine dose response', 'fly': 'Paraquat survival', 'worm': 'daf-2 RNAi lifespan', 'plant': 'Drought response'}.get(place.family, 'Cohort 1')|tr) }}" aria-label="{{ _('Experiment name') }}" required>
       {% if t.groups %}
         <select name="from_group" aria-label="{{ _('Start with the %(nouns)s of a %(housing)s', nouns=place.nouns|tr, housing=place.housing|tr) }}">
@@ -24,6 +24,7 @@
       <input type="date" name="start_date" value="{{ t.today }}" title="{{ _('Start date (day 1)') }}" aria-label="{{ _('Start date') }}">
       {% from "_readout_choice.html" import readout_choice %}{{ readout_choice(place.family) }}
       <input name="treatment_plan" placeholder="{{ _('Treatment, in words (optional)') }}" aria-label="{{ _('Treatment') }}">
+      {% from "_folder_choice.html" import folder_choice %}{{ folder_choice(t.folder) }}
       <button type="submit">{{ icon('plus') }} {{ _('New experiment') }}</button>
     </form>
 
@@ -55,6 +56,7 @@
               <span>{{ icon('users') }} {{ exp.count }} {{ (place.noun if exp.count == 1 else place.nouns)|tr }}</span>
               <span>{{ icon('chart') }} {{ exp.readout|tr }}</span>
               {% if exp.start_date %}<span>{{ icon('calendar') }} {{ exp.start_date }}</span>{% endif %}
+              {% if exp.folder %}<span class="experiment-card-folder" title="{{ exp.folder }}">{{ icon('folder') }} {{ exp.folder }}</span>{% endif %}
             </div>
           </a>
         {% endfor %}

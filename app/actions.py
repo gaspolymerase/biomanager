@@ -168,6 +168,7 @@ def _field_schema(f: Field) -> dict:
              "int": {"type": "integer"}, "number": {"type": "number"}, "bool": {"type": "boolean"},
              "sex": {"type": "string", "enum": ["F", "M", ""]},
              "list": {"type": "array", "items": {"type": "string"}},
+             "captures": {"type": "array", "items": {"type": "integer"}},
              "object": {"type": "object"},
              "amount": {"type": ["number", "string"]},
              "groups": {"type": "array", "items": _DESIGN_GROUP},
@@ -253,6 +254,11 @@ def find(s, kind: str, ref):
         else:
             found = [s.scalar(select(model).where(getattr(model, column) == code))]
     found = [r for r in found if r is not None]
+    if not found and isinstance(ref, str):
+        # "mouse 15" or "cage #106" for a mouse or a cage, as a model may write it.
+        words = kind.replace("_", " ") + " "
+        if ref.strip().lower().startswith(words) and ref.strip()[len(words):].strip():
+            return find(s, kind, ref.strip()[len(words):].strip())
     if len(found) > 1:
         raise ActionError(gettext("%(ref)s could be several %(kind)s records; name it by its reference from resolve.",
                                   ref=_show(ref), kind=kind.replace("_", " ")))
@@ -330,6 +336,10 @@ def clean(act: Action, raw: dict) -> dict:
             if not isinstance(v, list):
                 raise ActionError(gettext("%(field)s is a list.", field=name))
             v = [str(x).strip() for x in v]
+        elif f.kind == "captures":
+            if not isinstance(v, list) or any(isinstance(x, bool) or not isinstance(x, int) for x in v):
+                raise ActionError(gettext("%(field)s is a list of capture ids (from list_captures).", field=name))
+            v = list(dict.fromkeys(v))
         elif f.kind in ("mice", "rows", "refs"):
             if not isinstance(v, list) or not v:
                 raise ActionError(gettext("%(field)s is a list.", field=name))
@@ -1962,15 +1972,28 @@ PAGE_KINDS = ("note", "experiment", "protocol", "reading", "meeting", "seminar")
 @action(name="notebook_page_new", area="notebook", title="New notebook page",
         help="A new page in your notebook, with a title and Markdown text, optionally started from one of your or "
              "the lab's templates (template) or a built-in starter (starter). Its first line says an assistant "
-             "drafted it; it is never signed.", target=None,
+             "drafted it; it is never signed. An experiment done by a protocol in the notebook follows it "
+             "(protocol), as Start experiment on the protocol does: the page links to the protocol's numbered "
+             "version and is laid out as Aim, Samples & materials, Protocol (its steps to tick), Deviations, "
+             "Results, Conclusion; body's sections with those headings (## Results…) fill them, text before any "
+             "heading goes at the top and other sections at the end. Files from the person's captures "
+             "(attachments) are linked at the end, under Attachments, for whoever may open the page.",
+        target=None,
         fields=(Field("title", "text", "Its title", required=True),
-                Field("body", "text", "Its text, in Markdown (after the template's, if there is one)"),
+                Field("body", "text", "Its text, in Markdown (after the template's, if there is one). A mouse, "
+                                      "plasmid, order or inventory record written as the mention resolve gives "
+                                      "it (@mouse 1043, @antibodies 12) is a link, and the record lists the page"),
                 Field("template", "notebook_template", "A saved template to start from, by its title"),
                 Field("starter", "text", "Or a built-in starter to start from", choices=_starters()),
+                Field("protocol", "notebook_page", "Or the protocol page this experiment followed, by its title or "
+                                                   "its reference from resolve: the page is an experiment that "
+                                                   "follows it"),
                 Field("kind", "text", "What kind of page it is (a note if left out)", choices=PAGE_KINDS),
                 Field("tags", "list", "Tags"),
                 Field("folder", "protocol_folder", "For a protocol: the folder of the protocol library to file it "
-                                                   "in, by its name (one made earlier in the same proposal too)")),
+                                                   "in, by its name (one made earlier in the same proposal too)"),
+                Field("attachments", "captures", "Captures whose files (a photo, an instrument's CSV, a read) the "
+                                                 "page keeps, by their ids from list_captures")),
         describe=lambda s, _t, v: gettext("Notebook: new page “%(title)s”%(start)s", title=v["title"],
                                           start=_page_from(s, v)))
 def _notebook_page_new(s, _target, v):
@@ -1978,6 +2001,13 @@ def _notebook_page_new(s, _target, v):
     from . import access, lab_notebook
     if v.get("template") not in (None, "") and v.get("starter"):
         raise ActionError(gettext("Start from a template or a starter, not both."))
+    protocol = _followed_protocol(s, v)
+    attached = _attachments(s, v.get("attachments") or [])
+    if protocol is not None:
+        text = "\n\n".join(p for p in [_drafted_line(), (v.get("body") or "").strip(), attached] if p)
+        tags = [t.replace(",", " ").strip() for t in v.get("tags", []) if t.strip()]
+        return [Call("POST", f"/notebook/api/pages/{protocol.id}/start-experiment",
+                     json={"title": " ".join(v["title"].split()), "body": text, "tags": tags})]
     parts, kind = [_drafted_line()], v.get("kind", "")
     if v.get("template") not in (None, ""):
         template = find(s, "notebook_template", v["template"])
@@ -1992,6 +2022,7 @@ def _notebook_page_new(s, _target, v):
         kind = kind or starter["kind"]
     if v.get("body"):
         parts.append(v["body"].strip())
+    parts.append(attached)
     front = ["---", "title: " + " ".join(v["title"].split())]
     if kind:
         front.append(f"kind: {kind}")
@@ -2010,15 +2041,73 @@ def _notebook_page_new(s, _target, v):
     return [Call("POST", "/notebook/api/import", form=form)]
 
 
+def _followed_protocol(s, v):
+    """The protocol page an experiment page follows, if it names one: a
+    protocol this person may open, and nothing else to start from."""
+    if v.get("protocol") in (None, ""):
+        return None
+    if v.get("template") not in (None, "") or v.get("starter"):
+        raise ActionError(gettext("A page that follows a protocol starts from the protocol: give no template or starter."))
+    if v.get("kind") not in (None, "", "experiment"):
+        raise ActionError(gettext("A page that follows a protocol is an experiment: give kind experiment, or none."))
+    if v.get("folder") not in (None, ""):
+        raise ActionError(gettext("Only a protocol is filed in a folder: give kind protocol too."))
+    from . import lab_notebook
+    page = _readable_page(s, find(s, "notebook_page", v["protocol"]))
+    info = lab_notebook.info_for(s, page.id)
+    if info is None or info.kind != "protocol":
+        raise ActionError(gettext("“%(page)s” is not a protocol.", page=page.title))
+    return page
+
+
+def _size(n: int | None) -> str:
+    n = n or 0
+    if n < 1024:
+        return f"{n} B"
+    if n < 1024 * 1024:
+        return f"{n / 1024:.0f} KB"
+    return f"{n / 1024 / 1024:.1f} MB"
+
+
+def _attachments(s, ids: list[int]) -> str:
+    """The Attachments section linking these captures' files (pictures shown
+    in the page), or "" for none. Named in the page's text, each file is the
+    page's too (app/uploads.py): whoever may open the page may open it."""
+    if not ids:
+        return ""
+    from flask import url_for
+    from . import access, captures as lab_captures
+    lines = []
+    for capture_id in ids:
+        c = lab_captures.mine(s, capture_id, access.username())
+        if c is None:
+            raise ActionError(gettext("There is no capture %(id)s of yours.", id=capture_id))
+        if not c.file_path:
+            raise ActionError(gettext("Capture %(id)s has no file to attach: write what it says into the page instead.", id=capture_id))
+        name = (c.file_name or "file").replace("[", "(").replace("]", ")")
+        url = url_for("static", filename=c.file_path)
+        if lab_captures.is_image(c) and c.file_type in lab_captures.SENDABLE:
+            lines.append(f"![{name}]({url})")
+        else:
+            lines.append(f"[{name} ({_size(c.file_size)})]({url})")
+    return "## Attachments\n\n" + "\n\n".join(lines)
+
+
 def _page_from(s, v) -> str:
     said = ""
-    if v.get("template") not in (None, ""):
+    protocol = _followed_protocol(s, v)
+    if protocol is not None:
+        said = gettext(", following the protocol “%(name)s”", name=protocol.title)
+    elif v.get("template") not in (None, ""):
         said = gettext(", from the template “%(name)s”", name=find(s, "notebook_template", v["template"]).title)
     elif v.get("starter"):
         said = gettext(", from the starter “%(name)s”", name=v["starter"])
     folder = _protocol_folder(s, v.get("folder"))
     if folder is not None:
         said += gettext(", filed in “%(folder)s”", folder=folder.name)
+    files = len(v.get("attachments") or [])
+    if files:
+        said += ngettext(", with %(num)d file attached", ", with %(num)d files attached", files)
     return said
 
 
@@ -2184,6 +2273,82 @@ def _page_change_said(s, page, v) -> str:
     return gettext("Notebook: “%(page)s”: %(changes)s", page=now["title"], changes="; ".join(parts))
 
 
+# The line an assistant's page starts with, in either language: a template
+# made from such a page doesn't pass it on to the pages made from it.
+_DRAFTED_TOP = re.compile(r"\A\s*_(?:Drafted by [^\n]*|由 [^\n]*起草)_[ \t]*(?:\n|\Z)")
+
+
+def _template_mine(s, title: str):
+    from . import access
+    from .models import NotebookTemplate
+    return s.scalar(select(NotebookTemplate).where(NotebookTemplate.owner_username == access.username(),
+                                                   func.lower(NotebookTemplate.title) == title.lower()).limit(1))
+
+
+def _template_said(s, _target, v) -> str:
+    title = " ".join(v["title"].split())
+    said = (gettext("Notebook: your template “%(title)s” saved over", title=title)
+            if v.get("replace") and _template_mine(s, title) is not None
+            else gettext("Notebook: new template “%(title)s”", title=title))
+    if v.get("from_page") not in (None, ""):
+        page = _readable_page(s, find(s, "notebook_page", v["from_page"]))
+        said += (gettext(", the layout of “%(page)s”", page=page.title) if v.get("structure_only", True)
+                 else gettext(", a copy of “%(page)s”", page=page.title))
+    if v.get("lab"):
+        said += gettext(", for the whole lab")
+    return said
+
+
+@action(name="notebook_template_new", area="notebook", title="New notebook template",
+        help="A template in your notebook (New page → From a template), with a title and Markdown text, or made from "
+             "a page you may open (from_page): its layout only, headings, steps to tick and table headers without "
+             "the results (structure_only, the default), or all of it. Pages made from it get its kind. lab: "
+             "everyone in the lab may start pages from it. A template of yours with the same title is refused "
+             "unless replace saves over it; start pages from it with template on notebook_page_new, in the same "
+             "proposal too.",
+        target=None,
+        fields=(Field("title", "text", "Its title", required=True),
+                Field("body", "text", "Its text, in Markdown: what each page made from it starts with"),
+                Field("from_page", "notebook_page", "Or the page to make it from, by its title or its reference "
+                                                    "from resolve"),
+                Field("structure_only", "bool", "With from_page: false keeps the page's text whole, results too"),
+                Field("kind", "text", "The kind of page made from it (a note if left out; with from_page, the "
+                                      "page's)", choices=PAGE_KINDS),
+                Field("icon", "text", "Its icon: one emoji"),
+                Field("lab", "bool", "true: everyone in the lab may start pages from it"),
+                Field("replace", "bool", "true: save over your template of the same title")),
+        describe=_template_said)
+def _notebook_template_new(s, _target, v):
+    from . import lab_notebook
+    title = " ".join(v["title"].split())
+    if len(title) > 160:
+        raise ActionError(gettext("A template's title is at most 160 characters."))
+    body, kind = (v.get("body") or "").strip(), v.get("kind", "")
+    if v.get("from_page") not in (None, ""):
+        if body:
+            raise ActionError(gettext("Give the template's text or a page to make it from, not both."))
+        page = _readable_page(s, find(s, "notebook_page", v["from_page"]))
+        body = page.body or ""
+        if v.get("structure_only", True):
+            body = lab_notebook.structure_only(body)
+        body = _DRAFTED_TOP.sub("", body).strip()
+        if not kind:
+            info = lab_notebook.info_for(s, page.id)
+            kind = info.kind if info is not None and info.kind in PAGE_KINDS else ""
+    elif v.get("structure_only") is not None:
+        raise ActionError(gettext("structure_only is for a template made from a page: give from_page too."))
+    if not body:
+        raise ActionError(gettext("A template needs its text, or a page to make it from."))
+    mine = _template_mine(s, title)
+    if mine is not None and not v.get("replace"):
+        raise ActionError(gettext("You already have a template called “%(title)s”: give another title, or replace to save over it.", title=mine.title))
+    form = [("title", title), ("icon", (v.get("icon") or "").strip()[:8]), ("body", body + "\n"),
+            ("kind", kind or "note"), ("lab", "1" if v.get("lab") else "")]
+    if mine is not None:
+        form.append(("replace", "1"))
+    return [Call("POST", "/notebook/templates/create", form=form)]
+
+
 @action(name="notebook_page_change", area="notebook", title="Change a notebook page",
         help="Change a notebook page you may edit: its title, kind, tags, and its text, either all of it (body: "
              "the whole new Markdown, as get reads it at notebook/pages/<id>) or parts of it (edits: each find, "
@@ -2193,7 +2358,8 @@ def _page_change_said(s, page, v) -> str:
         target="notebook_page",
         fields=(Field("title", "text", "Its new title"),
                 Field("body", "text", "Its whole new text, in Markdown (replaces it; a line saying an assistant "
-                                      "drafted the page stays at its top)"),
+                                      "drafted the page stays at its top). Records are linked by their mention "
+                                      "from resolve (@mouse 1043)"),
                 Field("edits", "edits", "Or parts of the text to change, each {find, replace}, in order"),
                 Field("kind", "text", "What kind of page it is", choices=PAGE_KINDS),
                 Field("tags", "list", "Its tags (replaces them all)")),
@@ -3067,11 +3233,15 @@ def _time(name: str, value) -> str:
 
 
 def _span(v) -> tuple[str, str | None]:
-    """(start, end) as the calendar's pages send them: a day, or a day and a time."""
+    """(start, end) as the calendar's pages send them: a day, whole days
+    through another day, or a day and a time."""
+    if "end_date" in v and v["end_date"] < v["date"]:
+        raise ActionError(gettext("It has to end after it starts."))
     if "time" not in v:
-        if "end_time" in v or "end_date" in v:
-            raise ActionError(gettext("end_time and end_date go with a start time."))
-        return v["date"], None
+        if "end_time" in v:
+            raise ActionError(gettext("end_time goes with a start time."))
+        # Whole days, the first through the last: "virus expression, about four weeks".
+        return v["date"], (v["end_date"] if v.get("end_date", v["date"]) != v["date"] else None)
     start = f"{v['date']}T{_time('time', v['time'])}"
     if "end_time" not in v:
         if "end_date" in v:
@@ -3086,17 +3256,17 @@ def _when_said(v) -> str:
     if end is None:
         return start
     end = end.replace("T", " ")
-    return f"{start}–{end[11:] if end[:10] == start[:10] else end}"
+    return f"{start}–{end[11:] if len(end) > 10 and end[:10] == start[:10] else end}"
 
 
 @action(name="calendar_event_new", area="calendar", title="New calendar event",
         help="An event on the lab's calendar, which everyone sees (or, with personal, only you). All day unless it "
-             "has a time.", target=None,
+             "has a time; with end_date and no times, whole days from date through end_date.", target=None,
         fields=(Field("title", "text", "What it is", required=True),
                 Field("date", "date", "The day", required=True),
                 Field("time", "text", "When it starts, like 14:30 (all day if left out)"),
                 Field("end_time", "text", "When it ends, like 16:00"),
-                Field("end_date", "date", "The day it ends, when not the same day (with end_time)"),
+                Field("end_date", "date", "The day it ends, when not the same day (alone for whole days, or with end_time)"),
                 Field("description", "text", "More about it"),
                 Field("personal", "bool", "true: only you see it")),
         describe=lambda _s, _t, v: gettext("Calendar: “%(title)s”, %(when)s%(whose)s", title=v["title"],

@@ -125,3 +125,24 @@ class More(Base):
         self.assertIn("evidence", tools.PROPOSE_HELP)
         self.assertIn("captures", json.dumps(tools.TOOLS["propose_changes"][1]))
         self.assertIn("process_captures", tools.PROMPTS)
+
+    def test_a_prompt_names_only_tools_and_actions_that_are_there(self):
+        """Each tool or action a prompt tells the assistant to use exists, and
+        the write-up of a run asks for the fields that make its page follow the
+        protocol and keep the captures' files."""
+        import re
+        from app import actions
+        from app import assistant_tools as tools
+        catalogue = {a["name"]: a for a in actions.catalogue()}
+        known = set(tools.TOOLS) | set(catalogue) | {"owner_changes"}     # what handover returns
+        for name, (_title, args, render) in tools.PROMPTS.items():
+            text = render({a["name"]: "X" for a in args})
+            named = set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", text))
+            self.assertEqual(named - known, set(), name)
+        run = tools.PROMPTS["write_up_run"][2]({"run": "qPCR of GAPDH, by our qPCR protocol"})
+        for used in ("list_captures", "plate_readout", "notebook_page_new", "experiment_reading", "sample_from_animal"):
+            self.assertIn(used, run)
+        self.assertTrue(run.endswith("The run: qPCR of GAPDH, by our qPCR protocol"))
+        fields = catalogue["notebook_page_new"]["fields"]["properties"]
+        self.assertIn("protocol", fields)
+        self.assertIn("attachments", fields)

@@ -24,7 +24,7 @@
   <link rel="icon" href="../../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
   <link rel="preload" href="../../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=f06fa51175">
+  <link rel="stylesheet" href="../../style.css?v=cce3bf2ba0">
 </head>
 <body class="docs-page">
 
@@ -124,6 +124,7 @@
         <li class="docs-group"><span>AI 助手</span>
           <ol>
             <li><a href="ai-assistants.html">AI 助手</a></li>
+            <li><a href="ai-panel.html">AI 面板</a></li>
             <li><a href="connect-an-ai-assistant.html">连接 AI 助手</a></li>
           </ol></li>
         <li class="docs-group"><span>帮助</span>
@@ -188,7 +189,7 @@
           底部的 <b>导入 .md</b> 则导入一个 Markdown 文件。在行首输入 <b>/</b> 会弹出模块菜单：表格、图表、实验流程、计算器以及下面介绍的其他模块。</li>
         <li><b>模板</b> （Templates）：⋯ → <b>另存为模板</b> （Save as template）会问名称和 <b>谁可以使用</b> （Who can use it：只有我、全实验室，
           或某个项目组）；与已有模板重名时，会先询问是否替换。模板保留页面类型（实验模板建出来的是实验页面），并列在这种类型的 <b>起始内容</b> 里。<b>仅结构</b> （Structure only）保留标题、步骤和表头，去掉结果、勾选、读数、图片，以及写在 Results、
-          Observations 或 Conclusion 下的内容。</li>
+          Observations 或 Conclusion 下的内容。<a href="ai-assistants.html">AI 助手</a> 也可以建模板，你批准后才会建好。</li>
         <li>窗口顶部那一行像文件路径一样显示页面所在的位置：先是它的主题所在的主题，然后是它的主题，再是它所在的页面。点那里的星标可以收藏它。点主题可以移动页面：搜索你的主题，或者输入新名字新建一个，
           页面里的子页面会一起移过去。标题上方是页面类型：点它可以更改类型，更改类型不会移动页面。鼠标移到那里会出现 <b>添加封面</b>
           （Add cover），在页面顶部放一张图片（上传，或从本页的图片中选）；封面上有 <b>更换封面</b> 和 <b>移除</b>。标题再长也会换行完整显示。
@@ -227,7 +228,8 @@
           <code>@0012</code>，排在最前；<i>anti-β-actin</i> 或 <i>Waf1/Cip1</i> 这样的名字按原样就能找到），也可以按名称链接一个数据库
           （<code>@antib</code> 会提示 <i>Antibodies</i>，选中后列出其中的记录），或者提到同事（<code>@jordan</code>）。只输入 <code>@</code> 时，先列出你最近 30 天新建或修改的记录，引用今天用到的样本和试剂只要一两下。同事的名字会显示成他们的颜色，鼠标悬停可以看到这个人的基本信息：姓名、职位、
           是管理员、成员还是访客、邮箱、所在的项目组，以及加入实验室多久了。被提到的人会收到通知，待办事项也会写上他们的名字。之后页面和记录互相链接，
-          记录会在 <b>引用此记录的实验记录本页面</b> （Used in notebook pages）下列出这个页面。链接标签会在编号后显示记录名称
+          记录会在 <b>引用此记录的实验记录本页面</b> （Used in notebook pages）下列出这个页面；<a href="ai-assistants.html">AI 助手</a>
+          写的页面也会这样链接它提到的记录。链接标签会在编号后显示记录名称
           （<i>@antibodies 5 · anti-p53</i>）。鼠标悬停可以看到
           详细信息；点击打开记录，<b>↗</b> （或 <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+点击）在新的 BioManager 标签页里打开。</li>
         <li><b>每日日志</b> （Daily log，<i>Today</i>）：每天第一次打开时新建。它的 <b>Plan</b> （计划）里先列出你当天日历上的事：你的日程和待办、
@@ -278,7 +280,8 @@
           所用版本；<b>执行模式</b> （Run mode）在实验台前一步一步带你完成。为某一步写的内容会和这一步一起显示，
           和页面里看到的一样：它下面的小点和备注，以及写在它下面的表格、图片、提示框或计算器（比如这一步的反应体系）。
           把它们放在这一步之后、下一步之前即可；遇到标题（或分隔线 <code>---</code>）就停止，所以结果表和备注不会被带进来。
-          要修改请回到页面里改。</li>
+          要修改请回到页面里改。
+          <a href="ai-assistants.html#captures">AI 助手</a> 也能照这样，从你的笔记或速记写好一次实验。</li>
         <li>侧边栏里的 <b>实验流程</b> 把实验室的流程作为一个页面打开，排得和记录本首页一样：每个流程一张卡片，画着它的步骤，
           写着版本（或 <i>草稿</i>）、谁保存的、最后改动的时间。可以搜索，打开一个阅读或修改，或用 <b>新建实验流程</b> 新建一个。
           不管从哪里开始写，实验流程都放在这里：在主题里用 <b>新建页面 → 实验流程</b>，或在记录本首页点 <b>P</b>，也都会放进实验流程。
@@ -352,7 +355,8 @@
         <dt>PCR 和 qPCR</dt><dd>预混液；由粘贴的 Ct 值表（样本、基因、Ct；复孔取平均，倍数变化 ± SD）或四个数值算 ΔΔCt；
           由标准曲线算 qPCR 扩增效率；逆转录前让各样本 RNA 或 DNA 投入量相同。</dd>
         <dt>蛋白</dt><dd>由 A₂₈₀ 算浓度，可由序列算 ε 和分子量（半胱氨酸成对或还原态）；BCA、Bradford 或 ELISA 标准曲线读出
-          样本浓度，复孔取平均；等量上样；SDS-PAGE 配胶；浓缩和透析。</dd>
+          样本浓度，复孔取平均；等量上样；SDS-PAGE 配胶，可用常用母液，也可在 <b>自定义配方</b> 里填你们自己的（40 % 丙烯酰胺、别的 Tris、4 % 浓缩胶），下次打开还在；
+          浓缩和透析。</dd>
         <dt>细胞培养</dt><dd>细胞计数；铺板；传代，让培养瓶在需要的那天正好可用，以及倍增时间；加药和溶剂，单一剂量或每孔 DMSO
           相同的剂量梯度；转染，按器皿放大或用于慢病毒包装；按 MOI 算病毒量，由稀释梯度算滴度；冻存；筛选用抗生素。</dd>
         <dt>细菌和酵母</dt><dd>OD₆₀₀ 换算细胞数、稀释菌液，以及长到某个 OD 的时间；培养基中的抗生素，以及倒板所需的 LB、琼脂和
@@ -433,6 +437,6 @@
     <p class="footer-legal">以 <a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT 许可证</a>发布。图标来自 <a href="https://lucide.dev">Lucide</a>（ISC 许可证），实验室用的图标为 BioManager 自绘。文字字体为 <a href="https://vercel.com/font">Geist</a>（SIL 开源字体许可证）。截图和视频中的人员和记录均为虚构。</p>
   </div>
 </footer>
-<script src="../../site.js?v=7007a18846"></script>
+<script src="../../site.js?v=cf9389eeb2"></script>
 </body>
 </html>

@@ -113,13 +113,19 @@ def _runnable(changes) -> list:
 
 
 def _capture_ids(session, owner: str, changes, captures) -> list[int]:
-    """The captures named, and those the evidence points into: all the
-    owner's (ProposalError otherwise)."""
+    """The captures named, those the evidence points into and those a change
+    attaches to a page (notebook_page_new's attachments): all the owner's
+    (ProposalError otherwise)."""
     from . import captures as lab_captures
     named = list(captures) if isinstance(captures, list) else captures
     if isinstance(named, list):
         named += [ev["capture"] for ev in map(evidence_of, changes if isinstance(changes, list) else [])
                   if ev and ev["capture"] is not None]
+        for change in changes if isinstance(changes, list) else []:
+            fields = change.get("fields") if isinstance(change, dict) else None
+            attached = fields.get("attachments") if isinstance(fields, dict) else None
+            if isinstance(attached, list):
+                named += [i for i in attached if isinstance(i, int) and not isinstance(i, bool)]
     try:
         return lab_captures.check_ids(session, owner, named)
     except lab_captures.CaptureError as error:

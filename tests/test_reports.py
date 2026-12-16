@@ -354,7 +354,9 @@ class ToolsAndPrompts(Reports):
             self.assertIn(name, mcp_http.READ_ONLY)
             self.assertIn(name, mcp_http.TITLES)
         source = (ROOT / "mcp" / "biomanager_mcp.py").read_text(encoding="utf-8")
-        self.assertEqual(set(re.findall(r'@server\.tool\(name="(\w+)"', source)), set(assistant_tools.TOOLS))
+        # Every tool but the AI panel's own (show: it draws in the panel, and only there).
+        self.assertEqual(set(re.findall(r'@server\.tool\(name="(\w+)"', source)),
+                         set(assistant_tools.TOOLS) - assistant_tools.PANEL_ONLY)
         self.assertEqual(set(re.findall(r'@server\.prompt\(name="(\w+)"', source)), set(assistant_tools.PROMPTS))
 
     def test_over_mcp_as_the_tokens_person(self):

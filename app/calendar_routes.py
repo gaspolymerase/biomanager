@@ -63,7 +63,18 @@ def calendar():
                 .order_by(Experiment.name))],
             "colors": lab_calendar.COLORS,
         }
-    return render_template("calendar.html", cal_data=cal_data)
+        from . import proposals
+        has_proposals = proposals.has_any(db_session, g.user.username)
+    return render_template("calendar.html", cal_data=cal_data, has_proposals=has_proposals)
+
+
+def _whole_days(start, end):
+    """An all-day event that ends on a later day than it starts: its first
+    midnight and the last second of its last day, which is how it is kept
+    (one day needs neither: its event_date says it). None for one day."""
+    if not (start and end) or end.date() <= start.date():
+        return None
+    return datetime.combine(start.date(), datetime.min.time()), datetime.combine(end.date(), datetime.max.time()).replace(microsecond=0)
 
 
 def _serialize_calendar_event(e: CalendarEvent) -> dict:
@@ -174,8 +185,10 @@ def calendar_items(db_session, start: date | None, end: date | None, owner: str 
     today = date.today()
     start = start or today - timedelta(days=400)
     end = end or today + timedelta(days=400)
+    # One that began before these dates and is still going is here too.
     ev_q = select(CalendarEvent).where(
         ((CalendarEvent.event_date >= start) & (CalendarEvent.event_date <= end))
+        | ((CalendarEvent.event_date < start) & (CalendarEvent.end_at >= datetime.combine(start, datetime.min.time())))
         | ((CalendarEvent.event_date <= end) & CalendarEvent.id.in_(select(CalendarRepeat.event_id_fk))))
     # A to-do with no day shows on today; one kept in a list on the Board
     # (app/task_board.py) stays there.
@@ -258,7 +271,13 @@ def calendar_events_json():
             return None
 
     with SessionLocal() as db_session:
-        items = calendar_items(db_session, _day(request.args.get("start")), _day(request.args.get("end")))
+        start, end = _day(request.args.get("start")), _day(request.args.get("end"))
+        items = calendar_items(db_session, start, end)
+        # What the person's pending proposals would put here (app/proposal_preview.py):
+        # on their own page only, never in a feed or a copy.
+        from . import proposal_preview
+        items += proposal_preview.calendar_items(db_session, g.user.username, start or date.today() - timedelta(days=400),
+                                                 end or date.today() + timedelta(days=400))
         features = lab.request_features()
         cover = lab_calendar.cover_report(
             db_session, features, zebrafish_home_summary() if features.get("zebrafish", True) else None)
@@ -536,6 +555,7 @@ def calendar_item_create():
         return jsonify({"ok": False, "error": gettext("It has to end after it starts.")}), 400
     color = (payload.get("backgroundColor") or payload.get("color") or "").strip()
     owner = g.user.username if g.user else ""
+    days = _whole_days(start, end) if is_all_day else None
 
     with SessionLocal() as db_session:
         if kind == "task":
@@ -558,8 +578,8 @@ def calendar_item_create():
             row = CalendarEvent(
                 title=title,
                 event_date=start.date() if start else date.today(),
-                start_at=None if is_all_day else start,
-                end_at=None if is_all_day else end,
+                start_at=(days[0] if days else None) if is_all_day else start,
+                end_at=(days[1] if days else None) if is_all_day else end,
                 is_all_day=is_all_day,
                 event_type=payload.get("event_type", "experiment"),
                 color=color,
@@ -665,12 +685,13 @@ def calendar_item_update(item_key: str):
             start = _parse(payload.get("start"))
             end = _parse(payload.get("end"))
             is_all_day = payload.get("isAllday")
+            days = _whole_days(start, end) if is_all_day else None
             if start is not None:
                 row.event_date = start.date()
-                row.start_at = None if is_all_day else start
+                row.start_at = (days[0] if days else None) if is_all_day else start
                 if is_all_day is not None: row.is_all_day = bool(is_all_day)
             if end is not None:
-                row.end_at = None if is_all_day else end
+                row.end_at = (days[1] if days else None) if is_all_day else end
             if "repeat" in payload:
                 lab_calendar.save_repeat(db_session, row, payload["repeat"])
             db_session.commit()

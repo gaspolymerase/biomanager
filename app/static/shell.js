@@ -736,7 +736,7 @@
   // The phone's tab bar (base.html .phone-tabs). Databases opens a sheet of
   // the lab's databases, Search the search palette. Scan asks the phone app
   // for its scanner (iOS: bmScan, which answers through window.bmScanned;
-  // Android: BioManagerApp.scan, which opens the card itself), else reads
+  // Android and HarmonyOS: BioManagerApp.scan, which opens the card itself), else reads
   // the code with the camera here (BarcodeDetector), else says to use the
   // Camera app, which opens the card's link. The bar shrinks to its icons
   // while the page scrolls down.

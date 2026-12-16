@@ -1127,6 +1127,7 @@ def require_login():
 def render_page(experiment_id: int):
     """The experiment page, for every database (the colony's route calls this)."""
     from . import experiment_steps as xs
+    from . import projects
     with SessionLocal() as s:
         exp = s.get(Experiment, experiment_id)
         if exp is None:
@@ -1138,7 +1139,8 @@ def render_page(experiment_id: int):
         data = payload(s, exp, place)
         info = {"id": exp.id, "name": exp.name, "description": exp.description, "treatment_plan": exp.treatment_plan,
                 "status": exp.status, "owner": exp.owner_username, "editable": data["editable"],
-                "start_date": data["start_date"], "end_date": exp.end_date.isoformat() if exp.end_date else ""}
+                "start_date": data["start_date"], "end_date": exp.end_date.isoformat() if exp.end_date else "",
+                "folder_id": exp.folder_id, "folder": projects.folder_ref(exp.folder_id, projects.load_tree(s))}
         statuses = ["planned", "cancelled"] if exp.status == "planned" else STARTED
         return render_template(
             "experiment.html", experiment=info, place=place, data=data, statuses=statuses,
@@ -1174,7 +1176,10 @@ def tab_context(session, place: Place) -> dict:
         select(ExperimentSubject.experiment_id_fk, func.count(ExperimentSubject.id))
         .where(ExperimentSubject.experiment_id_fk.in_([e.id for e in rows]))
         .group_by(ExperimentSubject.experiment_id_fk)).all()) if rows else {}
+    from . import projects
+    tree = projects.load_tree(session)
     cards = [{"id": e.id, "name": e.name, "description": e.description, "status": e.status,
+              "folder": tree.label(e.folder_id) if e.folder_id else "",
               "owner": e.owner_username, "editable": access.can_edit_experiment(e), "count": counts.get(e.id, 0),
               "start_date": i18n.strftime(e.start_date, "%b %d, %Y") if e.start_date else "",
               "readout": readout_of(e, place)["label"], "url": url_for("experiments.page", experiment_id=e.id)}
@@ -1183,7 +1188,7 @@ def tab_context(session, place: Place) -> dict:
     # as a mouse one starts with a cage's mice.
     groups = candidates(session, Experiment(id=0, db=place.key), place)["groups"]
     return {"place": place, "cards": cards, "readouts": readout_choices(place), "groups": groups,
-            "today": date.today().isoformat(), "statuses": STATUSES}
+            "today": date.today().isoformat(), "statuses": STATUSES, "folder": request.args.get("folder", "")}
 
 
 def tab_count(session, db_key: str) -> int:
@@ -1204,6 +1209,13 @@ def index(db_key: str):
         return redirect(place.list_url)
 
 
+def new_folder(session, raw) -> int | None:
+    """The project or folder a new experiment goes in (app/projects.py),
+    from its form's Folder: None for none, or for one that isn't there."""
+    from . import projects
+    return projects.asked_folder(projects.load_tree(session), raw) if str(raw or "").strip() else None
+
+
 @bp.post("/in/<db_key>/create")
 def create(db_key: str):
     with SessionLocal() as s:
@@ -1217,7 +1229,8 @@ def create(db_key: str):
                          description=(form.get("description") or "").strip(),
                          treatment_plan=(form.get("treatment_plan") or "").strip(), status="active",
                          owner_username=g.user.username, start_date=parse_date(form.get("start_date")),
-                         db=place.key, readout=readout_json(readout, form.get("readout_control") or "") or "")
+                         db=place.key, readout=readout_json(readout, form.get("readout_control") or "") or "",
+                         folder_id=new_folder(s, form.get("folder_id")))
         s.add(exp)
         s.flush()
         start_with = (form.get("from_group") or "").strip()
@@ -1276,7 +1289,8 @@ def design(db_key: str):
         exp = Experiment(name=name, description=description, treatment_plan=str(data.get("notes") or "").strip(),
                          status="planned", owner_username=g.user.username,
                          start_date=parse_date(str(data.get("start_date") or "")), db=place.key, readout=chosen_json,
-                         readout_day=int(day) if day not in (None, "") else None, planned_test=test)
+                         readout_day=int(day) if day not in (None, "") else None, planned_test=test,
+                         folder_id=new_folder(s, data.get("folder_id")))
         s.add(exp)
         s.flush()
         said = []
@@ -1371,6 +1385,13 @@ def update(experiment_id: int):
                 exp.readout = readout_json(key, form.get("readout_control") or "")
             if exp.readout != before:
                 exp.readout = keep_measures(exp.readout, before)
+        if "folder_id" in form:
+            from . import projects
+            raw = (form.get("folder_id") or "").strip()
+            folder = projects.asked_folder(projects.load_tree(s), raw)
+            if raw and folder is None:
+                return jsonify({"ok": False, "error": gettext("That folder no longer exists.")}), 409
+            exp.folder_id = folder
         exp.readout_day, exp.planned_test = readout_day, planned_test
         exp.status, exp.start_date, exp.end_date = status or "active", start, end
         exp.updated_at = datetime.utcnow()

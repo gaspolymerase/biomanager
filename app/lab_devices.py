@@ -1,6 +1,6 @@
 """Devices people use the lab from, each signed in on its own.
 
-  An app joins    the desktop app, the iPhone or the Android app joins the lab
+  An app joins    the desktop app, the iPhone, Android or HarmonyOS app joins the lab
                   as a device: with its person's username and password
                   (POST /api/devices/join), or, for an account that signs in
                   with Google or Microsoft, with a code someone signed in
@@ -40,7 +40,7 @@ TOKEN_PREFIX = "bmd_"
 PAIR_PREFIX = "bmp_"
 PAIR_MINUTES = 10
 SEEN_EVERY = timedelta(minutes=5)       # last_seen is written at most this often
-PLATFORMS = ("mac", "windows", "linux", "ios", "android", "web")
+PLATFORMS = ("mac", "windows", "linux", "ios", "android", "harmony", "web")
 join_throttle = security.LoginThrottle(limit=10, window=15 * 60)
 
 
@@ -62,7 +62,14 @@ def describe(user_agent: str) -> tuple[str, str]:
     ua = user_agent or ""
     if "BioManagerAndroid" in ua:
         return "android", gettext("Android app")
-    if "iPhone" in ua or "iPad" in ua:
+    if "BioManagerHarmony" in ua:
+        return "harmony", gettext("HarmonyOS app")
+    if "OpenHarmony" in ua or "HarmonyOS" in ua:
+        # HarmonyOS 5 and later say OpenHarmony; 2 to 4 say HarmonyOS beside Android.
+        platform = "harmony"
+        where = (gettext("a HarmonyOS tablet") if "Tablet" in ua else
+                 gettext("a HarmonyOS computer") if "(PC;" in ua else gettext("a HarmonyOS phone"))
+    elif "iPhone" in ua or "iPad" in ua:
         platform, where = "ios", gettext("an iPhone") if "iPhone" in ua else gettext("an iPad")
     elif "Android" in ua:
         platform, where = "android", gettext("an Android phone")
@@ -74,7 +81,9 @@ def describe(user_agent: str) -> tuple[str, str]:
         platform, where = "linux", gettext("Linux")
     else:
         platform, where = "web", gettext("a computer")
-    if "Edg/" in ua:
+    if "HuaweiBrowser/" in ua:
+        browser = "Huawei Browser"
+    elif "Edg/" in ua:
         browser = "Edge"
     elif "Firefox/" in ua:
         browser = "Firefox"
@@ -223,7 +232,7 @@ def join():
         return jsonify(_joined(s, user, body))
 
 
-APP_AGENTS = ("BioManagerIOS/", "BioManagerAndroid/")
+APP_AGENTS = ("BioManagerIOS/", "BioManagerAndroid/", "BioManagerHarmony/")
 
 
 @bp.route("/api/devices/this-app", methods=["POST"])

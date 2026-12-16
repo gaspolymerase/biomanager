@@ -302,6 +302,11 @@ class DatesAndNotes(AppTestCase):
         missing = [line for note in whats_new.NOTES.values() for key in ("new", "changed", "fixed")
                    for line in note.get(key, []) if line not in zh]
         self.assertEqual(missing, [])
+        # A release's feature (its video's chapters, its points) too.
+        heroes = [note["hero"] for note in whats_new.NOTES.values() if note.get("hero")]
+        words = [w for h in heroes for w in [h["eyebrow"], h["title"], h["lede"], h["caption"]]
+                 + [c[0] for c in h["chapters"]] + [t for p in h["points"] for t in p[1:]]]
+        self.assertEqual([w for w in words if w not in zh], [])
 
 
 class NotificationsInTheRecipientsLanguage(AppTestCase):

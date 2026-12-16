@@ -10,6 +10,7 @@
   · {{ place.label|tr }} · {{ data.subjects|length }} {{ (place.noun if data.subjects|length == 1 else place.nouns)|tr }}
   {%- if experiment.owner %} · {{ experiment.owner | owner_with_badge }}{% endif %}
   {%- if experiment.start_date %} · {{ _('day 1 is %(date)s', date=experiment.start_date) }}{% endif %}
+  {%- if experiment.folder %} · <a class="xp-folder-link" href="{{ url_for('projects.folder', folder_id=experiment.folder.id) }}">{{ icon('folder') }} {{ experiment.folder.path|join(' › ') }}</a>{% endif %}
 {% endblock %}
 {% block page_shell_class %}shell-page-wide workbench{% endblock %}
 {% block head_extra %}
@@ -79,6 +80,16 @@
         {% for test in data.tests %}<option value="{{ test.key }}" title="{{ test.hint }}" {% if data.planned_test == test.key %}selected{% endif %}>{{ test.label }}</option>{% endfor %}
       </select>
     </label>
+    {# The project or folder it is kept in (app/projects.py); not shown while the lab has no projects. #}
+    {% set folders = project_choices() %}
+    {% if folders %}
+      <label>{{ _('Folder') }}
+        <select name="folder_id" data-autosave="1" {% if locked %}disabled{% endif %}>
+          <option value="">{{ _('In no project') }}</option>
+          {% from "_folder_choice.html" import folder_options %}{{ folder_options(folders, experiment.folder_id or '') }}
+        </select>
+      </label>
+    {% endif %}
     <div class="xp-custom" data-xp-custom {% if readout.key != 'custom' %}hidden{% endif %}>
       <label>{{ _('Measured') }} <input name="readout_label" value="{{ readout.label if readout.key == 'custom' else '' }}" placeholder="{{ _('Tumour size, ear score…') }}" data-autosave="1" {% if locked %}disabled{% endif %}></label>
       <label>{{ _('Unit') }} <input name="readout_unit" value="{{ readout.unit if readout.key == 'custom' else '' }}" placeholder="mm" data-autosave="1" {% if locked %}disabled{% endif %}></label>

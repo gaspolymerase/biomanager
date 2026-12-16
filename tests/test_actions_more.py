@@ -300,9 +300,28 @@ class CalendarActions(Applies, Notebook):
         self.apply({"action": "calendar_event_new", "fields": {"title": mine, "date": day, "personal": True}})
         self.assertEqual(row("select is_all_day, is_shared, cast(event_date as text) from calendar_events where title=?",
                              mine), (1, 0, day))
-        for fields, words in (({"time": "25:00"}, "is a time of day"), ({"end_time": "11:00"}, "go with a start time")):
+        for fields, words in (({"time": "25:00"}, "is a time of day"), ({"end_time": "11:00"}, "goes with a start time"),
+                              ({"end_date": (date.today() + timedelta(days=1)).isoformat()}, "end after it starts")):
             out = run(self.member, {"action": "calendar_event_new", "fields": {"title": "x", "date": day, **fields}})
             self.assertIn(words, errors_of(out))
+
+    def test_an_event_of_whole_days_from_one_day_through_another(self):
+        """What an assistant sends for "virus expression, about four weeks": a first and a last day, no times."""
+        first, last = (date.today() + timedelta(days=n) for n in (20, 42))
+        title = uniq("Virus expression ")
+        out = self.apply({"action": "calendar_event_new", "fields": {"title": title, "date": first.isoformat(),
+                                                                     "end_date": last.isoformat()}})
+        self.assertEqual(out.changes[0].summary, f"Calendar: “{title}”, {first.isoformat()}–{last.isoformat()}")
+        self.assertEqual(row("select is_all_day, cast(event_date as text), substr(cast(start_at as text), 1, 10), "
+                             "substr(cast(end_at as text), 1, 10) from calendar_events where title=?", title),
+                         (1, first.isoformat(), first.isoformat(), last.isoformat()))
+        # On the calendar it covers every one of its days, and a month that begins inside it still has it.
+        c = client_for(self.member)
+        for start, end in ((first - timedelta(days=5), last + timedelta(days=5)), (first + timedelta(days=9), last + timedelta(days=30))):
+            items = [i for i in c.get(f"/calendar/events.json?start={start.isoformat()}&end={end.isoformat()}").get_json()["items"]
+                     if i.get("title") == title]
+            self.assertEqual([(i["isAllday"], i["start"][:10], i["end"][:10]) for i in items],
+                             [(True, first.isoformat(), last.isoformat())])
 
     def test_a_to_do_mine_or_the_labs_with_or_without_a_day(self):
         day = (date.today() + timedelta(days=4)).isoformat()

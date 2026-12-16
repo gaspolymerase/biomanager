@@ -652,12 +652,15 @@ def colony_context(active_view: str, scope: str = access.DEFAULT_SCOPE, show_end
                 select(Experiment).where(Experiment.db == "colony")
                 .order_by(Experiment.status, Experiment.created_at.desc())
             ).all()
+            from . import projects
+            tree = projects.load_tree(db_session)
             for exp in experiments:
                 experiments_list.append({
                     "id": exp.id,
                     "name": exp.name,
                     "description": exp.description,
                     "status": exp.status,
+                    "folder": tree.label(exp.folder_id) if exp.folder_id else "",
                     "owner": exp.owner_username,
                     "editable": access.can_edit_experiment(exp),
                     "member_count": len(exp.memberships),
@@ -1080,6 +1083,7 @@ def create_experiment():
             start_date=start_date,
             readout=experiment_pages.readout_json(request.form.get("readout") or "",
                                                    request.form.get("readout_control") or "") or "",
+            folder_id=experiment_pages.new_folder(db_session, request.form.get("folder_id")),
         )
         db_session.add(exp)
         db_session.flush()

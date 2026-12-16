@@ -1,0 +1,22 @@
+{# The project or folder an experiment goes in (app/projects.py): its
+   options grouped under their project, each named below it, so a closed
+   menu reads "Aim 1 › Pilot". folder_choice is New experiment's, preset to
+   the folder it was started from (?folder=); not shown while the lab has
+   no projects. #}
+{% macro folder_options(folders, selected='') %}
+  {% for project_id, group in folders|groupby('project_id') %}
+    <optgroup label="{{ group[0].project_name }}">
+      {% for f in group %}<option value="{{ f.id }}" {% if f.id|string == selected|string %}selected{% endif %}>{{ f.short }}</option>{% endfor %}
+    </optgroup>
+  {% endfor %}
+{% endmacro %}
+
+{% macro folder_choice(selected='') %}
+  {% set folders = project_choices() %}
+  {% if folders %}
+    <select name="folder_id" aria-label="{{ _('Folder') }}" title="{{ _('The project or folder it goes in') }}">
+      <option value="">{{ _('In no project') }}</option>
+      {{ folder_options(folders, selected) }}
+    </select>
+  {% endif %}
+{% endmacro %}
