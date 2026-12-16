@@ -2854,11 +2854,15 @@ pages' own routes. Nothing is merged; the lab keeps one master copy.
   error is asked again once: `lab_devices.authenticate` errs on a device's
   first request after five quiet minutes). Otherwise nothing moves and the
   setup screen asks first; the changes stay for the old address. The token goes only to an address its person typed, after its
-  `/healthz` answered, and only while something waits.
+  `/healthz` answered, and only while something waits. The iPhone, Android
+  and HarmonyOS apps all do this; on HarmonyOS the main screen also picks up
+  the new address when it shows again (`Main.onPageShow`).
 
 `tests/test_sync.py` covers the rules; `tests/test_relay.py` the desktop
 going offline and back; `tests/js/offline.check.mjs` the screens' Change
-server, and `tests/test_lab_devices.py` the token check it relies on.
+server, `tests/test_lab_devices.py` the token check it relies on, and
+`tests/test_harmony_app.py` that the HarmonyOS store answers every call the
+screens make.
 
 ## Notifications
 
@@ -5649,7 +5653,7 @@ native QR scanner. Links to other hosts open in the system browser.
   declaring there too, and DevEco still has the last word on the real one.
   `tests/test_harmony_app.py` checks what the compiler cannot: every resource
   named exists in both languages and themes, the bridges and agent match the
-  server's, the stand-in declares what the app uses, the privacy notice comes
+  server's, its store answers every call the offline screens make, the stand-in declares what the app uses, the privacy notice comes
   first and links to the website's privacy pages.
 
   The privacy notice (`pages/Privacy.ets`) is what AppGallery's review asks

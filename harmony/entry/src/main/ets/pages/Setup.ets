@@ -1,22 +1,34 @@
 import { promptAction, router } from '@kit.ArkUI';
 import * as Server from '../common/Server';
+import * as OfflineStore from '../common/OfflineStore';
 
-/** Asks for the lab server's address and checks it is a BioManager server before saving it. */
+/**
+ * Asks for the lab server's address and checks it is a BioManager server before saving it.
+ * As Change server (from the main screen) it has Cancel, and asks first before leaving
+ * changes made offline behind.
+ */
 @Entry
 @Component
 struct Setup {
   @State address: string = '';
   @State message: string = '';
   @State checking: boolean = false;
+  @State changing: boolean = false;
 
   aboutToAppear(): void {
     const saved = Server.saved();
     if (saved !== null) this.address = saved;
+    const params = router.getParams() as Record<string, Object> | undefined;
+    this.changing = saved !== null && params !== undefined && params['changing'] === true;
   }
 
-  private text(id: Resource, arg?: string): string {
-    const resources = getContext(this).resourceManager;
-    return arg === undefined ? resources.getStringSync(id.id) : resources.getStringSync(id.id, arg);
+  private text(id: Resource, ...args: string[]): string {
+    return getContext(this).resourceManager.getStringSync(id.id, ...args);
+  }
+
+  /** An address as people read it: its host, and its port when it has one. */
+  private place(address: string): string {
+    return address.replace(/^https?:\/\//, '');
   }
 
   private async check(): Promise<void> {
@@ -42,6 +54,38 @@ struct Setup {
       this.message = this.text($r('app.string.err_unreachable'), address);
       return;
     }
+    // Changes still waiting go along when the new address is the same lab;
+    // otherwise ask before leaving them behind.
+    const saved = Server.saved();
+    const waiting = saved !== null && saved !== address ? OfflineStore.waiting() : 0;
+    if (waiting > 0) {
+      this.checking = true;
+      let followed = false;
+      try {
+        followed = await OfflineStore.follow(address);
+      } catch (e) {
+        // The phone's storage failed: ask, as for another lab.
+      }
+      this.checking = false;
+      if (!followed) {
+        this.askFirst(address, saved as string, waiting);
+        return;
+      }
+    }
+    this.use(address);
+  }
+
+  private askFirst(address: string, saved: string, waiting: number): void {
+    const resources = getContext(this).resourceManager;
+    AlertDialog.show({
+      title: resources.getPluralStringValueSync($r('app.plural.leaving_title').id, waiting),
+      message: this.text($r('app.string.leaving_body'), this.place(address), this.place(saved)),
+      primaryButton: { value: $r('app.string.cancel'), action: () => {} },
+      secondaryButton: { value: $r('app.string.change_server'), action: () => { this.use(address); } },
+    });
+  }
+
+  private use(address: string): void {
     Server.save(address);
     if (address.startsWith('http://')) {
       promptAction.showToast({ message: $r('app.string.warn_http'), duration: 4000 });
@@ -74,6 +118,13 @@ struct Setup {
           .backgroundColor($r('app.color.accent'))
           .enabled(!this.checking)
           .onClick(() => { this.check(); })
+        if (this.changing) {
+          Button($r('app.string.cancel'))
+            .width('100%').height(48)
+            .backgroundColor(Color.Transparent).fontColor($r('app.color.accent'))
+            .enabled(!this.checking)
+            .onClick(() => { router.back(); })
+        }
         Text($r('app.string.setup_footnote'))
           .fontSize(13).fontColor($r('app.color.text_secondary')).margin({ top: 24 })
       }

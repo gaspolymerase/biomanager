@@ -1,0 +1,13 @@
+{
+  "plural": [
+    {
+      "name": "leaving_title",
+      "value": [
+        {
+          "quantity": "other",
+          "value": "离线时做的 %d 项更改还没送到实验室"
+        }
+      ]
+    }
+  ]
+}
