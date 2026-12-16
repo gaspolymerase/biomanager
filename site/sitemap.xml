@@ -27,6 +27,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://biomanager.org/features"/>
   </url>
   <url>
+    <loc>https://biomanager.org/bioanalyst</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://biomanager.org/bioanalyst"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://biomanager.org/zh/bioanalyst"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://biomanager.org/bioanalyst"/>
+  </url>
+  <url>
+    <loc>https://biomanager.org/zh/bioanalyst</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://biomanager.org/bioanalyst"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://biomanager.org/zh/bioanalyst"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://biomanager.org/bioanalyst"/>
+  </url>
+  <url>
     <loc>https://biomanager.org/download</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://biomanager.org/download"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://biomanager.org/zh/download"/>
