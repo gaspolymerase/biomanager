@@ -30,6 +30,20 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.2.0": {
+        "new": [
+            "Your AI models live on your own computer: **Settings → AI panel** in the desktop app keeps your accounts, keys and usage, in order.",
+            "When one model runs out of quota or reaches its monthly limit, the next in your list takes over.",
+            "In a lab that allows only local models, ask an admin for cloud models from **Settings → AI panel**.",
+        ],
+        "changed": [
+            "A lab server keeps no API keys: add yours in the desktop app.",
+        ],
+        "fixed": [
+            "A desktop app joined to a lab server can use your subscriptions: Claude Code, Codex, Gemini CLI and Qwen Code.",
+            "An all-day event keeps every one of its days.",
+        ],
+    },
     "3.1.0": {
         "new": [
             "The AI panel draws its answers: tables that sort and filter, record cards, checklists of what's due, numbers and bars.",

@@ -317,5 +317,11 @@
   "Gemini CLI works in the AI panel: it gets BioManager's tools, and only those.": "AI 面板里的 Gemini CLI 能用了：它拿到的是 BioManager 的工具，而且只有这些。",
   "The AI panel draws its answers: tables that sort and filter, record cards, checklists of what's due, numbers and bars.": "AI 面板会把答案画出来：可以排序和筛选的表格、记录卡片、待办清单、数字和柱状图。",
   "**Settings → AI panel** sets it up in a minute: choose a way, a provider, and press **Connect and check**.": "**设置 → AI 面板** 一分钟就能设置好：选一种方式、一个服务商，再点 **连接并检查**。",
-  "Choose the model and how hard it thinks from the model's name at the top of the panel.": "点面板顶部的模型名称，就能选模型和它的思考强度。"
+  "Choose the model and how hard it thinks from the model's name at the top of the panel.": "点面板顶部的模型名称，就能选模型和它的思考强度。",
+  "Your AI models live on your own computer: **Settings → AI panel** in the desktop app keeps your accounts, keys and usage, in order.": "AI 模型存在你自己的电脑上：桌面应用的 **设置 → AI 面板** 按顺序保存你的账户、密钥和用量。",
+  "When one model runs out of quota or reaches its monthly limit, the next in your list takes over.": "一个模型额度用完或到了每月上限，列表里的下一个就接着回答。",
+  "In a lab that allows only local models, ask an admin for cloud models from **Settings → AI panel**.": "在只允许本地模型的实验室里，可以在 **设置 → AI 面板** 里向管理员申请使用云端模型。",
+  "A lab server keeps no API keys: add yours in the desktop app.": "实验室服务器不再保存 API 密钥：请在桌面应用里添加你的密钥。",
+  "A desktop app joined to a lab server can use your subscriptions: Claude Code, Codex, Gemini CLI and Qwen Code.": "加入实验室服务器的桌面应用可以用你的订阅了：Claude Code、Codex、Gemini CLI 和 Qwen Code。",
+  "An all-day event keeps every one of its days.": "全天事件会保留它的每一天。"
 }
