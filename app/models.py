@@ -2406,6 +2406,8 @@ class AiMessage(Base):
     content: Mapped[str] = mapped_column(Text, default="")
     tool_calls_json: Mapped[str] = mapped_column(Text, default="")   # the assistant's [{id, name, arguments}]
     tool_call_id: Mapped[str] = mapped_column(String(80), default="")  # a tool message: the call it answers
+    # The person's message: the files they attached, each a capture of theirs: [{id, name, type}]
+    attachments_json: Mapped[str] = mapped_column(Text, default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

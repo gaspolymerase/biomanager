@@ -5,10 +5,11 @@ Capture first, structure later: writing something down at the rack must
 never wait for an AI. On Capture (`/captures/new`, from Bench mode, the
 account menu or Captures) a person types or dictates a few lines and/or
 takes a photo (the cage card, the whiteboard, their notebook) or picks a
-small file (a balance's CSV, or a Sanger read: an .ab1, which only
-verify_sequencing reads), and saves it, with the record it was taken
+small file (a balance's CSV, a spreadsheet, a Word file, a PDF, or a Sanger
+read: an .ab1, which only verify_sequencing reads), and saves it, with the record it was taken
 at when they came from one (Bench mode's experiment, or a card scanned on
-the page). Later an assistant reads their waiting captures (`list_captures`,
+the page). Files attached in the AI panel are captures too (ai_routes.attach):
+the AI reads them as it reads any. Later an assistant reads their waiting captures (`list_captures`,
 `get_capture` in app/assistant_tools.py, over `GET /api/v1/captures`) and
 proposes the records with `captures: [ids]` (app/proposals.py); approving
 that proposal marks them used, linked to it and its batch. Dismiss sets
@@ -47,7 +48,23 @@ SHOWN_INLINE = SENDABLE | {"image/heic", "image/heif"}
 TEXT_FILES = {".csv": "text/csv", ".tsv": "text/tab-separated-values", ".txt": "text/plain",
               ".md": "text/markdown", ".json": "application/json",
               # Sanger reads as text, for verify_sequencing (app/seqverify.py)
-              ".fa": "text/x-fasta", ".fasta": "text/x-fasta", ".seq": "text/plain"}
+              ".fa": "text/x-fasta", ".fasta": "text/x-fasta", ".seq": "text/plain",
+              # Maps and other plain-text records a lab keeps
+              ".gb": "text/x-genbank", ".gbk": "text/x-genbank", ".xml": "text/xml", ".log": "text/plain",
+              ".yaml": "text/yaml", ".yml": "text/yaml"}
+# Files whose text is read out for an assistant (_office_text).
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+OFFICE_FILES = {".xlsx": XLSX, ".xlsm": XLSX, ".docx": DOCX}
+# Any other file is kept as it is: its person can open it again, and an
+# assistant is told what it is and that it can't read it.
+OTHER = "application/octet-stream"
+KNOWN_OTHER = {".pdf": "application/pdf", ".xls": "application/vnd.ms-excel", ".doc": "application/msword",
+               ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+               ".zip": "application/zip", ".dna": "application/x-snapgene"}
+# Programs and pages, never kept: nothing in a lab's notes needs them.
+REFUSED = {".exe", ".msi", ".bat", ".cmd", ".com", ".scr", ".ps1", ".sh", ".command", ".app", ".dmg", ".pkg",
+           ".jar", ".js", ".mjs", ".vbs", ".html", ".htm", ".svg", ".xhtml", ".lnk", ".dll", ".so", ".dylib"}
 # A Sanger chromatogram: kept as it is, read only by verify_sequencing.
 TRACE_FILES = {".ab1": "application/x-abi", ".abi": "application/x-abi"}
 
@@ -138,17 +155,21 @@ def from_card(link: str) -> tuple[str, int | None]:
 def _kind_of(filename: str, mimetype: str) -> str:
     """The file's type, from its name first (a phone may say octet-stream)."""
     suffix = Path(filename or "").suffix.lower()
+    if suffix in REFUSED:
+        return ""
     if suffix in TEXT_FILES:
         return TEXT_FILES[suffix]
     if suffix in TRACE_FILES:
         return TRACE_FILES[suffix]
+    if suffix in OFFICE_FILES:
+        return OFFICE_FILES[suffix]
     guessed = mimetypes.guess_type(filename or "")[0] or ""
     for candidate in (guessed, (mimetype or "").split(";")[0].strip().lower()):
         if candidate.startswith("image/") and candidate != "image/svg+xml":
             return candidate
     if suffix in (".heic", ".heif"):
         return "image/heic"
-    return ""
+    return KNOWN_OTHER.get(suffix, OTHER)
 
 
 def create(session, owner: str, text: str = "", upload=None, at_kind: str = "", at_id: int | None = None) -> Capture:
@@ -164,7 +185,7 @@ def create(session, owner: str, text: str = "", upload=None, at_kind: str = "", 
     if has_file:
         kind = _kind_of(upload.filename, upload.mimetype)
         if not kind:
-            raise CaptureError(gettext("Add a photo, or a CSV or text file."))
+            raise CaptureError(gettext("That kind of file can't be kept: add a photo, a document or a spreadsheet."))
         upload.stream.seek(0, 2)
         size = upload.stream.tell()
         upload.stream.seek(0)
@@ -172,7 +193,7 @@ def create(session, owner: str, text: str = "", upload=None, at_kind: str = "", 
             raise CaptureError(gettext("That file is over %(mb)s MB.", mb=MAX_FILE // (1024 * 1024)))
         saved = uploads.save_uploaded_file(upload)
         if not saved:
-            raise CaptureError(gettext("Add a photo, or a CSV or text file."))
+            raise CaptureError(gettext("That kind of file can't be kept: add a photo, a document or a spreadsheet."))
         c.file_path, c.file_name = saved["path"], (upload.filename or "")[:255]
         c.file_type, c.file_size = kind, saved["size_bytes"]
     label = at_label(session, at_kind, at_id) if at_kind else ""
@@ -216,7 +237,11 @@ def is_trace(c: Capture) -> bool:
 
 
 def is_text(c: Capture) -> bool:
-    return bool(c.file_path) and not is_image(c) and not is_trace(c)
+    """A file an assistant is sent the text of: a CSV, a note, a map, or a
+    spreadsheet or Word file's text."""
+    kind = c.file_type or ""
+    return bool(c.file_path) and (kind.startswith("text/") or kind in TEXT_FILES.values()
+                                  or kind in OFFICE_FILES.values())
 
 
 def file_on_disk(c: Capture) -> Path | None:
@@ -287,6 +312,44 @@ def _read_text(path: Path) -> tuple[str, bool]:
     return text[:TEXT_FILE_CHARS], len(text) > TEXT_FILE_CHARS or path.stat().st_size > len(raw)
 
 
+def _office_text(path: Path, kind: str) -> str:
+    """A spreadsheet's cells (each sheet, a row a line, tab between cells)
+    or a Word file's paragraphs, as text; "" when it can't be read."""
+    import re
+    import zipfile
+    try:
+        if kind == XLSX:
+            from openpyxl import load_workbook
+            book = load_workbook(path, read_only=True, data_only=True)
+            out, size = [], 0
+            try:
+                for sheet in book.worksheets:
+                    out.append(f"## {sheet.title}")
+                    for row in sheet.iter_rows(values_only=True):
+                        cells = ["" if v is None else str(v) for v in row]
+                        while cells and not cells[-1]:
+                            cells.pop()
+                        if cells:
+                            out.append("\t".join(cells))
+                            size += len(out[-1])
+                        if size > TEXT_FILE_CHARS:
+                            return "\n".join(out)
+            finally:
+                book.close()
+            return "\n".join(out)
+        with zipfile.ZipFile(path) as z:
+            xml = z.read("word/document.xml").decode("utf-8", errors="replace")
+        paragraphs = []
+        for para in re.findall(r"<w:p[ >].*?</w:p>", xml, flags=re.S):
+            para = re.sub(r"<w:tab/>", "\t", para)
+            text = "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", para))
+            paragraphs.append(text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
+                              .replace("&apos;", "'").replace("&amp;", "&"))
+        return "\n".join(paragraphs).strip()
+    except Exception:  # noqa: BLE001 - a damaged or locked file: the assistant is told it couldn't read it
+        return ""
+
+
 def for_assistant(c: Capture) -> dict:
     """A capture with what is in it: a photo as base64 (`image`), a CSV or
     text file's text (`file_text`), or `file_note` saying why not."""
@@ -303,11 +366,22 @@ def for_assistant(c: Capture) -> dict:
             out["file_note"] = why
         else:
             out["image"] = {"mimeType": mimetype, "data": base64.b64encode(data).decode("ascii")}
-    elif path is not None:
+    elif path is not None and (c.file_type or "") in OFFICE_FILES.values():
+        text = _office_text(path, c.file_type)
+        if not text:
+            out["file_note"] = "This file couldn't be read: ask the person what it says, or to save it again."
+        else:
+            out["file_text"] = text[:TEXT_FILE_CHARS]
+            if len(text) > TEXT_FILE_CHARS:
+                out["file_note"] = f"Only the first {TEXT_FILE_CHARS} characters of the file are here."
+    elif path is not None and is_text(c):
         text, cut = _read_text(path)
         out["file_text"] = text
         if cut:
             out["file_note"] = f"Only the first {TEXT_FILE_CHARS} characters of the file are here."
+    elif path is not None:
+        out["file_note"] = (f"A file ({c.file_type or OTHER}) that can't be read here: ask the person what is in it, "
+                            "or to attach a photo, a spreadsheet or its text instead.")
     return out
 
 
@@ -467,7 +541,9 @@ def file(capture_id: int):
         if path is None:
             abort(404)
         inline = c.file_type in SHOWN_INLINE
-        name, mimetype = c.file_name or path.name, (c.file_type if inline else "text/plain")
+        name = c.file_name or path.name
+        mimetype = c.file_type if inline else ("text/plain" if is_text(c) and c.file_type not in OFFICE_FILES.values()
+                                               else "application/octet-stream")
     response: Response = send_file(path, mimetype=mimetype, as_attachment=not inline and request.args.get("view") != "1",
                                    download_name=name, max_age=0)
     response.headers["Cache-Control"] = "private, max-age=3600"

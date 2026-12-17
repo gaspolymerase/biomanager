@@ -207,7 +207,7 @@ What it gives the person, in the panel:
 
 ### Database (one Alembic revision after the newest, `migrations/helpers.py`)
 
-`paper_texts` (upload, page number, text; revision 0063) with its word
+`paper_texts` (upload, page number, text; revision 0064) with its word
 index; `zotero_links` gains `bring_pdfs`, `files_version` and `marked`
 (revision 0062). A note's PDF is a property (`pdf`), no
 new column. `scripts/upgrade-check.py` with SQLite and `--postgres`.

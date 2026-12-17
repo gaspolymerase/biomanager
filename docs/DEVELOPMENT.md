@@ -3101,7 +3101,7 @@ file whose first bytes say PDF and makes the page its owner at once (as
 request that asks for JSON (`security.too_large`).
 
 **A paper's words.** `app/paper_files.py` reads each paper PDF with pypdf
-(pure Python, in `requirements.txt`) into `paper_texts` (revision 0063): a
+(pure Python, in `requirements.txt`) into `paper_texts` (revision 0064): a
 row a page of the PDF, by the file (`upload`, its "uploads/<name>"), not by
 the note, so a copied note shares it and a replaced or removed PDF simply
 stops being named. `tidy` makes ligatures plain, joins words broken at a
@@ -4633,14 +4633,35 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   opens or History is listed, and on anyone's first page of the day
   (`lab_routes.remind_once_a_day`), so a person who never comes back still
   loses theirs.
+- **Photos and files with a message**: the composer's + (a file input,
+  any type), a drop on the panel or a paste. A photo is redrawn on a
+  canvas in the page (`photo()` in `ai-panel.js`): upright, no longer
+  than 2000 px, a JPEG, so an iPhone's HEIC, which WebKit opens and a
+  server without Pillow can't, arrives readable. On send each file is
+  `POST /ai/attachments` (`ai_routes.attach`), kept as a capture of the
+  person's (`captures.create`), and the message names them
+  (`attachments`: capture ids, checked with `captures.check_ids`, at most
+  `MAX_ATTACHMENTS`). `ai_messages.attachments_json` keeps
+  `[{id, name, type}]`; `ai_agent.with_attachments` adds a line naming
+  each capture to the person's words as the model reads them, and the
+  model reads them with `get_capture` (a photo as MCP image content, which
+  a CLI shows its model; a text-only model is told it can't see it, in
+  `_run_tool`). The panel draws them from `shown_files` (the turn event
+  and `shown_messages`), each photo from `/captures/<id>/file`.
+  `captures.for_assistant` reads a spreadsheet's cells (openpyxl) and a
+  Word file's paragraphs as text; any other file but a program or a page
+  (`REFUSED`) is kept, with a note that it can't be read.
 - **Tables** (revision `0059_ai_panel`): `ai_conversations` (owner,
   status idle|running, `stop_requested`), `ai_messages`, `ai_events`;
   `api_tokens.kind`; revision `0060_ai_keys`: `ai_keys`; revision
-  `0061_ai_history`: `ai_conversations.kept`. All are
+  `0061_ai_history`: `ai_conversations.kept`; revision
+  `0063_ai_attachments`: `ai_messages.attachments_json`. All are
   `lab_copy.ADMIN_ONLY`.
 - **Tests**: `tests/test_ai_panel.py`, with `ScriptedProvider` and the
   turn run in the test's own thread; `tests/test_ai_keys.py` (keys,
   destinations, each adapter on a recorded stream, a turn on a key);
+  `tests/test_ai_attachments.py` (photos and files with a message, what
+  the model is told, a spreadsheet and a Word file read as text);
   `tests/test_ai_proposals.py` (cards, approving and discarding there,
   asking for changes, calendar previews); `tests/test_ai_cell.py` (元胞's colours,
   and its motions in Node); `tests/test_ai_cli.py` (where a CLI

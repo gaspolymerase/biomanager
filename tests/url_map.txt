@@ -11,6 +11,7 @@
 /admin/users/<int:user_id>/disable	admin_toggle_disabled	POST
 /admin/users/<int:user_id>/reset-password	admin_reset_password	POST
 /admin/users/<int:user_id>/role	admin_toggle_role	POST
+/ai/attachments	ai.attach	POST
 /ai/cell	ai.save_cell	POST
 /ai/choice	ai.save_choice	POST
 /ai/cloud/cancel	ai.cloud_cancel	POST

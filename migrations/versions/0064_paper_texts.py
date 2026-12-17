@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from migrations.helpers import create_table
 
-revision = "0063_paper_texts"
-down_revision = "0062_zotero_files"
+revision = "0064_paper_texts"
+down_revision = "0063_ai_attachments"
 branch_labels = None
 depends_on = None
 
