@@ -30,6 +30,14 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.4.2": {
+        "changed": [
+            "The AI panel's model is chosen in the box (**Auto · High ▾**), and **Auto** uses the model its provider suggests.",
+        ],
+        "fixed": [
+            "A database's **Configure** page shows its name, description and words in your language, as the rest of the app does.",
+        ],
+    },
     "3.4.1": {
         "new": [
             "Send the AI panel photos and files: **+** beside the box, drag them in, or paste. A notebook page's photo becomes records.",
