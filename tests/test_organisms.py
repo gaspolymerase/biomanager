@@ -4,6 +4,7 @@ cohorts, crosses, frozen lots, readings, the derived schedule, genotyping,
 and escaping of whatever people type into names."""
 from __future__ import annotations
 
+import html
 import json
 import re
 import unittest
@@ -169,6 +170,53 @@ class ConfigureTests(OrganismCase):
         self.assertNotIn("view=genotyping", self.page(self.a))
         self.configure(self.a, capabilities=caps + ["genotyping"])
         self.assertIn("view=genotyping", self.page(self.a))
+
+    def fish_module(self) -> tuple[str, object]:
+        """A database made from the Zebrafish template, its words as it stores them."""
+        from app.organisms import PRESETS
+        fish = next(p for p in PRESETS if p.key == "zebrafish")
+        nouns = {n: getattr(fish, n) for n in ("organism_noun", "organism_noun_plural", "housing_noun",
+                                               "housing_noun_plural", "line_noun", "line_noun_plural",
+                                               "cohort_noun", "cohort_noun_plural", "cross_noun")}
+        key = self.make_organism_module(self.a, label=uniq("Xenopus "), preset_key="zebrafish",
+                                        blurb=fish.blurb, statuses=", ".join(fish.statuses), **nouns)
+        return key, fish
+
+    def test_configure_shows_a_templates_words_in_chinese(self):
+        key, fish = self.fish_module()
+        zh = {"Accept-Language": "zh-CN"}
+        h = self.a.get(f"/organisms/{key}?view=settings", headers=zh).get_data(as_text=True)
+        with app.test_request_context(headers=zh):
+            from app import i18n
+            blurb = i18n.translate_value(fish.blurb)
+            tank = i18n.translate_value(fish.housing_noun, "noun")
+            alive = i18n.translate_value(fish.statuses[0], "organism")
+        self.assertNotEqual(blurb, fish.blurb)
+        self.assertIn(f'name="blurb" value="{blurb}"', h)
+        self.assertIn(f'name="housing_noun" value="{tank}"', h)
+        self.assertIn(f'name="statuses" value="{alive}', h)
+        self.assertNotIn(f'value="{fish.blurb}"', h)
+
+    def test_words_saved_as_shown_in_chinese_stay_stored_in_english(self):
+        key, fish = self.fish_module()
+        zh = {"Accept-Language": "zh-CN"}
+        h = self.a.get(f"/organisms/{key}?view=settings", headers=zh).get_data(as_text=True)
+        form = h[h.index(f'action="/organisms/{key}/configure"'):]
+        form = form[:form.index("</form>")]
+        data = {name: html.unescape(value) for name, value in
+                re.findall(r'<input name="([a-z_]+)" value="([^"]*)"', form)}
+        data.update({"_full": "1", "identity_mode": "hybrid", "age_unit": "dpf",
+                     "capabilities": json.loads(module_row(key, "capabilities"))})
+        self.assertNotEqual(data["housing_noun"], fish.housing_noun)   # what a Chinese page sends back
+        data["cohort_noun"] = "卵团"                                 # typed: kept as typed
+        self.post(self.a, f"/organisms/{key}/configure", data, headers=zh)
+        self.assertEqual(module_row(key, "blurb"), fish.blurb)
+        self.assertEqual(module_row(key, "housing_noun"), fish.housing_noun)
+        self.assertEqual(module_row(key, "line_noun_plural"), fish.line_noun_plural)
+        self.assertEqual(json.loads(module_row(key, "statuses")), fish.statuses)
+        self.assertEqual(module_row(key, "cohort_noun"), "卵团")
+        self.assertEqual(self.a.get(f"/organisms/{key}?view=settings").get_data(as_text=True).count(
+            f'name="blurb" value="{html.escape(fish.blurb)}"'), 1)
 
     def test_member_cannot_configure_an_admins_module(self):
         label = module_row(self.key, "label")

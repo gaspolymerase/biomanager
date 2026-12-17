@@ -2657,6 +2657,24 @@ def bulk_housing(key: str):
 # ---------------------------------------------------------------------------
 
 
+def _as_stored(posted: str, stored: str | None, context: str = "") -> str:
+    """Configure shows a database's words in the page's language (a template's
+    blurb, its nouns): one that comes back as shown is kept as stored, so the
+    lab's other members still read it in theirs. What was typed is kept."""
+    if stored and posted == i18n.translate_value(stored, context):
+        return stored
+    return posted
+
+
+def _list_as_stored(posted: list[str], stored: list[str] | None, context: str = "") -> list[str]:
+    """`_as_stored` for a comma-separated list: each item shown as one of the
+    stored ones goes back to it (a status records carry stays the same)."""
+    back: dict[str, str] = {}
+    for value in stored or []:
+        back.setdefault(i18n.translate_value(value, context), value)
+    return [back.get(value, value) for value in posted]
+
+
 @bp.route("/<key>/configure", methods=["POST"])
 def configure(key: str):
     with SessionLocal() as session:
@@ -2665,25 +2683,26 @@ def configure(key: str):
         if denied:
             return denied
         form = request.form
+        before = svc.view(module)      # its words as stored, before this form
 
-        label = (form.get("label") or module.label).strip()
+        label = _as_stored((form.get("label") or "").strip(), module.label) or module.label
         clash = database_keys.name_clash(session, label, "organisms", module)
         if clash and label.casefold() != (module.label or "").casefold():
             flash(gettext("There is already a database called %(name)s; give this one a name of its own.",
                           name=clash), "error")
             return _redirect_back(module.key, "settings")
         module.label = label
-        module.label_plural = (form.get("label_plural") or module.label).strip()
+        module.label_plural = _as_stored((form.get("label_plural") or "").strip(), module.label_plural) or module.label
         module.icon = (form.get("icon") or module.icon).strip()
         if "blurb" in form:
-            module.blurb = (form.get("blurb") or "").strip()
+            module.blurb = _as_stored((form.get("blurb") or "").strip(), module.blurb)
         module.identity_mode = form.get("identity_mode") or module.identity_mode
         module.age_unit = form.get("age_unit") or module.age_unit
         for noun in ("organism_noun", "organism_noun_plural", "housing_noun",
                      "housing_noun_plural", "container_noun", "line_noun",
                      "line_noun_plural", "cohort_noun", "cohort_noun_plural",
                      "cross_noun"):
-            value = (form.get(noun) or "").strip()
+            value = _as_stored((form.get(noun) or "").strip(), getattr(module, noun), "noun")
             if value:
                 setattr(module, noun, value)
 
@@ -2699,18 +2718,19 @@ def configure(key: str):
             raw = form.get(name)
             if raw is not None:
                 values = [v.strip() for v in raw.split(",") if v.strip()]
-                setattr(module, name, svc.dump(values))
+                setattr(module, name, svc.dump(_list_as_stored(values, getattr(before, name), "organism")))
 
         settings = svc.load_dict(module.settings)
         raw_metrics = form.get("environment_metrics")
         if raw_metrics is not None:
             settings["environment_metrics"] = svc.metrics_from_text(raw_metrics)
         if "dead_statuses" in form:
-            settings["dead_statuses"] = [v.strip() for v in form.get("dead_statuses", "").split(",") if v.strip()]
+            settings["dead_statuses"] = _list_as_stored(
+                [v.strip() for v in form.get("dead_statuses", "").split(",") if v.strip()], before.dead_statuses, "organism")
         # Its own words for dates and lists; left empty, the built-in ones.
         for name in ("born_word", "ended_word"):
             if name in form:
-                value = (form.get(name) or "").strip()[:40]
+                value = _as_stored((form.get(name) or "").strip()[:40], settings.get(name))
                 if value:
                     settings[name] = value
                 else:
@@ -2718,6 +2738,8 @@ def configure(key: str):
         for name in ("stages", "location_kinds", "seed_units"):
             if name in form:
                 values = [v.strip()[:40] for v in (form.get(name) or "").split(",") if v.strip()]
+                values = _list_as_stored(values, getattr(before, name) if name != "seed_units" else None,
+                                         "noun" if name == "location_kinds" else "organism")
                 if values:
                     settings[name] = values
                 else:
@@ -2731,7 +2753,7 @@ def configure(key: str):
             else:
                 flash(gettext("Young and old are days, the first smaller than the second; the colours are left as they were."), "error")
         if "cross_noun_plural" in form:
-            plural = (form.get("cross_noun_plural") or "").strip()
+            plural = _as_stored((form.get("cross_noun_plural") or "").strip(), before.cross_noun_plural, "noun")
             if plural and plural != pluralise(module.cross_noun):
                 settings["cross_noun_plural"] = plural
             else:
