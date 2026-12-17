@@ -31,6 +31,9 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
     "3.4.2": {
+        "new": [
+            "**Reading**'s search finds words inside the papers' PDFs, and opens the PDF at the page.",
+        ],
         "changed": [
             "The AI panel's model is chosen in the box (**Auto · High ▾**), and **Auto** uses the model its provider suggests.",
         ],
