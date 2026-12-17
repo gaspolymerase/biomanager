@@ -191,6 +191,8 @@
               <li>
                 <a href="{{ p.url }}">{{ icon('book-open' if p.analysis else 'file') }} {{ p.title or _('Untitled page') }}</a>
                 {% if p.analysis %}<span class="badge badge-brand">{{ _('analysis') }}</span>{% endif %}
+                {% if p.bioanalyst %}<a class="pj-open-outside" href="{{ p.bioanalyst }}" target="_blank" rel="noopener"
+                   title="{{ _('Opens this analysis in BioAnalyst on this computer') }}">{{ icon('external-link') }} {{ _('Open in BioAnalyst') }}</a>{% endif %}
                 <span class="text-muted">{{ p.updated_at|day if p.updated_at else '' }}</span>
               </li>
             {% endfor %}

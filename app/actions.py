@@ -3459,9 +3459,12 @@ def _run(app, username, changes, apply, label, description, lang) -> Outcome:
                 out.ok = False
                 out.errors.append(str(exc))
                 calls, shown = [], []
+            pages = []      # notebook pages a call made (the notebook keeps no change history of its own)
             for call in calls:
                 result = contained.run(app, username, call.method, call.path, data=call.form, json_body=call.json,
                                        batch_id=batch_id, label=label, lang=lang)
+                if result.ok and isinstance(result.data, dict) and isinstance(result.data.get("page_id"), int):
+                    pages.append(result.data["page_id"])
                 out.errors += [t for c, t in result.messages if c == "error"]
                 out.warnings += [t for c, t in result.messages if c == "warning"]
                 out.said += [t for c, t in result.messages if c not in ("error", "warning")]
@@ -3478,6 +3481,9 @@ def _run(app, username, changes, apply, label, description, lang) -> Outcome:
                 # the same record (a database's settings, kept as one JSON).
                 own = {(r["table"], r["id"]) for r in shown}
                 out.records = [r for r in out.records if (r["table"], r["id"]) not in own] + shown
+                out.records += [{"table": "notebook_pages", "id": pid, "label": "", "action": "create", "details": "",
+                                 "changes": None} for pid in pages
+                                if ("notebook_pages", pid) not in {(r["table"], r["id"]) for r in out.records}]
                 out.warnings += side_effects(values, out.records)
             else:
                 step.rollback()

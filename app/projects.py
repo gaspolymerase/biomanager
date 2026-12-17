@@ -282,6 +282,39 @@ _BLOCK_RE = re.compile(r"```experiment\s*\n\s*\{[^`]*?\"id\"\s*:\s*(\d+)")
 _LINK_RE = re.compile(r"/(?:colony/)?experiments/(\d+)(?![\d/])")
 
 
+_BIOANALYST_RE = re.compile(r"bioanalyst://run/[^\s)\]>\"'<]+")
+
+
+def bioanalyst_link(body: str) -> str:
+    """The bioanalyst:// link an analysis page sent from BioAnalyst carries
+    in its first line (it opens the analysis in BioAnalyst on a computer
+    that has it); blank for any other page."""
+    m = _BIOANALYST_RE.search(body or "")
+    return m.group(0) if m else ""
+
+
+def analyses_of(session, experiment_id: int) -> list[dict]:
+    """The analyses of one experiment the viewer may open, the newest first:
+    notebook pages tagged analysis that show or link to it, as BioAnalyst
+    sends them. Each with its page address and its bioanalyst:// link."""
+    from . import lab_notebook
+    about = _pages_about(session, {experiment_id})
+    if not about:
+        return []
+    infos = {i.page_id_fk: i for i in session.scalars(select(NotebookPageInfo).where(
+        NotebookPageInfo.page_id_fk.in_(list(about))))}
+    out = []
+    for page in session.scalars(select(NotebookPage).where(NotebookPage.id.in_(list(about)))
+                                .order_by(NotebookPage.updated_at.desc())):
+        info = infos.get(page.id)
+        if not (info and ",analysis," in (info.tags or "")) or lab_notebook.role_for(session, page) is None:
+            continue
+        out.append({"id": page.id, "title": page.title or "", "updated_at": page.updated_at,
+                    "url": url_for("notebook", tab=page.tab_id_fk, page=page.id),
+                    "bioanalyst": bioanalyst_link(page.body)})
+    return out
+
+
 def experiment_ids_in(body: str) -> set[int]:
     """The experiments a notebook page shows (an experiment block) or links to."""
     body = body or ""
@@ -378,7 +411,8 @@ def contents(session, tree: Tree, folder_id: int, with_pages: bool = True) -> di
                 row = {"id": page.id, "title": page.title or "", "experiments": sorted(about[page.id]),
                        "analysis": is_analysis, "kind": info.kind if info else "note",
                        "updated_at": page.updated_at, "open": lab_notebook.role_for(session, page) is not None,
-                       "url": url_for("notebook", tab=page.tab_id_fk, page=page.id)}
+                       "url": url_for("notebook", tab=page.tab_id_fk, page=page.id),
+                       "bioanalyst": bioanalyst_link(page.body) if is_analysis else ""}
                 pages.append(row)
                 if is_analysis:
                     analyses.append(row)

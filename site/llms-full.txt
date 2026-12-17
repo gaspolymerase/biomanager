@@ -1317,6 +1317,8 @@ From then on, four changes ask for a one-line reason, because each can change wh
 
 - **Add to notebook** makes your notebook page for the experiment, with a live view of its manipulations and readout (`/experiment` adds one to any page; **Freeze a copy** keeps it as it is now).
 
+- **Analysis** is there once a report sent back from [BioAnalyst](https://biomanager.org/bioanalyst) is approved: it opens the newest such page, which links each animal to its row in the colony. **BioAnalyst** beside it opens the analysis itself in BioAnalyst, on the computer that made it; on another computer that has BioAnalyst, it opens the experiment there.
+
 ### Projects and folders
 
 A grant or a paper is many experiments, often on different animals and run by different people. **Projects**, in the sidebar under Workspace, keeps them by the work they are for: a project holds folders you name as you like (*Aim 1*, *Pilot*, *Reviewer requests*, a figure), and folders can hold folders.
@@ -1325,7 +1327,7 @@ A grant or a paper is many experiments, often on different animals and run by di
 
 - Each experiment is in one folder, or in no project. **New experiment** on a folder's page starts one there, on the animals of the database you pick; an experiment you already have goes in from its page, under **Folder**. Moving it is dragging its row onto a folder's card, or changing its **Folder**; nothing else needs moving, because its animals, readings and notebook pages go with it.
 
-- A folder's page adds up everything in it and in every folder inside it: **Experiments** (and how many are active), **Animals used**, **Notebook pages** that show or link one of its experiments, **Analyses** (pages tagged *analysis*, such as a report sent back from BioAnalyst), and what its orders cost (**Spent**, and what is still asked for).
+- A folder's page adds up everything in it and in every folder inside it: **Experiments** (and how many are active), **Animals used**, **Notebook pages** that show or link one of its experiments, **Analyses** (pages tagged *analysis*, such as a report sent back from BioAnalyst, with **Open in BioAnalyst**), and what its orders cost (**Spent**, and what is still asked for).
 
 - Beside them: **About**, what it is for; its **Notebook topic** (**Make a topic for it** makes one in your notebook, inside the project's topic when that is yours); the **Data folder**, where its files are kept on a shared drive or a link, with a button that copies it; and its **Orders**, where **File an order here** counts an order toward this work.
 

@@ -200,6 +200,32 @@ class Stocks(Base):
 
 
 class Experiments(Base):
+    def test_each_animal_its_cage_and_each_step_link_to_their_pages(self):
+        # A companion app (BioAnalyst) links what it shows to the records
+        # themselves: a mouse's row and its cage's, a step's day.
+        tok = self.token(self.m, scope="read")
+        cage = uniq("C")
+        row = self.make_mouse(self.m, self.member, cage=cage)
+        r = self.m.post("/colony/experiments/create", data={"name": uniq("Links ")})
+        exp = int(r.headers["Location"].rsplit("/", 1)[1])
+        execute("insert into experiment_mice (experiment_id_fk, mouse_id_fk, treatment_group, assigned_at, note, "
+                "left_out) values (?, ?, 'Vehicle', ?, '', '')", exp, row, datetime.utcnow())
+        execute("insert into experiment_steps (experiment_id_fk, position, days, kind, agent, dose, route, "
+                "concentration, frequency, intensity, pulse_width, duration, treatment_group, notes, created_by, "
+                "created_at) values (?, 0, '7, 14', 'injection', 'anti-PD-1', '200 ug', 'i.p.', '', '', '', '', '', "
+                "'', '', ?, ?)", exp, self.member, datetime.utcnow())
+        got = self.call("get", f"/experiments/{exp}", tok).get_json()
+        self.assertEqual(got["url"], f"/colony/experiments/{exp}")
+        (sub,) = got["page"]["subjects"]
+        self.assertEqual(sub["url"], f"/colony?view=mice&scope=all#mouse-update-{row}")
+        cage_row = one("select cage_id_fk from mice where id=?", row)
+        self.assertEqual(sub["housing_url"], f"/colony?view=cages&scope=all#cage-{cage_row}")
+        (step,) = got["page"]["steps"]
+        self.assertEqual(step["url"], f"/colony/experiments/{exp}#day-7")
+        # each link opens a page
+        for url in (sub["url"], sub["housing_url"], step["url"]):
+            self.assertEqual(self.m.get(url.split("#")[0]).status_code, 200, url)
+
     def test_readings_from_a_script(self):
         tok = self.token(self.a)
         tank = self.make_tank(self.a)

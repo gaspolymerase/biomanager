@@ -175,7 +175,9 @@ class Totals(InventoryCase, Base):
         self.m.post(f"/colony/experiments/{low}/add-mouse", data={"mouse_row_id": mice[2]})
         # A notebook page showing one, and an analysis sent back to the other.
         self.page(self.member, "Day 14 notes", f'```experiment\n{{"id": {top}, "show": ["plan"]}}\n```')
-        self.page(self.member, "Analysis: First look", f"From [First look](/colony/experiments/{low}).",
+        link = f"bioanalyst://run/20261216-3?experiment={low}&server=http%3A%2F%2Flab"
+        self.page(self.member, "Analysis: First look",
+                  f"Analysis of [First look](/colony/experiments/{low}) by BioAnalyst. [Open in BioAnalyst]({link})",
                   tags=",analysis,")
         self.page(self.other, "Someone else's", f"See /colony/experiments/{top}")
         # Orders filed in it, one in a folder below.
@@ -205,6 +207,12 @@ class Totals(InventoryCase, Base):
         self.assertIn("First look", page)                             # from the folder inside it
         self.assertIn("1 more page is someone else", page)
         self.assertIn(f'data-pj-drop="{pilot}"', page)
+        # the analysis opens in BioAnalyst, from its folder and from its experiment's page
+        self.assertIn(f'href="{link.replace("&", "&amp;")}" target="_blank"', page)
+        exp_page = self.get_ok(self.m, f"/colony/experiments/{low}")
+        self.assertIn(f'href="{link.replace("&", "&amp;")}" target="_blank"', exp_page)
+        self.assertIn("in BioAnalyst on this computer", exp_page)
+        self.assertNotIn("bioanalyst://", self.get_ok(self.m, f"/colony/experiments/{top}"))
 
     def token(self, client):
         r = client.post("/settings/api-tokens", data={"label": uniq("Script "), "scope": "read", "expires": "90"})
