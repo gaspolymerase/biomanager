@@ -327,5 +327,9 @@
   "**Help → Year in review**: a year of the lab, or of you, in numbers, and a picture of them to share.": "**帮助 → 年度回顾**：用数字展示实验室或你自己的一年，还能做成图片分享。",
   "A paper note keeps its PDF: **Add PDF** on a **Reading** page, and **With a PDF** narrows **Reading**.": "论文笔记可以保存它的 PDF：在 **文献** 页面上点 **添加 PDF**，用 **有 PDF** 筛选 **文献**。",
   "The desktop app offers its update as soon as your lab's server has been updated past it.": "实验室服务器一旦比桌面应用新，桌面应用就会立刻提示更新。",
-  "A desktop app older than the lab's server says so in **Settings → AI panel**, with both versions.": "比实验室服务器旧的桌面应用会在 **设置 → AI 面板** 里写明两边的版本。"
+  "A desktop app older than the lab's server says so in **Settings → AI panel**, with both versions.": "比实验室服务器旧的桌面应用会在 **设置 → AI 面板** 里写明两边的版本。",
+  "Zotero brings each paper's PDF into its note's **Paper** slot, and your highlights under **## Highlights**.": "Zotero 会把每篇论文的 PDF 放进笔记的 **论文** 一栏，把你的高亮放到 **## 高亮** 下面。",
+  "**Databases** shows one calm card per database, and **New database** asks how your lab does its schedule.": "**数据库** 每个数据库一张清爽的卡片，**新建数据库** 会问你们实验室的日程怎么安排。",
+  "**Settings → AI panel**: one list of your models, with where each one's data goes and its usage.": "**设置 → AI 面板**：你的模型排成一个列表，写明每个模型的数据发往哪里，以及用了多少。",
+  "Claude Code and the other CLIs answer in the AI panel of a desktop app joined to a lab server.": "加入实验室服务器的桌面应用里，Claude Code 等 CLI 能在 AI 面板里回答了。"
 }
