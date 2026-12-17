@@ -30,6 +30,12 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.4.1": {
+        "new": [
+            "Send the AI panel photos and files: **+** beside the box, drag them in, or paste. A notebook page's photo becomes records.",
+            "An experiment's page opens its newest analysis, and **BioAnalyst** opens it in BioAnalyst.",
+        ],
+    },
     "3.4.0": {
         "new": [
             "Zotero brings each paper's PDF into its note's **Paper** slot, and your highlights under **## Highlights**.",

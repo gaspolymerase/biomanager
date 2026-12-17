@@ -331,5 +331,7 @@
   "Zotero brings each paper's PDF into its note's **Paper** slot, and your highlights under **## Highlights**.": "Zotero 会把每篇论文的 PDF 放进笔记的 **论文** 一栏，把你的高亮放到 **## 高亮** 下面。",
   "**Databases** shows one calm card per database, and **New database** asks how your lab does its schedule.": "**数据库** 每个数据库一张清爽的卡片，**新建数据库** 会问你们实验室的日程怎么安排。",
   "**Settings → AI panel**: one list of your models, with where each one's data goes and its usage.": "**设置 → AI 面板**：你的模型排成一个列表，写明每个模型的数据发往哪里，以及用了多少。",
-  "Claude Code and the other CLIs answer in the AI panel of a desktop app joined to a lab server.": "加入实验室服务器的桌面应用里，Claude Code 等 CLI 能在 AI 面板里回答了。"
+  "Claude Code and the other CLIs answer in the AI panel of a desktop app joined to a lab server.": "加入实验室服务器的桌面应用里，Claude Code 等 CLI 能在 AI 面板里回答了。",
+  "Send the AI panel photos and files: **+** beside the box, drag them in, or paste. A notebook page's photo becomes records.": "可以把照片和文件发给 AI 面板了：点输入框旁的 **+**、拖进来或粘贴。实验记录本一页的照片会变成记录。",
+  "An experiment's page opens its newest analysis, and **BioAnalyst** opens it in BioAnalyst.": "实验页面能打开最新的分析，**BioAnalyst** 会在 BioAnalyst 中打开它。"
 }
