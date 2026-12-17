@@ -323,5 +323,9 @@
   "In a lab that allows only local models, ask an admin for cloud models from **Settings → AI panel**.": "在只允许本地模型的实验室里，可以在 **设置 → AI 面板** 里向管理员申请使用云端模型。",
   "A lab server keeps no API keys: add yours in the desktop app.": "实验室服务器不再保存 API 密钥：请在桌面应用里添加你的密钥。",
   "A desktop app joined to a lab server can use your subscriptions: Claude Code, Codex, Gemini CLI and Qwen Code.": "加入实验室服务器的桌面应用可以用你的订阅了：Claude Code、Codex、Gemini CLI 和 Qwen Code。",
-  "An all-day event keeps every one of its days.": "全天事件会保留它的每一天。"
+  "An all-day event keeps every one of its days.": "全天事件会保留它的每一天。",
+  "**Help → Year in review**: a year of the lab, or of you, in numbers, and a picture of them to share.": "**帮助 → 年度回顾**：用数字展示实验室或你自己的一年，还能做成图片分享。",
+  "A paper note keeps its PDF: **Add PDF** on a **Reading** page, and **With a PDF** narrows **Reading**.": "论文笔记可以保存它的 PDF：在 **文献** 页面上点 **添加 PDF**，用 **有 PDF** 筛选 **文献**。",
+  "The desktop app offers its update as soon as your lab's server has been updated past it.": "实验室服务器一旦比桌面应用新，桌面应用就会立刻提示更新。",
+  "A desktop app older than the lab's server says so in **Settings → AI panel**, with both versions.": "比实验室服务器旧的桌面应用会在 **设置 → AI 面板** 里写明两边的版本。"
 }
