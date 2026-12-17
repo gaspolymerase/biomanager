@@ -1815,6 +1815,8 @@
     {% endif %}
 
     {# ---- Identity & vocabulary ---- #}
+    {# Its words in the page's language; what comes back unchanged is kept as
+       stored, so each member still reads them in their own (organism_routes.configure). #}
     <form method="post" action="{{ url_for('organisms.configure', key=module.key) }}" class="card">
       <input type="hidden" name="_full" value="1">
       <fieldset {% if not can_configure %}disabled{% endif %} class="contents">
@@ -1824,24 +1826,24 @@
       </header>
       <div class="p-4">
         <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          <label class="field-label">{{ _('Name') }}<input name="label" value="{{ module.label }}" required></label>
-          <label class="field-label">{{ _('Plural') }}<input name="label_plural" value="{{ module.label_plural }}"></label>
+          <label class="field-label">{{ _('Name') }}<input name="label" value="{{ module.label|tr }}" required></label>
+          <label class="field-label">{{ _('Plural') }}<input name="label_plural" value="{{ module.label_plural|tr }}"></label>
           <div class="sm:col-span-2 lg:col-span-3">{{ icon_picker('icon', module.icon) }}</div>
           <label class="field-label sm:col-span-2 lg:col-span-3">{{ _('Description') }}
-            <input name="blurb" value="{{ module.blurb }}">
+            <input name="blurb" value="{{ module.blurb|tr }}">
           </label>
 
-          <label class="field-label">{{ _('One animal is a…') }}<input name="organism_noun" value="{{ module.organism_noun }}"></label>
-          <label class="field-label">{{ _('Many are…') }}<input name="organism_noun_plural" value="{{ module.organism_noun_plural }}"></label>
-          <label class="field-label">{{ _('Housing unit') }}<input name="housing_noun" value="{{ module.housing_noun }}"></label>
-          <label class="field-label">{{ _('Housing units') }}<input name="housing_noun_plural" value="{{ module.housing_noun_plural }}"></label>
-          <label class="field-label">{{ _('Container') }}<input name="container_noun" value="{{ module.container_noun }}"></label>
-          <label class="field-label">{{ _('Genetic entity') }}<input name="line_noun" value="{{ module.line_noun }}"></label>
-          <label class="field-label">{{ _('Genetic entities') }}<input name="line_noun_plural" value="{{ module.line_noun_plural }}"></label>
-          <label class="field-label">{{ _('Birth cohort') }}<input name="cohort_noun" value="{{ module.cohort_noun }}"></label>
-          <label class="field-label">{{ _('Birth cohorts') }}<input name="cohort_noun_plural" value="{{ module.cohort_noun_plural }}"></label>
-          <label class="field-label">{{ _('Breeding event') }}<input name="cross_noun" value="{{ module.cross_noun }}"></label>
-          <label class="field-label">{{ _('Breeding events') }}<input name="cross_noun_plural" value="{{ module.cross_noun_plural }}"></label>
+          <label class="field-label">{{ _('One animal is a…') }}<input name="organism_noun" value="{{ module.organism_noun|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Many are…') }}<input name="organism_noun_plural" value="{{ module.organism_noun_plural|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Housing unit') }}<input name="housing_noun" value="{{ module.housing_noun|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Housing units') }}<input name="housing_noun_plural" value="{{ module.housing_noun_plural|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Container') }}<input name="container_noun" value="{{ module.container_noun|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Genetic entity') }}<input name="line_noun" value="{{ module.line_noun|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Genetic entities') }}<input name="line_noun_plural" value="{{ module.line_noun_plural|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Birth cohort') }}<input name="cohort_noun" value="{{ module.cohort_noun|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Birth cohorts') }}<input name="cohort_noun_plural" value="{{ module.cohort_noun_plural|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Breeding event') }}<input name="cross_noun" value="{{ module.cross_noun|tr('noun') }}"></label>
+          <label class="field-label">{{ _('Breeding events') }}<input name="cross_noun_plural" value="{{ module.cross_noun_plural|tr('noun') }}"></label>
 
           <label class="field-label">{{ _('Counted as') }}
             <select name="identity_mode">
@@ -1859,18 +1861,18 @@
           </label>
 
           <label class="field-label sm:col-span-2 lg:col-span-3">{{ _('%(noun)s purposes', noun=n_unit|capitalize) }}
-            <input name="housing_purposes" value="{{ module.housing_purposes | join(', ') }}">
+            <input name="housing_purposes" value="{{ module.housing_purposes|map('tr', 'organism')|join(', ') }}">
             <span class="field-hint normal-case tracking-normal">{{ _('Comma-separated.') }}</span>
           </label>
           <label class="field-label sm:col-span-2">{{ _('Statuses') }}
-            <input name="statuses" value="{{ module.statuses | join(', ') }}">
+            <input name="statuses" value="{{ module.statuses|map('tr', 'organism')|join(', ') }}">
           </label>
           <label class="field-label">{{ _('Sexes') }}
-            <input name="sexes" value="{{ module.sexes | join(', ') }}">
+            <input name="sexes" value="{{ module.sexes|map('tr', 'organism')|join(', ') }}">
             <span class="field-hint normal-case tracking-normal">{{ _('Empty for none: the Sex column goes.') }}</span>
           </label>
           <label class="field-label sm:col-span-2 lg:col-span-3">{{ _('Statuses that end a record') }}
-            <input name="dead_statuses" value="{{ module.dead_statuses | join(', ') }}">
+            <input name="dead_statuses" value="{{ module.dead_statuses|map('tr', 'organism')|join(', ') }}">
             <span class="field-hint normal-case tracking-normal">
               {{ _('Choosing one of these sets the date died / removed to today (if empty) and stops the record counting as alive; changing back to any other status clears it again.') }}
             </span>
@@ -1878,20 +1880,20 @@
 
           {# The database's own words for its two dates, and its lists. #}
           <label class="field-label">{{ _('Start date is called') }}
-            <input name="born_word" value="{{ module.settings.get('born_word', '') }}" placeholder="{{ 'Born'|tr }}">
+            <input name="born_word" value="{{ module.settings.get('born_word', '')|tr }}" placeholder="{{ 'Born'|tr }}">
             <span class="field-hint normal-case tracking-normal">{{ _('e.g. Sown. Empty: Born.') }}</span>
           </label>
           <label class="field-label">{{ _('End date is called') }}
-            <input name="ended_word" value="{{ module.settings.get('ended_word', '') }}" placeholder="{{ 'Died / removed'|tr }}">
+            <input name="ended_word" value="{{ module.settings.get('ended_word', '')|tr }}" placeholder="{{ 'Died / removed'|tr }}">
             <span class="field-hint normal-case tracking-normal">{{ _('e.g. Harvested / removed. Empty: Died / removed.') }}</span>
           </label>
           <label class="field-label">{{ _('Kinds of place') }}
-            <input name="location_kinds" value="{{ module.location_kinds | join(', ') }}">
+            <input name="location_kinds" value="{{ module.location_kinds|map('tr', 'noun')|join(', ') }}">
             <span class="field-hint normal-case tracking-normal">{{ _('What a rack or room can be: greenhouse, field, nursery…') }}</span>
           </label>
           {% if module.has('nursery') %}
             <label class="field-label sm:col-span-2 lg:col-span-3">{{ _('Stages') }}
-              <input name="stages" value="{{ module.stages | join(', ') }}">
+              <input name="stages" value="{{ module.stages|map('tr', 'organism')|join(', ') }}">
               <span class="field-hint normal-case tracking-normal">{{ _('What a %(noun)s goes through, in order. Comma-separated.', noun=n_cohort) }}</span>
             </label>
           {% endif %}
