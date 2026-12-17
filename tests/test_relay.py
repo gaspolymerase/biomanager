@@ -364,3 +364,94 @@ class KeptConnections(AppTestCase):
             with mock.patch.object(relay_module.time, "monotonic", return_value=time.monotonic() + relay_module.IDLE_REUSE + 1):
                 get("/b")
             self.assertEqual(server.connections, 2)
+
+
+class CompressingServer:
+    """A lab's server behind its Caddy (encode zstd gzip): it compresses an
+    answer when the request accepts it; `always` compresses it even then.
+    The answer carries a turn for the desktop (ai_relay.TURN)."""
+
+    def __init__(self, always: bool = False):
+        import gzip
+        import http.server
+        import json as json_module
+        from app import ai_relay
+        outer = self
+        self.accepted = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                accepted = self.headers.get("Accept-Encoding", "")
+                outer.accepted.append(accepted)
+                body = json_module.dumps({"ok": True, "since": 3, "local_turn": {
+                    "conversation": 7, "token": "turn-token", "messages": [{"role": "system", "content": "x" * 2000}]}}
+                ).encode()
+                gz = always or "gzip" in accepted
+                if gz:
+                    body = gzip.compress(body)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header(ai_relay.TURN, "1")
+                if gz:
+                    self.send_header("Content-Encoding", "gzip")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def __enter__(self):
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        return self
+
+    def __exit__(self, *exc):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+class CompressedTurns(AppTestCase):
+    """The panel's words, answered through a proxy that compresses: the turn
+    is still taken out and run here (it never started, and the panel said
+    Thinking… for ever)."""
+
+    def send(self, server):
+        import json as json_module
+        from werkzeug.test import Client
+        from app import ai_relay
+        from app.relay import Relay
+        relay = Relay(server.url, lambda: "token")
+        relay.base = "http://127.0.0.1:5999"
+        self.addCleanup(relay.close)
+        taken = []
+        real_take = ai_relay.take
+
+        def take(answer, srv, send):
+            taken.append(json_module.loads(answer))
+            return real_take(answer, srv, send)
+
+        with mock.patch("app.relay.ai_relay.take", side_effect=take), \
+                mock.patch("app.ai_relay.LocalTurn.start") as start:
+            r = Client(relay).post("/ai/conversations/7/messages", base_url=relay.base, json={"text": "hi"},
+                                   headers={"Accept-Encoding": "gzip, deflate, br, zstd"})
+        return r, taken, start
+
+    def test_the_server_is_asked_for_the_answer_uncompressed(self):
+        with CompressingServer() as server:
+            r, taken, start = self.send(server)
+        self.assertEqual(server.accepted, ["identity"])
+        self.assertEqual(taken[0]["local_turn"]["conversation"], 7)
+        start.assert_called_once()
+        self.assertNotIn("local_turn", r.get_json())        # the page never sees the turn's token
+
+    def test_an_answer_compressed_anyway_is_opened(self):
+        with CompressingServer(always=True) as server:
+            r, taken, start = self.send(server)
+        self.assertEqual(taken[0]["local_turn"]["token"], "turn-token")
+        start.assert_called_once()
+        self.assertIsNone(r.headers.get("Content-Encoding"))
+        self.assertEqual(r.get_json(), {"ok": True, "since": 3})

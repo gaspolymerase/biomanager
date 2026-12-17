@@ -271,31 +271,48 @@ def orders(d):
 # ---------------------------------------------------------------------------
 
 def new_database(d):
+    """New database: start from a template, switch its features, answer how
+    the lab times each step, and name it."""
     d.goto("/home")
     d.start()
     d.click("a[data-label='Add database']", after=0.8)
-    d.click("a:has-text('Custom organism')", after=0.8)
-    label = d.page.locator("input[name=label]")
+    # Xenopus lives in tanks and comes in clutches, as zebrafish do.
+    d.click("button[data-pick='organism:zebrafish']", after=1.0)
+    panel = d.page.locator("#newdb-organism-zebrafish")
+
+    def bring(target, at=0.5):
+        """Scroll smoothly until target sits at this height of the window."""
+        b = d.loc(target).bounding_box()
+        dy = b["y"] + b["height"] / 2 - d.size[1] * at
+        if abs(dy) > 24:
+            d.scroll(dy, seconds=0.8)
+
+    # What it does: weights on; genotyping off, and its question goes with it.
+    for cap in ("weights", "genotyping"):
+        box = panel.locator(f"input[name=capabilities][value={cap}]")
+        if box.count():
+            d.click(box.locator("xpath=.."), after=0.5)
+    # How does your lab do it?: a few more days before the nursery.
+    qs = panel.locator(".newdb-qs")
+    q = panel.locator(".newdb-q:not([hidden])").first
+    if q.count():
+        bring(qs, 0.5)
+        d.zoom(qs, scale=1.5)
+        more = q.locator("button[data-step='1']")
+        for i in range(3):
+            d.click(more, after=0.25, seconds=0.35 if i else 0.7)
+        d.wait(0.9)
+        d.unzoom()
+    bring("[data-name-step]", 0.62)
+    label = d.page.locator("input[data-label]")
     d.click(label, after=0.2)
     label.fill("")
-    d.page.keyboard.type("Xenopus colony", delay=60)
-    for name, word in (("organism_noun", "frog"), ("housing_noun", "tank"), ("line_noun", "line"),
-                       ("cohort_noun", "clutch")):
-        field = d.page.locator(f"input[name={name}]")
-        d.click(field, after=0.1)
-        field.fill("")
-        d.page.keyboard.type(word, delay=70)
-        d.page.keyboard.press("Tab")
-        d.wait(0.2)
-    frog = d.page.locator("input[name=icon][value=frog]")
-    d.click(frog.locator("xpath=..") if frog.count() else frog, after=0.6)
-    d.scroll(420, seconds=1.0)
-    for cap in ("crosses", "genotyping", "weights"):
-        box = d.page.locator(f"input[name=capabilities][value={cap}]")
-        if box.count() and not box.is_checked():
-            d.click(box, after=0.3)
-    d.click("button:has-text('Create database')", after=1.2)
+    d.page.keyboard.type("爪蟾种群" if getattr(d, "lang", "en") == "zh" else "Xenopus colony", delay=70)
+    # The recording keeps a field's last value once it is left.
+    label.evaluate("e => e.blur()")
+    d.wait(0.6)
     d.cover()
+    d.click("button[data-create]", after=1.4)
     d.wait(1.0)
 
 

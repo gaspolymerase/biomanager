@@ -402,13 +402,17 @@ zebrafish-like, plant-like or blank organism, and describe it:
 
 **Only what your lab keeps, in the order you work.** No database is there
 by default, the mouse colony, zebrafish and plasmids included: the lab
-adds what it uses (from the setup survey, or **Add database → Ready-made
-databases**), and an admin can switch one off in **Settings → Databases**
+adds what it uses (from the setup survey, or **Add database**, where the
+ones it hasn't got are marked **Ready-made**), and an admin can switch one off in **Settings → Databases**
 without deleting anything; its records come back when it is switched on.
 An admin drags the databases into the lab's order right in the sidebar
 (or **All databases → Order in the sidebar**), the same for everyone.
-**All databases** groups
-them into Animals and Molecular & supplies, and every database has the same
+**All databases** shows each as a card with the number that matters (alive
+mice, active tanks, vials), grouped into Animals and plants and Molecular &
+supplies; its ⋯ menu configures or shares it. **Add database** picks a
+template, shows its features as switches, and for animals and plants asks
+how the lab times its reminders (wean at P21, genotype at P21, flip every 14
+days at 25 °C), with the template's own days to change. Every database has the same
 two buttons beside its name: **Configure** (for whoever may change it) and
 **All databases**. Icons are picked from a grid of the icons themselves.
 

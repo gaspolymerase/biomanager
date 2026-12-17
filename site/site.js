@@ -241,13 +241,27 @@ var bmClips = (function () {
     }
     return lib;
   }
+  // Every page a clip goes to brings its stylesheets again: fetched once,
+  // ahead, each new page is drawn with them instead of bare for a moment.
+  var warmed = {};
+  function warm(text) {
+    var at = root + 'assets/app/';
+    text.split(at).slice(1).forEach(function (rest) {
+      var m = /^[^"\\?]+\.css(\?[^"\\]*)?/.exec(rest);
+      if (!m || warmed[m[0]]) return;
+      warmed[m[0]] = 1;
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'style'; l.href = at + m[0];
+      document.head.appendChild(l);
+    });
+  }
   function fetchClip(name) {
     if (!clips[name]) {
       var get = function (file) {
         return fetch(root + 'assets/clips/' + file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
       };
       clips[name] = (zh ? get(name + '.zh.json').catch(function () { return get(name + '.json'); }) : get(name + '.json'))
-        .then(function (text) { return JSON.parse(text.split('%BM%/').join(root + 'assets/app/')); })
+        .then(function (text) { text = text.split('%BM%/').join(root + 'assets/app/'); warm(text); return JSON.parse(text); })
         .catch(function (e) { delete clips[name]; throw e; });
     }
     return clips[name];
@@ -372,9 +386,21 @@ var bmClips = (function () {
         new MutationObserver(scheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
         if (follow && dim && dim.addEventListener) dim.addEventListener('change', scheme);
         var sheets = Array.prototype.slice.call(doc.querySelectorAll('link[rel~="stylesheet"]'));
-        Promise.all(sheets.map(function (l) {
-          return l.sheet ? null : new Promise(function (done) { l.addEventListener('load', done); l.addEventListener('error', done); setTimeout(done, 3000); });
-        })).then(function () { if (mine === token) box.classList.add('live'); });
+        var waits = sheets.filter(function (l) { return !l.sheet; });
+        // A page the clip goes to isn't shown until it is styled, and what
+        // its styles move (a closed panel sliding away) is put in place at
+        // once, not seen moving there.
+        var still = doc.createElement('style');
+        still.textContent = '*,*::before,*::after{transition:none!important}';
+        (doc.head || root).appendChild(still);
+        if (waits.length) frame.style.visibility = 'hidden';
+        Promise.all(waits.map(function (l) {
+          return new Promise(function (done) { l.addEventListener('load', done); l.addEventListener('error', done); setTimeout(done, 3000); });
+        })).then(function () {
+          if (r && r.iframe === frame) frame.style.visibility = '';
+          if (mine === token) box.classList.add('live');
+          setTimeout(function () { if (still.parentNode) still.parentNode.removeChild(still); }, 120);
+        });
       });
       r.on('finish', function () {
         if (mine !== token) return;

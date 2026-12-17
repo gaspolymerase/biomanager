@@ -1295,6 +1295,14 @@ A module declares:
   unless two recurring rules on that kind of subject count from the same
   anchor: then the anchor stays and each counts from its own last
   completion in `recompute_due()`.
+  New database (`organism_routes._builder_templates`, `organisms/new.html`)
+  asks for a preset's rules as questions with the preset's days and posts
+  them as `rule_days_<key>` (and `rule_temp_<key>_<°C>`); `_spec_from_form`
+  writes them into the rules, within 1–3650 days, and leaves out a rule whose
+  capabilities (`organisms.rule_needs`: its subject's, plus e.g. genotyping
+  for a genotype rule) are off. The same page makes fly and worm stocks
+  (`flip_<°C>`, `stock_routes._take_flip_days`) and inventories (the features
+  switched on, with `features_sent`), each posted to its own `new_module`.
 - **Custom fields** — typed per-module columns stored in each row's `attrs`
   JSON, which generate their own form inputs, table columns and validation.
   A `plasmid` field holds a plasmid's number: the page suggests the lab's
@@ -4516,15 +4524,24 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   the regions the page was told (`/ai/state` `regions`). `view` marks an
   entry `needs_approval` when the lab's regions are what stops it.
   Settings → AI panel draws the list (`ai-settings.js` `drawMine`): the
-  status card names the first that answers by the list's own label, and
-  those skipped before it, grouped by reason; a row is dragged by its
+  status card (Cyto's face, `data-ai-status-cell`) names the first that
+  answers by the list's own label, those skipped before it, grouped by
+  reason, and the next that takes over, with this month's tokens over all
+  of them on the right; a row (the provider's letter on its tint, `MONO`;
+  way · where it runs · where it goes, `lineOf`) is dragged by its
   handle (or ↑/↓ on it) and its ⋯ menu sets the monthly limit, checks it
   or removes it; usage is a bar against the limit, compact numbers,
-  amber from 80 %. "+ Add a model" opens the form (`[data-ai-add]`), open
+  amber from 90 %. A row the lab's regions stop is dimmed and says "Not
+  allowed by the lab" with **Ask an admin** in place of its usage.
+  "+ Add a model" opens the form (`[data-ai-add]`), open
   by itself only while the list is empty. An admin's tiles and rows say
   "allow it below" and scroll to "Models the lab allows" (`data-ai-to-lab`)
   instead of asking an admin; the lab's reason is said once, beneath the
-  tiles, not on each (`settings_pane` clears a tile's `detail`).
+  ways (a lock on each way's card; the ask card, or a `data-route-for`
+  note, under them), not on each (`settings_pane` clears a tile's
+  `detail`). The admins' "Whole lab" card keeps the people approved for
+  cloud models behind one row (`details[data-ai-cloud-people]`, open while
+  someone asks).
 - **Every turn runs on the person's desktop** (`ai_relay.py`). A desktop
   that joined a lab server shows the server's pages through its relay,
   where `on_this_computer()` is false. The relay sends

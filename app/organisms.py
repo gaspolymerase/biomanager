@@ -592,8 +592,8 @@ PRESETS: tuple[Preset, ...] = (
         label="Mouse",
         label_plural="Mice",
         icon="mouse",
-        blurb="Individually tracked animals in cages, litters weaned at P21. "
-              "The shape the rest of this engine was generalised from.",
+        blurb="Mice in cages, each with a record of its own: strains, matings, litters "
+              "weaned at P21 and genotypes.",
         organism_noun="mouse", organism_noun_plural="mice",
         housing_noun="cage", housing_noun_plural="cages",
         container_noun="rack",
@@ -814,6 +814,31 @@ AUTO_SEED_PRESETS: tuple[str, ...] = ()
 # Presets now served by the stock engine; kept above so old modules still
 # describe themselves, but not offered for new databases.
 STOCK_ENGINE_PRESETS = ("drosophila", "c_elegans")
+
+# What a preset's schedule rule needs switched on to fall due: the records
+# its date is read from (a cohort's birth, a line's refresh, a seed lot's
+# harvest), and for some the step it reminds you of. New database asks
+# about a rule only while these are on, and leaves out a rule whose records
+# the new database won't keep.
+RULE_SUBJECT_NEEDS = {
+    "cohort": ("cohorts",), "line": ("lines",), "seedlot": ("seed_bank",),
+    "organism": ("individuals",), "housing": ("housing",),
+}
+RULE_EXTRA_NEEDS = {
+    ("mouse", "genotype"): ("genotyping",),
+    ("mouse", "retire"): ("crosses",),
+    ("zebrafish", "graduate"): ("nursery",),
+    ("zebrafish", "fin_clip"): ("genotyping",),
+    ("field_crop", "transplant"): ("nursery",),
+}
+
+
+def rule_needs(preset_key: str, rule: dict) -> list[str]:
+    """The capabilities a preset's rule (as a dict) needs, "schedule" first."""
+    needs = ["schedule", *RULE_SUBJECT_NEEDS.get(rule.get("applies_to", ""), ())]
+    needs += RULE_EXTRA_NEEDS.get((preset_key, rule.get("key", "")), ())
+    return list(dict.fromkeys(needs))
+
 
 AGE_UNITS = (
     ("days", "Days"),

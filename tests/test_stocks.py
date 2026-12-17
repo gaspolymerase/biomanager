@@ -1122,6 +1122,15 @@ class SettingsAndModuleTests(StockCase):
     def stored(self, key):
         return json.loads(one("select settings from stock_modules where key=?", key))
 
+    def test_new_database_sets_the_flip_days_asked(self):
+        label = uniq("Flies ")
+        r = self.a.post("/stocks/new", data={"kind": "fly", "label": label, "audience": "lab",
+                                             "flip_25": "12", "flip_18": "400"})
+        self.assertEqual(r.status_code, 302)
+        temps = {t["temp"]: t["flip"] for t in json.loads(one("select settings from stock_modules where label=?", label))["temperatures"]}
+        self.assertEqual(temps["25"], 12)
+        self.assertEqual(temps["18"], 28)
+
     def test_creating_a_database_needs_a_name(self):
         r = self.post(self.a, "/stocks/new", {"kind": "fly", "label": "  "})
         self.assertFlash(r, "Give the database a name", "error")

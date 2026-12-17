@@ -75,8 +75,8 @@ class ThePlantPresets(PlantCase):
 
     def test_the_builder_offers_both(self):
         h = self.get_ok(self.a, "/organisms/new")
-        self.assertIn("?preset=plant", h)
-        self.assertIn("?preset=field_crop", h)
+        self.assertIn('data-pick="organism:plant"', h)
+        self.assertIn('data-pick="organism:field_crop"', h)
 
     def test_a_plant_database_has_no_sexes_and_its_own_words(self):
         self.assertEqual(json.loads(one("select sexes from organism_modules where id=?", self.mid)), [])

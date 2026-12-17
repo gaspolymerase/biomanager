@@ -28,10 +28,10 @@ def module_row(key: str, column: str):
 
 
 def hub_card(page: str, key: str) -> str:
-    """The header of a module's card on the hub (not its sidebar link)."""
-    start = page.find(f'href="/organisms/{key}">')
+    """A module's card on the hub (not its sidebar link)."""
+    start = page.find(f'class="db-card-link" href="/organisms/{key}">')
     assert start >= 0, f"no hub card for {key}"
-    return page[start:page.find("</header>", start)]
+    return page[start:page.find("</article>", start)]
 
 
 def batch_of(table: str, record_id: int):
@@ -88,7 +88,7 @@ class ModuleBuilderTests(AppTestCase):
         key = self.make_organism_module(self.a, label="New.")
         self.assertNotEqual(key, "new")
         self.assertTrue(key.startswith("new_"), key)
-        self.assertIn("Pick a starting point", self.get_ok(self.a, "/organisms/new"))
+        self.assertIn('data-pick="organism:custom"', self.get_ok(self.a, "/organisms/new"))
 
     def test_blank_name_is_refused(self):
         before = count("organism_modules")
@@ -112,6 +112,31 @@ class ModuleBuilderTests(AppTestCase):
         self.assertLessEqual({"wean", "genotype", "retire"}, rules)
         self.assertEqual(count("organism_module_fields", "module_id_fk=? and key='ear_tag'",
                                self.organism_module_id(key)), 1)
+
+    def test_new_database_asks_its_questions_with_the_preset_days(self):
+        h = self.get_ok(self.a, "/organisms/new?preset=mouse")
+        self.assertIn('name="rule_days_wean" value="21"', h)
+        self.assertIn('name="rule_days_retire" value="210"', h)
+        self.assertIn("At what age do you wean and split cages?", h)
+
+    def test_the_answers_become_its_schedule_and_rules_left_off_are_dropped(self):
+        h = self.get_ok(self.a, "/organisms/new?preset=mouse")
+        panel = h[h.index('data-panel="organism:mouse"'):h.index('data-panel="organism:zebrafish"')]
+        caps = [c for c in re.findall(r'name="capabilities" value="([^"]+)"[^>]*checked', panel) if c != "genotyping"]
+        key = self.make_organism_module(self.a, label=uniq("Mice "), capabilities=caps, preset_key="mouse",
+                                        identity_mode="individual", rule_days_wean="28", rule_days_retire="250")
+        rules = {r["key"]: r for r in json.loads(module_row(key, "schedule_rules"))}
+        self.assertEqual(rules["wean"]["offset_days"], 28)
+        self.assertEqual(rules["retire"]["offset_days"], 250)
+        self.assertNotIn("genotype", rules)
+
+    def test_a_typed_day_is_kept_within_ten_years(self):
+        key = self.make_organism_module(self.a, label=uniq("Mice "), preset_key="mouse",
+                                        capabilities=["housing", "individuals", "cohorts", "crosses", "schedule"],
+                                        rule_days_wean="0", rule_days_retire="99999")
+        rules = {r["key"]: r for r in json.loads(module_row(key, "schedule_rules"))}
+        self.assertEqual(rules["wean"]["offset_days"], 1)
+        self.assertEqual(rules["retire"]["offset_days"], 3650)
 
     def test_preset_rules_dropped_without_the_schedule_capability(self):
         key = self.make_organism_module(self.a, label=uniq("Mice "), capabilities=["housing", "cohorts"],
@@ -171,7 +196,7 @@ class ConfigureTests(OrganismCase):
                                                           "capabilities": ["housing"], "disabled": "1"})
         self.assertEqual(module_row(key, "enabled"), 0)
         h = self.get_ok(self.a, "/organisms/")
-        self.assertRegex(hub_card(h, key), r'badge badge-quiet">hidden</span>')
+        self.assertRegex(hub_card(h, key), r'<small>hidden</small>')
 
     def test_add_field_then_duplicate_is_refused(self):
         label = uniq("Tail ")
@@ -325,7 +350,7 @@ class HubAndViewsTests(OrganismCase):
         self.make_animal(self.a, key, owner=self.admin, status="removed")
         h = self.get_ok(self.a, "/organisms/")
         self.assertIn(module_row(key, "label"), hub_card(h, key))
-        self.assertRegex(hub_card(h, key), r'badge badge-quiet">1 newt</span>')
+        self.assertRegex(hub_card(h, key), r'<b>1</b><small>newt</small>')
 
     def test_every_view_renders_for_admin_and_member(self):
         self.make_animal(self.a, self.key, owner=self.admin)
