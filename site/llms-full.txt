@@ -2157,7 +2157,21 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - **It changes nothing itself.** It reads only what you may read, and a change comes as a proposal card in the panel ([below](https://biomanager.org/guide/ai-panel#panel-proposals)).
 
-- **+** starts a new conversation.
+- **+** at the top of the panel starts a new conversation.
+
+### Photos and files
+
+- Photograph your notebook page, the whiteboard or a cage card, and send the photo with a few words (*update*, *the weights from today*): it reads the photo, asks about what it can't make out, and proposes the records. Each change says it came from the photo.
+
+- Press **+** beside the box to choose photos or files, drag them from Finder or Explorer onto the panel, or paste a screenshot into the box. Up to 10 go with one message. Each shows in the box first, a photo as a picture: click it to see it large, or **×** to take it off.
+
+- A photo is made smaller before it is sent, and an iPhone's HEIC photo becomes a JPEG on the way, in the desktop app and in Safari.
+
+- It reads photos, spreadsheets (CSV, Excel), Word files and text. Other files (a PDF, a SnapGene file) are kept with the message, and it says it can't read them: send a photo of the page, or its text, instead.
+
+- Each file is kept as one of your [captures](https://biomanager.org/guide/ai-assistants#captures), which only you see. The conversation shows it again when you open it from History, and a proposal made from it marks it used when you approve.
+
+- Claude Code reads photos. A model that reads only text says so: ask it with words, or choose one that reads images.
 
 ### Proposals in the panel
 

@@ -11,13 +11,24 @@
 
    History lists the person's past conversations (/ai/conversations), to open
    again, keep, or delete; one not kept goes 90 days after its last message
-   (app/ai_history.py). */
+   (app/ai_history.py).
+
+   Photos and files go with a message: the + button, dropped on the panel, or
+   pasted. Each shows in the composer first (a photo as a picture, larger on a
+   click), then is kept as one of the person's captures (POST /ai/attachments)
+   and named with the words (attachments), so the AI reads it (get_capture). A
+   photo is made a JPEG here, no longer than PHOTO_SIDE: the window's browser
+   opens an iPhone's HEIC, which a lab server can't. */
 (function () {
   'use strict';
 
   var POLL_MS = 400;
   var OPEN_KEY = 'biomanager:ai-open';
   var WIDTH_KEY = 'biomanager:ai-width';
+  var PHOTO_SIDE = 2000;                  // a photo's longer side, as it is sent (handwriting stays legible)
+  var KEEP_AS_IS = 4 * 1024 * 1024;       // a PNG, GIF or WebP up to this, and no larger than PHOTO_SIDE, goes as it is
+  var FILE_MAX = 20 * 1024 * 1024;        // app/captures.py MAX_FILE
+  var FILES_MAX = 10;                     // app/ai_routes.py MAX_ATTACHMENTS
   var t = window.t || function (s, v) {
     return v ? s.replace(/%\((\w+)\)[sd]/g, function (m, k) { return k in v ? v[k] : m; }) : s;
   };
@@ -31,7 +42,7 @@
   function eachCell(fn) { [cells.fab, cells.head].forEach(function (c) { if (c) { fn(c); } }); }
 
   var state = { conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {},
-                revise: null, history: false };
+                revise: null, history: false, files: [] };
   var el = {};
 
   // ------------------------------------------------------------------ helpers
@@ -158,9 +169,14 @@
       '<form class="ai-compose">' +
         '<div class="ai-context"><span class="ai-chip"></span>' +
           '<span class="ai-chip ai-revise" hidden><span></span><button type="button" aria-label="' + esc(t('Cancel')) + '">×</button></span></div>' +
+        '<div class="ai-attach" hidden></div>' +
         '<textarea rows="2" placeholder="' + esc(t('Ask about this page, or tell it what you did…')) + '"></textarea>' +
-        '<div class="ai-row"><span class="ai-where"></span><button type="submit" class="ai-send">' + esc(t('Send')) + '</button></div>' +
-      '</form>';
+        '<div class="ai-row"><button type="button" class="ai-add" aria-label="' + esc(t('Attach photos or files')) + '" title="' +
+          esc(t('Attach photos or files')) + '">' + icon('plus') + '</button>' +
+          '<input type="file" class="ai-file" multiple hidden tabindex="-1">' +
+          '<span class="ai-where"></span><button type="submit" class="ai-send">' + esc(t('Send')) + '</button></div>' +
+      '</form>' +
+      '<div class="ai-drop" hidden><div>' + icon('image') + '<span>' + esc(t('Drop photos or files to attach')) + '</span></div></div>';
     document.body.appendChild(panel);
     el.panel = panel;
     el.chip = panel.querySelector('.ai-model-chip');
@@ -193,11 +209,31 @@
     el.context = el.compose.querySelector('.ai-context .ai-chip');
     el.reviseChip = el.compose.querySelector('.ai-revise');
     el.reviseChip.querySelector('button').addEventListener('click', function () { revise(null); });
+    el.attach = el.compose.querySelector('.ai-attach');
+    el.file = el.compose.querySelector('.ai-file');
+    el.drop = panel.querySelector('.ai-drop');
+    el.compose.querySelector('.ai-add').addEventListener('click', function () { el.file.click(); });
+    el.file.addEventListener('change', function () { addFiles(el.file.files); el.file.value = ''; });
+    el.attach.addEventListener('click', function (e) {
+      var x = e.target.closest('[data-remove]');
+      if (x) { removeFile(x.dataset.remove); return; }
+      var big = e.target.closest('[data-preview]');
+      if (big) { preview(big.dataset.preview); }
+    });
+    el.input.addEventListener('paste', function (e) {
+      var files = e.clipboardData && e.clipboardData.files;
+      if (files && files.length) { e.preventDefault(); addFiles(files); }
+    });
+    dropZone(panel);
 
     panel.querySelector('[data-ai="close"]').addEventListener('click', close);
     panel.querySelector('[data-ai="new"]').addEventListener('click', newConversation);
     el.historyBtn.addEventListener('click', function () { showHistory(!state.history); });
     el.compose.addEventListener('submit', function (e) { e.preventDefault(); send(el.input.value); });
+    el.log.addEventListener('click', function (e) {
+      var big = e.target.closest('[data-preview]');
+      if (big) { preview(big.dataset.preview); }
+    });
     el.input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(el.input.value); }
     });
@@ -410,7 +446,7 @@
       empty();
     } else {
       conv.messages.forEach(function (m) {
-        if (m.role === 'user') { userLine(m.text); }
+        if (m.role === 'user') { userLine(m.text, m.files); }
         else if (m.role === 'assistant') { replyBox().innerHTML = rich(m.text); state.reply = null; }
         else if (m.role === 'step') { stepLine(null, m.text, 'done', null, m.name); }
         else if (m.role === 'block') { addBlock(null, m); }
@@ -449,25 +485,41 @@
 
   function send(text) {
     text = (text || '').trim();
-    if (!text || state.running) { return; }
+    var files = state.files.filter(function (f) { return f.ready; });
+    if ((!text && !files.length) || state.running || state.files.some(function (f) { return !f.ready; })) { return; }
     if (!state.model || !state.model.ready) {
       showModel();
       return;
     }
     var ready = state.conv ? Promise.resolve(state.conv) :
       api('POST', '/ai/conversations').then(function (data) { return data.conversation; });
+    var line = null;
     ready.then(function (conv) {
       if (!state.conv) { setConversation(conv); }
       var hint = el.log.querySelector('.ai-empty');
       if (hint) { hint.remove(); }
-      userLine(text);
+      line = userLine(text, files.map(function (f) { return { name: f.name, image: f.image, url: f.url }; }));
       eachCell(function (c) { c.event('phago'); });     // it takes in what was sent
       el.input.value = '';
+      state.files = [];
+      drawFiles();
       setRunning(true);
+      if (files.length) { el.statusText.textContent = t('Sending %(n)s files…', { n: files.length }); }
       state.reply = null;
-      var body = { text: text, context: pageContext() };
-      if (state.revise) { body.revise = state.revise.id; }
-      return api('POST', '/ai/conversations/' + conv.id + '/messages', body);
+      return upload(files).then(function (ids) {
+        el.statusText.textContent = t('Thinking…');
+        var body = { text: text, context: pageContext() };
+        if (ids.length) { body.attachments = ids; }
+        if (state.revise) { body.revise = state.revise.id; }
+        return api('POST', '/ai/conversations/' + conv.id + '/messages', body);
+      }, function (err) {
+        // Not sent: the words and files go back in the composer, to try again.
+        if (line) { line.remove(); }
+        el.input.value = text;
+        state.files = files.concat(state.files);
+        drawFiles();
+        throw err;
+      });
     }).then(function (data) {
       if (data) {
         if (state.revise) {
@@ -665,12 +717,180 @@
     scrollDown();
   }
 
-  function userLine(text) {
+  function userLine(text, files) {
     var d = document.createElement('div');
     d.className = 'ai-user';
-    d.textContent = text;
+    if (files && files.length) {
+      var holder = document.createElement('div');
+      holder.className = 'ai-user-files';
+      holder.innerHTML = files.map(function (f) {
+        return f.image && f.url ?
+          '<button type="button" class="ai-user-photo" data-preview="' + esc(f.url) + '" title="' + esc(f.name) + '">' +
+            '<img src="' + esc(f.url) + '" alt="' + esc(f.name) + '" loading="lazy"></button>' :
+          '<a class="ai-file-chip" href="' + esc(f.url || '#') + '" target="_blank" rel="noopener">' + icon('file') +
+            '<span>' + esc(f.name) + '</span></a>';
+      }).join('');
+      d.appendChild(holder);
+      holder.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('load', scrollDown);
+        img.addEventListener('error', function () { img.closest('button').classList.add('ai-photo-gone'); });
+      });
+    }
+    if (text) {
+      var words = document.createElement('div');
+      words.className = 'ai-user-text';
+      words.textContent = text;
+      d.appendChild(words);
+    }
     el.log.appendChild(d);
     scrollDown();
+    return d;
+  }
+
+  // ------------------------------------------------------------------ photos and files
+  function isPhoto(file) {
+    return /^image\//.test(file.type || '') || /\.(heic|heif)$/i.test(file.name || '');
+  }
+  function sizeText(bytes) {
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+  function addFiles(list) {
+    Array.prototype.slice.call(list || []).forEach(function (file) {
+      if (state.files.length >= FILES_MAX) {
+        errorLine(t('Attach at most %(n)s files to one message.', { n: FILES_MAX }));
+        return;
+      }
+      var item = { key: Math.random().toString(36).slice(2), name: file.name || t('Pasted image'),
+                   size: file.size, image: false, ready: false, blob: file, url: '' };
+      state.files.push(item);
+      (isPhoto(file) ? photo(file) : Promise.resolve(null)).then(function (made) {
+        if (made) { item.blob = made.blob; item.name = made.name; item.image = true; item.size = made.blob.size; }
+        if (item.size > FILE_MAX) {
+          errorLine(t('%(name)s is over %(mb)s MB.', { name: item.name, mb: FILE_MAX / 1048576 }));
+          removeFile(item.key);
+          return;
+        }
+        if (item.image) { item.url = URL.createObjectURL(item.blob); }
+        item.ready = true;
+        drawFiles();
+      });
+      drawFiles();
+    });
+    el.input.focus();
+  }
+  // A photo as it is sent: opened by this window's browser (an iPhone's HEIC
+  // too), turned upright, no longer than PHOTO_SIDE, a JPEG; a small PNG, GIF
+  // or WebP as it is. null when the browser can't open it: it goes as a file.
+  function photo(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, scale = Math.min(1, PHOTO_SIDE / Math.max(w, h, 1));
+        if (scale === 1 && file.size <= KEEP_AS_IS && /^image\/(png|gif|webp|jpeg)$/.test(file.type)) {
+          URL.revokeObjectURL(url);
+          resolve({ blob: file, name: file.name || 'image.png' });
+          return;
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        var g = canvas.getContext('2d');
+        g.fillStyle = '#fff';                         // a transparent PNG's background, not black
+        g.fillRect(0, 0, canvas.width, canvas.height);
+        g.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) {
+          resolve(blob ? { blob: blob, name: (file.name || 'photo').replace(/\.[^.]*$/, '') + '.jpg' } : null);
+        }, 'image/jpeg', 0.86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }
+  function removeFile(key) {
+    state.files = state.files.filter(function (f) {
+      if (f.key === key && f.url) { URL.revokeObjectURL(f.url); }
+      return f.key !== key;
+    });
+    drawFiles();
+  }
+  function drawFiles() {
+    el.attach.hidden = !state.files.length;
+    el.attach.innerHTML = state.files.map(function (f) {
+      var remove = '<button type="button" class="ai-attach-x" data-remove="' + f.key + '" aria-label="' +
+        esc(t('Remove %(name)s', { name: f.name })) + '">×</button>';
+      if (!f.ready) {
+        return '<div class="ai-attach-item ai-attach-wait" title="' + esc(f.name) + '"><span class="ai-attach-spin"></span>' + remove + '</div>';
+      }
+      if (f.image) {
+        return '<div class="ai-attach-item"><button type="button" class="ai-attach-photo" data-preview="' + esc(f.url) +
+          '" title="' + esc(f.name + ' · ' + sizeText(f.size)) + '"><img src="' + esc(f.url) + '" alt="' + esc(f.name) + '"></button>' + remove + '</div>';
+      }
+      return '<div class="ai-attach-item ai-attach-file" title="' + esc(f.name) + '">' + icon('file') +
+        '<span class="ai-attach-name">' + esc(f.name) + '</span><span class="ai-attach-size">' + sizeText(f.size) + '</span>' + remove + '</div>';
+    }).join('');
+  }
+  // Each file kept as a capture of the person's, in order; their ids.
+  function upload(files) {
+    var ids = [];
+    return files.reduce(function (chain, f) {
+      return chain.then(function () {
+        var form = new FormData();
+        form.append('file', f.blob, f.name);
+        return fetch('/ai/attachments', { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json' }, body: form })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (data) {
+              if (!r.ok || !data.file) { throw new Error(data.error || t('The server answered %(code)s.', { code: r.status })); }
+              ids.push(data.file.id);
+            });
+          });
+      });
+    }, Promise.resolve()).then(function () { return ids; });
+  }
+  // Files dragged over the panel: it says it takes them, and a drop attaches them.
+  function dropZone(panel) {
+    var depth = 0;
+    function carriesFiles(e) {
+      return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0;
+    }
+    panel.addEventListener('dragenter', function (e) {
+      if (!carriesFiles(e) || state.history) { return; }
+      e.preventDefault();
+      depth += 1;
+      el.drop.hidden = false;
+    });
+    panel.addEventListener('dragover', function (e) {
+      if (!carriesFiles(e) || state.history) { return; }
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    });
+    panel.addEventListener('dragleave', function (e) {
+      if (!carriesFiles(e)) { return; }
+      depth = Math.max(0, depth - 1);
+      if (!depth) { el.drop.hidden = true; }
+    });
+    panel.addEventListener('drop', function (e) {
+      if (!carriesFiles(e)) { return; }
+      e.preventDefault();
+      depth = 0;
+      el.drop.hidden = true;
+      if (!state.history) { addFiles(e.dataTransfer.files); }
+    });
+  }
+  // A photo, large, over the page: a click or Escape closes it.
+  function preview(url) {
+    var box = document.createElement('div');
+    box.className = 'ai-lightbox';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', t('Photo'));
+    box.innerHTML = '<img src="' + esc(url) + '" alt=""><button type="button" class="ai-lightbox-x" aria-label="' + esc(t('Close')) + '">×</button>';
+    function shut() { box.remove(); document.removeEventListener('keydown', key, true); }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
+    box.addEventListener('click', shut);
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(box);
+    box.querySelector('button').focus();
   }
   function replyBox() {
     if (!state.reply) {

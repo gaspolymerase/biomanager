@@ -63,6 +63,7 @@ bp = Blueprint("ai", __name__, url_prefix="/ai")
 
 STALE = timedelta(minutes=5)      # a running turn that hasn't said anything for this long has died
 MAX_TEXT = 8000
+MAX_ATTACHMENTS = 10              # files with one message
 
 
 def _error(status: int, message: str):
@@ -101,7 +102,7 @@ def shown_messages(s, conversation_id: int) -> list[dict]:
     for m in s.scalars(select(AiMessage).where(AiMessage.conversation_id_fk == conversation_id)
                        .order_by(AiMessage.id)):
         if m.role == "user":
-            out.append({"role": "user", "text": m.content})
+            out.append({"role": "user", "text": m.content, "files": shown_files(agent.attachments(m))})
         elif m.role == "assistant":
             # As it was written: its words, then the steps it took after them.
             if m.content:
@@ -123,6 +124,14 @@ def shown_messages(s, conversation_id: int) -> list[dict]:
             for block in ai_blocks.for_result(names[m.tool_call_id], calls.get(m.tool_call_id) or {}, answer):
                 out.append({"role": "block", **block})
     return out
+
+
+def shown_files(files: list[dict]) -> list[dict]:
+    """Attached files as the panel draws them: a photo as a picture, others by name."""
+    from flask import url_for
+    return [{"id": f["id"], "name": str(f.get("name") or ""), "type": str(f.get("type") or ""),
+             "image": str(f.get("type") or "").startswith("image/"),
+             "url": url_for("captures.file", capture_id=f["id"])} for f in files]
 
 
 def _proposal_card(s, content: str) -> dict | None:
@@ -439,12 +448,33 @@ def new_conversation():
         return jsonify({"conversation": _conversation(s, conv)})
 
 
+@bp.post("/attachments")
+def attach():
+    """A file for the person's next message (a photo of their notebook, a
+    spreadsheet, a PDF): kept as a capture of theirs (app/captures.py), which
+    the AI reads with get_capture and a proposal names as its evidence."""
+    from . import captures
+    upload = request.files.get("file")
+    if upload is None or not upload.filename:
+        return _error(400, gettext("Choose a file first."))
+    with SessionLocal() as s:
+        try:
+            c = captures.create(s, g.user.username, upload=upload)
+        except captures.CaptureError as e:
+            return _error(400, str(e))
+        return jsonify({"file": shown_files([{"id": c.id, "name": c.file_name, "type": c.file_type}])[0]})
+
+
 @bp.post("/conversations/<int:conversation_id>/messages")
 def send(conversation_id: int):
+    from . import captures
     body = request.get_json(silent=True) or {}
     text = (body.get("text") or "").strip()[:MAX_TEXT]
-    if not text:
+    raw_files = body.get("attachments") if isinstance(body.get("attachments"), list) else []
+    if not text and not raw_files:
         return _error(400, gettext("Write something first."))
+    if len(raw_files) > MAX_ATTACHMENTS:
+        return _error(400, gettext("Attach at most %(n)s files to one message.", n=MAX_ATTACHMENTS))
     context = body.get("context") if isinstance(body.get("context"), dict) else None
     if context is not None:     # what the page says it is; nothing else of the browser's
         context = {k: context[k] for k in ("path", "title", "selection") if k in context}
@@ -460,9 +490,18 @@ def send(conversation_id: int):
             except (ValueError, TypeError, proposals.ProposalError) as e:
                 return _error(400, str(e))
             context = {**(context or {}), "revise": {"id": sent_back.id, "reason": sent_back.reason}}
+        try:
+            ids = captures.check_ids(s, g.user.username, raw_files) if raw_files else []
+        except captures.CaptureError as e:
+            return _error(400, str(e))
+        files = [{"id": c.id, "name": (c.file_name or "")[:255], "type": c.file_type or ""}
+                 for c in (captures.mine(s, i, g.user.username) for i in ids) if c is not None and c.file_path]
+        if not text and not files:
+            return _error(400, gettext("Write something first."))
         seq = feed.last_seq(s, conv.id)
         feed.forget_before(s, conv.id, seq)
-        s.add(AiMessage(conversation_id_fk=conv.id, role="user", content=text))
+        s.add(AiMessage(conversation_id_fk=conv.id, role="user", content=text,
+                        attachments_json=json.dumps(files) if files else ""))
         model = ai_settings.model_settings(s, g.user.username)
         # The person's own desktop runs the turn, with the models it keeps
         # (app/ai_accounts.py): the window of a lab server through its relay,
@@ -478,9 +517,9 @@ def send(conversation_id: int):
         conv.provider, conv.model = model["provider"], model["model"]
         conv.updated_at = datetime.utcnow()
         if not conv.title:
-            conv.title = " ".join(text.split())[:80]
+            conv.title = " ".join((text or ", ".join(f["name"] for f in files)).split())[:80]
         s.commit()
-    feed.emit(conversation_id, "turn", text=text)
+    feed.emit(conversation_id, "turn", text=text, files=shown_files(files))
     if own:
         ai_relay.start_own(current_app._get_current_object(), conversation_id, g.user.id, request.url_root, context)
         return jsonify({"ok": True, "since": seq})

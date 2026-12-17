@@ -167,7 +167,17 @@
         <li>它知道你在哪个页面。它读到的每条记录都会在页面上实时标出来，并列在对应步骤下（<i>查找记录</i>、<i>读取记录</i>……）；点名称可以跳到页面上的那条记录。<b>停止</b> 会在当前这一步完成后结束。</li>
         <li>需要计算的数字（每组需要多少只、繁殖计划、分组、到期事项）它用 BioManager 自己的工具来算，并说明假设。</li>
         <li><b>它自己什么都不改。</b> 它只读取你有权查看的内容；修改会以提议卡片的形式出现在面板里（见 <a href="#panel-proposals">下文</a>）。</li>
-        <li><b>+</b> 开始新的对话。</li>
+        <li>面板顶部的 <b>+</b> 开始新的对话。</li>
+      </ul>
+
+      <h2 id="attach">照片和文件</h2>
+      <ul>
+        <li>拍下实验记录本的一页、白板或笼卡，配上几个字（<i>update</i>、<i>今天的体重</i>）一起发出：它会读照片，看不清的地方会问你，再提出要改的记录。每处修改都会注明来自这张照片。</li>
+        <li>点输入框旁的 <b>+</b> 选择照片或文件，或者从访达、资源管理器把它们拖到面板上，也可以把截图粘贴进输入框。一条消息最多附 10 个。发出前它们先显示在输入框里，照片显示为图片：点一下看大图，点 <b>×</b> 拿掉。</li>
+        <li>照片发出前会缩小；iPhone 的 HEIC 照片在桌面应用和 Safari 里会顺路转成 JPEG。</li>
+        <li>它能读照片、表格（CSV、Excel）、Word 文件和文本。其他文件（PDF、SnapGene 文件）会跟消息一起保存，它会说读不了：请改发那一页的照片或文字。</li>
+        <li>每个文件都保存为你的一条<a href="ai-assistants.html#captures">速记</a>，只有你能看到。从历史里再打开对话时，文件也会再显示出来；用它做的提议被你批准后，它会标为已使用。</li>
+        <li>Claude Code 能读照片。只能读文字的模型会说明这一点：请用文字告诉它，或者换一个能读图片的模型。</li>
       </ul>
 
       <h2 id="panel-proposals">面板里的提议</h2>
@@ -226,11 +236,12 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="本页内容">
-      <p>本页内容 · 阅读约 8 分钟</p>
+      <p>本页内容 · 阅读约 9 分钟</p>
       <ol>
         <li class="lvl2"><a href="#open">打开它</a></li>
         <li class="lvl2"><a href="#model">选择你的模型</a></li>
         <li class="lvl2"><a href="#ask">提问，或者说说你做了什么</a></li>
+        <li class="lvl2"><a href="#attach">照片和文件</a></li>
         <li class="lvl2"><a href="#panel-proposals">面板里的提议</a></li>
         <li class="lvl2"><a href="#panel-history">以前的对话</a></li>
         <li class="lvl2"><a href="#panel-keys">你的 API 密钥</a></li>

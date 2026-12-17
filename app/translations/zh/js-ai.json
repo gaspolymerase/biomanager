@@ -287,5 +287,14 @@
   "In use": "在用",
   "Not allowed by the lab": "实验室未允许",
   "Allow it below": "在下方允许",
-  "Ask an admin": "向管理员申请"
+  "Ask an admin": "向管理员申请",
+  "Attach photos or files": "添加照片或文件",
+  "Drop photos or files to attach": "把照片或文件拖到这里",
+  "Sending %(n)s files…": "正在发送 %(n)s 个文件……",
+  "Attach at most %(n)s files to one message.": "一条消息最多附 %(n)s 个文件。",
+  "Pasted image": "粘贴的图片",
+  "%(name)s is over %(mb)s MB.": "%(name)s 超过 %(mb)s MB。",
+  "Remove %(name)s": "移除 %(name)s",
+  "Photo": "照片",
+  "Close": "关闭"
 }
