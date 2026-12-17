@@ -855,6 +855,10 @@ database has a name of its own (one another database has is refused), so
     in, the next time you open the notebook (it looks at most every five
     minutes; **Check now** looks at once). A paper gets one note, ever,
     and the papers already there are left out unless you ask for them.
+    The paper's PDF comes too, into the note's **Paper** slot (from
+    Zotero's own storage; **Bring PDFs** turns it off), and the highlights
+    and comments you make in Zotero's PDF reader are added under
+    **Highlights** in the note, with their page numbers, as you make them.
     Zotero has to sync to zotero.org, and BioManager has to reach it.
   - **Protocols** with numbered versions. **Start experiment**
     copies the steps as a checklist and records which version was followed.

@@ -262,5 +262,7 @@
   "Open the notebook on each day’s log": "每天打开记录本时先进入当天的日志",
   "The first time you open the notebook each day, it makes that day’s log, with what’s due and what’s left from the last one, and opens it.": "每天第一次打开记录本时，自动建好当天的日志并打开它，计划里已填好当天要做的事和上一篇日志里没勾掉的事项。",
   "Choose a PDF.": "请选择一个 PDF。",
-  "That file is not a PDF.": "这个文件不是 PDF。"
+  "That file is not a PDF.": "这个文件不是 PDF。",
+  "Highlights": "高亮",
+  "p. %(page)s": "第 %(page)s 页"
 }

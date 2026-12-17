@@ -3134,7 +3134,32 @@ when a notebook page opens and the last check is over five minutes old
 if nobody moved it since it was read, committed before Zotero is asked), so
 two notebook tabs opened at once don't both make a paper's note. A new key
 for the same library and collection carries on from the version it was at.
-Tests replace `zotero._get` with `tests/test_notebook.FakeZotero`. The notebook's "Reading" is `notebook::Reading` in the
+Once every paper has its note, the same check brings PDFs and highlights
+(`zotero._children`, revision 0062): `/<library>/items?format=versions
+&since=<files_version>&itemType=attachment || annotation` lists every key
+changed (not paged); the oldest 1000 by version are read with `itemKey=`
+(100 a request), and with more `files_version` moves only up to the last
+version read, so a long backlog comes over several checks. They are matched
+to the person's notes by the item key in their Zotero link (`_notes`; any
+note of theirs with one, made by a check or typed in). A highlight on a PDF
+this check didn't read has its PDF looked up (`itemKey=`) for its paper. A stored
+PDF (`linkMode` `imported_file`/`imported_url`) is fetched from `/file`,
+whose redirect to Zotero's storage is followed without the key (`_Stay`,
+`_file`), at most 5 a check and no larger than an upload may be, saved with
+`uploads.save_bytes` and set as the note's `pdf`/`pdf_name`, with
+`zotero_pdf` = "<attachment key> <md5> <address>" so only the same
+attachment's new file replaces it; a Paper slot the person set, changed or
+emptied is left alone (`bring_pdfs` off: none fetched). Highlights,
+underlines and comments (`annotationType` highlight/underline/note) go
+under `## Highlights` (`add_highlights`, at the end of that section, or a
+new one at the end) quoted with their page label, each key once (`marked`);
+the page gets a version and its live editors start again (`reset_collab`).
+A signed page gets neither. `files_version` moves on only when every PDF
+came or was refused for good (a 5xx or no answer waits: `_Later`). With
+only "Allow library access" a key reads both: the dataserver grants files
+with library access, and hides only notes (not annotations) without notes
+access.
+Tests replace `zotero._get` and `zotero._file` with `tests/test_notebook.FakeZotero`. The notebook's "Reading" is `notebook::Reading` in the
 translations: plain "Reading" is a measurement's.
 
 **Durations and clocks.** `frontend/src/durations.js` finds what gets a

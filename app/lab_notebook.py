@@ -2241,25 +2241,27 @@ def zotero_save():
         link.library_name = str(data.get("library_name") or "")[:200]
         link.collection_name = str(data.get("collection_name") or "")[:200] if collection else ""
         link.tab_id_fk = _zotero_tab(s, data.get("tab_id"))
-        made, error = [], ""
+        link.bring_pdfs = data.get("bring_pdfs") is not False
+        made, error, brought = [], "", {}
         try:
             if changed:
                 # From now on, unless the papers already there are wanted too.
                 link.version = 0 if data.get("include_existing") else zotero.latest_version(link)
-            made = zotero.check(s, link)
+                link.files_version = link.version
+            made = zotero.check(s, link, brought)
         except zotero.ZoteroError as e:
             error = str(e)
             if link.id is None:
                 s.rollback()
                 return _fail(error, 502)
         s.commit()
-        return jsonify({"ok": True, "made": made, "error": error, "zotero": zotero.state(link)})
+        return jsonify({"ok": True, "made": made, "brought": brought, "error": error, "zotero": zotero.state(link)})
 
 
 @bp.post("/api/zotero/check")
 def zotero_check():
-    """New papers in the person's Zotero library as paper notes: at most
-    every few minutes, unless asked now (`now`)."""
+    """New papers in the person's Zotero library as paper notes, and their
+    PDFs and highlights: at most every few minutes, unless asked now (`now`)."""
     from . import zotero
     with SessionLocal() as s:
         link = zotero.link_for(s, _me())
@@ -2267,13 +2269,14 @@ def zotero_check():
             return jsonify({"ok": True, "made": [], "zotero": zotero.state(None)})
         if not zotero.claim(s, link, now=bool(_json_body().get("now"))):
             return jsonify({"ok": True, "made": [], "zotero": zotero.state(link)})
+        brought: dict = {}
         try:
-            made = zotero.check(s, link)
+            made = zotero.check(s, link, brought)
             error = ""
         except zotero.ZoteroError as e:
             made, error = [], str(e)
         s.commit()
-        return jsonify({"ok": True, "made": made, "error": error, "zotero": zotero.state(link)})
+        return jsonify({"ok": True, "made": made, "brought": brought, "error": error, "zotero": zotero.state(link)})
 
 
 @bp.post("/api/zotero/delete")
