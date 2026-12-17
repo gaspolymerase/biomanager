@@ -276,7 +276,10 @@ ADMIN_ONLY = ("api_tokens", "lab_copy_keys", "guest_passes", "user_identities", 
               # needed in a copy kept as a backup.
               "ai_conversations", "ai_messages", "ai_events",
               # Each person's own API keys for the AI panel (blanked in every copy too: EncryptedText).
-              "ai_keys")
+              "ai_keys",
+              # The words of every paper's PDF (app/paper_files.py), some on notes a
+              # member may not open; read again from the PDFs when needed.
+              "paper_texts")
 OWN_ROWS = {"notifications": "recipient_username", "calendar_subscriptions": "owner",
             "google_calendar_links": "owner", "calendar_feeds": "owner", "notebook_templates": "owner_username",
             # Someone's Zotero library, read to make their paper notes (its key is blanked in every copy).

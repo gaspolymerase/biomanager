@@ -177,3 +177,34 @@ Three passes of all fifteen on 2.0.11, with the skill
 (`-x3`): 36 **correct** and 9 **asked**, none **missing** or **wrong**.
 Every scenario came out the same in all three passes, in nearly the same
 number of tool calls (most exactly the same, `mixed` from 7 to 9).
+
+## Reading: searching inside the papers
+
+`paper_search.py` asks how long Reading's search takes inside the PDFs of
+a large library (`app/paper_files.py`).
+
+```bash
+.venv/bin/python benchmarks/paper_search.py                       # 3,000 papers of 20 pages
+BIOMANAGER_TEST_DATABASE_URL=postgresql://localhost/bench .venv/bin/python benchmarks/paper_search.py
+```
+
+It fills a throwaway database with made-up papers, a row a page of about
+4,000 characters as `paper_texts` keeps them, and times `paper_files.find`
+for a rare word, a common one, two words that must share a page and a
+word in no paper (the middle of five runs).
+
+3,000 papers, 60,000 pages, 243 MB of text, on a laptop (2026-12-16):
+
+| Search | SQLite, ILIKE | PostgreSQL 17, ILIKE | PostgreSQL, trigram index | SQLite, word index | PostgreSQL, word index |
+| --- | --- | --- | --- | --- | --- |
+| rare word | 487 ms | 1,442 ms | 17 ms | 1 ms | 7 ms |
+| common word | 222 ms | 1,160 ms | 6,642 ms | 66 ms | 60 ms |
+| two words on one page | 962 ms | 1,475 ms | 45 ms | 4 ms | 8 ms |
+| in no paper | 598 ms | 1,301 ms | 14 ms | 0 ms | 2 ms |
+
+Over a second a keystroke was too slow, and a trigram index (pg_trgm),
+which keeps ILIKE's meaning, made a common word slower still. So the
+search uses a word index: an FTS5 table on SQLite, a GIN-indexed tsvector
+on PostgreSQL, both matching each word typed against the beginnings of
+words. The common word is the slowest because nearly every page has it,
+and each page is looked at before the first 200 papers are picked.

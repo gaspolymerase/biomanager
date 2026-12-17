@@ -783,6 +783,8 @@
             return '<li><a class="nb-result' + (r.cover ? ' has-cover' : '') + '" href="' + esc(r.url) + '">' + (r.cover ? '<img class="nb-result-cover" src="' + esc(r.cover) + '" alt="">' : '') + '<b>' + esc(r.title) + '</b>' +
               '<small>' + esc(tc('notebook', kinds[r.kind] || 'Note')) + (r.status ? ' · ' + esc(t(statuses[r.status])) : '') + ' · ' + esc(r.mine ? t(r.tab) : t('by %(name)s', { name: r.owner_name })) + ' · ' + esc(r.entry_date || timeText(r.updated_at)) + '</small>' +
               (r.snippet ? '<span class="nb-snippet">' + esc(r.snippet) + '</span>' : '') +
+              // Found in the paper's PDF (app/paper_files.py): the sentence and its page.
+              (r.pdf_snippet ? '<span class="nb-snippet nb-snippet-pdf"><b>' + esc(t('PDF, p. %(page)s', { page: r.pdf_page })) + '</b> ' + esc(r.pdf_snippet) + '</span>' : '') +
               (r.tags.length ? '<span class="nb-result-tags">' + r.tags.map(function (t) { return '#' + esc(t); }).join(' ') + '</span>' : '') + '</a></li>';
           }).join('') + '</ul>' : '<p class="nb-muted">' + t('Nothing found.') + '</p>';
         }).catch(function (e) { out.innerHTML = '<p class="nb-warn">' + esc(e.message) + '</p>'; });
@@ -1464,7 +1466,15 @@
           (canEdit ? '<button type="button" class="nb-pdf-act" data-pdf="replace">' + t('Replace') + '</button>' +
             '<button type="button" class="nb-pdf-act" data-pdf="remove">' + t('Remove') + '</button>' : '')
         : '<button type="button" class="nb-pdf-add" data-pdf="add">' + icon('upload') + t('Add PDF') + '</button>' +
-          '<span class="nb-pdf-hint">' + t('or drop it here') + '</span>') + '</div>';
+          '<span class="nb-pdf-hint">' + t('or drop it here') + '</span>') +
+      (src ? pdfTextNote() : '') + '</div>';
+  }
+  // Reading's search looks inside a paper's PDF (app/paper_files.py); one
+  // with no words to search says so, rather than quietly never being found.
+  function pdfTextNote() {
+    var why = page.pdf_text === 'pictures' ? t('This PDF is pictures of pages: its words can’t be searched.')
+      : page.pdf_text === 'unreadable' ? t('This PDF couldn’t be read (damaged, or locked with a password): its words can’t be searched.') : '';
+    return why ? '<span class="nb-pdf-hint nb-pdf-text">' + why + '</span>' : '';
   }
   function openPdf() {
     var src = prop('pdf');
@@ -1481,6 +1491,7 @@
     }
   }
   function setPdf(src, name) {
+    page.pdf_text = '';     // a new PDF is still being read
     setProp('pdf', src);
     setProp('pdf_name', src ? name : '');
     return saveProps().then(drawProps);

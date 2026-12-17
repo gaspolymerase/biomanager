@@ -3098,7 +3098,35 @@ file whose first bytes say PDF and makes the page its owner at once (as
 (a talk's is always ""), for Reading's mark and its **With a PDF** /
 **Without a PDF** filter. Uploads are served inline when they are PDFs
 (`security.INLINE_UPLOADS`); a too-large one is refused in JSON to any
-request that asks for JSON (`security.too_large`). Entries from before
+request that asks for JSON (`security.too_large`).
+
+**A paper's words.** `app/paper_files.py` reads each paper PDF with pypdf
+(pure Python, in `requirements.txt`) into `paper_texts` (revision 0064): a
+row a page of the PDF, by the file (`upload`, its "uploads/<name>"), not by
+the note, so a copied note shares it and a replaced or removed PDF simply
+stops being named. `tidy` makes ligatures plain, joins words broken at a
+line's end and drops NUL. A scanned PDF's pages are rows with no text
+(`state` "pictures" under 200 characters on every page); a damaged or
+password-locked one is a single row, page 0 ("unreadable"); no rows is
+"reading". The note's payload carries `pdf_text`, and the Paper slot says
+when there is nothing to search. A PDF is read on a thread of its own
+(`read_soon`; `BACKGROUND` is off in tests, `tests/base.py`) when
+`/notebook/upload-pdf` saves it, after a Zotero check commits, when its note
+is opened unread, and when `/api/reading` lists it unread (PDFs from before
+this). `find(terms, reading_pdfs())` gives each note whose PDF has every
+term on one page its first such page and the sentence there (`sentence`):
+`/api/reading/text` for Reading's search (cards found show it and open the
+PDF at `#page=N`), and `/api/search` for a reading page (`pdf_page`,
+`pdf_snippet`). It matches words by their beginning through a word index
+made with the table (`models._paper_text_words`, `index_words`, outside
+the model's columns): on PostgreSQL a generated `words` tsvector (text
+split at anything not a letter or digit, `simple` config) with a GIN index,
+on SQLite an FTS5 table `paper_text_words` (unicode61) kept by triggers.
+Without one (SQLite built without FTS5) it falls back to ILIKE.
+`benchmarks/paper_search.py` measured why: 3,000 papers (243 MB of text)
+took 0.2 to 1.5 s with ILIKE and up to 6.5 s with a trigram index, and take
+under 70 ms with the word index. A member's lab copy leaves `paper_texts`
+out (`lab_copy.ADMIN_ONLY`). Entries from before
 (`{"name", "type", "value"}`) are kept as they were and shown as rows.
 `clean_properties` trims whatever is sent (`/update`, `/api/pages/new`):
 text only, an empty field dropped, at most 40. The uploads hook owns a cover
@@ -3167,6 +3195,8 @@ came or was refused for good (a 5xx or no answer waits: `_Later`). With
 only "Allow library access" a key reads both: the dataserver grants files
 with library access, and hides only notes (not annotations) without notes
 access.
+Each PDF brought is read for Reading's search once the check commits
+(`paper_files.after_commit`), not while the check's writes hold the database.
 Tests replace `zotero._get` and `zotero._file` with `tests/test_notebook.FakeZotero`. The notebook's "Reading" is `notebook::Reading` in the
 translations: plain "Reading" is a measurement's.
 

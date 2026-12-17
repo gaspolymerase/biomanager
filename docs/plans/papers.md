@@ -1,6 +1,6 @@
 # Plan: papers you can open, search and ask
 
-Status: proposed 2026-12-14. Steps 1 (the PDF on its note) and 2 (PDFs and highlights from Zotero) built 2026-12-16; the rest is still to come.
+Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; the rest is still to come.
 
 **Reading** already keeps a lab's papers: a reading page per paper with its
 authors, journal, year, DOI and Zotero link, filled in from a DOI or from
@@ -104,27 +104,38 @@ never fetched from Zotero.
   grants files with library access, and without notes access hides only
   notes, not annotations. Nothing changes in the key's instructions.
 
-## 3. The paper's text
+## 3. The paper's text (built)
 
 - When a PDF is added (by hand or from Zotero), its text is taken out page
-  by page and kept in a new table, `paper_texts` (page, upload path, page
-  number, text). One page of the PDF a row, so search and the AI can say
+  by page with `pypdf` (pure Python, the one new dependency, no system
+  packages) and kept in `paper_texts`: the file's upload path, the page
+  number, the text. One page of the PDF a row, so search and the AI can say
   which page a sentence is on.
-- From Zotero, its own full-text index (`GET …/items/<key>/fulltext`) is
-  used when it has one; otherwise the text is extracted here, with `pypdf`
-  (pure Python, one new dependency, no system packages, works in the
-  desktop builds).
-- A scanned PDF has no text. The note says so ("This PDF is pictures of
-  pages; its words can't be searched") instead of quietly finding nothing.
-  OCR is left out for now.
-- **Reading's search** looks in `paper_texts` as well as title, body and
-  details. A paper found in its text shows the matching sentence and its
-  page, and **Open PDF** opens at that page (`#page=N`).
-- How fast: today's search is `ILIKE`. A lab with a few thousand papers has
-  a few hundred MB of text. Measure first with a seeded library in
-  `benchmarks/`; if `ILIKE` over `paper_texts` is too slow, use Postgres
-  full-text search (`tsvector`, GIN index) and SQLite FTS5, behind one
-  function, so both databases answer the same question the same way.
+  - Kept by the file, not by the note: a copied note shares its PDF's
+    text, and a replaced or removed PDF is no longer searched in that note,
+    with nothing to keep in step.
+  - Read on a thread of its own as the file is saved (a long PDF takes
+    seconds); a Zotero check's PDFs once the check has committed. PDFs
+    added before this are read when Reading next lists them or their note
+    is opened.
+  - Zotero's own full-text index (`…/items/<key>/fulltext`) is not used:
+    it has no page breaks, and the PDF is here anyway.
+- A scanned PDF has no text. Its note says so ("This PDF is pictures of
+  pages: its words can't be searched"), as does a damaged or
+  password-locked one. OCR is left out.
+- **Reading's search** asks the server for papers whose PDF has every word
+  typed on one page (`/api/reading/text`), beside what it already matched
+  in titles and details. A paper found in its text shows the sentence and
+  its page under its card, and that opens the PDF at the page
+  (`#page=N`). The notebook's search finds a paper note by its PDF too.
+- **How fast** (`benchmarks/paper_search.py`, 3,000 papers, 243 MB of
+  text): `ILIKE` took 0.2 to 1 s on SQLite and 1.2 to 1.5 s on PostgreSQL a
+  search, and a trigram index made a common word take 6.5 s. So a word
+  index from the start: SQLite FTS5 and a PostgreSQL tsvector with a GIN
+  index, behind one function, splitting text into words the same way and
+  matching each word typed against the beginnings of words (*perfus* finds
+  perfused). Every search is under 70 ms on both. A SQLite without FTS5
+  falls back to `ILIKE`.
 
 ## 4. The AI reads the papers
 
@@ -196,8 +207,9 @@ What it gives the person, in the panel:
 
 ### Database (one Alembic revision after the newest, `migrations/helpers.py`)
 
-`paper_texts` (page, upload, page number, text; index on page);
-`zotero_links` gains `bring_pdfs`. A note's PDF is a property (`pdf`), no
+`paper_texts` (upload, page number, text; revision 0064) with its word
+index; `zotero_links` gains `bring_pdfs`, `files_version` and `marked`
+(revision 0062). A note's PDF is a property (`pdf`), no
 new column. `scripts/upgrade-check.py` with SQLite and `--postgres`.
 
 ### Tests
@@ -249,5 +261,3 @@ Each step is releasable on its own.
 - A Zotero group library shared by the lab: one note per paper for the lab,
   or per person as today?
 - How much PDF storage a lab server should expect, and whether to cap it.
-- Is `ILIKE` over page text fast enough, or is full-text search needed from
-  the start (§3)?

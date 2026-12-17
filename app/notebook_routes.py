@@ -662,6 +662,9 @@ def notebook_upload_pdf():
     if not saved:
         return jsonify({"ok": False}), 400
     _note_uploader(saved["path"])
+    # Its words, page by page, for Reading's search (app/paper_files.py).
+    from . import paper_files
+    paper_files.read_soon([saved["path"]])
     return jsonify({
         "ok": True,
         "url": url_for("static", filename=saved["path"]),
