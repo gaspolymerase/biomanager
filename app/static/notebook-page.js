@@ -897,10 +897,23 @@
     }));
     window.dispatchEvent(new CustomEvent('nb:zotero-made', { detail: { made: made } }));
   }
+  // A check's PDFs and highlights, put into paper notes already there.
+  function zoteroBrought(d) {
+    var b = d.brought || {};
+    if (!b.pdfs && !b.highlights) return false;
+    var what = [];
+    if (b.pdfs) what.push(t(b.pdfs === 1 ? '1 PDF' : '%(n)s PDFs', { n: b.pdfs }));
+    if (b.highlights) what.push(t(b.highlights === 1 ? '1 highlight' : '%(n)s highlights', { n: b.highlights }));
+    if ((d.made || []).length) return true;          // said, and Reading reloaded, with the notes made
+    toast(esc(t('From Zotero, into paper notes: %(what)s.', { what: what.join(', ') })));
+    window.dispatchEvent(new CustomEvent('nb:zotero-made', { detail: { made: [] } }));
+    return true;
+  }
   function zoteroCheck(now) {
     return api('/notebook/api/zotero/check', { body: { now: !!now } }).then(function (d) {
       zotero = d.zotero || zotero;
       zoteroMade(d.made);
+      d.broughtAny = zoteroBrought(d);
       window.dispatchEvent(new CustomEvent('nb:zotero-state', { detail: zotero }));
       return d;
     });
@@ -919,7 +932,7 @@
       '<form class="notebook-modal-card nb-new-card nb-zotero-card" role="dialog" aria-label="Zotero" autocomplete="off">' +
       '<header class="notebook-modal-head"><h3>' + t('Paper notes from Zotero') + '</h3><button type="button" class="modal-close" data-x aria-label="' + t('Close') + '">' + icon('close') + '</button></header>' +
       '<div class="notebook-modal-body nb-new">' +
-      '<p class="nb-new-note nb-zotero-intro">' + t('Each paper you add to Zotero becomes a paper note here, with its details filled in. Zotero has to sync to zotero.org.') + '</p>' +
+      '<p class="nb-new-note nb-zotero-intro">' + t('Each paper you add to Zotero becomes a paper note here, with its details, its PDF and the highlights you make in Zotero. Zotero has to sync to zotero.org.') + '</p>' +
       '<div class="nb-new-field nb-new-cite"><span class="nb-new-label">' + t('API key') + '</span><div>' +
       '<div class="nb-new-cite-row"><input name="api_key" type="password" placeholder="' + esc(zotero.connected ? t('Kept. Paste a new one to change it.') : t('Paste your Zotero API key')) + '" aria-label="' + t('API key') + '">' +
       '<button type="button" class="btn" data-connect>' + (zotero.connected ? t('Reload') : t('Connect')) + '</button></div>' +
@@ -931,7 +944,9 @@
       '<label class="nb-new-field"><span class="nb-new-label">' + t('Topic') + '</span><select name="tab_id"><option value="">' + t('Inbox') + '</option>' +
       tabs.map(function (tb) { return '<option value="' + tb[0] + '"' + (zotero.tab_id === tb[0] ? ' selected' : '') + '>' + tb[2] + esc(t(tb[1])) + '</option>'; }).join('') + '</select></label>' +
       '<label class="nb-new-check"><input type="checkbox" name="include_existing" value="1"><span><b>' + t('Also the papers already there') + '</b><small>' +
-      t('Otherwise only papers added from now on become notes.') + '</small></span></label></div>' +
+      t('Otherwise only papers added from now on become notes.') + '</small></span></label>' +
+      '<label class="nb-new-check"><input type="checkbox" name="bring_pdfs" value="1"' + (zotero.bring_pdfs === false ? '' : ' checked') + '><span><b>' + t('Bring PDFs') + '</b><small>' +
+      t('The PDFs Zotero stores on zotero.org, each into its paper note. They take space on the lab’s server.') + '</small></span></label></div>' +
       (zotero.connected ? '<p class="nb-new-note">' + esc(t('Connected: %(where)s. %(n)s notes made so far.', {
         where: [zotero.library_name, zotero.collection_name].filter(Boolean).join(' › '), n: zotero.made })) +
         (zotero.error ? ' <span class="nb-warn">' + esc(zotero.error) + '</span>' : '') + '</p>' : '') +
@@ -975,7 +990,7 @@
       if (e.target.closest('[data-check]')) {
         zoteroCheck(true).then(function (d) {
           if (d.error) toast(esc(d.error), true);
-          else if (!d.made.length) toast(t('Nothing new in Zotero.'));
+          else if (!d.made.length && !d.broughtAny) toast(t('Nothing new in Zotero.'));
           close();
         }).catch(function (err) { toast(esc(err.message), true); });
       }
@@ -999,13 +1014,14 @@
       api('/notebook/api/zotero', { body: {
         api_key: form.api_key.value.trim(), library: form.library.value, library_name: lib ? lib.textContent : '',
         collection: form.collection.value, collection_name: col && form.collection.value ? col.textContent : '',
-        tab_id: form.tab_id.value, include_existing: form.include_existing.checked,
+        tab_id: form.tab_id.value, include_existing: form.include_existing.checked, bring_pdfs: form.bring_pdfs.checked,
       } }).then(function (d) {
         zotero = d.zotero;
         window.dispatchEvent(new CustomEvent('nb:zotero-state', { detail: zotero }));
         close();
         if (d.error) toast(esc(d.error), true);
-        else if (d.made.length) zoteroMade(d.made);
+        else if (d.made.length) { zoteroMade(d.made); zoteroBrought(d); }
+        else if (zoteroBrought(d)) { /* said */ }
         else toast(t('Connected. Papers you add to Zotero will become paper notes.'));
       }).catch(function (err) { save.disabled = false; say(err.message, true); });
     });

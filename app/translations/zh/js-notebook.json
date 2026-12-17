@@ -533,7 +533,6 @@
   "Collection": "分类",
   "Reload": "重新读取",
   "Connected. Papers you add to Zotero will become paper notes.": "已连接。你添加到 Zotero 的论文会变成论文笔记。",
-  "Each paper you add to Zotero becomes a paper note here, with its details filled in. Zotero has to sync to zotero.org.": "你添加到 Zotero 的每篇论文都会在这里变成一篇论文笔记，并填好各项信息。Zotero 需要同步到 zotero.org。",
   "Connected: %(where)s. %(n)s notes made so far.": "已连接：%(where)s。目前已生成 %(n)s 篇笔记。",
   "Library": "文献库",
   "The whole library": "整个文献库",
@@ -663,5 +662,13 @@
   "With or without a PDF": "有无 PDF 都显示",
   "With a PDF": "有 PDF",
   "Without a PDF": "没有 PDF",
-  "Its PDF is kept with the note": "这篇笔记附有论文 PDF"
+  "Its PDF is kept with the note": "这篇笔记附有论文 PDF",
+  "Each paper you add to Zotero becomes a paper note here, with its details, its PDF and the highlights you make in Zotero. Zotero has to sync to zotero.org.": "你添加到 Zotero 的每篇论文都会在这里变成一篇论文笔记，带上各项信息、PDF 和你在 Zotero 里做的高亮。Zotero 需要同步到 zotero.org。",
+  "Bring PDFs": "带上 PDF",
+  "The PDFs Zotero stores on zotero.org, each into its paper note. They take space on the lab’s server.": "Zotero 存在 zotero.org 上的 PDF，各自放进对应的论文笔记。它们会占用实验室服务器的空间。",
+  "1 PDF": "1 个 PDF",
+  "%(n)s PDFs": "%(n)s 个 PDF",
+  "1 highlight": "1 处高亮",
+  "%(n)s highlights": "%(n)s 处高亮",
+  "From Zotero, into paper notes: %(what)s.": "已从 Zotero 放进论文笔记：%(what)s。"
 }

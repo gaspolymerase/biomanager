@@ -12,7 +12,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from tests.base import AppTestCase, TODAY, client_for, count, make_user, one, only_sqlite, rows, uniq  # first: points the app at a test database
-from app import lab_notebook  # noqa: E402
+from app import lab_notebook, zotero  # noqa: E402
 
 
 def b64(raw: bytes) -> str:
@@ -519,6 +519,8 @@ class FakeZotero:
     def __init__(self):
         self.version = 5
         self.items = [self.item("OLDPAPER", "A paper already there", 5)]
+        self.children = []          # attachments and highlights
+        self.files = {}             # attachment key -> its stored file (None: none on zotero.org)
         self.calls = []
 
     @staticmethod
@@ -534,6 +536,28 @@ class FakeZotero:
         self.version += 1
         self.items.append(self.item(key, title, self.version, **data))
 
+    def pdf(self, key, parent, md5="md5-one", content=b"%PDF-1.7\nthe paper\n", **data):
+        """A PDF stored on zotero.org, attached to a paper."""
+        self.version += 1
+        self.children = [c for c in self.children if c["key"] != key]
+        self.children.append({"key": key, "version": self.version, "data": {
+            "key": key, "itemType": "attachment", "parentItem": parent, "linkMode": "imported_file",
+            "contentType": "application/pdf", "filename": "Lee 2024.pdf", "md5": md5, "title": "Full Text PDF",
+            "dateAdded": f"2024-06-0{len(self.children) % 9 + 1}T10:00:00Z", **data}})
+        self.files[key] = content
+
+    def mark(self, key, pdf, text="", comment="", page="1", kind="highlight", index="00000|000100|00100"):
+        """A highlight (or comment) made in Zotero's reader on a PDF."""
+        self.version += 1
+        self.children.append({"key": key, "version": self.version, "data": {
+            "key": key, "itemType": "annotation", "parentItem": pdf, "annotationType": kind,
+            "annotationText": text, "annotationComment": comment, "annotationPageLabel": page,
+            "annotationSortIndex": index, "annotationColor": "#ffd400"}})
+
+    def file(self, link, key):
+        self.calls.append(f"file {key}")
+        return self.files.get(key)
+
     def get(self, path, key, params=None):
         from app.zotero import ZoteroError
         self.calls.append(path)
@@ -547,12 +571,34 @@ class FakeZotero:
             return [{"key": "COLL0001", "data": {"name": "BioManager", "parentCollection": False}}], {}
         if path == "/groups/77/collections":
             return [], {}
+        if path == "/users/123/items":
+            params = params or {}
+            if params.get("itemKey"):
+                keys = params["itemKey"].split(",")
+                assert len(keys) <= 100, keys
+                return [c for c in self.children if c["key"] in keys], {"Last-Modified-Version": str(self.version)}
+            assert (params.get("format"), params.get("itemType")) == ("versions", "attachment || annotation"), params
+            since = int(params.get("since") or 0)
+            return {c["key"]: c["version"] for c in self.children if c["version"] > since}, \
+                {"Last-Modified-Version": str(self.version)}
         if path.endswith("/items/top"):
             since = int((params or {}).get("since") or 0)
             fresh = [i for i in self.items if i["version"] > since]
             start, limit = int((params or {}).get("start") or 0), int((params or {}).get("limit") or 100)
             return fresh[start:start + limit], {"Last-Modified-Version": str(self.version)}
         raise AssertionError(path)
+
+
+# app.zotero._file itself: ZoteroTests stand a fake in for it.
+REAL_FILE = zotero._file
+
+
+def mock_locked(page_id):
+    """The page signed (signatures.is_locked), and only it."""
+    from unittest import mock
+    from app import signatures
+    real = signatures.is_locked
+    return mock.patch.object(signatures, "is_locked", side_effect=lambda s, pid: pid == page_id or real(s, pid))
 
 
 class ZoteroTests(Notebook):
@@ -564,9 +610,10 @@ class ZoteroTests(Notebook):
         from unittest import mock
         from app import zotero
         self.fake = FakeZotero()
-        patcher = mock.patch.object(zotero, "_get", side_effect=self.fake.get)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for name, fake in (("_get", self.fake.get), ("_file", self.fake.file)):
+            patcher = mock.patch.object(zotero, name, side_effect=fake)
+            patcher.start()
+            self.addCleanup(patcher.stop)
         self.who = make_user()
         self.c = client_for(self.who)
 
@@ -653,6 +700,222 @@ class ZoteroTests(Notebook):
             self.assertTrue(zotero.claim(a, first, now=True))
             # The other tab read the link before the first claimed it.
             self.assertFalse(zotero.claim(b, second, now=True))
+
+    def check(self):
+        d = self.post_json(self.c, "/notebook/api/zotero/check", {"now": True}).get_json()
+        self.assertEqual(d.get("error"), "", d)
+        return d
+
+    def note(self, page_id):
+        page = self.c.get(f"/notebook/api/pages/{page_id}").get_json()["page"]
+        return page, {p["key"]: p["value"] for p in page["properties"]}
+
+    def paper(self, key="NEWPAPER"):
+        self.connect()
+        self.fake.add(key, "Mice learn to see")
+        return self.check()["made"][0]["id"]
+
+    def test_a_papers_pdf_and_highlights_come_into_its_note(self):
+        page_id = self.paper()
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        self.fake.mark("MARK0001", "PDFKEY01", text="Mice  learn\nto see in a week.", comment="Our timeline is shorter.",
+                       page="3", index="00002|000100|00100")
+        self.fake.mark("MARK0002", "PDFKEY01", comment="Check the methods.", page="1", kind="note", index="00000|000100|00100")
+        self.fake.mark("MARK0003", "PDFKEY01", kind="ink", page="2")
+        d = self.check()
+        self.assertEqual(d["brought"], {"pdfs": 1, "highlights": 2})
+        page, props = self.note(page_id)
+        self.assertTrue(props["pdf"].startswith("/static/uploads/") and props["pdf"].endswith(".pdf"), props)
+        self.assertEqual(props["pdf_name"], "Lee 2024.pdf")
+        opened = self.c.get(props["pdf"])
+        self.assertEqual((opened.status_code, opened.data), (200, b"%PDF-1.7\nthe paper\n"))
+        # Only the note's people may open it.
+        self.assertEqual(client_for(make_user()).get(props["pdf"]).status_code, 404)
+        self.assertEqual({x["id"]: x["pdf"] for x in self.reading()}[page_id], props["pdf"])
+        # In page order; the ink drawing has no text to quote.
+        self.assertTrue(page["body"].endswith("## Highlights\n\np. 1: Check the methods.\n\n"
+                                              "> Mice learn to see in a week. (p. 3)\n\nOur timeline is shorter.\n"), page["body"])
+        self.assertIn("## Abstract", page["body"])
+        # Nothing new: nothing fetched or written again.
+        calls = len(self.fake.calls)
+        again = self.check()
+        self.assertEqual(again["brought"], {"pdfs": 0, "highlights": 0})
+        self.assertNotIn("file PDFKEY01", self.fake.calls[calls:])
+        self.assertEqual(self.note(page_id)[0]["body"], page["body"])
+
+    def test_a_paper_added_with_its_pdf_gets_both_in_one_check(self):
+        self.connect()
+        self.fake.add("NEWPAPER", "Mice learn to see")
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        self.fake.mark("MARK0001", "PDFKEY01", text="Right away.")
+        d = self.check()
+        self.assertEqual(d["brought"], {"pdfs": 1, "highlights": 1})
+        page, props = self.note(d["made"][0]["id"])
+        self.assertIn("pdf", props)
+        self.assertIn("> Right away. (p. 1)", page["body"])
+
+    def test_later_highlights_are_added_and_what_the_person_wrote_stays(self):
+        page_id = self.paper()
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        self.fake.mark("MARK0001", "PDFKEY01", text="First finding.", page="2")
+        self.check()
+        body = self.note(page_id)[0]["body"].replace("> First finding. (p. 2)", "> First finding. (p. 2)\n\nI doubt this.")
+        self.save(self.c, page_id, body=body + "\n## My take\n\nWorth a journal club.\n")
+        # Edited in Zotero after it came: not written again. A new one goes under the others.
+        self.fake.children[-1]["version"] = self.fake.version = self.fake.version + 1
+        self.fake.mark("MARK0002", "PDFKEY01", text="Second finding.", page="5")
+        self.assertEqual(self.check()["brought"]["highlights"], 1)
+        after = self.note(page_id)[0]["body"]
+        self.assertIn("> First finding. (p. 2)\n\nI doubt this.\n\n> Second finding. (p. 5)\n\n## My take\n\nWorth a journal club.", after)
+        self.assertEqual(after.count("First finding."), 1)
+
+    def test_a_highlight_on_a_pdf_read_in_an_earlier_check_still_finds_its_paper(self):
+        page_id = self.paper()
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        self.check()
+        self.fake.mark("MARK0001", "PDFKEY01", text="Found later.")
+        self.check()
+        self.assertIn("> Found later. (p. 1)", self.note(page_id)[0]["body"])
+
+    def test_a_long_backlog_comes_over_several_checks(self):
+        from unittest import mock
+        from app import zotero
+        page_id = self.paper()
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        for n in range(1, 5):
+            self.fake.mark(f"MARK000{n}", "PDFKEY01", text=f"Finding {n}.", index=f"0000{n}|000100|00100")
+        with mock.patch.object(zotero, "MOST_CHILDREN", 2):
+            first = self.check()["brought"]
+            second = self.check()["brought"]
+            third = self.check()["brought"]
+        self.assertEqual((first, second, third), ({"pdfs": 1, "highlights": 1}, {"pdfs": 0, "highlights": 2},
+                                                  {"pdfs": 0, "highlights": 1}))
+        body = self.note(page_id)[0]["body"]
+        self.assertEqual([body.count(f"Finding {n}.") for n in range(1, 5)], [1, 1, 1, 1])
+
+    def test_a_pdf_the_person_put_there_is_theirs(self):
+        page_id = self.paper()
+        self.save(self.c, page_id, properties=json.dumps(self.note(page_id)[0]["properties"] +
+                                                         [{"key": "pdf", "value": "/static/uploads/mine.pdf"}]))
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        self.assertEqual(self.check()["brought"]["pdfs"], 0)
+        self.assertEqual(self.note(page_id)[1]["pdf"], "/static/uploads/mine.pdf")
+        self.assertNotIn("file PDFKEY01", self.fake.calls)
+
+    def test_a_new_file_for_the_same_pdf_replaces_zoteros_but_not_a_removed_one(self):
+        page_id = self.paper()
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        self.check()
+        first = self.note(page_id)[1]["pdf"]
+        # A supplement is another attachment: the paper's PDF stays.
+        self.fake.pdf("SUPPL001", "NEWPAPER", md5="md5-supp", filename="Supplement.pdf")
+        self.check()
+        self.assertEqual(self.note(page_id)[1]["pdf"], first)
+        self.fake.pdf("PDFKEY01", "NEWPAPER", md5="md5-two", content=b"%PDF-1.7\nthe corrected paper\n")
+        self.assertEqual(self.check()["brought"]["pdfs"], 1)
+        second = self.note(page_id)[1]["pdf"]
+        self.assertNotEqual(second, first)
+        self.assertEqual(self.c.get(second).data, b"%PDF-1.7\nthe corrected paper\n")
+        # Taken off by the person: it stays off.
+        page, props = self.note(page_id)
+        self.save(self.c, page_id, properties=json.dumps([p for p in page["properties"] if p["key"] not in ("pdf", "pdf_name")]))
+        self.fake.pdf("PDFKEY01", "NEWPAPER", md5="md5-three")
+        self.check()
+        self.assertNotIn("pdf", self.note(page_id)[1])
+
+    def test_without_bring_pdfs_only_the_highlights_come(self):
+        page_id = self.paper()
+        self.connect(bring_pdfs=False)
+        self.assertFalse(self.c.get("/notebook/api/zotero").get_json()["zotero"]["bring_pdfs"])
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        self.fake.mark("MARK0001", "PDFKEY01", text="Still here.")
+        self.assertEqual(self.check()["brought"], {"pdfs": 0, "highlights": 1})
+        self.assertNotIn("pdf", self.note(page_id)[1])
+        self.assertFalse([c for c in self.fake.calls if c.startswith("file ")])
+
+    def test_a_pdf_zotero_does_not_store_is_skipped_and_one_out_of_reach_is_tried_again(self):
+        from unittest import mock
+        from app import zotero
+        page_id = self.paper()
+        self.fake.pdf("LINKED01", "NEWPAPER", linkMode="linked_file")
+        self.fake.pdf("WEBDAV01", "NEWPAPER")
+        self.fake.files["WEBDAV01"] = None          # synced through WebDAV: none on zotero.org
+        self.check()
+        self.assertNotIn("file LINKED01", self.fake.calls)
+        self.assertNotIn("pdf", self.note(page_id)[1])
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        with mock.patch.object(zotero, "_file", side_effect=zotero._Later()):
+            self.assertEqual(self.check()["brought"]["pdfs"], 0)
+        self.assertEqual(self.check()["brought"]["pdfs"], 1)
+        self.assertIn("pdf", self.note(page_id)[1])
+
+    def test_papers_without_a_note_and_other_peoples_notes_get_nothing(self):
+        page_id = self.paper()
+        # Someone else's note of the same paper.
+        theirs = self.new_page(self.m, kind="reading", title=uniq("Same paper"))
+        self.save(self.m, theirs, properties=json.dumps([{"key": "zotero", "value": "zotero://select/library/items/NEWPAPER"}]))
+        self.fake.pdf("PDFKEY09", "NOTENOTE")
+        self.fake.mark("MARK0009", "PDFKEY09", text="Elsewhere.")
+        self.fake.pdf("PDFKEY01", "NEWPAPER")
+        self.assertEqual(self.check()["brought"], {"pdfs": 1, "highlights": 0})
+        self.assertNotIn("file PDFKEY09", self.fake.calls)
+        self.assertIn("pdf", self.note(page_id)[1])
+        mine = self.m.get(f"/notebook/api/pages/{theirs}").get_json()["page"]
+        self.assertNotIn("pdf", {p["key"] for p in mine["properties"]})
+
+    def test_a_signed_note_is_left_as_it_is(self):
+        page_id = self.paper()
+        before = self.note(page_id)[0]["body"]
+        with mock_locked(page_id):
+            self.fake.pdf("PDFKEY01", "NEWPAPER")
+            self.fake.mark("MARK0001", "PDFKEY01", text="Not here.")
+            self.check()
+        self.assertEqual(self.note(page_id)[0]["body"], before)
+        self.assertNotIn("pdf", self.note(page_id)[1])
+
+    def test_a_file_comes_from_zoteros_storage_without_the_key(self):
+        import email.message
+        from unittest import mock
+        from urllib.error import HTTPError
+        from app import zotero
+        from app.models import ZoteroLink
+
+        def zotero_says(code, **headers):
+            h = email.message.Message()
+            for k, v in headers.items():
+                h[k.replace("_", "-")] = v
+
+            def answer(req, timeout):
+                asked.append(req)
+                raise HTTPError(req.full_url, code, "", h, io.BytesIO(b""))
+            return answer
+
+        class Stored(io.BytesIO):
+            headers = {}
+
+        def storage(req, timeout):
+            fetched.append(req)
+            return Stored(b"%PDF-1.7 stored")
+
+        link, asked, fetched = ZoteroLink(library="users/123", api_key="secret-key-1"), [], []
+        opener = mock.Mock()
+        with mock.patch.object(zotero, "build_opener", return_value=opener), \
+                mock.patch.object(zotero, "urlopen", side_effect=storage):
+            opener.open.side_effect = zotero_says(302, Location="https://files.zotero.net/abc?signature=1")
+            self.assertEqual(REAL_FILE(link, "PDFKEY01"), b"%PDF-1.7 stored")
+            self.assertEqual(asked[0].full_url, "https://api.zotero.org/users/123/items/PDFKEY01/file")
+            self.assertEqual(asked[0].get_header("Zotero-api-key"), "secret-key-1")
+            self.assertEqual(fetched[0].full_url, "https://files.zotero.net/abc?signature=1")
+            self.assertIsNone(fetched[0].get_header("Zotero-api-key"))
+            # Kept zipped (old Zotero), or none on zotero.org: no PDF. Zotero busy: next time.
+            opener.open.side_effect = zotero_says(302, Location="https://files.zotero.net/z", Zotero_File_Compressed="Yes")
+            self.assertIsNone(REAL_FILE(link, "PDFKEY01"))
+            opener.open.side_effect = zotero_says(404)
+            self.assertIsNone(REAL_FILE(link, "PDFKEY01"))
+            opener.open.side_effect = zotero_says(503)
+            with self.assertRaises(zotero._Later):
+                REAL_FILE(link, "PDFKEY01")
+        self.assertEqual(len(fetched), 1)
 
     def test_disconnecting_keeps_the_notes(self):
         d = self.connect(include_existing=True)

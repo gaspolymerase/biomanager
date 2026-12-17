@@ -1,6 +1,6 @@
 # Plan: papers you can open, search and ask
 
-Status: proposed 2026-12-14. Step 1 (the PDF on its note) built 2026-12-16; the rest is still to come.
+Status: proposed 2026-12-14. Steps 1 (the PDF on its note) and 2 (PDFs and highlights from Zotero) built 2026-12-16; the rest is still to come.
 
 **Reading** already keeps a lab's papers: a reading page per paper with its
 authors, journal, year, DOI and Zotero link, filled in from a DOI or from
@@ -75,33 +75,34 @@ never fetched from Zotero.
 - Who sees it: whoever can open the note, as for anything attached to a
   page. No public link to a paper's PDF, ever.
 
-## 2. PDFs and highlights from Zotero
+## 2. PDFs and highlights from Zotero (built)
 
-- **PDFs.** On each check, a paper's child attachment that is a stored PDF
-  (`linkMode` `imported_file` or `imported_url`, `contentType`
-  `application/pdf`) is downloaded with `GET …/items/<key>/file` and put in
-  the note's **Paper** slot. Zotero's `md5` says when it is the same file
-  as before, so it is fetched once.
-  - An attachment can arrive after its parent was already turned into a
-    note (`seen`). It still goes to that note: a note made from a Zotero
-    item remembers the item key (it already does, in its Zotero link).
-  - A note whose PDF the person replaced by hand is left alone.
-  - Only files Zotero stores on zotero.org can be fetched. Libraries that
-    sync files through WebDAV, or keep linked files on the computer, don't
-    expose them; Zotero settings say so, and the person can still add the
-    PDF by hand.
-  - **Settings → Zotero** gets **Bring PDFs** (on by default), since PDFs
-    take space on the lab's server.
-- **Highlights.** `annotation` items (Zotero 6 and later, made in Zotero's
-  reader and synced) whose parent is that PDF are written under
-  `## Highlights` in the note: the highlighted text quoted, its page label,
-  the person's comment under it. New ones are added on later checks; the
-  section is BioManager's to append to, and a line the person edited is
-  never rewritten. Highlights stored inside the PDF file by other readers
-  are not Zotero items and don't come along (§3 still reads the text).
-- To check before building: whether a key with only "Allow library access"
-  may read files and annotations, or needs "Allow notes access" too, and say
-  so in the key's instructions.
+- **PDFs.** Once a check has made every new paper's note, it reads the
+  library's attachments and annotations changed since `files_version`.
+  A paper's attachment that is a stored PDF (`linkMode` `imported_file` or
+  `imported_url`, `contentType` `application/pdf`) is fetched from
+  `GET …/items/<key>/file` (its redirect to Zotero's storage followed
+  without the key) into the note's **Paper** slot, at most 5 a check.
+  - The note is found by the item key in its Zotero link, so an attachment
+    that arrives after its paper became a note still finds it.
+  - The note remembers which attachment and md5 it came from
+    (`zotero_pdf`): only a new file for the same attachment replaces it; a
+    supplement doesn't, and a Paper slot the person filled, changed or
+    emptied is theirs.
+  - Only files Zotero stores on zotero.org come. WebDAV and linked files
+    have none there (Zotero answers 404); the person adds those by hand.
+  - **Bring PDFs** in the Zotero dialog (on by default) turns it off.
+- **Highlights.** Highlights, underlines and comments made in Zotero's
+  reader (`annotation` items, Zotero 6 and later) on a paper's PDF go under
+  `## Highlights` in its note: the text quoted with its page label, the
+  comment under it, in page order. Each once, ever (`marked`): new ones are
+  added at the end of the section, what the person wrote there stays, and
+  one changed in Zotero afterwards isn't brought again. A signed note gets
+  neither PDFs nor highlights. Highlights stored inside the PDF file by
+  other readers don't come (§3 still reads the text).
+- **The key.** "Allow library access" alone reads both: Zotero's dataserver
+  grants files with library access, and without notes access hides only
+  notes, not annotations. Nothing changes in the key's instructions.
 
 ## 3. The paper's text
 
@@ -245,8 +246,6 @@ Each step is releasable on its own.
 
 ## Open questions
 
-- Is the Zotero key's library access enough for files and annotations, or
-  does it need notes access (§2)?
 - A Zotero group library shared by the lab: one note per paper for the lab,
   or per person as today?
 - How much PDF storage a lab server should expect, and whether to cap it.
