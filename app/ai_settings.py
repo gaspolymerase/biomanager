@@ -370,17 +370,20 @@ def destination(model: dict) -> dict:
     info = PROVIDERS.get(provider, PROVIDERS["local"])
     host = urlparse(model.get("base_url") or "").hostname or ""
     if provider == "local" or (provider == "other" and host and _private(host)):
-        return {"region": "lab", "name": "", "host": host, "text": gettext("Stays on this computer or the lab network")}
+        return {"region": "lab", "name": "", "host": host, "text": gettext("Stays on this computer or the lab network"),
+                "short": gettext("Stays in the lab")}
     if provider == "other":
-        return {"region": "any", "name": "", "host": host, "text": gettext("Goes to %(host)s", host=host or "?")}
+        text = gettext("Goes to %(host)s", host=host or "?")
+        return {"region": "any", "name": "", "host": host, "text": text, "short": text}
     name = CLI_COMPANY.get(provider) or short_name(provider)
     where = gettext("US") if info["region"] == "US" else gettext("China")
+    # short: the one line under the panel's box; text: in full, where there is room.
+    short = gettext("Goes to %(name)s (%(where)s)", name=name, where=where)
     if is_cli(provider):
-        return {"region": info["region"], "name": name, "host": "",
+        return {"region": info["region"], "name": name, "host": "", "short": short,
                 "text": gettext("Goes to %(name)s (%(where)s), through %(cli)s on this computer", name=name,
                                 where=where, cli=short_name(provider))}
-    return {"region": info["region"], "name": name, "host": host,
-            "text": gettext("Goes to %(name)s (%(where)s)", name=name, where=where)}
+    return {"region": info["region"], "name": name, "host": host, "text": short, "short": short}
 
 
 def short_name(provider: str) -> str:
@@ -396,12 +399,26 @@ def needs_key(provider: str) -> bool:
     return provider not in ("local", "other") and not is_cli(provider)
 
 
+def auto_model(provider: str) -> str:
+    """The model "Auto" (no model chosen) stands for: the provider's suggested
+    one (PROVIDERS' placeholder). None for a CLI (it uses its own default) or
+    a server of the lab's or another (only it knows what it has)."""
+    if provider in ("local", "other") or is_cli(provider):
+        return ""
+    return PROVIDERS.get(provider, {}).get("placeholder", "")
+
+
+def has_auto(provider: str) -> bool:
+    """Whether the panel offers Auto for this provider."""
+    return is_cli(provider) or bool(auto_model(provider))
+
+
 def ready(session, username: str, model: dict) -> bool:
-    """A model is chosen (a CLI has its own) and, where the provider needs
-    one, there is a key."""
+    """A model is chosen, or Auto stands for one (a CLI has its own), and,
+    where the provider needs one, there is a key."""
     if is_cli(model.get("provider", "")):
         return True
-    if not model.get("model"):
+    if not model.get("model") and not auto_model(model.get("provider", "local")):
         return False
     if needs_key(model.get("provider", "local")):
         return bool(key_hint(session, username, model["provider"]))

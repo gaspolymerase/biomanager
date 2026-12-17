@@ -299,3 +299,21 @@ class ItsInstructions(unittest.TestCase):
             agent._tool_done(1, {"id": "c2", "name": "whats_due"}, result)
         self.assertEqual(emit.call_args_list[0].kwargs["refs"], [])
         self.assertEqual(len(emit.call_args_list[1].kwargs["refs"]), 2)
+
+
+class Auto(unittest.TestCase):
+    def test_auto_stands_for_the_suggested_model_or_a_clis_own(self):
+        self.assertEqual(ai_settings.auto_model("anthropic"), ai_settings.PROVIDERS["anthropic"]["placeholder"])
+        self.assertEqual(providers.for_settings({"provider": "anthropic", "model": ""}, "k").model,
+                         ai_settings.auto_model("anthropic"))
+        self.assertEqual(providers.for_settings({"provider": "openai", "model": "gpt-x"}, "k").model, "gpt-x")
+        self.assertTrue(ai_settings.has_auto("claude_code"))
+        self.assertEqual(ai_settings.auto_model("claude_code"), "")
+        for provider in ("local", "other"):      # only the server knows what it has: chosen, never Auto
+            self.assertFalse(ai_settings.has_auto(provider))
+
+    def test_the_line_under_the_box_is_short(self):
+        cli = ai_settings.destination({"provider": "claude_code"})
+        self.assertEqual(cli["short"], "Goes to Anthropic (US)")
+        self.assertIn("through Claude Code", cli["text"])
+        self.assertEqual(ai_settings.destination({"provider": "local"})["short"], "Stays in the lab")

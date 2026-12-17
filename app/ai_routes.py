@@ -161,6 +161,8 @@ def model_view(s, username: str, model: dict | None = None) -> dict:
     info = ai_settings.PROVIDERS[model["provider"]]
     return {**model, "label": info["label"], "destination": ai_settings.destination(model),
             "efforts": list(ai_settings.EFFORTS) if ai_settings.takes_effort(model["provider"]) else [],
+            # Auto: no model chosen; auto_model what it stands for ("" a CLI's own default).
+            "has_auto": ai_settings.has_auto(model["provider"]), "auto_model": ai_settings.auto_model(model["provider"]),
             "ready": ai_settings.ready(s, username, model), "needs_key": ai_settings.needs_key(model["provider"]),
             "key_last4": ai_settings.key_hint(s, username, model["provider"])}
 
@@ -514,7 +516,7 @@ def send(conversation_id: int):
         elif not relayed and ai_settings.is_cli(model["provider"]):
             return _error(400, ai_relay.refused())
         conv.status, conv.stop_requested = "running", False
-        conv.provider, conv.model = model["provider"], model["model"]
+        conv.provider, conv.model = model["provider"], model["model"] or ai_settings.auto_model(model["provider"])
         conv.updated_at = datetime.utcnow()
         if not conv.title:
             conv.title = " ".join((text or ", ".join(f["name"] for f in files)).split())[:80]

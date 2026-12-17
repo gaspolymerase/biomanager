@@ -369,9 +369,10 @@ def for_settings(model: dict, key: str = ""):
         return LocalProvider(model.get("base_url", ""), model.get("model", ""), key)
     label = info["label"].split(" (")[0] if provider != "other" else "The model's server"
     effort = model.get("effort", "") if settings.takes_effort(provider) else ""
+    name = model.get("model", "") or settings.auto_model(provider)        # "": Auto
     if info["adapter"] == "anthropic":
-        return AnthropicProvider(model.get("base_url", ""), model.get("model", ""), key, label, effort)
-    return OpenAIProvider(model.get("base_url", ""), model.get("model", ""), key, label,
+        return AnthropicProvider(model.get("base_url", ""), name, key, label, effort)
+    return OpenAIProvider(model.get("base_url", ""), name, key, label,
                           effort, settings.EFFORT_STYLE.get(provider, ""))
 
 
