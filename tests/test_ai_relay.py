@@ -170,6 +170,7 @@ class TheServer(Base):
                        headers=self.headers(token))
         start.assert_not_called()                         # the server runs nothing itself
         self.assertEqual(r.headers.get(ai_relay.TURN), "1")
+        self.assertIn("no-transform", r.headers.get("Cache-Control"))   # the lab's Caddy leaves it uncompressed
         job = r.get_json()["local_turn"]
         self.assertEqual((job["conversation"], job["mcp_path"], job["regions"]), (cid, "/api/v1/mcp", ["China", "US"]))
         self.assertNotIn("token_id", job)

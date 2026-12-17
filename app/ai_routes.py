@@ -495,7 +495,10 @@ def send(conversation_id: int):
             return jsonify({"ok": True, "since": seq})
         out = jsonify({"ok": True, "since": seq, "local_turn": job})
         out.headers[ai_relay.TURN] = "1"
-        out.headers["Cache-Control"] = "no-store"
+        # no-transform: the lab's Caddy (deploy/Caddyfile, encode) leaves it
+        # uncompressed, as the relay reads it (a desktop app from before
+        # can't open a compressed one, and their turn never started).
+        out.headers["Cache-Control"] = "no-store, no-transform"
         return out
     agent.start(current_app._get_current_object(), conversation_id, g.user.id, request.url_root, context)
     return jsonify({"ok": True, "since": seq})
