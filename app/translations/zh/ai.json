@@ -139,5 +139,7 @@
   "%(num)s request": "%(num)s 个申请",
   "%(num)s requests": "%(num)s 个申请",
   "%(num)s person": "%(num)s 人",
-  "%(num)s people": "%(num)s 人"
+  "%(num)s people": "%(num)s 人",
+  "Choose a file first.": "请先选择文件。",
+  "Attach at most %(n)s files to one message.": "一条消息最多附 %(n)s 个文件。"
 }

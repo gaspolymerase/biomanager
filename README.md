@@ -1208,7 +1208,10 @@ database has a name of its own (one another database has is refused), so
       them from there, also when it works on a lab server: several
       accounts in the order you choose, the next taking over when one is
       out of quota, with what each used. It outlines each record it reads on the page and sends changes
-      as proposals, approved in the panel. On in every lab, with models in the
+      as proposals, approved in the panel. Send it a photo of your notebook
+      page, a spreadsheet or a file with your words (the + button, a drop
+      or a paste; an iPhone's HEIC becomes a JPEG on the way) and it reads
+      them into records. On in every lab, with models in the
       lab only until an admin allows others; an admin can turn it off.
     </td>
     <td valign="top">

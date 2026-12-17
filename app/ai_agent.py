@@ -39,8 +39,7 @@ line what you proposed. The person already sees each tool's answer in full, draw
 a record's card, a checklist of what's due, numbers, bars, a plate, a family). So never list its records or \
 numbers again, in a table, a list or one by one: answer in two or three sentences, saying only what matters most \
 (what stands out, what to do next). To show something you put together from several answers, call show rather \
-than writing a table. A line "[Attached: capture #12, gel.png]" in the person's message is a file they \
-added to it: read it with get_capture before you answer."""
+than writing a table."""
 
 
 class ThreadApi(tools.Api):
@@ -90,8 +89,29 @@ def history(session, conversation_id: int) -> list[dict]:
         elif m.role == "tool":
             out.append({"role": "tool", "tool_call_id": m.tool_call_id, "content": m.content or ""})
         else:
-            out.append({"role": "user", "content": m.content or ""})
+            out.append({"role": "user", "content": with_attachments(m.content or "", attachments(m))})
     return out
+
+
+def attachments(m) -> list[dict]:
+    """The files the person attached to a message: [{id, name, type}], each a capture of theirs."""
+    try:
+        files = json.loads(getattr(m, "attachments_json", "") or "[]")
+    except ValueError:
+        return []
+    return [f for f in files if isinstance(f, dict) and isinstance(f.get("id"), int)] if isinstance(files, list) else []
+
+
+def with_attachments(text: str, files: list[dict]) -> str:
+    """The person's words as the model reads them: the files they attached
+    named after them, to be read with get_capture (a photo comes as an image)."""
+    if not files:
+        return text
+    named = "; ".join(f"capture {f['id']}, " + ("a photo" if str(f.get("type", "")).startswith("image/") else "a file")
+                      + f" ({str(f.get('name') or '')[:120]})" for f in files)
+    note = (f"[The person attached: {named}. Read each with get_capture before you answer. A change you propose "
+            f"from one gives its words or what it shows as evidence, and names it in captures.]")
+    return f"{text}\n\n{note}" if text else note
 
 
 def system_prompt(context: dict | None) -> str:
@@ -347,10 +367,10 @@ def _run_tool(api, conversation_id: int, call: dict, out=None) -> dict:
             args["_source"] = "AI panel"
         args.pop("_unreadable", None)
         result = tools.call_tool(api, name, args)
-    if isinstance(result, dict) and result.pop("_content", None) is not None:
-        # A capture's photo: this model is sent text only, so it must not think it saw it.
-        result["photo"] = ("A photo this model can't see here. Say so, and ask the person what it shows, "
-                           "or to choose a CLI (Claude Code, Codex) in Settings → AI panel, which can.")
+    if isinstance(result, dict) and result.pop("_content", None) and result.get("photo"):
+        # A capture's photo: this model reads text only.
+        result["photo"] = ("This model can't see photos: ask the person what it shows, or to choose Claude Code "
+                           "or another model that reads images in Settings → AI panel.")
     out.tool_done(call, result)
     return result
 

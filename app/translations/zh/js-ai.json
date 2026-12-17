@@ -277,12 +277,8 @@
   "Run this in Terminal:": "在终端里运行：",
   "Find a model": "查找模型",
   "Model name": "模型名称",
-  "Add a photo or file": "添加照片或文件",
   "%(model)s, the one its makers suggest": "%(model)s，服务商推荐的",
-  "Pasted image": "粘贴的图片",
   "Stays in the lab": "留在实验室内",
-  "Add at most %(n)s files to one message.": "一条消息最多添加 %(n)s 个文件。",
-  "Remove": "移除",
   "When it runs out, %(name)s takes over": "用完后由 %(name)s 接替",
   "Subscription": "订阅",
   "API key": "API 密钥",
@@ -292,5 +288,14 @@
   "In use": "在用",
   "Not allowed by the lab": "实验室未允许",
   "Allow it below": "在下方允许",
-  "Ask an admin": "向管理员申请"
+  "Ask an admin": "向管理员申请",
+  "Attach photos or files": "添加照片或文件",
+  "Drop photos or files to attach": "把照片或文件拖到这里",
+  "Sending %(n)s files…": "正在发送 %(n)s 个文件……",
+  "Attach at most %(n)s files to one message.": "一条消息最多附 %(n)s 个文件。",
+  "Pasted image": "粘贴的图片",
+  "%(name)s is over %(mb)s MB.": "%(name)s 超过 %(mb)s MB。",
+  "Remove %(name)s": "移除 %(name)s",
+  "Photo": "照片",
+  "Close": "关闭"
 }
