@@ -529,6 +529,36 @@ class Subject:
                 "alive": self.alive, "card": self.card, "left_out": self.left_out, "age": self.age}
 
 
+def subject_links(place: Place, sub: Subject) -> dict:
+    """Where a person opens the animal and its housing in BioManager, as
+    paths: its row in its database's sheet (the anchor scrolls to it and
+    opens it, as a notification's link does) and its cage, tank or housing.
+    For a companion app's links (the API's experiment, read by BioAnalyst).
+    A kind with no row of its own links to its database's list."""
+    rec = sub.record
+    out: dict = {}
+    module_key = place.key.split(":", 1)[1] if ":" in place.key else ""
+    if sub.kind == "mouse":
+        out["url"] = url_for("colony", view="mice", scope="all") + f"#mouse-update-{sub.id}"
+        if getattr(rec, "cage_id_fk", None):
+            out["housing_url"] = url_for("colony", view="cages", scope="all") + f"#cage-{rec.cage_id_fk}"
+    elif sub.kind == "fish":
+        out["url"] = place.list_url
+        if getattr(rec, "tank_id_fk", None):
+            out["housing_url"] = url_for("zebrafish", view="tanks") + f"#tank-{rec.tank_id_fk}"
+    elif sub.kind == "clutch":
+        out["url"] = url_for("zebrafish", view="clutches") + f"#clutch-{sub.id}"
+    elif sub.kind == "unit" and module_key:
+        out["url"] = url_for("stocks.module", key=module_key) + f"#unit-{sub.id}"
+    elif sub.kind in ("organism", "cohort") and module_key:
+        out["url"] = url_for("organisms.module", key=module_key, view="animals")
+        if getattr(rec, "housing_id_fk", None):
+            out["housing_url"] = url_for("organisms.module", key=module_key, view="housing") + f"#unit-{rec.housing_id_fk}"
+    elif place.list_url:
+        out["url"] = place.list_url
+    return out
+
+
 def subjects(session, exp: Experiment, place: Place, group: str = "") -> list[Subject]:
     """The experiment's animals, in order; only one treatment group's when
     `group` is given."""
@@ -1031,6 +1061,14 @@ def readout_table(session, exp: Experiment, place: Place, subs: list[Subject] | 
 
 # ---------------------------------------------------------------- the page's data
 
+def _step_link(exp: Experiment, step) -> dict:
+    """A manipulation's place on the experiment's page: its first day in the
+    list of days (the page draws each day with id day-N)."""
+    from . import experiment_steps as xs
+    days = xs.safe_days(step)
+    return {"url": page_url(exp) + f"#day-{days[0]}"} if days else {}
+
+
 def payload(session, exp: Experiment, place: Place) -> dict:
     from . import experiment_plan
     from . import experiment_steps as xs
@@ -1044,9 +1082,9 @@ def payload(session, exp: Experiment, place: Place) -> dict:
         "housing": place.housing, "editable": access.can_edit_experiment(exp),
         "start_date": exp.start_date.isoformat() if exp.start_date else "",
         "readout": readout, "weighs": readout["key"] == "body_weight",
-        "subjects": [s.as_dict() for s in subs], "groups": groups,
+        "subjects": [{**s.as_dict(), **subject_links(place, s)} for s in subs], "groups": groups,
         "kinds": [{"key": k, "label": label, "icon": icon} for k, label, icon in kinds_for(place.family)],
-        "steps": [xs.step_dict(st, place.family, session) for st in exp.steps],
+        "steps": [{**xs.step_dict(st, place.family, session), **_step_link(exp, st)} for st in exp.steps],
         "schedule": xs.schedule(session, exp, place, subs),
         "table": table,
         "measures": [{**m, "table": readout_table(session, exp, place, subs, m),
@@ -1146,6 +1184,7 @@ def render_page(experiment_id: int):
             "experiment.html", experiment=info, place=place, data=data, statuses=statuses,
             readouts=readout_choices(place), derived_readouts=derived_choices(place), readout=data["readout"], add=candidates(s, exp, place) if data["editable"] else None,
             notebook_on=lab.feature_on(s, "notebook"), notebook_page=xs.my_notebook_page(s, exp.id),
+            analyses=projects.analyses_of(s, exp.id) if lab.feature_on(s, "notebook") else [],
             back_url=place.list_url)
 
 
