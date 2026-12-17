@@ -333,5 +333,7 @@
   "**Settings → AI panel**: one list of your models, with where each one's data goes and its usage.": "**设置 → AI 面板**：你的模型排成一个列表，写明每个模型的数据发往哪里，以及用了多少。",
   "Claude Code and the other CLIs answer in the AI panel of a desktop app joined to a lab server.": "加入实验室服务器的桌面应用里，Claude Code 等 CLI 能在 AI 面板里回答了。",
   "Send the AI panel photos and files: **+** beside the box, drag them in, or paste. A notebook page's photo becomes records.": "可以把照片和文件发给 AI 面板了：点输入框旁的 **+**、拖进来或粘贴。实验记录本一页的照片会变成记录。",
-  "An experiment's page opens its newest analysis, and **BioAnalyst** opens it in BioAnalyst.": "实验页面能打开最新的分析，**BioAnalyst** 会在 BioAnalyst 中打开它。"
+  "An experiment's page opens its newest analysis, and **BioAnalyst** opens it in BioAnalyst.": "实验页面能打开最新的分析，**BioAnalyst** 会在 BioAnalyst 中打开它。",
+  "The AI panel's model is chosen in the box (**Auto · High ▾**), and **Auto** uses the model its provider suggests.": "AI 面板的模型改在输入框里选（**自动 · 高 ▾**），**自动** 用服务商推荐的模型。",
+  "A database's **Configure** page shows its name, description and words in your language, as the rest of the app does.": "数据库的 **配置** 页和 App 其他地方一样，用你的语言显示它的名称、描述和各种叫法。"
 }
