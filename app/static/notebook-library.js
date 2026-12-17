@@ -626,14 +626,16 @@
 
   // Papers (reading notes) and talks (seminar notes): a card each with its
   // cover, or every picture in them, to find one by a figure remembered.
-  // Search reads titles, authors, journals, DOIs, tags and picture captions.
+  // Search reads titles, authors, journals, DOIs, tags and picture captions
+  // here, and the server reads inside the papers' PDFs (/api/reading/text):
+  // a paper found there shows the sentence and opens its PDF at that page.
   var READ_VIEW_KEY = 'nb-reading-view';
   var READ_PAGE = 120;   // cards drawn at a time; Show more draws the next
   function readingView() { try { return localStorage.getItem(READ_VIEW_KEY) === 'pictures' ? 'pictures' : 'cards'; } catch (_) { return 'cards'; } }
   function reading() {
     view = null;
-    var state = { q: '', only: '', pdf: '', layout: readingView(), items: null, shown: READ_PAGE };
-    root.innerHTML = head([], searchBox(t('Title, author, journal, DOI or tag'), '') +
+    var state = { q: '', only: '', pdf: '', layout: readingView(), items: null, shown: READ_PAGE, found: {} };
+    root.innerHTML = head([], searchBox(t('Title, author, tag, or words in the PDFs'), '') +
       '<div class="seg" role="group" aria-label="' + t('Show') + '">' +
       '<button type="button" class="seg-item is-active" data-only="">' + t('All') + '</button>' +
       '<button type="button" class="seg-item" data-only="reading">' + t('Papers') + '</button>' +
@@ -667,9 +669,25 @@
       var f = x.fields || {};
       return x.kind === 'seminar' ? [t('Talk'), x.entry_date].filter(Boolean).join(' · ') : [f.journal, f.year].filter(Boolean).join(' · ');
     }
+    // Where a paper was found in its PDF: the sentence, and a link that opens
+    // the PDF at its page (in the desktop app's window, saves it, #183).
+    function foundLine(x) {
+      var hit = state.found[x.id];
+      if (!hit || !x.pdf) return '';
+      var saves = !!window.pywebview;
+      return '<a class="nb-read-found" href="' + esc(x.pdf + (saves ? '' : '#page=' + hit.page)) + '"' +
+        (saves ? ' download' : ' target="_blank" rel="noopener"') + ' title="' + esc(t('Open the PDF at this page')) + '">' +
+        '<b>' + icon('file') + esc(t('p. %(page)s', { page: hit.page })) + '</b> ' + esc(hit.snippet) + '</a>';
+    }
     function card(x) {
       var pic = x.cover || (x.images[0] && x.images[0].src) || '';
-      return '<a class="nb-read-card" href="' + esc(x.url) + '">' +
+      var found = foundLine(x);
+      // Found in its PDF: the card is the note's link, with the PDF's below it.
+      if (found) return '<div class="nb-read-card has-found">' + cardLink(x, pic) + found + '</div>';
+      return cardLink(x, pic);
+    }
+    function cardLink(x, pic) {
+      return '<a class="nb-read-card' + (state.found[x.id] && x.pdf ? ' nb-read-main' : '') + '" href="' + esc(x.url) + '">' +
         '<span class="nb-read-cover' + (pic ? '' : ' is-empty') + '">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : icon(x.kind === 'seminar' ? 'person-chalkboard' : 'book-open')) +
         (x.pdf ? '<span class="nb-read-pdf" title="' + t('Its PDF is kept with the note') + '">' + icon('file') + 'PDF</span>' : '') + '</span>' +
         '<span class="nb-read-body"><b>' + esc(x.title) + '</b>' +
@@ -708,7 +726,7 @@
       var q = state.q.toLowerCase();
       var list = state.items.filter(function (x) {
         var pdf = !state.pdf || (x.kind === 'reading' && !!x.pdf === (state.pdf === 'with'));
-        return (!state.only || x.kind === state.only) && pdf && matches(text(x), q);
+        return (!state.only || x.kind === state.only) && pdf && (matches(text(x), q) || !!state.found[x.id]);
       });
       var total = document.getElementById('nb-read-total');
       if (total) total.textContent = state.items.length ? String(list.length) : '';
@@ -738,8 +756,30 @@
     zoteroLine(NP.zotero ? NP.zotero() : null);
     window.addEventListener('nb:zotero-state', function (e) { zoteroLine(e.detail); });
     window.addEventListener('nb:zotero-made', load);
+    // Inside the PDFs: asked of the server once typing pauses; an answer to
+    // words since changed is dropped.
+    var waiting = null;
+    function debounce(fn, ms) {
+      return function () { clearTimeout(waiting); waiting = setTimeout(fn, ms); };
+    }
+    var askText = debounce(function () {
+      var q = state.q;
+      if (q.length < 3) return;
+      api('/notebook/api/reading/text?q=' + encodeURIComponent(q)).then(function (d) {
+        if (q !== state.q) return;
+        state.found = {};
+        d.found.forEach(function (hit) { state.found[hit.id] = hit; });
+        paint();
+      }).catch(function () { /* the titles and details still match */ });
+    }, 250);
     var search = document.getElementById('nb-lib-q');
-    search.addEventListener('input', function () { state.q = search.value.trim(); state.shown = READ_PAGE; paint(); });
+    search.addEventListener('input', function () {
+      state.q = search.value.trim();
+      state.shown = READ_PAGE;
+      if (state.q.length < 3) state.found = {};   // else the last answer stands until the next comes
+      paint();
+      askText();
+    });
     root.onchange = function (e) {
       if (!e.target.matches('[data-pdf-filter]')) return;
       state.pdf = e.target.value;

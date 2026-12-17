@@ -2839,6 +2839,30 @@ class ZoteroLink(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
+class PaperText(Base):
+    """The words of a paper's PDF, a row a page of it (app/paper_files.py),
+    so Reading's search finds a sentence and says which page it is on.
+    Kept by the file (`upload`, its 'uploads/<name>'), not by the note: a
+    copied note shares its PDF, and a note whose PDF is replaced or removed
+    no longer names this one, so its text is no longer searched there.
+    A scanned PDF's pages are rows with no text; a PDF that could not be
+    read is one row, page 0, with none."""
+    __tablename__ = "paper_texts"
+    __table_args__ = (UniqueConstraint("upload", "page_number", name="uq_paper_text_page"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    upload: Mapped[str] = mapped_column(String(320), index=True)
+    page_number: Mapped[int] = mapped_column(Integer, default=0)
+    text: Mapped[str] = mapped_column(Text, default="")
+
+
+@event.listens_for(PaperText.__table__, "after_create")
+def _paper_text_words(table, connection, **kw):
+    """Its word index, which create_all can't make (app/paper_files.index_words)."""
+    from .paper_files import index_words
+    index_words(connection)
+
+
 class NotebookMeetingSeries(Base):
     """A recurring meeting (lab meeting, journal club) and its rotation:
     `members` is a JSON list of usernames in presenting order, and

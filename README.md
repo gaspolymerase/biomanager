@@ -840,7 +840,10 @@ database has a name of its own (one another database has is refused), so
     **PDF** mark on those whose PDF is kept), or as every picture in them,
     to find a paper by a figure you remember; **With a PDF** and **Without
     a PDF** narrow it, and search reads titles, authors, journals, DOIs,
-    tags and picture captions.
+    tags and picture captions, and the words inside the PDFs: a paper found
+    there shows the sentence and its page, and opens its PDF at that page.
+    The notebook's own search finds papers by their PDFs too. A scanned PDF
+    (pictures of pages) says on its note that its words can't be searched.
   - **Cite a paper** in any page with `[@` or `/cite`: it goes in as
     *(Schultz et al., 1997)*, from the paper note's authors and year (a Chinese
     name whole, *(王小明 等, 2024)*), and

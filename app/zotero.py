@@ -305,7 +305,7 @@ def _is_pdf(data: dict) -> bool:
 def _bring_pdfs(session, link, files: dict, notes: dict, lab_notebook, brought: dict) -> bool:
     """Each paper's stored PDF into its note's Paper slot; False when some
     wait for the next check."""
-    from . import signatures, uploads
+    from . import paper_files, signatures, uploads
     all_in, fetched = True, 0
     for key, data in sorted(files.items(), key=lambda kv: kv[1].get("dateAdded") or ""):
         page = notes.get(data.get("parentItem") or "")
@@ -330,7 +330,9 @@ def _bring_pdfs(session, link, files: dict, notes: dict, lab_notebook, brought: 
         if not blob or b"%PDF-" not in blob[:1024]:
             continue
         name = (data.get("filename") or data.get("title") or "paper.pdf")[:200]
-        address = _address(uploads.save_bytes(name, blob))
+        saved = uploads.save_bytes(name, blob)
+        address = _address(saved)
+        paper_files.after_commit(session, saved)
         _set_props(page, {lab_notebook.PDF: address, lab_notebook.PDF_NAME: name,
                           FROM_ZOTERO: f"{key} {data.get('md5') or '-'} {address}"}, lab_notebook)
         brought["pdfs"] += 1

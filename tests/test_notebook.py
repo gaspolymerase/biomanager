@@ -754,6 +754,15 @@ class ZoteroTests(Notebook):
         self.assertIn("pdf", props)
         self.assertIn("> Right away. (p. 1)", page["body"])
 
+    def test_a_pdf_from_zotero_is_read_once_the_check_is_saved(self):
+        from tests.test_paper_files import PAPER, filler, make_pdf
+        page_id = self.paper()
+        self.fake.pdf("PDFKEY01", "NEWPAPER", content=make_pdf(PAPER + [filler()]))
+        self.check()
+        found = self.c.get("/notebook/api/reading/text", query_string={"q": "perfused isoflurane"}).get_json()["found"]
+        self.assertEqual([(x["id"], x["page"]) for x in found], [(page_id, 3)])
+        self.assertEqual(self.note(page_id)[0]["pdf_text"], "text")
+
     def test_later_highlights_are_added_and_what_the_person_wrote_stays(self):
         page_id = self.paper()
         self.fake.pdf("PDFKEY01", "NEWPAPER")

@@ -854,6 +854,21 @@ def sync_compact(page_id: int):
 
 # ---------------------------------------------------------------- one page
 
+def _pdf_text(session, page: NotebookPage, info) -> str:
+    """What a paper note's PDF has to search (app/paper_files.state), read
+    now if it hasn't been; "" for a page with no PDF."""
+    if not info or info.kind != "reading":
+        return ""
+    from . import paper_files
+    upload = paper_files.upload_of(property_map(page.properties).get(PDF, ""))
+    if not upload:
+        return ""
+    found = paper_files.state(session, upload)
+    if found == "reading":
+        paper_files.read_soon([upload])
+    return found
+
+
 def page_payload(session, page: NotebookPage, role: str) -> dict:
     info = info_for(session, page.id)
     owner = owner_of(page)
@@ -886,6 +901,7 @@ def page_payload(session, page: NotebookPage, role: str) -> dict:
         "id": page.id, "tab_id": page.tab_id_fk, "title": page.title, "body": page.body or "",
         "entry_date": _iso(page.entry_date), "properties": props if isinstance(props, list) else [],
         "cover": property_map(page.properties).get(COVER, ""),
+        "pdf_text": _pdf_text(session, page, info),
         "created_at": _iso(page.created_at), "updated_at": _iso(page.updated_at),
         "role": "view" if locked else role, "owner": owner, "owner_name": names.get(owner, owner),
         "kind": info.kind if info else "note", "status": info.status if info else "",
@@ -2181,7 +2197,25 @@ def reading():
                 "mine": r.owner_username == me, "owner_name": names.get(r.owner_username, r.owner_username),
                 "entry_date": _iso(page.entry_date), "updated_at": _iso(page.updated_at),
             })
+        # PDFs added before their words were kept (app/paper_files.py): read now.
+        from . import paper_files
+        paper_files.read_unread(s, [paper_files.upload_of(x["pdf"]) for x in items if x["pdf"]])
         return jsonify({"ok": True, "items": items})
+
+
+@bp.get("/api/reading/text")
+def reading_text():
+    """Reading's search inside the papers: the paper notes this person may
+    open whose PDF has every word asked for on one page, with that page and
+    its sentence (app/paper_files.py)."""
+    from . import paper_files
+    q = " ".join(str(request.args.get("q") or "").split())[:200]
+    terms = [t.lower() for t in q.split()][:8]
+    if len(q) < 3:
+        return jsonify({"ok": True, "found": []})
+    with SessionLocal() as s:
+        found = paper_files.find(s, terms, paper_files.reading_pdfs(s))
+        return jsonify({"ok": True, "found": [{"id": page_id, **hit} for page_id, hit in found.items()]})
 
 
 # ---------------------------------------------------------------- Zotero (app/zotero.py)
@@ -2324,10 +2358,17 @@ def search():
             stmt = stmt.where(NotebookTab.owner_username == me)
         elif whose == "shared":
             stmt = stmt.where(NotebookTab.owner_username != me)
-        for term in terms:
-            like = like_pattern(term)
-            stmt = stmt.where(or_(NotebookPage.title.ilike(like, escape="\\"), NotebookPage.body.ilike(like, escape="\\"),
-                                  NotebookPage.properties.ilike(like, escape="\\")))
+        # Every word in its title, text or details; or, for a paper note,
+        # all of them on one page of its PDF (app/paper_files.py).
+        in_pdf: dict = {}
+        if terms and kind in ("", "reading"):
+            from . import paper_files
+            in_pdf = paper_files.find(s, terms, paper_files.reading_pdfs(s))
+        if terms:
+            on_page = and_(*[or_(NotebookPage.title.ilike(like, escape="\\"), NotebookPage.body.ilike(like, escape="\\"),
+                                 NotebookPage.properties.ilike(like, escape="\\"))
+                             for like in map(like_pattern, terms)])
+            stmt = stmt.where(or_(on_page, NotebookPage.id.in_(list(in_pdf))) if in_pdf else on_page)
         if tag:
             stmt = stmt.where(NotebookPageInfo.tags.like(f"%,{tag},%"))
         if kind in KINDS:
@@ -2348,6 +2389,8 @@ def search():
             "mine": r.owner_username == me, "kind": r.kind or "note", "status": r.status or "",
             "tags": tag_list(r.tags or ""), "entry_date": _iso(r.NotebookPage.entry_date),
             "updated_at": _iso(r.NotebookPage.updated_at), "snippet": _snippet(r.NotebookPage.body, terms),
+            "pdf_page": in_pdf[r.NotebookPage.id]["page"] if r.NotebookPage.id in in_pdf else None,
+            "pdf_snippet": in_pdf[r.NotebookPage.id]["snippet"] if r.NotebookPage.id in in_pdf else "",
             "url": page_url(r.NotebookPage.id), "cover": property_map(r.NotebookPage.properties).get(COVER, ""),
         } for r in rows]})
 

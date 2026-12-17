@@ -511,7 +511,6 @@
   "Cards": "卡片",
   "Show": "显示",
   "Who presents next, and the notes of each meeting.": "下一位报告人，以及每次会议的笔记。",
-  "Title, author, journal, DOI or tag": "标题、作者、期刊、DOI 或标签",
   "No papers or talks yet. Paper notes and Seminar pages show here, yours and those shared with you.": "还没有论文或讲座。论文笔记和讲座页面会显示在这里，包括你的和与你共享的。",
   "Drag one onto a folder to file it. In a page, type /protocol to insert one.": "把一个拖到文件夹里即可归档。在页面中输入 /protocol 插入一个。",
   "No pictures yet. A cover or a picture pasted into a paper’s notes shows here.": "还没有图片。封面或粘贴到论文笔记里的图片会显示在这里。",
@@ -670,5 +669,11 @@
   "%(n)s PDFs": "%(n)s 个 PDF",
   "1 highlight": "1 处高亮",
   "%(n)s highlights": "%(n)s 处高亮",
-  "From Zotero, into paper notes: %(what)s.": "已从 Zotero 放进论文笔记：%(what)s。"
+  "From Zotero, into paper notes: %(what)s.": "已从 Zotero 放进论文笔记：%(what)s。",
+  "Title, author, tag, or words in the PDFs": "标题、作者、标签，或 PDF 里的字句",
+  "Open the PDF at this page": "在这一页打开 PDF",
+  "p. %(page)s": "第 %(page)s 页",
+  "PDF, p. %(page)s": "PDF 第 %(page)s 页",
+  "This PDF is pictures of pages: its words can’t be searched.": "这份 PDF 是扫描的页面图片，里面的文字搜不到。",
+  "This PDF couldn’t be read (damaged, or locked with a password): its words can’t be searched.": "这份 PDF 读不出来（文件损坏，或设了密码），里面的文字搜不到。"
 }

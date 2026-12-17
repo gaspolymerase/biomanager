@@ -67,6 +67,11 @@ from app.models import UserAccount  # noqa: E402
 uploads.UPLOAD_DIR = __import__("pathlib").Path(_TMP) / "uploads"
 uploads.UPLOAD_DIR.mkdir(exist_ok=True)
 
+# A paper's PDF is read as it arrives, not on a thread of its own
+# (app/paper_files.py), so a test sees its text and no thread outlives it.
+from app import paper_files  # noqa: E402
+paper_files.BACKGROUND = False
+
 # A view that raises should fail the test with its traceback, not a bare 500.
 app.config["TESTING"] = True
 

@@ -403,6 +403,7 @@
 /notebook/api/protocols/new	nb.protocol_new	POST
 /notebook/api/protocols/text	nb.protocol_text	GET
 /notebook/api/reading	nb.reading	GET
+/notebook/api/reading/text	nb.reading_text	GET
 /notebook/api/recipes	nb.recipe_save	POST
 /notebook/api/recipes	nb.recipes	GET
 /notebook/api/recipes/<int:recipe_id>/delete	nb.recipe_delete	POST
