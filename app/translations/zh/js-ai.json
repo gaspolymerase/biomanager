@@ -277,5 +277,15 @@
   "Check it answers": "检查能否回答",
   "Remove…": "移除…",
   "Copied: %(cmd)s": "已复制：%(cmd)s",
-  "Run this in Terminal:": "在终端里运行："
+  "Run this in Terminal:": "在终端里运行：",
+  "When it runs out, %(name)s takes over": "用完后由 %(name)s 接替",
+  "Subscription": "订阅",
+  "API key": "API 密钥",
+  "In the lab": "实验室内",
+  "runs on this computer": "在这台电脑上运行",
+  "goes to %(name)s (%(where)s)": "发送到 %(name)s（%(where)s）",
+  "In use": "在用",
+  "Not allowed by the lab": "实验室未允许",
+  "Allow it below": "在下方允许",
+  "Ask an admin": "向管理员申请"
 }

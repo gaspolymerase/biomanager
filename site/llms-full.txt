@@ -764,7 +764,7 @@ Drosophila keeps **vials** in racks inside incubators; C. elegans keeps **plates
 
 2. **New vial** (or plate): genotype, purpose and position. Fly purposes: stock, experiment, cross, virgins, progeny, expansion, backup. Worm purposes: maintenance, experiment, cross, progeny, synchronized, RNAi, males, starved.
 
-3. **Schedule** shows what's overdue, today and coming up in the next 7, 14 or 30 days. Mark vials **Flipped** (worms: **Chunked**), **Collect eggs** into a new vial (worms: **Pick progeny**), and record scoring. Intervals follow the temperature: set them under **Settings → Temperatures and timing**, and a rack moved from 25 °C to 18 °C changes its schedule by itself.
+3. **Schedule** shows what's overdue, today and coming up in the next 7, 14 or 30 days. Mark vials **Flipped** (worms: **Chunked**), **Collect eggs** into a new vial (worms: **Pick progeny**), and record scoring. Intervals follow the temperature: **New database** asks how often you flip (or chunk) at each temperature when you make it, and **Settings → Temperatures and timing** changes them later; and a rack moved from 25 °C to 18 °C changes its schedule by itself.
 
 4. In **Grid**, the line above a rack says when it was last flipped and when the next is due (red when overdue), and **Flipped today** beside Edit records a flip of the whole rack in one click (the rack list under **Incubators & racks** has the same button). Hover over the line for the rule it follows, e.g. *every 14 days at 25 °C*.
 
@@ -786,7 +786,7 @@ Source: https://biomanager.org/guide/flies-and-worms
 
 Sowings, trays or plots, and the seed you harvest and sow again, a generation at a time.
 
-**Add database** in the sidebar offers two starting points for plants. **Plants** is for pots and trays in growth rooms, growth chambers or a greenhouse, as an Arabidopsis, tobacco or rice lab keeps them. **Field crops** is for plots in a field, raised first in a nursery (a seedbed) and transplanted. Either one is sown and harvested rather than born and dead, and has no sex.
+**Add database** in the sidebar offers two starting points for plants. **Plants** is for pots and trays in growth rooms, growth chambers or a greenhouse, as an Arabidopsis, tobacco or rice lab keeps them. **Field crops** is for plots in a field, raised first in a nursery (a seedbed) and transplanted. Either one is sown and harvested rather than born and dead, and has no sex. Both are under **Plants** in **New database**, which asks how many days your lab waits to transplant and to harvest, and how often it tests stored seed, starting from the template's days.
 
 ### What it keeps
 
@@ -860,11 +860,13 @@ A database for any other organism, described in your own words.
 
 However many you end up with, the sidebar lists them in the order they were added, which is rarely the order you work in. An admin drags them into place right in the sidebar, on any page: hold a database's name, move it up or down, and let go; the new order is saved at once. **All databases → Order in the sidebar** does the same as a list, with a grip to drag or arrows, then **Save the order**. Put the ones you open every day at the top; a database you add later joins the end rather than pushing into the middle of your arrangement. An admin arranges it, and it is the lab's order, the same for everyone.
 
-- **Name and vocabulary** — what to call an animal, its housing (tank, cage, plate), a line, a birth cohort and a breeding event, and whether age is shown in days, weeks, days post-fertilisation, generations or passages (then Age shows the record's own *Passage* or *Generation* column, *P12*). The whole interface then speaks your words.
+- **A template** — **New database** shows the templates under **Animals**, **Plants** and **Lab inventory**. Pick one and the right side shows what it is set up for, and what it calls things (*cage · strain · litter*).
 
-- **How animals are counted** — individuals, groups with a headcount, or groups with individuals when needed.
+- **What it does** — each feature is a switch: housing and rack positions, lines, crosses and cohorts, pedigree, genotyping, schedules worked out from dates, environment readings, health, weights, a cull log, cryo stocks, seed lots and more. The template's are on; press one to switch it on or off (hold the pointer on it for a one-line hint). Housing is in every database, so it has a lock. On the **Schedule**, **Done** takes the day it was really done; each rule counts from its own last Done, so feeding every two days doesn't restart a split due every four.
 
-- **What it does** — tick what you need: housing and rack positions, lines, crosses and cohorts, pedigree, genotyping, schedules worked out from dates, environment readings, health, weights, a cull log, cryo stocks, seed lots and more. Each has a one-line hint on the page. On the **Schedule**, **Done** takes the day it was really done; each rule counts from its own last Done, so feeding every two days doesn't restart a split due every four.
+- **How does your lab do it?** — the template's reminders, asked as questions with its own days: for mice *At what age do you wean and split cages?* (21, P21), *At what age do you genotype?* and *How old are breeders when you retire them?* (210 days, about 7 months). Change a number with − and + or type it; your answers become the database's schedule. A question shows only while the features it needs are on: switch off **Genotyping** and its question goes, and the page says what switching it back on would ask.
+
+- **Name and vocabulary** — the name, then **Create database**. Its words for an animal, its housing (tank, cage, plate), a line, a birth cohort and a breeding event, how its animals are counted (individuals, groups with a headcount, or both) and whether age is shown in days, weeks, days post-fertilisation, generations or passages (then Age shows the record's own *Passage* or *Generation* column, *P12*) come from the template, and are changed in the database's **Configure**. The whole interface then speaks your words.
 
 - **Your own columns** — text, long text, a genotype code, number, date, a choice, yes/no, a lab member, a link to a line, a plasmid from the Plasmids database, or a web link. They are edited in the sheet like the others, and **Set field** sets one on every ticked row.
 
@@ -2133,7 +2135,7 @@ Ask about the page you are on, or say what you did in your own words (*litter in
 
 Your models are kept by the BioManager desktop app, on your own computer, and every answer is asked from there: in the desktop app's own lab, and when it works on your lab's server. In **Settings → AI panel** (the gear in the panel opens it), under **Add a model** (open by itself until you have one; after that, press **+ Add a model**), choose how, then a provider, paste your API key if it needs one, give the model's name if you like, and press **Connect and check**. Pick a model that can call tools.
 
-**Your models, in order** lists what you added. The first one that can answer does. When its account is out of quota or credit, or the provider says too many requests, the next one takes over and the panel says which. Above the list, Settings names the one that answers, and any it skipped and why. Beside each it shows what it has used this month (a bar against its monthly limit, if it has one), the balance where the provider says (DeepSeek, Kimi, OpenRouter), and, when it can't answer, why: *needs an admin's approval*, *not installed*, *not signed in*, *its monthly limit is used up*, *out of quota until 15:02*. Drag one by its handle to change the order, or press ↑ or ↓ on the handle. Its **⋯** menu has **Monthly limit…** (how many tokens the account may use in a month), **Check it answers** and **Remove…**, which takes it off this computer. You can add several accounts of one provider: two keys, or a second Claude Code or Codex account (**Another account**), which Settings then gives you the command to sign in to, once, in Terminal. The model chip in the panel's head shows the one that answers; click it to put another first, or change its model and effort.
+**Your models** lists what you added, tried top to bottom. The first one that can answer does. When its account is out of quota or credit, or the provider says too many requests, the next one takes over and the panel says which. Above the list, Settings names the one that answers, and any it skipped and why. Beside each it shows what it has used this month (a bar against its monthly limit, if it has one), the balance where the provider says (DeepSeek, Kimi, OpenRouter), and, when it can't answer, why: *needs an admin's approval*, *not installed*, *not signed in*, *its monthly limit is used up*, *out of quota until 15:02*. Drag one by its handle to change the order, or press ↑ or ↓ on the handle. Its **⋯** menu has **Monthly limit…** (how many tokens the account may use in a month), **Check it answers** and **Remove…**, which takes it off this computer. You can add several accounts of one provider: two keys, or a second Claude Code or Codex account (**Another account**), which Settings then gives you the command to sign in to, once, in Terminal. The model chip in the panel's head shows the one that answers; click it to put another first, or change its model and effort.
 
 In a browser, the panel answers only with a model in the lab that your lab's server reaches; your keys and subscriptions stay in the desktop app.
 
@@ -2189,9 +2191,9 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - **On or off**: **Settings → People & access → Everyone may use the AI panel** (on a first run, **Lab setup → What may members do?**). Off, no one sees the button. Guests and accounts waiting for approval never do.
 
-- **Models the lab allows**, under **Settings → AI panel → For the whole lab**: **Local only** (the default: nothing leaves the lab) or **Any provider**, which lets each person use their own key or, in the desktop app, their own subscription.
+- **Models the lab allows**, under **Settings → AI panel → Whole lab · admins only**: **Local only** (the default: nothing leaves the lab) or **Any provider**, which lets each person use their own key or, in the desktop app, their own subscription.
 
-- **Cloud models, person by person**: with **Local only**, someone who needs a provider's model presses **Ask an admin** in their Settings → AI panel, saying which (in the US, in China, or both) and why. Every admin gets a notification, and the request waits under **For the whole lab**: **Approve**, **US only**, **China only** or **Decline**. An approval is that person's alone; **Take back** ends it, and their next message no longer goes out.
+- **Cloud models approved per person**: with **Local only**, someone who needs a provider's model presses **Ask an admin** in their Settings → AI panel, saying which (in the US, in China, or both) and why. Every admin gets a notification, and the request waits under **Cloud models approved per person** (it opens by itself while one waits): **Approve**, **US only**, **China only** or **Decline**. An approval is that person's alone; **Take back** ends it, and their next message no longer goes out.
 
 - An admin can't read or use anyone's key or see anyone's conversations. While keys from before are still kept on the lab's server, **Everyone’s API keys → Remove them all** removes them at once; each person adds theirs again in their desktop app.
 
@@ -2217,7 +2219,7 @@ Copy the key again from the provider's page (**Get a key** beside the field) and
 
 #### The provider I want is greyed out
 
-Each greyed-out provider says why on its tile. *Needs an admin's approval*: your lab allows only models in the lab; press **Ask an admin** below the providers, and you get a notification when one answers. An admin sees *allow it below* instead: choose under **For the whole lab → Models the lab allows**. *Desktop app only* or *not installed*: a subscription CLI runs on your own computer, in the desktop app, once it is installed there.
+Each greyed-out provider says why on its tile. *Needs an admin's approval*: your lab allows only models in the lab; press **Ask an admin** below the providers, and you get a notification when one answers. An admin sees *allow it below* instead: choose under **Whole lab · admins only → Models the lab allows**. *Desktop app only* or *not installed*: a subscription CLI runs on your own computer, in the desktop app, once it is installed there.
 
 #### It worked out a number itself
 

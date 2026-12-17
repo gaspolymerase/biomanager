@@ -148,6 +148,11 @@ def new_module():
             lab.set_audience_for_new(session, module, request.form.get("audience", ""))
             if request.form.get("blurb", "").strip():
                 module.blurb = request.form["blurb"].strip()
+            # New database sends the features switched on (features_sent=1).
+            if request.form.get("features_sent"):
+                settings = json.loads(module.settings or "{}")
+                settings["features"] = [f for f in request.form.getlist("features") if f in presets.FEATURES]
+                module.settings = json.dumps(settings)
             session.commit()
             flash(gettext("Created %(name)s.", name=module.label), "success")
             return redirect(url_for("inventory.module", key=module.key))

@@ -65,9 +65,11 @@ from .organisms import (
     FIELD_TYPES,
     IDENTITY_MODES,
     SCHEDULE_ANCHORS,
+    SERVICE_ANCHORS,
     anchor_allowed,
     capability_groups,
     pluralise,
+    rule_needs,
 )
 
 bp = Blueprint("organisms", __name__, url_prefix="/organisms")
@@ -511,8 +513,6 @@ def switch_builtin(key: str):
     return redirect(url_for("organisms.index"))
 
 
-# Builder inputs a person types; kept across a preset switch.
-TYPED_INPUTS = ("label", "label_plural", "blurb")
 
 
 @bp.route("/new", methods=["GET", "POST"])
@@ -539,30 +539,103 @@ def new_module():
             flash(gettext("Created the %(name)s database.", name=module.label), "success")
             return redirect(url_for("organisms.module", key=module.key, view="settings"))
 
-        preset_key = request.args.get("preset", "")
-        prefill = svc.preset_spec(preset_key) if preset_key else {}
-        # A name typed before picking a preset survives the switch.
-        for name in TYPED_INPUTS:
-            typed = (request.args.get(name) or "").strip()
-            if typed:
-                prefill[name] = typed[:120]
+        builtins = ([f for f in lab.FEATURES.values()
+                     if f.kind == "database" and not lab.feature_on(session, f.key)]
+                    if access.is_admin() else [])
+        templates = _builder_templates(builtins)
+        # ?tab= and ?preset= (an organism preset), ?kind= (fly or worm) or
+        # ?inventory= pick where the page opens; else the first template.
+        wanted = (f"organism:{request.args['preset']}" if request.args.get("preset")
+                  else f"stock:{request.args['kind']}" if request.args.get("kind")
+                  else f"inventory:{request.args['inventory']}" if request.args.get("inventory") else "")
+        picked = next((t for tab in templates.values() for t in tab if t["id"] == wanted), None)
+        tab = picked["tab"] if picked else (request.args.get("tab") if request.args.get("tab") in templates else "animals")
+        picked = picked or (templates[tab][0] if templates[tab] else None)
         return render_template(
             "organisms/new.html",
-            presets=svc.available_presets(),
-            prefill=prefill,
-            preset_key=preset_key,
-            capability_groups=capability_groups(),
-            identity_modes=IDENTITY_MODES,
-            age_units=AGE_UNITS,
-            inventory_presets=inventory_presets.PRESETS,
-            stock_presets=stock_presets.PRESETS,
+            templates=templates,
+            tab=tab,
+            picked=picked["id"] if picked else "",
+            typed_label=(request.args.get("label") or "").strip()[:120],
             audience=lab_audience(session),
-            # The mouse colony, zebrafish and plasmid pages the lab has not got
-            # yet: an admin adds them from here, as they would any database.
-            builtin_choices=[f for f in lab.FEATURES.values()
-                             if f.kind == "database" and not lab.feature_on(session, f.key)]
-            if access.is_admin() else [],
         )
+
+
+# Where each kind of template is created, and which tab it is under.
+PLANT_PRESETS = ("plant", "field_crop")
+SUPPLY_INVENTORIES = ("orders", "reagents", "chemicals")
+
+
+def _builder_templates(builtins) -> dict[str, list[dict]]:
+    """New database's templates, by tab (animals, plants, inventory): the
+    ready-made databases the lab hasn't got, the organism presets, fly and
+    worm stocks, and the inventories. Each carries what the page shows of
+    it: its features as switches and, for an organism or a stock, the
+    questions its schedule is made of, with the preset's own days."""
+    tabs: dict[str, list[dict]] = {"animals": [], "plants": [], "inventory": []}
+    for f in builtins:
+        tabs["inventory" if f.key == "plasmids" else "animals"].append({
+            "id": f"builtin:{f.key}", "kind": "builtin", "key": f.key, "label": f.label, "icon": f.icon,
+            "blurb": f.blurb, "tone": "molecular" if f.key == "plasmids" else "animal",
+            "tab": "inventory" if f.key == "plasmids" else "animals"})
+    presets = {p.key: p for p in svc.available_presets()}
+    for key in ("mouse", "zebrafish", "plant", "field_crop"):
+        if key in presets:
+            tabs["plants" if key in PLANT_PRESETS else "animals"].append(_organism_template(presets[key]))
+    for key, p in stock_presets.PRESETS.items():
+        st = p["settings"]
+        tabs["animals"].append({
+            "id": f"stock:{key}", "kind": "stock", "key": key, "label": p["label"], "icon": p["icon"],
+            "blurb": p["blurb"], "tone": "animal", "tab": "animals",
+            "words": [st["unit_noun"], st["rack_noun"], st["room_noun"]], "settings": st,
+            "temps": [{"temp": t["temp"], "days": t["flip"]} for t in st["temperatures"]]})
+    if "custom" in presets:
+        tabs["animals"].append(_organism_template(presets["custom"]))
+    for key, p in inventory_presets.PRESETS.items():
+        tabs["inventory"].append({
+            "id": f"inventory:{key}", "kind": "inventory", "key": key, "label": p["label"], "icon": p["icon"],
+            "blurb": p["blurb"], "tone": "blank" if key == "custom" else
+            ("supply" if key in SUPPLY_INVENTORIES else "molecular"), "tab": "inventory",
+            "features": [{"key": f, "label": text, "on": f in p.get("features", [])}
+                         for f, text in inventory_presets.FEATURES.items()]})
+    return tabs
+
+
+def _organism_template(preset) -> dict:
+    spec = svc.preset_spec(preset.key)
+    caps = set(spec["capabilities"])
+    return {
+        "id": f"organism:{preset.key}", "kind": "organism", "key": preset.key, "label": preset.label,
+        "label_plural": preset.label_plural, "icon": preset.icon, "blurb": preset.blurb,
+        "tone": "plant" if preset.key in PLANT_PRESETS else ("blank" if preset.key == "custom" else "animal"),
+        "tab": "plants" if preset.key in PLANT_PRESETS else "animals",
+        "words": [preset.housing_noun, preset.line_noun, preset.cohort_noun],
+        "groups": [(group, [{"key": c.key, "label": c.label, "blurb": c.blurb, "on": c.key in caps or c.core,
+                             "core": c.core, "requires": list(c.requires)} for c in group_caps])
+                   for group, group_caps in capability_groups()],
+        "rules": [dict(rule, needs=rule_needs(preset.key, rule), hint=_rule_hint(preset.key, rule))
+                  for rule in spec["schedule_rules"]],
+    }
+
+
+def _rule_hint(preset_key: str, rule: dict) -> str:
+    """How a rule's days read beneath its question: P21, 30 dpf, a day
+    after sowing, an age, or every so many days."""
+    if rule.get("recurring") or rule.get("anchor") in SERVICE_ANCHORS:
+        return "every"
+    if rule.get("applies_to") == "seedlot":
+        return "harvest"
+    if rule.get("applies_to") == "organism":
+        return "age"
+    return {"mouse": "p", "zebrafish": "dpf", "plant": "sow", "field_crop": "sow"}.get(preset_key, "birth")
+
+
+def _days(value, default: int) -> int:
+    """A number of days typed in New database, kept within ten years."""
+    try:
+        return max(1, min(3650, int(str(value).strip())))
+    except (TypeError, ValueError):
+        return default
 
 
 def _spec_from_form(form) -> dict:
@@ -596,10 +669,22 @@ def _spec_from_form(form) -> dict:
     if cross_plural:
         spec["settings"] = dict(spec.get("settings") or {}, cross_noun_plural=cross_plural)
 
-    # Keep the preset's rules only for capabilities that survived.
+    # Keep the preset's rules only for capabilities that survived, with the
+    # days New database asked about (rule_days_<key>, rule_temp_<key>_<°C>).
     caps = set(svc.normalize_capabilities(spec["capabilities"])) if spec["capabilities"] else set()
-    if "schedule" not in caps:
-        spec["schedule_rules"] = []
+    rules = []
+    for rule in spec.get("schedule_rules") or []:
+        if not set(rule_needs(spec.get("preset_key", ""), rule)) <= caps:
+            continue
+        rule = dict(rule)
+        key = rule.get("key", "")
+        if form.get(f"rule_days_{key}"):
+            rule["offset_days"] = _days(form.get(f"rule_days_{key}"), rule.get("offset_days", 1))
+        if rule.get("temp_offsets"):
+            rule["temp_offsets"] = {t: _days(form.get(f"rule_temp_{key}_{t}", d), d)
+                                    for t, d in rule["temp_offsets"].items()}
+        rules.append(rule)
+    spec["schedule_rules"] = rules
     return spec
 
 

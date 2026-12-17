@@ -2,7 +2,7 @@
 
 {% block page_title %}{{ _('Databases') }}{% endblock %}
 {% block page_heading %}{{ _('Databases') }}{% endblock %}
-{% block page_subtitle %}{{ _("The lab's databases and your own. Open one, configure it, or add one: for the whole lab, or just for you.") }}{% endblock %}
+{% block page_subtitle %}{{ _("The lab's databases and your own.") }}{% endblock %}
 
 {% block page_actions %}
   {% if current_user.role == 'admin' %}
@@ -13,61 +13,88 @@
   </a>
 {% endblock %}
 
-{# Personal databases (app/lab.py): a badge in the card header, and the
-   share button in its footer for whoever may share it. #}
+{# Who sees a personal database (app/lab.py): a badge on its card. #}
 {% macro audience_badge(row) %}
-  {% if not row.private_to and row.share_group_id %}
+  {% if row and not row.private_to and row.share_group_id %}
     <span class="badge badge-quiet whitespace-nowrap" title="{{ _("A project group's database: only its members and lab admins see it") }}">
       {{ icon('users') }} {{ groups_api.name_of(row.share_group_id) or _('A deleted group') }}
     </span>
-  {% elif row.private_to %}
+  {% elif row and row.private_to %}
     <span class="badge badge-brand whitespace-nowrap" title="{{ _('Only you and lab admins see it') if row.private_to == current_user.username else _('Only %(name)s and lab admins see it', name=row.private_to) }}">
       {{ _('Just you') if row.private_to == current_user.username else _('Personal · %(name)s', name=row.private_to) }}
     </span>
   {% endif %}
 {% endmacro %}
+
+{# Sharing, in a card's ⋯ menu: to a project group, or to the whole lab. #}
 {% macro audience(kind, row, can_share) %}
   {% set to_groups = groups_api.choices() if row.private_to and (row.private_to == current_user.username or current_user.role == 'admin') else [] %}
   {% if to_groups %}
-    <form method="post" action="{{ url_for('lab.audience', kind=kind, key=row.key) }}" class="flex items-center gap-1">
-      <select name="to" aria-label="{{ _('Give it to a project group') }}" class="field h-7 w-auto text-[12px]">
+    <div class="menu-rule"></div>
+    <form method="post" action="{{ url_for('lab.audience', kind=kind, key=row.key) }}" class="db-menu-row">
+      <select name="to" aria-label="{{ _('Give it to a project group') }}">
         {% for gid, name in to_groups %}<option value="group:{{ gid }}">{{ name }}</option>{% endfor %}
       </select>
-      <button type="submit" class="btn btn-sm btn-ghost whitespace-nowrap">{{ icon('users') }} {{ _('Share with the group') }}</button>
+      <button type="submit" class="btn btn-sm">{{ _('Share with the group') }}</button>
     </form>
   {% endif %}
   {% if (row.private_to or row.share_group_id) and can_share %}
-    <form method="post" action="{{ url_for('lab.audience', kind=kind, key=row.key) }}" class="ml-auto"
+    <form method="post" action="{{ url_for('lab.audience', kind=kind, key=row.key) }}"
           data-confirm="{{ _('Share %(name)s with the whole lab? Everyone will see it in their sidebar.', name=row.label|tr) }}">
       <input type="hidden" name="to" value="lab">
-      <button type="submit" class="btn btn-sm btn-ghost whitespace-nowrap">{{ icon('users') }} {{ _('Share with the lab') }}</button>
+      <button type="submit" class="menu-item">{{ icon('users') }} {{ _('Share with the lab') }}</button>
     </form>
   {% endif %}
 {% endmacro %}
 
-{# The mouse colony, zebrafish and plasmid pages, as cards like the others:
-   shown only when the lab has them (app/lab.py), configured by an admin. #}
-{% macro builtin_card(b) %}
-  <article class="card flex flex-col">
-    <header class="card-head">
-      <h2>{{ icon(b.icon) }}<a class="text-ink no-underline hover:text-brand-700" href="{{ b.url }}">{{ b.label|tr }}</a></h2>
-      <span class="badge badge-quiet">{{ b.count }} {{ b.noun|tr }}</span>
-    </header>
-    <div class="flex flex-col gap-3 p-4">
-      <p class="text-[13px] leading-snug text-muted">{{ b.blurb|tr }}</p>
-    </div>
-    <footer class="mt-auto flex flex-wrap items-center gap-2 border-t border-sand-100 px-4 py-3">
-      <a class="btn btn-sm" href="{{ b.url }}">{{ _('Open') }}</a>
-      {% if is_admin %}
-        <a class="btn btn-sm btn-ghost" href="{{ b.configure_url }}">{{ icon('settings') }} {{ _('Rename / configure') }}</a>
+{# One database: its mark, name, one line about it and the number that
+   matters, the whole card a link. What else it does (configure, share) is
+   in its ⋯ menu, so the card stays quiet. Tones: animal, plant, molecular,
+   supply (a tint behind the mark; grey in the Mono look). #}
+{% macro db_card(url, mark, label, blurb, count, noun, tone, configure_url=none, configure_label=none,
+                 row=none, kind=none, can_share=false, hidden=false, overdue=0) %}
+  <article class="db-card{% if hidden %} is-hidden{% endif %}">
+    <a class="db-card-link" href="{{ url }}">
+      <span class="db-card-mark" data-tone="{{ tone }}">{{ icon(mark or 'database') }}</span>
+      <span class="db-card-name">{{ label|tr }}</span>
+      <span class="db-card-blurb">{{ blurb|tr if blurb else '' }}</span>
+      <span class="db-card-count">
+        {% if hidden %}<small>{{ _('hidden') }}</small>
+        {% else %}<b>{{ count }}</b><small>{{ noun }}</small>{% endif %}
+      </span>
+    </a>
+    <div class="db-card-side">
+      {% if overdue and not hidden %}
+        <span class="db-card-due" title="{% trans count=overdue %}{{ count }} overdue item{% pluralize %}{{ count }} overdue items{% endtrans %}">{{ icon('alarm') }}{{ overdue }}</span>
       {% endif %}
-    </footer>
+      {{ audience_badge(row) }}
+      {% set share_menu = audience(kind, row, can_share) if row and kind else '' %}
+      {% if configure_url or share_menu|trim %}
+        <details class="db-card-more" data-popover>
+          <summary class="row-icon-btn" aria-label="{{ _('More for %(name)s', name=label|tr) }}">{{ icon('ellipsis') }}</summary>
+          <div class="menu">
+            <a class="menu-item" href="{{ url }}">{{ icon('chevron-right') }} {{ _('Open') }}</a>
+            {% if configure_url %}<a class="menu-item" href="{{ configure_url }}">{{ icon('settings') }} {{ configure_label or _('Rename / configure') }}</a>{% endif %}
+            {{ share_menu }}
+          </div>
+        </details>
+      {% endif %}
+    </div>
   </article>
+{% endmacro %}
+
+{% macro add_card(url, label) %}
+  <a class="db-card db-card-add" href="{{ url }}">
+    <span class="db-card-add-mark">{{ icon('plus') }}</span>
+    <span>{{ label }}</span>
+  </a>
 {% endmacro %}
 
 {% block content %}
 {% set animal_builtins = builtins | selectattr('key', 'in', ['colony', 'zebrafish']) | list %}
 {% set supply_builtins = builtins | selectattr('key', 'equalto', 'plasmids') | list %}
+{% set plant_presets = ['plant', 'field_crop'] %}
+{% set supply_kinds = ['orders', 'reagents', 'chemicals'] %}
 
 {% if not builtins and not stock_cards and not inventory_cards and not cards %}
   <div class="card empty-state mb-6">
@@ -77,132 +104,53 @@
   </div>
 {% endif %}
 
-<div class="mb-2 flex items-center justify-between gap-2">
-  <h2 class="flex items-center gap-2">{{ icon('paw') }} {{ _('Animals') }}</h2>
-  <div class="flex gap-1.5">
-    <a class="btn btn-sm" href="{{ url_for('stocks.new_module', kind='fly') }}">{{ icon('plus') }} {{ _('Drosophila') }}</a>
-    <a class="btn btn-sm" href="{{ url_for('stocks.new_module', kind='worm') }}">{{ icon('plus') }} {{ _('C. elegans') }}</a>
-    <a class="btn btn-sm" href="{{ url_for('organisms.new_module') }}">{{ icon('plus') }} {{ _('Other organism') }}</a>
+{% set n_animals = animal_builtins|length + stock_cards|length + cards|length %}
+<section class="db-section">
+  <h2 class="db-section-title">{{ _('Animals and plants') }}<span>{{ n_animals }}</span></h2>
+  <div class="db-grid">
+    {% for b in animal_builtins %}
+      {{ db_card(b.url, b.icon, b.label, b.blurb, b.count, b.noun|tr, 'animal',
+                 configure_url=b.configure_url if is_admin else none) }}
+    {% endfor %}
+    {% for c in stock_cards %}
+      {% set m = c.module %}
+      {{ db_card(url_for('stocks.module', key=m.key), m.icon, m.label, m.blurb, c.count,
+                 (m.unit if c.count == 1 else m.units)|tr('noun'), 'animal',
+                 configure_url=url_for('stocks.module', key=m.key, view='settings'),
+                 row=c.row, kind='stocks', can_share=c.can_share, hidden=not m.enabled) }}
+    {% endfor %}
+    {% for card in cards %}
+      {% set m = card.module %}
+      {{ db_card(url_for('organisms.module', key=m.key), m.icon, m.label, m.blurb, card.census.animals,
+                 (m.organism_noun if card.census.animals == 1 else m.organism_noun_plural)|tr('noun'),
+                 'plant' if card.row.preset_key in plant_presets else 'animal',
+                 configure_url=url_for('organisms.module', key=m.key, view='settings'),
+                 configure_label=_('Rename / configure') if card.can_configure else _('Setup'),
+                 row=card.row, kind='organisms', can_share=card.can_share,
+                 hidden=not card.row.enabled, overdue=card.census.overdue) }}
+    {% endfor %}
+    {{ add_card(url_for('organisms.new_module', tab='animals'), _('Add an animal or plant')) }}
   </div>
-</div>
-<section class="mb-6 grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
-  {% for b in animal_builtins %}{{ builtin_card(b) }}{% endfor %}
-  {% for c in stock_cards %}
-    {% set m = c.module %}
-    <article class="card flex flex-col">
-      <header class="card-head">
-        <h2>{{ icon(m.icon) }}<a class="text-ink no-underline hover:text-brand-700" href="{{ url_for('stocks.module', key=m.key) }}">{{ m.label|tr }}</a></h2>
-        <span class="flex items-center gap-1.5">{{ audience_badge(c.row) }}{% if not m.enabled %}<span class="badge badge-quiet">{{ _('hidden') }}</span>{% else %}<span class="badge badge-quiet">{{ c.count }} {{ (m.unit if c.count == 1 else m.units)|tr('noun') }}</span>{% endif %}</span>
-      </header>
-      <div class="flex flex-col gap-3 p-4">
-        {% if m.blurb %}<p class="text-[13px] leading-snug text-muted">{{ m.blurb|tr }}</p>{% endif %}
-      </div>
-      <footer class="mt-auto flex flex-wrap items-center gap-2 border-t border-sand-100 px-4 py-3">
-        <a class="btn btn-sm" href="{{ url_for('stocks.module', key=m.key) }}">{{ _('Open') }}</a>
-        <a class="btn btn-sm btn-ghost" href="{{ url_for('stocks.module', key=m.key, view='settings') }}">{{ icon('settings') }} {{ _('Rename / configure') }}</a>
-        {{ audience('stocks', c.row, c.can_share) }}
-      </footer>
-    </article>
-  {% endfor %}
-  {% for card in cards %}
-    {% set m = card.module %}
-    <article class="card flex flex-col">
-      <header class="card-head">
-        <h2>
-          {{ icon(m.icon) }}
-          <a class="text-ink no-underline hover:text-brand-700"
-             href="{{ url_for('organisms.module', key=m.key) }}">{{ m.label|tr }}</a>
-        </h2>
-        {{ audience_badge(card.row) }}
-        {% if not card.module.row.enabled %}
-          <span class="badge badge-quiet">{{ _('hidden') }}</span>
-        {% else %}
-          <span class="badge badge-quiet">{{ card.census.animals }} {{ (m.organism_noun if card.census.animals == 1 else m.organism_noun_plural)|tr('noun') }}</span>
-        {% endif %}
-      </header>
-
-      <div class="flex flex-col gap-3 p-4">
-        {% if m.blurb %}
-          <p class="text-[13px] leading-snug text-muted">{{ m.blurb|tr }}</p>
-        {% endif %}
-
-        <div class="grid grid-cols-3 gap-2">
-          <div class="inset py-2">
-            <span class="block text-[10px] font-semibold uppercase tracking-[0.07em] text-sand-400">{{ m.organism_noun_plural|tr('noun') }}</span>
-            <span class="text-[17px] font-semibold leading-tight text-ink">{{ card.census.animals }}</span>
-          </div>
-          <div class="inset py-2">
-            <span class="block text-[10px] font-semibold uppercase tracking-[0.07em] text-sand-400">{{ m.housing_noun_plural|tr('noun') }}</span>
-            <span class="text-[17px] font-semibold leading-tight text-ink">{{ card.census.housing }}</span>
-          </div>
-          <div class="inset py-2">
-            <span class="block text-[10px] font-semibold uppercase tracking-[0.07em] text-sand-400">{{ m.line_noun_plural|tr('noun') }}</span>
-            <span class="text-[17px] font-semibold leading-tight text-ink">{{ card.census.lines }}</span>
-          </div>
-        </div>
-
-        {% if card.census.overdue %}
-          <p class="flash-message flash-warning mb-0 py-2 text-[12px]">
-            <svg class="icon size-3.5 shrink-0" aria-hidden="true"><use href="/static/icons.svg#alarm"></use></svg>
-            {% trans count=card.census.overdue %}{{ count }} overdue item{% pluralize %}{{ count }} overdue items{% endtrans %}
-          </p>
-        {% endif %}
-
-        <div class="flex flex-wrap gap-1">
-          {% for label in card.capabilities[:7] %}
-            <span class="badge badge-quiet">{{ label|tr('capability') }}</span>
-        {% endfor %}
-          {% if card.capabilities|length > 7 %}
-            <span class="badge badge-quiet">+{{ card.capabilities|length - 7 }}</span>
-          {% endif %}
-        </div>
-      </div>
-
-      <footer class="mt-auto flex flex-wrap items-center gap-2 border-t border-sand-100 px-4 py-3">
-        <a class="btn btn-sm" href="{{ url_for('organisms.module', key=m.key) }}">{{ _('Open') }}</a>
-        <a class="btn btn-sm btn-ghost" href="{{ url_for('organisms.module', key=m.key, view='settings') }}">
-          {{ icon('settings') }} {{ _('Rename / configure') if card.can_configure else _('Setup') }}
-        </a>
-        {{ audience('organisms', card.row, card.can_share) }}
-      </footer>
-    </article>
-  {% endfor %}
-  {% if not animal_builtins and not stock_cards and not cards %}
-    <div class="card empty-state"><p>{{ _('No animal databases.') }}</p></div>
-  {% endif %}
 </section>
 
-<div class="mb-2 flex items-center justify-between gap-2">
-  <h2 class="flex items-center gap-2">{{ icon('flask') }} {{ _('Molecular &amp; supplies') }}</h2>
-  <a class="btn btn-sm" href="{{ url_for('inventory.new_module') }}">{{ icon('plus') }} {{ _('New inventory') }}</a>
-</div>
-<section class="mb-6 grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
-  {% for b in supply_builtins %}{{ builtin_card(b) }}{% endfor %}
-  {% for c in inventory_cards %}
-    {% set m = c.module %}
-    <article class="card flex flex-col">
-      <header class="card-head">
-        <h2>{{ icon(m.icon) }}<a class="text-ink no-underline hover:text-brand-700" href="{{ url_for('inventory.module', key=m.key) }}">{{ m.label|tr }}</a></h2>
-        <span class="flex items-center gap-1.5">{{ audience_badge(c.row) }}{% if not m.enabled %}<span class="badge badge-quiet">{{ _('hidden') }}</span>{% else %}<span class="badge badge-quiet">{{ c.count }} {{ (m.item_noun if c.count == 1 else m.item_noun_plural)|tr('noun') }}</span>{% endif %}</span>
-      </header>
-      <div class="flex flex-col gap-3 p-4">
-        {% if m.blurb %}<p class="text-[13px] leading-snug text-muted">{{ m.blurb|tr }}</p>{% endif %}
-        <div class="flex flex-wrap gap-1">
-          {% for f in m.settings.features %}<span class="badge badge-quiet">{{ {'storage': _('boxes'), 'board': _('board'), 'sharing': _('mine / lab'), 'quantity': _('quantity'), 'supplier': _('vendor'), 'expiry': _('expiry'), 'received': _('received')}[f] }}</span>{% endfor %}
-        </div>
-      </div>
-      <footer class="mt-auto flex flex-wrap items-center gap-2 border-t border-sand-100 px-4 py-3">
-        <a class="btn btn-sm" href="{{ url_for('inventory.module', key=m.key) }}">{{ _('Open') }}</a>
-        {% if current_user.role == 'admin' or m.created_by == current_user.username %}
-          <a class="btn btn-sm btn-ghost" href="{{ url_for('inventory.configure', key=m.key) }}">{{ icon('settings') }} {{ _('Rename / configure') }}</a>
-        {% endif %}
-        {{ audience('inventory', c.row, c.can_share) }}
-      </footer>
-    </article>
-  {% endfor %}
-  {% if not supply_builtins and not inventory_cards %}
-    <div class="card empty-state"><p>{{ _('No inventories yet.') }}</p></div>
-  {% endif %}
+{% set n_supplies = supply_builtins|length + inventory_cards|length %}
+<section class="db-section">
+  <h2 class="db-section-title">{{ _('Molecular &amp; supplies') }}<span>{{ n_supplies }}</span></h2>
+  <div class="db-grid">
+    {% for b in supply_builtins %}
+      {{ db_card(b.url, b.icon, b.label, b.blurb, b.count, b.noun|tr, 'molecular',
+                 configure_url=b.configure_url if is_admin else none) }}
+    {% endfor %}
+    {% for c in inventory_cards %}
+      {% set m = c.module %}
+      {{ db_card(url_for('inventory.module', key=m.key), m.icon, m.label, m.blurb, c.count,
+                 (m.item_noun if c.count == 1 else m.item_noun_plural)|tr('noun'),
+                 'supply' if c.row.kind in supply_kinds else 'molecular',
+                 configure_url=url_for('inventory.configure', key=m.key) if current_user.role == 'admin' or m.created_by == current_user.username else none,
+                 row=c.row, kind='inventory', can_share=c.can_share, hidden=not m.enabled) }}
+    {% endfor %}
+    {{ add_card(url_for('organisms.new_module', tab='inventory'), _('Add an inventory')) }}
+  </div>
 </section>
 
 {# The order of the sidebar, as the lab wants to read it rather than as it

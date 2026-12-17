@@ -407,8 +407,12 @@
       {% else %}
       {# Where Cyto stands now: set up or not, on what, and where what you write goes. In the desktop app
          ai-settings.js fills it from the list kept on this computer, the one place it is said there is none. #}
-      <div class="ai-setup-status" data-ai-status data-ready="{{ '1' if ai.model.ready and not ai.desktop else '' }}">
-        <span class="ai-setup-dot" aria-hidden="true"></span>
+      <div class="ai-setup-status ai-card" data-ai-status data-ready="{{ '1' if ai.model.ready and not ai.desktop else '' }}">
+        {# Cyto's face (drawn by ai-settings.js when the cell's script is on the page), with a dot: ready or not. #}
+        <span class="ai-status-avatar" aria-hidden="true">
+          <canvas data-ai-status-cell="{{ ai.cell }}" width="40" height="40"></canvas>
+          <span class="ai-setup-dot"></span>
+        </span>
         <span class="ai-setup-now">
           {% if ai.desktop %}
           <b data-ai-status-title>{{ _('Loading…') }}</b>
@@ -417,6 +421,11 @@
           <b data-ai-status-title>{% if ai.model.ready %}{{ _('Cyto answers with %(name)s', name=(ai.providers[ai.model.provider].label|tr)) }}{% else %}{{ _('Cyto has no model yet') }}{% endif %}</b>
           <small data-ai-status-sub>{% if ai.model.ready %}{{ ai.model.model or _('its own default model') }} · {{ ai.model.destination.text }}{% else %}{{ _('Choose one below: it takes a minute.') }}{% endif %}</small>
           {% endif %}
+        </span>
+        {# This month's tokens over all the person's models: the desktop's list knows them (ai-settings.js). #}
+        <span class="ai-status-use" data-ai-status-use hidden>
+          <b data-ai-status-use-n></b>
+          <small>{{ _('tokens this month') }}</small>
         </span>
         <button type="button" class="btn btn-sm" data-ai-try {% if ai.desktop or not ai.model.ready %}hidden{% endif %}>{{ _('Try it') }}</button>
       </div>
@@ -427,11 +436,18 @@
          yet the list isn't shown and the form to add one is open. #}
       <div class="ai-mine" data-ai-mine data-regions="{{ ai.regions|join(',') }}" data-admin="{{ '1' if ai.admin else '' }}" hidden>
         <div class="ai-mine-head">
-          <p class="ai-setup-step">{{ _('Your models, in order') }}</p>
+          <div class="ai-sec-text">
+            <h3 class="ai-sec-title">{{ _('Your models') }}
+              <details class="info-tip" data-popover>
+                <summary aria-label="{{ _('Where your models are kept') }}" title="{{ _('Where your models are kept') }}">{{ icon('info') }}</summary>
+                <div class="info-tip-pop">{{ _('Kept on this computer, never on the lab’s server: keys, accounts and what each has used. The first one that can answer does; when it is out of quota or credit, the next takes over.') }}</div>
+              </details>
+            </h3>
+            <p class="ai-sec-hint">{{ _('Tried top to bottom; drag to reorder.') }}</p>
+          </div>
           <button type="button" class="btn btn-sm" data-ai-add-open aria-expanded="false">+ {{ _('Add a model') }}</button>
         </div>
-        <p class="ai-mine-hint">{{ _('Kept on this computer, never on the lab’s server: keys, accounts and what each has used. The first one that can answer does; when it is out of quota or credit, the next takes over.') }}</p>
-        <ol class="ai-order" data-ai-order></ol>
+        <ol class="ai-order ai-card" data-ai-order></ol>
       </div>
       {% if ai.key_hints %}
       <div class="ai-server-keys" data-ai-server-keys>
@@ -446,7 +462,7 @@
       <div class="ai-add" data-ai-add{% if ai.desktop %} hidden{% endif %}>
       {% if ai.desktop %}
       <div class="ai-add-head">
-        <p class="ai-setup-step ai-add-title">{{ _('Add a model') }}</p>
+        <h3 class="ai-sec-title ai-add-title">{{ _('Add a model') }}</h3>
         <button type="button" class="btn btn-sm" data-ai-add-close>{{ _('Cancel') }}</button>
       </div>
       {% endif %}
@@ -460,29 +476,40 @@
           {# Every way can be looked at; what can't be used says why on its tile (ai_routes.option_states).
              An admin is the one who approves: theirs point to the lab's choice below. #}
           {% set cloud_off = not ai.cloud.allowed %}
-          {% set get_app %}<a href="{{ ai.download_url }}" target="_blank" rel="noopener noreferrer">{{ _('Get the desktop app') }} ↗</a>{% endset %}
+          {# A desktop app older than the lab's server is told to update itself, not to download what it already is. #}
+          {% set get_app %}{% if not ai.old_desktop %}<a href="{{ ai.download_url }}" target="_blank" rel="noopener noreferrer">{{ _('Get the desktop app') }} ↗</a>{% endif %}{% endset %}
           {% set allow_below %}{% trans %}Allow it below, under <a href="#ai" data-ai-to-lab>Models the lab allows</a>.{% endtrans %}{% endset %}
+          {# Why a way can't be used is said once, beneath the cards (a note, or the ask card); the card shows a lock. #}
+          {% set lock_why = _('Your lab allows local models only') if ai.admin else _('Needs an admin’s approval in your lab.') %}
+          {% set sub_note = ai.cli_unavailable %}
+          {% set key_note = ai.cli_unavailable if ai.old_desktop else ('' if ai.desktop else _('In the desktop app only.')) %}
           <label class="ai-route" data-route="sub">
             <input type="radio" name="route" value="sub" {% if cur_route == 'sub' %}checked{% endif %}>
-            <b>{{ _('Your subscription') }}</b>
-            <span>{{ _('Claude, ChatGPT, Gemini or Qwen, through its app on this computer. No key, nothing extra to pay.') }}</span>
-            {% if ai.cli_unavailable %}<small>{{ ai.cli_unavailable }}{% if not ai.old_desktop %} {{ get_app }}{% endif %}</small>
-            {% elif cloud_off %}<small>{% if ai.admin %}{{ allow_below }}{% else %}{{ _('Needs an admin’s approval in your lab.') }}{% endif %}</small>{% endif %}
+            <span class="ai-route-ico" data-tone="amber" aria-hidden="true">{{ icon('user') }}</span>
+            <b class="ai-route-name">{{ _('Your subscription') }}</b>
+            <span class="ai-route-text">{{ _('Claude, ChatGPT, Gemini or Qwen, signed in on this computer.') }}</span>
+            {% if sub_note or cloud_off %}<span class="ai-route-lock" title="{{ sub_note or lock_why }}">{{ icon('lock') }}</span>{% endif %}
           </label>
           <label class="ai-route" data-route="key">
             <input type="radio" name="route" value="key" {% if cur_route == 'key' %}checked{% endif %}>
-            <b>{{ _('Your own API key') }}</b>
-            <span>{{ _('Pay a provider for what you use: Anthropic, OpenAI, Google, DeepSeek, Qwen, Kimi and others.') }}</span>
-            {% if ai.old_desktop %}<small>{{ ai.cli_unavailable }}</small>
-            {% elif not ai.desktop %}<small>{{ _('In the desktop app only.') }} {{ get_app }}</small>
-            {% elif cloud_off %}<small>{% if ai.admin %}{{ allow_below }}{% else %}{{ _('Needs an admin’s approval in your lab.') }}{% endif %}</small>{% endif %}
+            <span class="ai-route-ico" data-tone="sky" aria-hidden="true">{{ icon('key') }}</span>
+            <b class="ai-route-name">{{ _('Your own API key') }}</b>
+            <span class="ai-route-text">{{ _('Pay for what you use: Anthropic, OpenAI, DeepSeek and more.') }}</span>
+            {% if key_note or cloud_off %}<span class="ai-route-lock" title="{{ key_note or lock_why }}">{{ icon('lock') }}</span>{% endif %}
           </label>
           <label class="ai-route" data-route="lab">
             <input type="radio" name="route" value="lab" {% if cur_route == 'lab' %}checked{% endif %}>
-            <b>{{ _('A model in the lab') }}</b>
-            <span>{{ _('On this computer or the lab’s own server, such as Ollama or LM Studio. Nothing leaves the lab.') }}</span>
+            <span class="ai-route-ico" data-tone="brand" aria-hidden="true">{{ icon('flask') }}</span>
+            <b class="ai-route-name">{{ _('A model in the lab') }}</b>
+            <span class="ai-route-text">{{ _('Ollama or LM Studio, here or on the lab’s server. Nothing leaves the lab.') }}</span>
           </label>
         </div>
+        {% if sub_note and sub_note == key_note %}
+        <p class="ai-routes-note" data-route-for="sub key"{% if cur_route == 'lab' %} hidden{% endif %}>{{ sub_note }} {{ get_app }}</p>
+        {% else %}
+          {% if sub_note %}<p class="ai-routes-note" data-route-for="sub"{% if cur_route != 'sub' %} hidden{% endif %}>{{ sub_note }} {{ get_app }}</p>{% endif %}
+          {% if key_note %}<p class="ai-routes-note" data-route-for="key"{% if cur_route != 'key' %} hidden{% endif %}>{{ key_note }} {{ get_app }}</p>{% endif %}
+        {% endif %}
 
         <p class="ai-setup-step"><span class="ai-setup-n">2</span>{{ _('Choose one') }}</p>
         <div class="ai-tiles" role="radiogroup" aria-label="{{ _('Choose one') }}">
@@ -516,8 +543,7 @@
         {% set missing = ['US', 'China']|reject('in', ai.cloud.allowed)|list %}
         {% if missing and ai.admin %}
         <div class="ai-ask" data-ai-ask data-route-for="sub key"{% if cur_route == 'lab' %} hidden{% endif %}>
-          <p><b>{{ _('Your lab allows local models only') }}</b>
-            {% trans %}You are an admin: allow cloud providers for the lab, or for some people, under <a href="#ai" data-ai-to-lab>Models the lab allows</a>, below.{% endtrans %}</p>
+          <p><b>{{ _('Your lab allows local models only') }}</b> {{ allow_below }}</p>
         </div>
         {% elif missing %}
         <div class="ai-ask" data-ai-ask data-route-for="sub key"{% if cur_route == 'lab' %} hidden{% endif %}>
@@ -526,7 +552,7 @@
               {{ _('You asked to use cloud providers %(where)s. You get a notification when an admin answers.', where=(_('in the US and China') if ai.cloud.requested|length == 2 else (_('in the US') if ai.cloud.requested == ['US'] else _('in China')))) }}</p>
             <button type="button" class="btn btn-sm" data-ai-ask-cancel>{{ _('Take the request back') }}</button>
           {% else %}
-            <p><b>{{ _('Ask an admin') }}</b>
+            <p><b>{{ _('Needs an admin’s approval in your lab.') }}</b>
               {{ _('Your lab keeps its records on its own models unless an admin approves cloud providers for you. Say which, and why if you like.') }}</p>
             <div class="ai-ask-row">
               {% for r in missing %}
@@ -542,7 +568,7 @@
         {% endif %}
 
         <p class="ai-setup-step"><span class="ai-setup-n">3</span>{{ _('Connect') }}</p>
-        <div class="set-group">
+        <div class="set-group ai-card">
           <p class="ai-setup-note" data-ai-note></p>
           <label class="set-row" data-ai-field="base_url">
             <span class="set-label"><b>{{ _('Address') }}</b><small data-ai-base-hint></small></span>
@@ -597,21 +623,27 @@
       {% endif %}
 
       {% if ai.admin %}
-        <div class="set-title">{{ _('For the whole lab') }}</div>
-        <div class="set-group" data-ai-lab id="ai-lab">
+        <div class="set-title">{{ _('Whole lab · admins only') }}</div>
+        <div class="set-group ai-card" data-ai-lab id="ai-lab">
           <label class="set-row">
             <span class="set-label"><b>{{ _('Models the lab allows') }}</b>
-              <small>{{ _('Some institutions forbid sending records to some providers. Local only: models on this computer or the lab network, so nothing leaves the lab.') }}</small></span>
+              <small>{{ _('Local only keeps every record in the lab.') }}</small></span>
             <select name="models" data-ai-lab-models>
               <option value="local" {% if ai.lab_models != 'any' %}selected{% endif %}>{{ _('Local only') }}</option>
               <option value="any" {% if ai.lab_models == 'any' %}selected{% endif %}>{{ _('Any provider') }}</option>
             </select>
           </label>
           {% if ai.lab_models != 'any' %}
-          <div class="set-row ai-cloud-people" data-ai-cloud-people>
-            <span class="set-label"><b>{{ _('Cloud models, person by person') }}</b>
-              <small>{{ _('With Local only, approve cloud providers for the people who ask: everywhere, or only those in the US or in China.') }}</small></span>
-          </div>
+          {# Who may use cloud models while the lab keeps to local ones: a summary row that opens the people
+             (open by itself while someone waits for an answer). #}
+          {% set asking = ai.cloud_people.requests|length %}
+          <details class="ai-lab-people" data-ai-cloud-people{% if asking %} open{% endif %}>
+            <summary class="set-row">
+              <span class="set-label"><b>{{ _('Cloud models approved per person') }}</b></span>
+              {% if asking %}<span class="ai-tag" data-tone="warn">{{ ngettext('%(num)s request', '%(num)s requests', asking) }}</span>{% endif %}
+              <span class="set-value">{{ ngettext('%(num)s person', '%(num)s people', ai.cloud_people.granted|length) }}</span>
+              {{ icon('chevron-right', 'set-chev ai-lab-chev') }}
+            </summary>
           {% for r in ai.cloud_people.requests %}
           <div class="set-row ai-cloud-person" data-username="{{ r.username }}">
             <span class="set-label"><b>{{ r.name }}</b>
@@ -638,6 +670,7 @@
           {% if not ai.cloud_people.requests and not ai.cloud_people.granted %}
           <p class="set-row set-readonly">{{ _('Nobody has asked yet.') }}</p>
           {% endif %}
+          </details>
           {% endif %}
           {% if ai.keys_in_lab %}
           {# From before keys moved to each person's desktop app: shown while some are left. #}
@@ -651,19 +684,20 @@
       {% endif %}
       {% if ai.allowed %}
       <div class="set-title">{{ _('Cyto') }}</div>
-      <div class="set-group" data-ai-cell>
-        <div class="set-row">
+      <div class="set-group ai-card" data-ai-cell>
+        <div class="set-row ai-cell-row">
           <span class="set-label"><b>{{ _('Its colours') }}</b>
             <small>{{ _('Cyto is the AI panel’s cell: on the button it breathes, crawls along its dish while it answers, takes in what you send, divides when a proposal arrives, and blebs when something goes wrong.') }}</small></span>
-        </div>
-        <div class="ai-cell-choices" role="radiogroup" aria-label="{{ _('Its colours') }}">
-          {% for key in ai.cell_palettes %}
-            <label class="ai-cell-choice">
-              <input type="radio" name="cell" value="{{ key }}" {% if key == ai.cell %}checked{% endif %}>
-              <canvas data-cell-preview="{{ key }}" aria-hidden="true"></canvas>
-              <span>{{ {'fl': _('Fluorescence'), 'ink': _('Ink night'), 'lab': _('Lab white'), 'gr': _('Original green'), 'co': _('Coral night')}[key] }}</span>
-            </label>
-          {% endfor %}
+          <div class="ai-cell-choices" role="radiogroup" aria-label="{{ _('Its colours') }}">
+            {% for key in ai.cell_palettes %}
+              {% set name = {'fl': _('Fluorescence'), 'ink': _('Ink night'), 'lab': _('Lab white'), 'gr': _('Original green'), 'co': _('Coral night')}[key] %}
+              <label class="ai-cell-choice" data-tooltip="{{ name }}">
+                <input type="radio" name="cell" value="{{ key }}" {% if key == ai.cell %}checked{% endif %}>
+                <canvas data-cell-preview="{{ key }}" aria-hidden="true"></canvas>
+                <span class="sr-only">{{ name }}</span>
+              </label>
+            {% endfor %}
+          </div>
         </div>
       </div>
       {% endif %}
