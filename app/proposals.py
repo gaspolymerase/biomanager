@@ -210,9 +210,29 @@ def as_dict(session, p: Proposal, full: bool = False, records: bool = False) -> 
                        for c, req in zip(rows, requests)]}
     out["captures"] = json.loads(p.captures_json or "[]")
     out["reason"] = p.reason or None
+    if p.status == "approved" and p.batch_id_fk:
+        out["made"] = made_by(session, p)
     if p.status == "sent_back":
         out["next"] = (f"The person sent this back: \"{p.reason}\". Correct it as they say and propose again, "
                        f"with replaces set to {p.id}.")
+    return out
+
+
+def made_by(session, p: Proposal) -> list[dict]:
+    """What an approved proposal created, as its changes' records say (kept
+    at approval): table, id and, for a notebook page, the page's address. A
+    companion app that sent the proposal (BioAnalyst) learns from this where
+    its page ended up."""
+    from . import lab_notebook
+    out = []
+    for c in changes_of(session, p):
+        for r in json.loads(c.records_json or "[]"):
+            if not isinstance(r, dict) or r.get("action") != "create":
+                continue
+            row = {"table": r.get("table"), "id": r.get("id"), "label": r.get("label") or ""}
+            if row["table"] == "notebook_pages" and isinstance(row["id"], int):
+                row["url"] = lab_notebook.page_url(row["id"])
+            out.append(row)
     return out
 
 
@@ -322,6 +342,10 @@ def approve(app, session, proposal_id: int, username: str) -> Proposal:
                                     problems=" ".join(outcome.errors) or gettext("a change no longer goes through.")))
     p = session.get(Proposal, proposal_id)
     p.status, p.decided_at, p.batch_id_fk = "approved", datetime.utcnow(), outcome.batch_id
+    # What each change really did: its records (the preview's came from a run
+    # that was rolled back), so made_by can say what the approval created.
+    for row, done in zip(changes_of(session, p), outcome.changes):
+        row.records_json = json.dumps(done.records, default=str)
     from . import captures as lab_captures
     lab_captures.mark_used(session, json.loads(p.captures_json or "[]"), username, p.id, outcome.batch_id)
     session.commit()

@@ -34,7 +34,7 @@ class DatabasesPageTests(AppTestCase):
     def test_new_database_offers_it_back_and_adding_it_restores_it(self):
         self.switch("plasmids", False)
         html = self.get_ok(self.a, "/organisms/new")
-        self.assertIn("Ready-made databases", html)
+        self.assertIn('data-pick="builtin:plasmids"', html)
         self.assertIn('action="/organisms/builtin/plasmids/switch"', html)
         r = self.switch("plasmids", True)
         self.assertEqual(r.status_code, 302)
@@ -44,7 +44,7 @@ class DatabasesPageTests(AppTestCase):
 
     def test_members_are_not_offered_the_ready_made_ones(self):
         self.switch("plasmids", False)
-        self.assertNotIn("Ready-made databases", self.get_ok(self.m, "/organisms/new"))
+        self.assertNotIn('data-pick="builtin:', self.get_ok(self.m, "/organisms/new"))
 
     def test_only_admins_configure_or_take_out(self):
         r = self.m.get("/organisms/builtin/colony/configure")

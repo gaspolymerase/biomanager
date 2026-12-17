@@ -18,6 +18,12 @@ used. Signing one out ends it there and then; renaming an app's device
 changes its name everywhere. An admin's app also receives the lab's key
 (app/lab_key.py), which opens the lab's backups and copies; a member's
 device doesn't.
+
+Each answer to a device says the server's version (SERVER_VERSION,
+say_version), as each request from one says the app's: a desktop whose
+lab's server is newer than itself offers its own update there and then
+(app/relay.py, desktop_menu.py), since its window shows the newer server's
+pages and some of what they offer runs on the desktop.
 """
 from __future__ import annotations
 
@@ -41,6 +47,7 @@ PAIR_PREFIX = "bmp_"
 PAIR_MINUTES = 10
 SEEN_EVERY = timedelta(minutes=5)       # last_seen is written at most this often
 PLATFORMS = ("mac", "windows", "linux", "ios", "android", "harmony", "web")
+SERVER_VERSION = "X-BioManager-Server-Version"     # the server → a device: the server's version
 join_throttle = security.LoginThrottle(limit=10, window=15 * 60)
 
 
@@ -129,6 +136,15 @@ def authenticate() -> bool:
         s.expunge(device)
     g.user, g.device = user, device
     return True
+
+
+def say_version(response):
+    """The server's version, on each answer to a device signed in by its
+    token (after_request); a browser isn't told."""
+    if g.get("device") is not None:
+        from .devices import version
+        response.headers[SERVER_VERSION] = version()
+    return response
 
 
 def note_browser(user) -> None:

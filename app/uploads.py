@@ -322,6 +322,16 @@ def save_uploaded_image(upload: FileStorage | None) -> str:
     return f"uploads/{output_name}"
 
 
+def save_bytes(original: str, data: bytes) -> str:
+    """A file the server fetched itself (a paper's PDF from Zotero), saved
+    as an upload: its 'uploads/<name>'. The record this request keeps it
+    with owns it, as with save_uploaded_file."""
+    output_name = upload_name(original)
+    Path(UPLOAD_DIR / output_name).write_bytes(data)
+    note_fresh(f"uploads/{output_name}")
+    return f"uploads/{output_name}"
+
+
 def save_uploaded_file(upload: FileStorage | None) -> dict | None:
     """Save an arbitrary uploaded file (PDF, .docx, .xlsx, etc.) to the
     uploads dir. Returns {path, original_name, size_bytes} or None on failure."""

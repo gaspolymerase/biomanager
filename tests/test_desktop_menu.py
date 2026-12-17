@@ -119,6 +119,34 @@ class Checking(unittest.TestCase):
         self.assertEqual(self.check(True)["state"], "newer")
 
 
+    def test_a_newer_lab_server_is_checked_for_at_once_and_its_version_offered_even_if_skipped(self):
+        self.assertEqual(self.check(False)["state"], "newer")                      # the daily check, just now
+        du.save_prefs(skip_version="0.6.0")
+        self.assertEqual(self.check(False, now=1_000_000.0 + 60)["state"], "quiet")
+        with mock.patch.object(du, "version", return_value="0.5.0"):
+            answer = du.check(manual=False, now=1_000_000.0 + 60, fetch=lambda: RELEASE, server="0.6.0")
+        self.assertEqual((answer["state"], answer["server"]), ("newer", "0.6.0"))
+        title, said = desktop_menu._newer_words(answer)
+        self.assertIn("lab’s server is now on BioManager 0.6.0", title)
+        self.assertIn("This computer has 0.5.0", said)
+        du.save_prefs(check_updates=False)                                          # off stays off
+        with mock.patch.object(du, "version", return_value="0.5.0"):
+            self.assertEqual(du.check(manual=False, fetch=lambda: RELEASE, server="0.6.0")["state"], "quiet")
+
+    def test_the_app_offers_a_version_once_while_it_runs(self):
+        shown = []
+        answer = {"state": "newer", "release": RELEASE, "current": "0.5.0"}
+        desktop_menu._offered.clear()
+        with mock.patch.object(du, "check", return_value=answer), mock.patch.object(desktop_menu.sys, "platform", "linux"), \
+                mock.patch.object(desktop_menu, "_plain_update_dialog", side_effect=shown.append), \
+                mock.patch.object(desktop_menu.threading, "Thread", side_effect=lambda target, daemon: mock.Mock(start=target)):
+            desktop_menu.check_for_updates(manual=False)
+            desktop_menu.server_is_newer("0.6.0")
+            self.assertEqual(len(shown), 1)                 # opening and the server didn't both ask
+            desktop_menu.check_for_updates(manual=True)
+            self.assertEqual(len(shown), 2)                 # asked for, it always answers
+
+
 class Bridge(unittest.TestCase):
     def test_the_go_menu_keeps_only_this_app_s_pages(self):
         api = desktop_menu.DesktopApi()

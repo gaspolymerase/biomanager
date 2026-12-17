@@ -2808,7 +2808,8 @@ class ZoteroLink(Base):
     """A person's Zotero library, read to make a paper note for each paper
     added to it (app/zotero.py). The API key is Zotero's, read-only, kept
     encrypted; `version` is the library's version last read, so a check asks
-    only for what changed since."""
+    only for what changed since (and `files_version` the same for PDFs and
+    highlights)."""
     __tablename__ = "zotero_links"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -2826,6 +2827,12 @@ class ZoteroLink(Base):
     version: Mapped[int] = mapped_column(Integer, default=0)
     # The item keys a note was made for, comma separated: one note a paper, ever.
     seen: Mapped[str] = mapped_column(Text, default="")
+    # A paper's PDF from Zotero's storage goes into its note's Paper slot.
+    bring_pdfs: Mapped[bool] = mapped_column(Boolean, default=True)
+    # The library version last read for PDFs and highlights (child items).
+    files_version: Mapped[int] = mapped_column(Integer, default=0)
+    # The highlight keys written into a note, comma separated: each once, ever.
+    marked: Mapped[str] = mapped_column(Text, default="")
     checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     made: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[str] = mapped_column(String(300), default="")

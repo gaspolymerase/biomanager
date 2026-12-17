@@ -29,11 +29,12 @@ class Resources(unittest.TestCase):
     def test_every_resource_the_code_names_is_there(self):
         strings = _names(MAIN / "resources" / "base" / "element" / "string.json", "string")
         colors = _names(MAIN / "resources" / "base" / "element" / "color.json", "color")
+        plurals = _names(MAIN / "resources" / "base" / "element" / "plural.json", "plural")
         media = {p.stem for p in (MAIN / "resources" / "base" / "media").iterdir()}
-        wanted = {"string": strings, "color": colors, "media": media}
+        wanted = {"string": strings, "color": colors, "plural": plurals, "media": media}
         module = _text(MAIN / "module.json5")
         for path in CODE + [MAIN / "module.json5"]:
-            for kind, name in re.findall(r"app\.(string|color|media)\.(\w+)", _text(path)):
+            for kind, name in re.findall(r"app\.(string|color|plural|media)\.(\w+)", _text(path)):
                 self.assertIn(name, wanted[kind], f"{path.name} names app.{kind}.{name}")
             for kind, name in re.findall(r"\$(string|color|media):(\w+)", _text(path)):
                 self.assertIn(name, wanted[kind], f"{path.name} names ${kind}:{name}")
@@ -43,6 +44,8 @@ class Resources(unittest.TestCase):
         base = MAIN / "resources" / "base" / "element"
         self.assertEqual(_names(base / "string.json", "string"),
                          _names(MAIN / "resources" / "zh_CN" / "element" / "string.json", "string"))
+        self.assertEqual(_names(base / "plural.json", "plural"),
+                         _names(MAIN / "resources" / "zh_CN" / "element" / "plural.json", "plural"))
         self.assertEqual(_names(base / "color.json", "color"),
                          _names(MAIN / "resources" / "dark" / "element" / "color.json", "color"))
 
@@ -81,6 +84,14 @@ class FitsTheServer(unittest.TestCase):
         self.assertIn("window.BioManagerApp", _text(ROOT / "app" / "static" / "shell.js"))
         self.assertIn("window.BMNative.post", _text(ROOT / "app" / "static" / "offline" / "offline.js"))
         self.assertIn("window.BMStoreReply(", _text(MAIN / "ets" / "common" / "OfflineStore.ts"))
+
+    def test_the_store_answers_every_call_the_offline_screens_make(self):
+        """The offline screens' Change server once went unanswered here ("unknown call")
+        while the iPhone and Android apps took it."""
+        calls = set(re.findall(r'native\("(\w+)"', _text(ROOT / "app" / "static" / "offline" / "offline.js")))
+        self.assertIn("change_server", calls)
+        answered = set(re.findall(r"case '(\w+)':", _text(MAIN / "ets" / "common" / "OfflineStore.ts")))
+        self.assertEqual(calls - answered, set())
 
     def test_the_server_knows_the_app(self):
         from app.lab_devices import APP_AGENTS, PLATFORMS

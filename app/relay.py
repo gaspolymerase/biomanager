@@ -29,7 +29,10 @@ models this computer keeps (app/ai_accounts.py, answered at /ai/local/…
 here, never forwarded): each request tells the server what this computer's
 CLIs are (ai_relay.REPORT), and an answer that carries a turn to run
 (ai_relay.TURN) is taken out of the page's answer and run on this computer,
-its steps sent to the server (send_json).
+its steps sent to the server (send_json). A change (POST) asks the server
+for its answer as it is, not compressed: the lab's Caddy compresses answers
+(zstd, gzip), and the relay must read a turn's answer to take the turn out of
+it; one compressed anyway is opened here (gzip and deflate).
 
 When the server can't be reached, the window gets the offline screens
 (app/static/offline/, at /_offline/) working on this computer's copy of the
@@ -37,6 +40,12 @@ facility and queueing what is done (app/offline_store.py); before there is a
 copy, a page that says the server can't be reached (offline_page). Sign out
 in the window becomes "Sign this computer out of the lab?", which revokes
 the device.
+
+The server's answers say its version (lab_devices.SERVER_VERSION). When it
+is newer than this app, on_server_newer is called, once a version: the
+desktop offers its own update then (desktop_menu.server_is_newer), rather
+than at its next daily check, as the window already shows the newer
+server's pages.
 """
 from __future__ import annotations
 
@@ -49,6 +58,7 @@ import ssl
 import threading
 import time
 import urllib.request
+import zlib
 from http.cookiejar import CookieJar
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -57,6 +67,8 @@ from werkzeug.serving import make_server
 from werkzeug.wrappers import Request, Response
 
 from . import ai_relay
+from .lab_devices import SERVER_VERSION
+from .releases import is_newer
 
 HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers",
        "transfer-encoding", "upgrade"}
@@ -84,7 +96,8 @@ class _Headers:
 
 
 class Relay:
-    def __init__(self, server: str, token, version: str = "", on_leave=None, offline=None, store=None):
+    def __init__(self, server: str, token, version: str = "", on_leave=None, offline=None, store=None,
+                 on_server_newer=None):
         self.server = server.rstrip("/")
         split = urlsplit(self.server)
         self.https, self.netloc = split.scheme == "https", split.netloc
@@ -93,6 +106,8 @@ class Relay:
         self.on_leave = on_leave            # called after the device signs out of the lab
         self.offline = offline              # a WSGI app for when the server is out of reach
         self.store = store                  # this computer's copy of the facility (app/offline_store.py)
+        self.on_server_newer = on_server_newer  # called with the server's version when it is newer than this app
+        self._heard: set[str] = set()       # the server's versions seen so far
         self.jar = CookieJar()
         self.base = ""                      # http://127.0.0.1:<port>, once serving
         # One TLS context for every connection: making one reads the trusted
@@ -186,6 +201,11 @@ class Relay:
         headers["Host"] = self.netloc
         headers["Authorization"] = f"Bearer {self.token()}"
         headers["X-BioManager-Version"] = self.version
+        if req.method == "POST":
+            # Its answer may carry a turn to run here (ai_relay.TURN), read
+            # below: not compressed by the server's proxy (Caddy's zstd,
+            # which Python can't open), or the turn never starts.
+            headers["Accept-Encoding"] = "identity"
         # This computer's CLIs; checked again now when the person saves their model.
         headers[ai_relay.REPORT] = ai_relay.report(fresh=req.method == "POST" and req.path == "/ai/settings")
         if "Origin" in headers:
@@ -219,6 +239,7 @@ class Relay:
             conn.request(req.method, path, body=body, headers=headers)
             resp = conn.getresponse()
         self.jar.extract_cookies(_Headers(resp.msg), cookie_req)
+        self._heard_version(resp.getheader(SERVER_VERSION, ""))
         out = Response(status=resp.status)
         # Werkzeug starts every Response as text/plain; added beside the
         # server's own, WebKit (nosniff) took a stylesheet for plain text.
@@ -238,6 +259,9 @@ class Relay:
                 conn.close()
             else:
                 self._keep(conn)
+            body, opened = _opened(body, resp.getheader("Content-Encoding", ""))
+            if opened:
+                out.headers.pop("Content-Encoding", None)
             out.set_data(ai_relay.take(body, self.server, self.send_json)[0])
             return out
 
@@ -259,6 +283,19 @@ class Relay:
         out.response = stream()
         out.direct_passthrough = True
         return out
+
+    def _heard_version(self, server_version: str) -> None:
+        """The server's version, from an answer: newer than this app, it is
+        said once (on_server_newer, in its own thread: the page goes on)."""
+        server_version = server_version.strip()[:40]
+        if not server_version or server_version in self._heard:
+            return
+        with self._lock:
+            if server_version in self._heard:
+                return
+            self._heard.add(server_version)
+        if self.on_server_newer is not None and is_newer(server_version, self.version):
+            threading.Thread(target=self.on_server_newer, args=(server_version,), daemon=True).start()
 
     # ------------------------------------------------------------ its own pages
     def _local(self, req: Request) -> Response:
@@ -374,6 +411,23 @@ class Relay:
             return resp.status, resp.read()
         finally:
             conn.close()
+
+
+def _opened(body: bytes, encoding: str) -> tuple[bytes, bool]:
+    """An answer's body as it was before the server's proxy compressed it
+    (gzip, deflate), and whether it was; one it can't open, unchanged."""
+    encoding = encoding.strip().lower()
+    if encoding in ("gzip", "x-gzip", "deflate"):
+        try:
+            if encoding == "deflate":
+                try:
+                    return zlib.decompress(body), True
+                except zlib.error:
+                    return zlib.decompress(body, -zlib.MAX_WBITS), True     # raw deflate, as some send it
+            return zlib.decompress(body, 16 + zlib.MAX_WBITS), True
+        except zlib.error:
+            pass
+    return body, False
 
 
 def _closed(conn: http.client.HTTPConnection) -> bool:

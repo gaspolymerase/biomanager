@@ -69,6 +69,14 @@
       "value": "更换服务器"
     },
     {
+      "name": "cancel",
+      "value": "取消"
+    },
+    {
+      "name": "leaving_body",
+      "value": "%s 不认识这部手机，所以这些更改发不过去。它们留在这部手机上，换回 %s 时会发出去。"
+    },
+    {
       "name": "scan",
       "value": "扫描笼卡"
     },

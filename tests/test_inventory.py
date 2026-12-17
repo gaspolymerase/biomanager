@@ -1418,6 +1418,14 @@ class ModuleLifecycleTests(InventoryCase):
         iid = self.make_item(self.m, key, uniq("thing"))
         self.assertEqual(item(iid)["status"], "")
 
+    def test_new_database_keeps_the_features_switched_on(self):
+        label = uniq("Reagents ")
+        r = self.a.post("/inventory/new", data={"preset": "reagents", "label": label, "audience": "lab",
+                                                "features_sent": "1", "features": ["storage", "quantity", "nonsense"]})
+        self.assertEqual(r.status_code, 302)
+        settings = json.loads(one("select settings from inventory_modules where label=?", label))
+        self.assertEqual(settings["features"], ["storage", "quantity"])
+
     def test_a_new_inventory_needs_a_name(self):
         before = count("inventory_modules")
         r = self.post(self.a, "/inventory/new", data={"preset": "custom", "label": "  "})

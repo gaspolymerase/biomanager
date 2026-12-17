@@ -1096,3 +1096,12 @@ document.addEventListener('text-cells:open', (event) => {
 });
 
   BioActions.register({ addWeanRow: addWeanRow, filterBreeders: filterBreeders, moreBreeders: moreBreeders, openExportModal: openExportModal, printMouseTable: printMouseTable, resetBreederSearch: resetBreederSearch });
+
+// From a link to one mouse (a notification, an analysis in BioAnalyst: #mouse-update-39): the sheet has brought its
+// row onto the page (data-table.js reveal); mark it, as a scanned cage is.
+document.addEventListener('dt:revealed', (event) => {
+  const row = event.target;
+  if (!/^#mouse-update-\d+$/.test(location.hash) || !row.closest || row.closest('.cage-sheet')) return;
+  document.querySelectorAll('tr.is-scanned').forEach((other) => other.classList.remove('is-scanned'));
+  row.classList.add('is-scanned');
+});

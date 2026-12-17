@@ -344,6 +344,7 @@ def footer_html(lang: str, u: str, h: str) -> str:
             <li><a href="{h}features.html">{f['features']}</a></li>
             <li><a href="{h}download.html">{f['download']}</a></li>
             <li><a href="{h}server.html">{f['server']}</a></li>
+            <li><a href="{h}bioanalyst.html">BioAnalyst</a></li>
             <li><a href="{REPO}/releases">{f['releases']}</a></li>
           </ul>
         </div>

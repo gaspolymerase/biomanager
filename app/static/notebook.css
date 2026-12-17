@@ -311,6 +311,21 @@ button.nb-kind-icon:hover, button.nb-kind-icon[aria-expanded="true"] { backgroun
 .nb-prop-open:hover { background: var(--color-recess); color: var(--color-brand-700); }
 .nb-prop-open .icon { width: 12px; height: 12px; }
 .nb-prop-fill .nb-prop-label, .nb-prop-fill .nb-prop-label .icon { color: var(--color-brand-600); }
+/* A paper's PDF (notebook-page.js pdfRow): its name opens it; drop a file on the row to add one. */
+.nb-prop-pdf { border-radius: 6px; }
+.nb-prop-pdf.is-drop { background: color-mix(in srgb, var(--color-brand-100) 70%, transparent); box-shadow: inset 0 0 0 1px var(--color-brand-400); }
+.nb-prop-pdf.is-busy { opacity: .55; pointer-events: none; }
+.nb-pdf-open, .nb-pdf-add, .nb-pdf-act {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 8px; border: 0; border-radius: 6px;
+  background: none; font: inherit; font-size: 13px; color: var(--color-ink); cursor: pointer;
+}
+.nb-pdf-open { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.nb-pdf-open .icon { flex: none; width: 12px; height: 12px; color: var(--color-muted); }
+.nb-pdf-add { color: var(--color-brand-700); }
+.nb-pdf-add .icon { width: 13px; height: 13px; }
+.nb-pdf-act { color: var(--color-muted); font-size: 13px; }
+.nb-pdf-open:hover, .nb-pdf-add:hover, .nb-pdf-act:hover { background: var(--color-recess); }
+.nb-pdf-hint { color: var(--color-sand-400); font-size: 13px; }
 
 /* The cover runs the paper's width at its top. */
 .nb-cover { position: relative; height: 210px; margin: -16px -24px 18px; overflow: hidden; border-radius: 12px 12px 0 0; background: var(--color-recess); }
@@ -798,7 +813,14 @@ a.nb-starter { text-decoration: none; }
   background: var(--color-surface); color: var(--color-ink); text-decoration: none; box-shadow: var(--shadow-xs);
 }
 .nb-read-card:hover { border-color: var(--color-brand-400); box-shadow: var(--shadow-sm); }
-.nb-read-cover { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-recess); }
+.nb-read-cover { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-recess); }
+.nb-read-pdf {
+  position: absolute; top: 7px; right: 7px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px 2px 5px;
+  border-radius: 999px; background: color-mix(in srgb, var(--color-surface) 92%, transparent); box-shadow: var(--shadow-sm);
+  color: var(--color-brand-700); font-size: 11px; font-weight: 600; letter-spacing: .02em;
+}
+.nb-read-card .nb-read-cover .nb-read-pdf .icon { width: 11px; height: 11px; color: inherit; }
+.nb-read-pdf-filter { height: 32px; padding: 0 8px; border: 1px solid var(--color-hairline); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 13px; }
 .nb-read-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .nb-read-cover.is-empty { background: color-mix(in srgb, var(--color-brand-600) 7%, var(--color-surface)); }
 .nb-read-cover.is-empty .icon { width: 26px; height: 26px; color: color-mix(in srgb, var(--color-brand-600) 55%, transparent); }

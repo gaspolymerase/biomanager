@@ -282,5 +282,15 @@
   "Pasted image": "粘贴的图片",
   "Stays in the lab": "留在实验室内",
   "Add at most %(n)s files to one message.": "一条消息最多添加 %(n)s 个文件。",
-  "Remove": "移除"
+  "Remove": "移除",
+  "When it runs out, %(name)s takes over": "用完后由 %(name)s 接替",
+  "Subscription": "订阅",
+  "API key": "API 密钥",
+  "In the lab": "实验室内",
+  "runs on this computer": "在这台电脑上运行",
+  "goes to %(name)s (%(where)s)": "发送到 %(name)s（%(where)s）",
+  "In use": "在用",
+  "Not allowed by the lab": "实验室未允许",
+  "Allow it below": "在下方允许",
+  "Ask an admin": "向管理员申请"
 }

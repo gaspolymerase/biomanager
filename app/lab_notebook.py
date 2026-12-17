@@ -63,7 +63,7 @@ KIND_HINTS = {
     "note": "Just the page, nothing added",
     "experiment": "Status, Start and Finish times, the protocol it follows",
     "protocol": "Numbered versions; Run steps; start experiments from it",
-    "reading": "A paper: authors, DOI, Zotero link and cover; in Reading",
+    "reading": "A paper: authors, DOI, Zotero link, cover and PDF; in Reading",
     "meeting": "Presenter rotation; @name tasks go to their calendars",
     "seminar": "Speaker and affiliation; in Reading beside papers",
     "daily": "One page a day; the Log box adds lines with the time",
@@ -72,7 +72,9 @@ KIND_ICONS = {"note": "file", "experiment": "flask", "protocol": "protocol", "re
               "meeting": "users", "seminar": "person-chalkboard", "daily": "calendar-clock"}
 # The details a kind of page keeps under its title, in the page's
 # properties ([{"key", "value"}], notebook_pages.properties): key -> label.
-# Any page may also have a "cover" (an uploaded picture's address).
+# Any page may also have a "cover" (an uploaded picture's address); a
+# reading page its paper's PDF ("pdf", the upload's address, and "pdf_name",
+# the file's name as it was uploaded: the Paper slot, notebook-page.js).
 KIND_FIELDS = {
     "reading": {"authors": "Authors", "journal": "Journal", "year": "Year", "doi": "DOI", "url": "Link",
                 "zotero": "Zotero"},
@@ -2070,6 +2072,7 @@ def comment_delete(comment_id: int):
 # ---------------------------------------------------------------- a page's details
 
 COVER = "cover"
+PDF, PDF_NAME = "pdf", "pdf_name"
 PROPERTY_MAX = 40
 IMAGE_MD = re.compile(r"!\[([^\]]*)\]\(\s*<?([^)\s>]+)")
 
@@ -2173,6 +2176,7 @@ def reading():
                 "id": page.id, "title": page.title or "Untitled page", "kind": r.kind, "url": page_url(page.id),
                 "fields": {key: props.get(key, "") for key in KIND_FIELDS[r.kind]},
                 "cover": props.get(COVER, ""), "images": page_images(page.body),
+                "pdf": props.get(PDF, "") if r.kind == "reading" else "",
                 "tags": tag_list(r.tags or ""),
                 "mine": r.owner_username == me, "owner_name": names.get(r.owner_username, r.owner_username),
                 "entry_date": _iso(page.entry_date), "updated_at": _iso(page.updated_at),
@@ -2237,25 +2241,27 @@ def zotero_save():
         link.library_name = str(data.get("library_name") or "")[:200]
         link.collection_name = str(data.get("collection_name") or "")[:200] if collection else ""
         link.tab_id_fk = _zotero_tab(s, data.get("tab_id"))
-        made, error = [], ""
+        link.bring_pdfs = data.get("bring_pdfs") is not False
+        made, error, brought = [], "", {}
         try:
             if changed:
                 # From now on, unless the papers already there are wanted too.
                 link.version = 0 if data.get("include_existing") else zotero.latest_version(link)
-            made = zotero.check(s, link)
+                link.files_version = link.version
+            made = zotero.check(s, link, brought)
         except zotero.ZoteroError as e:
             error = str(e)
             if link.id is None:
                 s.rollback()
                 return _fail(error, 502)
         s.commit()
-        return jsonify({"ok": True, "made": made, "error": error, "zotero": zotero.state(link)})
+        return jsonify({"ok": True, "made": made, "brought": brought, "error": error, "zotero": zotero.state(link)})
 
 
 @bp.post("/api/zotero/check")
 def zotero_check():
-    """New papers in the person's Zotero library as paper notes: at most
-    every few minutes, unless asked now (`now`)."""
+    """New papers in the person's Zotero library as paper notes, and their
+    PDFs and highlights: at most every few minutes, unless asked now (`now`)."""
     from . import zotero
     with SessionLocal() as s:
         link = zotero.link_for(s, _me())
@@ -2263,13 +2269,14 @@ def zotero_check():
             return jsonify({"ok": True, "made": [], "zotero": zotero.state(None)})
         if not zotero.claim(s, link, now=bool(_json_body().get("now"))):
             return jsonify({"ok": True, "made": [], "zotero": zotero.state(link)})
+        brought: dict = {}
         try:
-            made = zotero.check(s, link)
+            made = zotero.check(s, link, brought)
             error = ""
         except zotero.ZoteroError as e:
             made, error = [], str(e)
         s.commit()
-        return jsonify({"ok": True, "made": made, "error": error, "zotero": zotero.state(link)})
+        return jsonify({"ok": True, "made": made, "brought": brought, "error": error, "zotero": zotero.state(link)})
 
 
 @bp.post("/api/zotero/delete")

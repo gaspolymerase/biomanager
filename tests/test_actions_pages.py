@@ -234,6 +234,24 @@ class ApprovingAPageChange(ApiBase, PageCase):
         self.assertEqual(one("select status from proposals where id=?", pid), "approved", r.get_data(as_text=True)[:300])
         self.assertIn("- [ ] Thaw the cells.", self.body(page))
 
+    def test_an_approved_new_page_says_where_it_is(self):
+        # BioAnalyst sends its report as a new page and later asks where the
+        # page ended up, to link to it.
+        tok = self.token(self.m, scope="propose")
+        title = uniq("Analysis: ")
+        r = self.call("post", "/proposals", tok, json={"summary": "A report", "source": "BioAnalyst", "changes": [
+            {"action": "notebook_page_new", "fields": {"title": title, "body": "Numbers.", "tags": ["analysis"]}}]})
+        pid = r.get_json()["id"]
+        pending = self.call("get", f"/proposals/{pid}", tok).get_json()
+        self.assertEqual(pending["status"], "pending")
+        self.assertNotIn("made", pending)
+        self.post(self.m, f"/proposals/{pid}/approve")
+        got = self.call("get", f"/proposals/{pid}", tok).get_json()
+        self.assertEqual(got["status"], "approved")
+        page = one("select id from notebook_pages where title=?", title)
+        made = [m for m in got["made"] if m["table"] == "notebook_pages"]
+        self.assertEqual([(m["id"], m["url"]) for m in made], [(page, f"/notebook?page={page}")])
+
     def test_a_page_saved_after_the_preview_stops_it(self):
         page = self.drafted()
         pid = self.proposal({"action": "notebook_page_change", "target": page_ref(page), "fields": {"body": TASKS}})

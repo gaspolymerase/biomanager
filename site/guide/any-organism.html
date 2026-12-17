@@ -24,7 +24,7 @@
   <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=cce3bf2ba0">
+  <link rel="stylesheet" href="../style.css?v=85a80fc6bd">
 </head>
 <body class="docs-page">
 
@@ -151,14 +151,23 @@
         or arrows, then <b>Save the order</b>. Put the ones you open every day at the top; a database you add later joins the end rather than
         pushing into the middle of your arrangement. An admin arranges it, and it is the lab's order, the same for everyone.</p>
       <ul>
-        <li><b>Name and vocabulary</b> — what to call an animal, its housing (tank, cage, plate), a line, a birth cohort and a breeding
-          event, and whether age is shown in days, weeks, days post-fertilisation, generations or passages (then Age shows the
-          record's own <i>Passage</i> or <i>Generation</i> column, <i>P12</i>). The whole interface then speaks your words.</li>
-        <li><b>How animals are counted</b> — individuals, groups with a headcount, or groups with individuals when needed.</li>
-        <li><b>What it does</b> — tick what you need: housing and rack positions, lines, crosses and cohorts, pedigree, genotyping,
-          schedules worked out from dates, environment readings, health, weights, a cull log, cryo stocks, seed lots and more. Each has a one-line
-          hint on the page. On the <b>Schedule</b>, <b>Done</b> takes the day it was really done; each rule counts from its own last
-          Done, so feeding every two days doesn't restart a split due every four.</li>
+        <li><b>A template</b> — <b>New database</b> shows the templates under <b>Animals</b>, <b>Plants</b> and <b>Lab inventory</b>.
+          Pick one and the right side shows what it is set up for, and what it calls things (<i>cage · strain · litter</i>).</li>
+        <li><b>What it does</b> — each feature is a switch: housing and rack positions, lines, crosses and cohorts, pedigree,
+          genotyping, schedules worked out from dates, environment readings, health, weights, a cull log, cryo stocks, seed lots and
+          more. The template's are on; press one to switch it on or off (hold the pointer on it for a one-line hint). Housing is in
+          every database, so it has a lock. On the <b>Schedule</b>, <b>Done</b> takes the day it was really done; each rule counts
+          from its own last Done, so feeding every two days doesn't restart a split due every four.</li>
+        <li><b>How does your lab do it?</b> — the template's reminders, asked as questions with its own days: for mice <i>At what age
+          do you wean and split cages?</i> (21, P21), <i>At what age do you genotype?</i> and <i>How old are breeders when you retire
+          them?</i> (210 days, about 7 months). Change a number with − and + or type it; your answers become the database's
+          schedule. A question shows only while the features it needs are on: switch off <b>Genotyping</b> and its question goes,
+          and the page says what switching it back on would ask.</li>
+        <li><b>Name and vocabulary</b> — the name, then <b>Create database</b>. Its words for an animal, its housing (tank, cage,
+          plate), a line, a birth cohort and a breeding event, how its animals are counted (individuals, groups with a headcount,
+          or both) and whether age is shown in days, weeks, days post-fertilisation, generations or passages (then Age shows the
+          record's own <i>Passage</i> or <i>Generation</i> column, <i>P12</i>) come from the template, and are changed in the
+          database's <b>Configure</b>. The whole interface then speaks your words.</li>
         <li><b>Your own columns</b> — text, long text, a genotype code, number, date, a choice, yes/no, a lab member, a link to a line,
           a plasmid from the Plasmids database, or a web link. They are edited in the sheet like the others, and <b>Set field</b>
           sets one on every ticked row.</li>
@@ -219,6 +228,7 @@
             <li><a href="../features.html">Features</a></li>
             <li><a href="../download.html">Download</a></li>
             <li><a href="../server.html">Run it for your lab</a></li>
+            <li><a href="../bioanalyst.html">BioAnalyst</a></li>
             <li><a href="https://github.com/gaspolymerase/biomanager/releases">All releases</a></li>
           </ul>
         </div>
@@ -245,6 +255,6 @@
     <p class="footer-legal">Released under the <a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MIT licence</a>. Icons from <a href="https://lucide.dev">Lucide</a> (ISC licence), with the lab's own drawn for BioManager. Text in <a href="https://vercel.com/font">Geist</a> (SIL Open Font Licence). The people and records in the screenshots and clips are made up.</p>
   </div>
 </footer>
-<script src="../site.js?v=cf9389eeb2"></script>
+<script src="../site.js?v=ebc9ff92ce"></script>
 </body>
 </html>

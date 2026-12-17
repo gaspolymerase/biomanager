@@ -69,7 +69,9 @@ function extensionsFor({ provider, user, onCommentOpen, pageId }) {
       placeholder: ({ node }) => (node.type.name === 'heading' ? `Heading ${node.attrs.level}` : PLACEHOLDER),
     }),
     // Links open in a BioManager tab or the browser (extensions/PageLinks.js).
-    Link.configure({ openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: null } }),
+    // bioanalyst://: an analysis page's link back to the analysis in BioAnalyst (it opens the app; PageLinks.js
+    // sends it out of the window as it does the web).
+    Link.configure({ openOnClick: false, autolink: true, protocols: ['bioanalyst'], HTMLAttributes: { rel: 'noopener noreferrer', target: null } }),
     PageLink.configure({ pageId }),
     // A paper cited (Smith et al., 2024), linked to its note (extensions/Citation.js).
     Citation,

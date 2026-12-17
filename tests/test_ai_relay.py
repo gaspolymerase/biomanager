@@ -84,11 +84,22 @@ class TheServer(Base):
 
     def test_a_desktop_from_before_is_told_to_update_and_a_browser_to_use_the_desktop(self):
         c = app.test_client()
-        page = c.get("/settings", headers=self.headers(self.device(), report=None)).get_data(as_text=True)
-        self.assertIn("Update the desktop app to use it with the lab’s server.", page)
-        r = c.post("/ai/settings", json={"provider": "claude_code"}, headers=self.headers(self.device(), report=None))
+        old = {**self.headers(self.device(), report=None), "X-BioManager-Version": "2.14.0"}
+        with mock.patch("app.devices.version", return_value="3.2.0"):
+            page = c.get("/settings", headers=old).get_data(as_text=True)
+        # Its version and the server's, and where it updates itself: not a link to get the app it is.
+        self.assertIn("This computer has BioManager 2.14.0, older than the lab’s server (3.2.0).", page)
+        self.assertIn("Check for Updates… in the BioManager menu.", page)
+        routes = page[page.index('data-route="sub"'):page.index('data-route="lab"')]
+        self.assertNotIn("Get the desktop app", routes)
+        self.assertNotIn("In the desktop app only.", routes)
+        key_tile = page[page.index('value="anthropic"'):page.index('value="anthropic"') + 600]
+        self.assertIn("desktop app too old", key_tile)
+        r = c.post("/ai/settings", json={"provider": "claude_code"}, headers=old)
         self.assertEqual(r.status_code, 400)
-        self.assertIn("Update BioManager on this computer", r.get_json()["error"])
+        self.assertIn("Check for Updates…", r.get_json()["error"])
+        page = c.get("/settings", headers={**self.headers(self.device("windows"), report=None)}).get_data(as_text=True)
+        self.assertIn("Check for Updates… in the Help menu.", page)
         # A phone's device, or a browser: the desktop app only.
         page = c.get("/settings", headers=self.headers(self.device("ios"), report=None)).get_data(as_text=True)
         self.assertIn("In the desktop app only.", page)
@@ -159,6 +170,7 @@ class TheServer(Base):
                        headers=self.headers(token))
         start.assert_not_called()                         # the server runs nothing itself
         self.assertEqual(r.headers.get(ai_relay.TURN), "1")
+        self.assertIn("no-transform", r.headers.get("Cache-Control"))   # the lab's Caddy leaves it uncompressed
         job = r.get_json()["local_turn"]
         self.assertEqual((job["conversation"], job["mcp_path"], job["regions"]), (cid, "/api/v1/mcp", ["China", "US"]))
         self.assertNotIn("token_id", job)

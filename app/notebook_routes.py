@@ -646,6 +646,30 @@ def notebook_upload_file():
     })
 
 
+@app.route("/notebook/upload-pdf", methods=["POST"])
+@login_required
+def notebook_upload_pdf():
+    """A paper's PDF, for its note's Paper slot (lab_notebook.PDF): only a
+    PDF, by its first bytes, whatever its name says."""
+    upload = request.files.get("file")
+    if upload is None or not upload.filename:
+        return jsonify({"ok": False, "error": gettext("Choose a PDF.")}), 400
+    head = upload.stream.read(1024)
+    upload.stream.seek(0)
+    if b"%PDF-" not in head:
+        return jsonify({"ok": False, "error": gettext("That file is not a PDF.")}), 400
+    saved = save_uploaded_file(upload)
+    if not saved:
+        return jsonify({"ok": False}), 400
+    _note_uploader(saved["path"])
+    return jsonify({
+        "ok": True,
+        "url": url_for("static", filename=saved["path"]),
+        "name": saved["original_name"],
+        "size": saved["size_bytes"],
+    })
+
+
 @app.route("/notebook/lookup/mouse/<int:mouse_id>")
 @login_required
 def notebook_lookup_mouse(mouse_id: int):

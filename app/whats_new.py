@@ -30,6 +30,30 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.4.0": {
+        "new": [
+            "Zotero brings each paper's PDF into its note's **Paper** slot, and your highlights under **## Highlights**.",
+        ],
+        "changed": [
+            "**Databases** shows one calm card per database, and **New database** asks how your lab does its schedule.",
+            "**Settings → AI panel**: one list of your models, with where each one's data goes and its usage.",
+        ],
+        "fixed": [
+            "Claude Code and the other CLIs answer in the AI panel of a desktop app joined to a lab server.",
+        ],
+    },
+    "3.3.0": {
+        "new": [
+            "**Help → Year in review**: a year of the lab, or of you, in numbers, and a picture of them to share.",
+            "A paper note keeps its PDF: **Add PDF** on a **Reading** page, and **With a PDF** narrows **Reading**.",
+        ],
+        "changed": [
+            "The desktop app offers its update as soon as your lab's server has been updated past it.",
+        ],
+        "fixed": [
+            "A desktop app older than the lab's server says so in **Settings → AI panel**, with both versions.",
+        ],
+    },
     "3.2.0": {
         "new": [
             "Your AI models live on your own computer: **Settings → AI panel** in the desktop app keeps your accounts, keys and usage, in order.",

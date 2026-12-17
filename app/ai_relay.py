@@ -98,15 +98,39 @@ def relayed() -> bool:
     return reported() is not None
 
 
+def old_desktop() -> dict | None:
+    """A desktop app from before, showing this server through its relay:
+    {"have": its version, "server": this server's}; None otherwise. It
+    updates itself (its menu's Check for Updates…), so it is told that,
+    not where to download the app it is."""
+    from . import devices
+    if devices.on_this_computer() or relayed():
+        return None
+    device = g.get("device")
+    if device is None or getattr(device, "platform", "") not in ("mac", "windows", "linux"):
+        return None
+    have = _clean(request.headers.get("X-BioManager-Version") or getattr(device, "app_version", ""), 40)
+    return {"have": have or "?", "server": devices.version(), "menu": _update_menu()}
+
+
+def _update_menu() -> str:
+    """Where the desktop app's Check for Updates… is, on this device's computer."""
+    from .i18n import gettext
+    device = g.get("device")
+    if getattr(device, "platform", "") == "mac":
+        return gettext("the BioManager menu")
+    return gettext("the Help menu")
+
+
 def unavailable() -> str:
     """Why a CLI can't answer in this window, in a few words; "" when it can."""
     from . import devices
     from .i18n import gettext
     if devices.on_this_computer() or relayed():
         return ""
-    device = g.get("device")
-    if device is not None and getattr(device, "platform", "") in ("mac", "windows", "linux"):
-        return gettext("Update the desktop app to use it with the lab’s server.")
+    old = old_desktop()
+    if old is not None:
+        return gettext("This computer has BioManager %(have)s, older than the lab’s server (%(server)s). Update it: choose Check for Updates… in %(menu)s.", **old)  # noqa: E501
     return gettext("In the desktop app only.")
 
 
@@ -115,7 +139,7 @@ def refused() -> str:
     from .i18n import gettext
     if unavailable() == gettext("In the desktop app only."):
         return gettext("A CLI answers only in the desktop app, on the computer it is installed on. Choose another model in Settings → AI panel.")  # noqa: E501
-    return gettext("This desktop app can’t run your CLI for the lab’s server yet. Update BioManager on this computer, or choose another model in Settings → AI panel.")  # noqa: E501
+    return gettext("This desktop app is older than the lab’s server and can’t run your CLI for it yet. Choose Check for Updates… in %(menu)s, or choose another model in Settings → AI panel.", menu=_update_menu())  # noqa: E501
 
 
 def status(name: str) -> dict:

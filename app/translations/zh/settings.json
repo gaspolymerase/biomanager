@@ -412,7 +412,7 @@
   "The lab’s server.": "实验室的服务器。",
   "Everything in this version, on GitHub.": "这个版本的全部内容，在 GitHub 上。",
   "Check for Updates…": "检查更新…",
-  "In the BioManager menu on a Mac, or Help on Windows and Linux. The app also checks by itself once a day, and Install and Restart puts a new version in place; your data stays where it is.": "在 Mac 上的 BioManager 菜单里，Windows 和 Linux 上在“帮助”菜单里。应用每天也会自己检查一次，“安装并重启”会换上新版本；你的数据保持原样。",
+  "In the BioManager menu on a Mac, or Help on Windows and Linux. The app also checks by itself once a day, and at once when your lab’s server has been updated past it; Install and Restart puts a new version in place, and your data stays where it is.": "在 Mac 上的 BioManager 菜单里，Windows 和 Linux 上在“帮助”菜单里。应用每天也会自己检查一次，实验室的服务器一旦比它新也会立刻检查；“安装并重启”会换上新版本，你的数据保持原样。",
   "Update it on the server": "在服务器上更新",
   "In its deploy folder: take a backup (docker compose exec backup backup.sh), then git pull and docker compose up -d --build. To have Update now here instead, move the server to the release bundle once, as the runbook’s “Updating the app” says.": "在它的 deploy 文件夹里：先备份（docker compose exec backup backup.sh），再运行 git pull 和 docker compose up -d --build。如果想在这里用“立即更新”，按运维手册“Updating the app”一节，把服务器换成发布包一次即可。",
   "Share anonymous counts with BioManager's makers": "与 BioManager 开发者分享匿名统计",

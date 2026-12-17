@@ -5,7 +5,10 @@ A build knows its version from the VERSION file PyInstaller puts beside it
 workflow sets from the tag). Run from source, it asks git.
 
 "Check for Updates…" (and, at most once a day, the app when it opens)
-asks GitHub for the latest release on gaspolymerase/biomanager. That
+asks GitHub for the latest release on gaspolymerase/biomanager. So does a
+desktop whose lab's server answers with a newer version than its own
+(app/relay.py), then and there: its window shows that server's pages, and
+what they offer that runs on the desktop needs the desktop to match. That
 request carries only the app's version in its User-Agent; turn the daily
 check off with "Check for Updates Automatically". A newer release is
 offered with its notes. "Install and Restart" downloads the file for this
@@ -162,17 +165,22 @@ def fetch_latest(timeout: float = 8.0) -> dict:
 
 
 
-def check(manual: bool, now: float | None = None, fetch=fetch_latest) -> dict:
+def check(manual: bool, now: float | None = None, fetch=fetch_latest, server: str = "") -> dict:
     """What to tell the person:
 
     {"state": "newer", "release": {...}}   a newer version (not skipped, unless asked)
     {"state": "current", "version": "0.5.0"}
     {"state": "error", "message": "..."}  only when asked
     {"state": "quiet"}                     an automatic check with nothing to say
+
+    `server`: the lab's server's version, newer than this app's. Then it is
+    checked now, not once a day, and a skipped version is offered too; the
+    answer carries it ("server"). Checking automatically off stays off.
     """
     now = time.time() if now is None else now
     prefs = load_prefs()
-    if not manual and (not prefs["check_updates"] or now - float(prefs["last_check"] or 0) < CHECK_EVERY):
+    if not manual and (not prefs["check_updates"]
+                       or (not server and now - float(prefs["last_check"] or 0) < CHECK_EVERY)):
         return {"state": "quiet"}
     current = version()
     try:
@@ -181,8 +189,8 @@ def check(manual: bool, now: float | None = None, fetch=fetch_latest) -> dict:
         return {"state": "error", "message": f"BioManager couldn't reach GitHub to check ({error})."} if manual \
             else {"state": "quiet"}
     save_prefs(last_check=now)
-    if is_newer(release["version"], current) and (manual or release["version"] != prefs["skip_version"]):
-        return {"state": "newer", "release": release, "current": current}
+    if is_newer(release["version"], current) and (manual or server or release["version"] != prefs["skip_version"]):
+        return {"state": "newer", "release": release, "current": current, **({"server": server} if server else {})}
     return {"state": "current", "version": current} if manual else {"state": "quiet"}
 
 

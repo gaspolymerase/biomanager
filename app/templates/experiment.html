@@ -30,6 +30,15 @@
       </form>
     {% endif %}
   {% endif %}
+  {% if analyses %}
+    {% set latest = analyses[0] %}
+    {% if latest.bioanalyst %}
+      <a class="btn" href="{{ latest.bioanalyst }}" target="_blank" rel="noopener"
+         title="{{ _('Opens the analysis “%(title)s” in BioAnalyst on this computer. Its report is the notebook page beside it.', title=latest.title) }}">{{ icon('external-link') }} BioAnalyst</a>
+    {% endif %}
+    <a class="btn" href="{{ latest.url }}"
+       title="{{ ngettext('%(num)s analysis of this experiment, sent from BioAnalyst. This opens the newest, “%(title)s”.', '%(num)s analyses of this experiment, sent from BioAnalyst. This opens the newest, “%(title)s”.', analyses|length, title=latest.title) }}">{{ icon('book-open') }} {{ _('Analysis') }}{% if analyses|length > 1 %} <span class="badge">{{ analyses|length }}</span>{% endif %}</a>
+  {% endif %}
   {% if experiment.editable and experiment.status == 'planned' %}
     <form method="post" action="{{ url_for('experiments.start', experiment_id=experiment.id) }}"
           data-confirm="{{ _('Start %(name)s? Day 1 is %(date)s. BioManager keeps a copy of the plan: afterwards, a change to its groups, main readout, readout day or test asks why, and is listed under Changes from the plan.', name=experiment.name, date=experiment.start_date or _('today')) }}">

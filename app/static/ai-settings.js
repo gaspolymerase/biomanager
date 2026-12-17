@@ -95,13 +95,14 @@
     };
     var current = chosen();
 
+    var CLI_COMPANY = { claude_code: 'Anthropic', codex: 'OpenAI', gemini_cli: 'Google', qwen_code: 'Qwen' };
     var whereText = function (p) {
       var info = providers[p] || {};
       if (!p) { return ''; }
       if (p === 'local') { return t('Stays on this computer or the lab network'); }
       if (isCli(p)) {
         return t('Goes to %(name)s (%(where)s), through %(cli)s on this computer', {
-          name: { claude_code: 'Anthropic', codex: 'OpenAI', gemini_cli: 'Google', qwen_code: 'Qwen' }[p],
+          name: CLI_COMPANY[p],
           where: info.region === 'US' ? t('US') : t('China'), cli: short(info.label || p) });
       }
       if (p === 'other') {
@@ -116,7 +117,10 @@
     var ask = form.querySelector('[data-ai-ask]');
     var showRoute = function (route) {
       tiles().forEach(function (x) { x.closest('.ai-tile').hidden = routeOf(x.value) !== route; });
-      if (ask) { ask.hidden = route === 'lab'; }
+      // The ask card and each way's note (data-route-for) show under the ways they are about.
+      form.querySelectorAll('[data-route-for]').forEach(function (el) {
+        el.hidden = el.dataset.routeFor.split(' ').indexOf(route) < 0;
+      });
       if (routeOf(current) !== route || !current) {
         var first = tiles().filter(function (x) { return routeOf(x.value) === route && !x.disabled; })[0];
         tiles().forEach(function (x) { x.checked = false; });
@@ -252,12 +256,20 @@
     // Why one can't answer, as this person can act on it: an admin allows it below.
     var whyOf = function (e) { return e.needs_approval && admin ? t('the lab allows local models only') : e.why; };
 
-    // Who answers, said with the list's own name for it, and which before it are skipped and why.
+    // Who answers, said with the list's own name for it, and which before it are skipped and why;
+    // then who takes over when it runs out.
+    var useBox = document.querySelector('[data-ai-status-use]');
     var drawStatus = function () {
       var order = local.order;
+      var month = local.accounts.reduce(function (n, a) { return n + ((a.usage || {}).month || 0); }, 0);
+      if (useBox) {
+        useBox.hidden = !month;
+        useBox.querySelector('[data-ai-status-use-n]').textContent = compact(month);
+      }
       if (!order.length) { setStatus(false, t('Cyto has no model yet'), t('Choose one below: it takes a minute.')); return; }
       var first = local.first;
-      var at = first ? order.map(function (e) { return e.id; }).indexOf(first.id) : order.length;
+      var ids = order.map(function (e) { return e.id; });
+      var at = first ? ids.indexOf(first.id) : order.length;
       // Those skipped, one line per reason: "Skipped Claude Code: out of quota until 17:39".
       var reasons = [];
       var names = {};
@@ -271,24 +283,55 @@
         return first ? t('Skipped %(names)s: %(why)s', v) : t('%(names)s: %(why)s', v);
       });
       if (first) {
-        setStatus(true, t('Cyto answers with %(name)s', { name: first.label }), skipped.concat([first.destination]).join(' · '));
+        var next = order.slice(at + 1).filter(function (e) { return !e.why; })[0];
+        setStatus(true, t('Cyto answers with %(name)s', { name: first.label }),
+          skipped.concat([next ? t('When it runs out, %(name)s takes over', { name: next.label }) : first.destination]).join(' · '));
       } else {
         setStatus(false, t('None of your models can answer now'), skipped.join(' · '));
       }
     };
 
-    // How much an account used this month: against its limit, a bar that warns near it.
+    // How much an account used this month: against its limit, a thin bar that turns amber near it.
     var usageOf = function (a) {
       var used = a.usage || {};
       var today = t('%(n)s tokens today', { n: compact(used.today) });
       if (!a.monthly_limit) {
-        return '<span class="ai-use" title="' + esc(today) + '">' + esc(t('%(used)s tokens this month', { used: compact(used.month) })) + '</span>';
+        return '<span class="ai-use" title="' + esc(today) + '"><span class="ai-use-n">' +
+          esc(t('%(used)s tokens this month', { used: compact(used.month) })) + '</span></span>';
       }
       var share = Math.min(1, (used.month || 0) / a.monthly_limit);
-      return '<span class="ai-use" title="' + esc(today) + '"><span class="ai-use-bar"' + (share >= 0.8 ? ' data-tone="warn"' : '') +
-        ' data-share="' + share + '"><i></i></span>' +
-        esc(t('%(used)s / %(limit)s this month', { used: compact(used.month), limit: compact(a.monthly_limit) })) + '</span>';
+      return '<span class="ai-use" title="' + esc(today) + '"><span class="ai-use-n">' +
+        esc(t('%(used)s / %(limit)s this month', { used: compact(used.month), limit: compact(a.monthly_limit) })) + '</span>' +
+        '<span class="ai-use-bar"' + (share >= 0.9 ? ' data-tone="warn"' : '') + ' data-share="' + share + '"><i></i></span></span>';
     };
+
+    // A row's face: the provider's letter on its own tint (the Mono look turns the tints grey).
+    var MONO = {
+      claude_code: ['C', 'amber'], anthropic: ['C', 'amber'], codex: ['C', 'teal'], openai: ['O', 'teal'],
+      gemini_cli: ['G', 'sky'], gemini: ['G', 'sky'], qwen_code: ['Q', 'violet'], qwen: ['Q', 'violet'],
+      deepseek: ['D', 'sky'], kimi: ['K', 'ink'], glm: ['G', 'violet'], doubao: ['D', 'sky'], minimax: ['M', 'pink'],
+      xai: ['X', 'ink'], openrouter: ['O', 'ink'], local: ['L', 'brand'], other: ['', 'ink']
+    };
+    var monogram = function (e) {
+      var m = MONO[e.provider] || ['', 'ink'];
+      var letter = m[0] || (e.label || '?').charAt(0).toUpperCase();
+      return '<span class="ai-mono" data-tone="' + m[1] + '" aria-hidden="true">' + esc(letter) + '</span>';
+    };
+    // How it is reached, where it runs and where what you write goes, in one line.
+    var lineOf = function (e, a) {
+      var info = providers[e.provider] || {};
+      var where = info.region === 'US' ? t('US') : t('China');
+      if (isCli(e.provider)) {
+        return [t('Subscription'), t('runs on this computer'), t('goes to %(name)s (%(where)s)', { name: CLI_COMPANY[e.provider], where: where })];
+      }
+      if (e.provider === 'local' || e.provider === 'other') {
+        var host = '';
+        try { host = new URL(a.base_url || '').host; } catch (_) { /* no address */ }
+        return [e.provider === 'local' ? t('In the lab') : (e.destination || a.destination || ''), host].filter(Boolean);
+      }
+      return [t('API key'), t('goes to %(name)s (%(where)s)', { name: short(info.label || e.provider), where: where })];
+    };
+    var LOCK = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
     var drawMine = function () {
       if (!mine || !local) { return; }
@@ -297,32 +340,35 @@
       local.accounts.forEach(function (a) { byId[a.id] = a; });
       mine.hidden = !local.order.length;
       var many = local.order.length > 1;
-      list.innerHTML = local.order.map(function (e, i) {
+      list.innerHTML = local.order.map(function (e) {
         var a = byId[e.account] || {};
-        var why = whyOf(e);
+        var locked = !!(e.why && e.needs_approval);
         var tag = '';
-        if (e.why && e.needs_approval) {
-          tag = admin ? '<button type="button" class="ai-tag" data-tone="warn" data-ai-to-lab title="' + esc(t('Allow it under Models the lab allows, below.')) + '">' + esc(why) + '</button>'
-            : '<button type="button" class="ai-tag" data-tone="warn" data-act="ask" title="' + esc(t('Ask an admin')) + '">' + esc(why) + '</button>';
-        } else if (e.why) {
-          tag = '<span class="ai-tag" data-tone="warn">' + esc(why) + '</span>';
+        if (e.why && !locked) {
+          tag = '<span class="ai-tag" data-tone="warn">' + esc(whyOf(e)) + '</span>';
         } else if (local.first && local.first.id === e.id) {
-          tag = '<span class="ai-tag" data-tone="ok">' + esc(t('answers first')) + '</span>';
+          tag = '<span class="ai-pill">' + esc(t('In use')) + '</span>';
         }
         var chips = (a.balance ? '<span class="ai-chip" title="' + esc(t('Balance')) + '">' + esc(money(a.balance)) + '</span>' : '') +
           (a.last4 ? '<span class="ai-chip" title="' + esc(t('Its key ends in %(last4)s', { last4: a.last4 })) + '">…' + esc(a.last4) + '</span>' : '');
         var signIn = a.cli && a.cli.signed_in === false && a.sign_in
           ? '<code class="ai-order-cmd">' + esc(a.sign_in) + '</code>' : '';
+        // The lab's approval is what stops it: said here once, with who to ask (an admin: where to allow it).
+        var side = locked
+          ? '<span class="ai-order-locked"><span class="ai-lock">' + LOCK + '</span>' + esc(t('Not allowed by the lab')) + '</span>' +
+            (admin ? '<button type="button" class="ai-link" data-ai-to-lab title="' + esc(t('Allow it under Models the lab allows, below.')) + '">' + esc(t('Allow it below')) + '</button>'
+              : '<button type="button" class="ai-link" data-act="ask">' + esc(t('Ask an admin')) + '</button>')
+          : usageOf(a);
         return '<li class="ai-order-row" data-entry="' + esc(e.id) + '" data-account="' + esc(e.account) + '"' +
-            (e.why ? ' data-off="1"' : '') + '>' +
+            (e.why ? ' data-off="1"' : '') + (locked ? ' data-locked="1"' : '') + '>' +
           (many ? '<button type="button" class="ai-order-grip" data-grip aria-label="' +
             esc(t('Move %(name)s: drag it, or press the up or down arrow', { name: e.label })) + '">' +
             '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg></button>' : '') +
-          '<span class="ai-order-n">' + (i + 1) + '</span>' +
+          monogram(e) +
           '<span class="ai-order-main">' +
-            '<span class="ai-order-line"><b>' + esc(e.label) + '</b>' + tag + '</span>' +
-            '<small>' + esc(e.destination || a.destination || '') + '</small>' +
-            '<span class="ai-order-meta">' + usageOf(a) + chips + '</span>' + signIn + '</span>' +
+            '<span class="ai-order-line"><b>' + esc(e.label) + '</b>' + tag + chips + '</span>' +
+            '<small class="ai-order-sub">' + esc(lineOf(e, a).join(' · ')) + '</small>' + signIn + '</span>' +
+          '<span class="ai-order-side">' + side + '</span>' +
           '<button type="button" class="ai-order-more" data-act="menu" aria-haspopup="menu" aria-expanded="false" aria-label="' +
             esc(t('More for %(name)s', { name: e.label })) + '">⋯</button>' +
           '</li>';
@@ -628,6 +674,13 @@
   });
 
   // ------------------------------------------------------------------ 元胞's colours
+  // Its face in the status card, then the choice of colours.
+  var face = document.querySelector('[data-ai-status-cell]');
+  var faceCell = null;
+  if (face && window.BioCell) {
+    faceCell = window.BioCell.mount(face, { palette: face.getAttribute('data-ai-status-cell') });
+    face.closest('.ai-status-avatar').classList.add('has-cell');
+  }
   var cellBox = document.querySelector('[data-ai-cell]');
   if (cellBox && window.BioCell) {
     cellBox.querySelectorAll('[data-cell-preview]').forEach(function (cv) {
@@ -640,6 +693,7 @@
       var key = e.target.value;
       api('/ai/cell', { palette: key }).then(function () {
         if (window.BioAI && window.BioAI.palette) { window.BioAI.palette(key); }
+        if (faceCell) { faceCell.palette(key); }
         if (window.BiomanagerShell) { window.BiomanagerShell.toast(t('Saved.')); }
       }).catch(function (err) { if (window.BiomanagerShell) { window.BiomanagerShell.toast(err.message, 'error'); } });
     });

@@ -897,10 +897,23 @@
     }));
     window.dispatchEvent(new CustomEvent('nb:zotero-made', { detail: { made: made } }));
   }
+  // A check's PDFs and highlights, put into paper notes already there.
+  function zoteroBrought(d) {
+    var b = d.brought || {};
+    if (!b.pdfs && !b.highlights) return false;
+    var what = [];
+    if (b.pdfs) what.push(t(b.pdfs === 1 ? '1 PDF' : '%(n)s PDFs', { n: b.pdfs }));
+    if (b.highlights) what.push(t(b.highlights === 1 ? '1 highlight' : '%(n)s highlights', { n: b.highlights }));
+    if ((d.made || []).length) return true;          // said, and Reading reloaded, with the notes made
+    toast(esc(t('From Zotero, into paper notes: %(what)s.', { what: what.join(', ') })));
+    window.dispatchEvent(new CustomEvent('nb:zotero-made', { detail: { made: [] } }));
+    return true;
+  }
   function zoteroCheck(now) {
     return api('/notebook/api/zotero/check', { body: { now: !!now } }).then(function (d) {
       zotero = d.zotero || zotero;
       zoteroMade(d.made);
+      d.broughtAny = zoteroBrought(d);
       window.dispatchEvent(new CustomEvent('nb:zotero-state', { detail: zotero }));
       return d;
     });
@@ -919,7 +932,7 @@
       '<form class="notebook-modal-card nb-new-card nb-zotero-card" role="dialog" aria-label="Zotero" autocomplete="off">' +
       '<header class="notebook-modal-head"><h3>' + t('Paper notes from Zotero') + '</h3><button type="button" class="modal-close" data-x aria-label="' + t('Close') + '">' + icon('close') + '</button></header>' +
       '<div class="notebook-modal-body nb-new">' +
-      '<p class="nb-new-note nb-zotero-intro">' + t('Each paper you add to Zotero becomes a paper note here, with its details filled in. Zotero has to sync to zotero.org.') + '</p>' +
+      '<p class="nb-new-note nb-zotero-intro">' + t('Each paper you add to Zotero becomes a paper note here, with its details, its PDF and the highlights you make in Zotero. Zotero has to sync to zotero.org.') + '</p>' +
       '<div class="nb-new-field nb-new-cite"><span class="nb-new-label">' + t('API key') + '</span><div>' +
       '<div class="nb-new-cite-row"><input name="api_key" type="password" placeholder="' + esc(zotero.connected ? t('Kept. Paste a new one to change it.') : t('Paste your Zotero API key')) + '" aria-label="' + t('API key') + '">' +
       '<button type="button" class="btn" data-connect>' + (zotero.connected ? t('Reload') : t('Connect')) + '</button></div>' +
@@ -931,7 +944,9 @@
       '<label class="nb-new-field"><span class="nb-new-label">' + t('Topic') + '</span><select name="tab_id"><option value="">' + t('Inbox') + '</option>' +
       tabs.map(function (tb) { return '<option value="' + tb[0] + '"' + (zotero.tab_id === tb[0] ? ' selected' : '') + '>' + tb[2] + esc(t(tb[1])) + '</option>'; }).join('') + '</select></label>' +
       '<label class="nb-new-check"><input type="checkbox" name="include_existing" value="1"><span><b>' + t('Also the papers already there') + '</b><small>' +
-      t('Otherwise only papers added from now on become notes.') + '</small></span></label></div>' +
+      t('Otherwise only papers added from now on become notes.') + '</small></span></label>' +
+      '<label class="nb-new-check"><input type="checkbox" name="bring_pdfs" value="1"' + (zotero.bring_pdfs === false ? '' : ' checked') + '><span><b>' + t('Bring PDFs') + '</b><small>' +
+      t('The PDFs Zotero stores on zotero.org, each into its paper note. They take space on the lab’s server.') + '</small></span></label></div>' +
       (zotero.connected ? '<p class="nb-new-note">' + esc(t('Connected: %(where)s. %(n)s notes made so far.', {
         where: [zotero.library_name, zotero.collection_name].filter(Boolean).join(' › '), n: zotero.made })) +
         (zotero.error ? ' <span class="nb-warn">' + esc(zotero.error) + '</span>' : '') + '</p>' : '') +
@@ -975,7 +990,7 @@
       if (e.target.closest('[data-check]')) {
         zoteroCheck(true).then(function (d) {
           if (d.error) toast(esc(d.error), true);
-          else if (!d.made.length) toast(t('Nothing new in Zotero.'));
+          else if (!d.made.length && !d.broughtAny) toast(t('Nothing new in Zotero.'));
           close();
         }).catch(function (err) { toast(esc(err.message), true); });
       }
@@ -999,13 +1014,14 @@
       api('/notebook/api/zotero', { body: {
         api_key: form.api_key.value.trim(), library: form.library.value, library_name: lib ? lib.textContent : '',
         collection: form.collection.value, collection_name: col && form.collection.value ? col.textContent : '',
-        tab_id: form.tab_id.value, include_existing: form.include_existing.checked,
+        tab_id: form.tab_id.value, include_existing: form.include_existing.checked, bring_pdfs: form.bring_pdfs.checked,
       } }).then(function (d) {
         zotero = d.zotero;
         window.dispatchEvent(new CustomEvent('nb:zotero-state', { detail: zotero }));
         close();
         if (d.error) toast(esc(d.error), true);
-        else if (d.made.length) zoteroMade(d.made);
+        else if (d.made.length) { zoteroMade(d.made); zoteroBrought(d); }
+        else if (zoteroBrought(d)) { /* said */ }
         else toast(t('Connected. Papers you add to Zotero will become paper notes.'));
       }).catch(function (err) { save.disabled = false; say(err.message, true); });
     });
@@ -1394,6 +1410,7 @@
     };
     propsBox.innerHTML = FIELDS.map(function (f) { return row(f[0], tc('notebook', f[1]), prop(f[0]), FIELD_ICONS[f[0]]); }).join('') +
       old.map(function (p) { return row(p.name, p.name, p.value || '', 'tag', true); }).join('') +
+      pdfRow() +
       (canEdit && page.kind === 'reading' ? '<div class="nb-prop nb-prop-fill"><span class="nb-prop-label">' + icon('sparkle') + t('Fill in') + '</span>' +
         '<input class="nb-prop-value" id="nb-cite" placeholder="' + t('Paste a DOI, link or an item copied from Zotero, then Enter') + '" aria-label="' + t('Fill in from a DOI or Zotero') + '"></div>' : '');
   }
@@ -1430,6 +1447,94 @@
           answer.already.forEach(function (note) { toast(note); });
         });
       }).catch(function (err) { input.disabled = false; toast(esc(err.message), true); });
+    });
+  }
+
+  // ---- the paper's PDF: its note's Paper slot (properties "pdf", the
+  // upload's address, and "pdf_name"). Opens in a tab of its own; in the
+  // desktop app's window it is saved instead, as attachments are (#183).
+  function pdfRow() {
+    if (page.kind !== 'reading') return '';
+    var src = prop('pdf');
+    if (!src && !canEdit) return '';
+    var name = prop('pdf_name') || t('Paper PDF');
+    return '<div class="nb-prop nb-prop-pdf" data-pdf-row><span class="nb-prop-label">' + icon('file') + 'PDF</span>' +
+      (src
+        ? '<button type="button" class="nb-pdf-open" data-pdf="open" title="' + t('Open the PDF') + '">' + esc(name) + icon('external') + '</button>' +
+          (canEdit ? '<button type="button" class="nb-pdf-act" data-pdf="replace">' + t('Replace') + '</button>' +
+            '<button type="button" class="nb-pdf-act" data-pdf="remove">' + t('Remove') + '</button>' : '')
+        : '<button type="button" class="nb-pdf-add" data-pdf="add">' + icon('upload') + t('Add PDF') + '</button>' +
+          '<span class="nb-pdf-hint">' + t('or drop it here') + '</span>') + '</div>';
+  }
+  function openPdf() {
+    var src = prop('pdf');
+    if (!src) return;
+    if (window.pywebview) {
+      var a = document.createElement('a');
+      a.href = src;
+      a.download = prop('pdf_name') || '';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else {
+      window.open(src, '_blank', 'noopener');
+    }
+  }
+  function setPdf(src, name) {
+    setProp('pdf', src);
+    setProp('pdf_name', src ? name : '');
+    return saveProps().then(drawProps);
+  }
+  function uploadPdf(file) {
+    if (!file) return;
+    var row = $('[data-pdf-row]');
+    if (row) row.classList.add('is-busy');
+    var form = new FormData();
+    form.append('file', file);
+    form.append('page_id', page.id);
+    api('/notebook/upload-pdf', { form: form })
+      .then(function (d) { return setPdf(d.url, d.name).then(function () { toast(t('PDF added.')); }); })
+      .catch(function (err) {
+        if (row) row.classList.remove('is-busy');
+        toast(esc(err.message && err.status ? err.message : t('Could not upload that PDF.')), true);
+      });
+  }
+  function choosePdf() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/pdf,.pdf';
+    input.addEventListener('change', function () { uploadPdf(input.files[0]); });
+    input.click();
+  }
+  if (propsBox && page.kind === 'reading') {
+    propsBox.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pdf]');
+      if (!b) return;
+      if (b.dataset.pdf === 'open') openPdf();
+      else if (!canEdit) return;
+      else if (b.dataset.pdf === 'remove') setPdf('', '');
+      else choosePdf();
+    });
+    // A PDF dragged from the Finder or the browser's downloads onto the row.
+    var dragging = function (e) {
+      return canEdit && e.target.closest && e.target.closest('[data-pdf-row]') &&
+        e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0;
+    };
+    propsBox.addEventListener('dragover', function (e) {
+      if (!dragging(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      e.target.closest('[data-pdf-row]').classList.add('is-drop');
+    });
+    propsBox.addEventListener('dragleave', function (e) {
+      var row = e.target.closest && e.target.closest('[data-pdf-row]');
+      if (row && !row.contains(e.relatedTarget)) row.classList.remove('is-drop');
+    });
+    propsBox.addEventListener('drop', function (e) {
+      if (!dragging(e)) return;
+      e.preventDefault();
+      e.target.closest('[data-pdf-row]').classList.remove('is-drop');
+      uploadPdf(e.dataTransfer.files[0]);
     });
   }
 

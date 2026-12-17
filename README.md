@@ -402,13 +402,17 @@ zebrafish-like, plant-like or blank organism, and describe it:
 
 **Only what your lab keeps, in the order you work.** No database is there
 by default, the mouse colony, zebrafish and plasmids included: the lab
-adds what it uses (from the setup survey, or **Add database → Ready-made
-databases**), and an admin can switch one off in **Settings → Databases**
+adds what it uses (from the setup survey, or **Add database**, where the
+ones it hasn't got are marked **Ready-made**), and an admin can switch one off in **Settings → Databases**
 without deleting anything; its records come back when it is switched on.
 An admin drags the databases into the lab's order right in the sidebar
 (or **All databases → Order in the sidebar**), the same for everyone.
-**All databases** groups
-them into Animals and Molecular & supplies, and every database has the same
+**All databases** shows each as a card with the number that matters (alive
+mice, active tanks, vials), grouped into Animals and plants and Molecular &
+supplies; its ⋯ menu configures or shares it. **Add database** picks a
+template, shows its features as switches, and for animals and plants asks
+how the lab times its reminders (wean at P21, genotype at P21, flip every 14
+days at 25 °C), with the template's own days to change. Every database has the same
 two buttons beside its name: **Configure** (for whoever may change it) and
 **All databases**. Icons are picked from a grid of the icons themselves.
 
@@ -833,10 +837,14 @@ database has a name of its own (one another database has is refused), so
     note of it is made.
     **Open in Zotero** opens the item in Zotero. Give the note a **cover**
     (a figure from the paper, uploaded or picked from the page's own
-    pictures). **Reading** in the notebook's sidebar lists every paper and
-    talk you can open as cards with their covers, or as every picture in
-    them, to find a paper by a figure you remember; search reads titles,
-    authors, journals, DOIs, tags and picture captions.
+    pictures). Keep the paper itself with its note: **Add PDF** on the
+    **PDF** row, or drop the file on it; its name opens it, and whoever may
+    open the note may open the PDF. **Reading** in the notebook's sidebar
+    lists every paper and talk you can open as cards with their covers (a
+    **PDF** mark on those whose PDF is kept), or as every picture in them,
+    to find a paper by a figure you remember; **With a PDF** and **Without
+    a PDF** narrow it, and search reads titles, authors, journals, DOIs,
+    tags and picture captions.
   - **Cite a paper** in any page with `[@` or `/cite`: it goes in as
     *(Schultz et al., 1997)*, from the paper note's authors and year (a Chinese
     name whole, *(王小明 等, 2024)*), and
@@ -851,6 +859,10 @@ database has a name of its own (one another database has is refused), so
     in, the next time you open the notebook (it looks at most every five
     minutes; **Check now** looks at once). A paper gets one note, ever,
     and the papers already there are left out unless you ask for them.
+    The paper's PDF comes too, into the note's **Paper** slot (from
+    Zotero's own storage; **Bring PDFs** turns it off), and the highlights
+    and comments you make in Zotero's PDF reader are added under
+    **Highlights** in the note, with their page numbers, as you make them.
     Zotero has to sync to zotero.org, and BioManager has to reach it.
   - **Protocols** with numbered versions. **Start experiment**
     copies the steps as a checklist and records which version was followed.

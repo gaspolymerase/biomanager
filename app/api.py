@@ -1130,7 +1130,7 @@ def experiment(experiment_id: int):
         # reasons (app/experiment_plan.py): for ARRIVE-style reporting.
         from . import experiment_plan
         page = {k: v for k, v in xp.payload(s, exp, place).items() if k not in PAGE_ONLY}
-        return jsonify({**experiment_json(exp), "page": page,
+        return jsonify({**experiment_json(exp), "url": xp.page_url(exp), "page": page,
                         "plan": experiment_plan.plan_of(exp) or None, "planned_test": exp.planned_test or "",
                         "readout_day": exp.readout_day,
                         "deviations": [{"what": d.what, "before": d.before, "after": d.after, "reason": d.reason,
