@@ -147,7 +147,8 @@ class YearPageTests(AppTestCase):
     def test_a_guest_does_not_see_the_labs_year(self):
         guest = client_for(make_guest())
         self.assertEqual(guest.get("/year").status_code, 403)
-        self.assertNotIn("Year in review", self.get_ok(guest, "/utilities"))
+        # Help doesn't list it. (What's new may name it: its note is in every page.)
+        self.assertNotIn('href="/year"', self.get_ok(guest, "/utilities"))
 
     def test_home_says_so_in_december_and_january_only(self):
         self.make_cage(self.m)
