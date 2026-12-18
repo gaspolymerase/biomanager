@@ -243,19 +243,24 @@ LONG = [
 ]
 
 
-class PapersForTheAI(Papers):
+class AIPapers(Papers):
+    scope = "read"
+
     def setUp(self):
         super().setUp()
         from tests.test_mcp import TestApi
         self.user = make_user()
         self.client = client_for(self.user)
-        r = self.client.post("/settings/api-tokens", data={"label": uniq("AI "), "scope": "read", "expires": "90"})
+        r = self.client.post("/settings/api-tokens", data={"label": uniq("AI "), "scope": self.scope, "expires": "90"})
         import re
         self.api = TestApi(re.search(r'id="api-token"[^>]*>(bmt_\w+)<', r.get_data(as_text=True)).group(1))
 
     def tool(self, name, **arguments):
         from app import assistant_tools
         return assistant_tools.call_tool(self.api, name, arguments)
+
+
+class PapersForTheAI(AIPapers):
 
     def test_search_papers_finds_a_paper_by_its_note_or_its_pdf_with_passages_and_pages(self):
         page, _ = self.paper(self.client, make_pdf(PAPER + [filler()]))
@@ -377,3 +382,113 @@ class PapersForTheAI(Papers):
         html = self.client.get(f"/notebook?page={protocol}").get_data(as_text=True)
         self.assertIn('data-ai-ask="Which papers in my Reading are about this protocol?', html)
         self.assertIn("Papers about this", html)
+
+
+def drafted(cite: str) -> str:
+    """A protocol as the AI drafts one from PAPER's Methods (page 3): the
+    paper cited first, each step over the sentence it came from."""
+    return f"""Drafted from {cite}, Methods.
+
+## Materials
+- 4% PFA
+
+## Steps
+1. Anaesthetise the mouse with isoflurane.
+   > “Mice were anaesthetised with isoflurane.” (p. 3)
+2. Perfuse transcardially with 4% PFA at 5 ml/min.
+   > "Each mouse was perfused transcardially with 4% PFA at 5 ml/min." (p. 3)
+3. Post-fix the brain for 48 h.
+   > “Brains were post-fixed for 48 hours.” (p. 3)
+4. Check the orientation of the slices.
+   > “Neurons in V1 prefer some orientations over others.” (p. 3)
+5. Perfuse ____ ml of PBS first (not in the paper).
+   > “Mice were anaesthetised […] perfused transcardially” (pp. 3–4)
+
+## Notes
+"""
+
+
+class MethodsIntoAProtocol(AIPapers):
+    """Step 5 of the papers plan: a protocol drafted from a paper's Methods,
+    each step quoting it, and a protocol compared with the paper it cites."""
+    scope = "propose"
+
+    def propose(self, *changes):
+        out = self.tool("propose_changes", summary="A protocol from Xu 2024", changes=list(changes))
+        self.assertNotIn("error", out, out)
+        return out
+
+    def test_the_paper_is_given_with_the_cite_a_page_writes(self):
+        page, _ = self.paper(self.client, make_pdf(PAPER))
+        self.save(self.client, page, properties=json.dumps([
+            {"key": "authors", "value": "Xu, Ming; Lee, Jordan"}, {"key": "year", "value": "2024"}]))
+        self.assertEqual(self.tool("read_paper", paper=page, pages="1")["cite"],
+                         f"[(Xu & Lee, 2024)](/notebook?page={page}&cite=1)")
+
+    def test_each_quote_in_a_drafted_protocol_is_looked_for_in_the_paper(self):
+        page, _ = self.paper(self.client, make_pdf(PAPER + [filler()]))
+        cite = self.tool("read_paper", paper=page, section="methods")["cite"]
+        out = self.propose({"action": "notebook_page_new",
+                            "fields": {"title": uniq("Perfusion"), "kind": "protocol", "body": drafted(cite)}})
+        warned = out["warnings"]
+        # Found as written (over the PDF's line break, straight quotes, a part left out): no word.
+        # Not in the paper, and on another page than it says: one each.
+        self.assertEqual(len(warned), 2, warned)
+        self.assertIn("“Brains were post-fixed for 48 hours.” (p. 3) is not in", warned[0])
+        self.assertIn("check it against the PDF", warned[0])
+        self.assertIn("is on p. 2 of", warned[1])
+        self.assertIn("not p. 3", warned[1])
+        # Approved, it is an ordinary protocol citing the paper: Linked from on the paper's note.
+        self.assertEqual(self.client.post(f"/proposals/{out['id']}/approve").status_code, 302)
+        linked = self.client.get(f"/notebook/api/pages/{page}/linked-from").get_json()["pages"]
+        self.assertIn("Perfusion", " ".join(x["title"] for x in linked))
+
+    def test_quotes_already_on_a_page_are_not_warned_again(self):
+        page, _ = self.paper(self.client, make_pdf(PAPER + [filler()]))
+        cite = self.tool("read_paper", paper=page, pages="3")["cite"]
+        protocol = self.new_page(self.client, kind="protocol", title=uniq("Perfusion"))
+        self.save(self.client, protocol, body=drafted(cite))
+        out = self.propose({"action": "notebook_page_change", "target": {"kind": "notebook_page", "id": protocol},
+                            "fields": {"edits": [{"find": "## Notes", "replace": "## Notes\n- Fix overnight: "
+                                                  "“Brains were post-fixed overnight.” (p. 3), "
+                                                  "“Brains were frozen.” (p. 3)"}]}})
+        self.assertEqual(len(out["warnings"]), 1, out)
+        self.assertIn("“Brains were frozen.”", out["warnings"][0])
+
+    def test_a_paper_the_person_cant_open_isnt_looked_in(self):
+        owner = client_for(make_user())
+        page, _ = self.paper(owner, make_pdf(PAPER + [filler()]))
+        body = drafted(f"[(Xu, 2024)](/notebook?page={page}&cite=1)")
+        out = self.propose({"action": "notebook_page_new", "fields": {"title": uniq("Perfusion"), "kind": "protocol",
+                                                                      "body": body}})
+        self.assertEqual(out["warnings"], [])
+
+    def test_quotes_and_their_pages(self):
+        found = paper_files.quotes_in('A “first quote, long enough” (p. 3) and "a second one, as long" (pp. 4–5); '
+                                      '“short” (p. 2); “no page given at all”.')
+        self.assertEqual(found, [{"quote": "first quote, long enough", "page": 3, "last": 3},
+                                 {"quote": "a second one, as long", "page": 4, "last": 5}])
+
+    def test_the_panel_knows_the_papers_a_protocol_cites_and_offers_to_compare(self):
+        from app import ai_agent
+        from app.ai_routes import protocol_in_view
+        from app.app import app
+        from app.models import UserAccount
+        from flask import g
+        from sqlalchemy import select
+        page, _ = self.paper(self.client, make_pdf(PAPER), title="Orientation maps")
+        hidden, _ = self.paper(client_for(make_user()), make_pdf(PAPER))
+        protocol = self.new_page(self.client, kind="protocol", title=uniq("Perfusion"))
+        self.save(self.client, protocol, body=f"From [(Xu, 2024)](/notebook?page={page}&cite=1) and "
+                                              f"[(Lee, 2023)](/notebook?page={hidden}&cite=1).\n\n## Steps\n1. Perfuse.")
+        with app.test_request_context("/ai"), SessionLocal() as s:
+            g.user = s.scalar(select(UserAccount).where(UserAccount.username == self.user))
+            seen = protocol_in_view(s, {"path": f"/notebook?page={protocol}"})
+            self.assertEqual(seen["cites"], [{"id": page, "title": "Orientation maps"}])
+            self.assertIsNone(protocol_in_view(s, {"path": f"/notebook?page={page}"}))
+        prompt = ai_agent.system_prompt({"path": f"/notebook?page={protocol}", "protocol": seen})
+        self.assertIn(f"it cites paper {page} (Orientation maps)", prompt)
+        self.assertIn("To draft a protocol from a paper", prompt)
+        html = self.client.get(f"/notebook?page={protocol}").get_data(as_text=True)
+        self.assertIn('data-ai-ask="Compare this protocol with the paper it cites', html)
+        self.assertIn("Compare with a paper", html)

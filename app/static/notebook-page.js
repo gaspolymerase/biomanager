@@ -1466,7 +1466,11 @@
           // Ask this paper: the AI panel (static/ai-panel.js), where it is shown, reads it with read_paper.
           (document.querySelector('script[src*="ai-panel.js"]')
             ? '<button type="button" class="nb-pdf-act nb-pdf-ask" data-ai-placeholder="' + esc(t('Ask about this paper…')) + '">' +
-              icon('sparkle') + t('Ask this paper') + '</button>' : '') +
+              icon('sparkle') + t('Ask this paper') + '</button>' +
+              // Draft a protocol: the AI reads its Methods and proposes a protocol page that quotes them.
+              '<button type="button" class="nb-pdf-act nb-pdf-draft" data-ai-ask="' +
+              esc(t('Draft a protocol from this paper’s methods. If they describe several procedures, list them and ask me which one first.')) +
+              '">' + icon('protocol') + t('Draft a protocol') + '</button>' : '') +
           (canEdit ? '<button type="button" class="nb-pdf-act" data-pdf="replace">' + t('Replace') + '</button>' +
             '<button type="button" class="nb-pdf-act" data-pdf="remove">' + t('Remove') + '</button>' : '')
         : '<button type="button" class="nb-pdf-add" data-pdf="add">' + icon('upload') + t('Add PDF') + '</button>' +

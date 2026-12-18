@@ -130,6 +130,14 @@ def system_prompt(context: dict | None) -> str:
                                                                          ", with no PDF") +
                       f"): when they ask about \"this paper\", read it with read_paper (paper {pid}); its note, "
                       f"with Zotero's highlights, is notebook/pages/{pid}.")
+        protocol = context.get("protocol")
+        if isinstance(protocol, dict) and protocol.get("id"):
+            cites = [c for c in protocol.get("cites") or [] if isinstance(c, dict) and c.get("id")][:10]
+            where += (f" It is a protocol, notebook/pages/{int(protocol['id'])}" +
+                      ("; it cites " + ", ".join(f"paper {int(c['id'])} ({str(c.get('title') or '')[:80]})"
+                                                 for c in cites) +
+                       ": to compare it with \"the paper\", read that with read_paper." if cites else
+                       ", citing no paper in their Reading.") )
         revise = context.get("revise")
         if isinstance(revise, dict) and revise.get("id"):
             where += (f"\n\nThe person sent proposal #{int(revise['id'])} back from its card: "

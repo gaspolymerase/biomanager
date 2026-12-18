@@ -3183,6 +3183,24 @@ on a protocol, `notebook.html`, and an experiment, `experiment.html`) or
 `data-ai-placeholder` (the panel opens to a question: **Ask this paper** in
 the PDF row), handled by `ai-panel.js` (`BioAI.ask`).
 
+**A protocol from a paper.** **Draft a protocol** (the PDF row, a
+`data-ai-ask`) and **Compare with a paper** (a protocol's bar) are words
+to the panel; how to lay a draft out (the paper's `cite` first, a `> “…”
+(p. 4)` quote under each step, `____ (not in the paper)` for what it leaves
+out) is in `INSTRUCTIONS`. Both tools' papers carry `cite`
+(`paper_files.cite_link`), the Markdown the editor's `[@` writes,
+`[(Xu & Lee, 2024)](/notebook?page=8&cite=1)`, so the protocol is in the
+paper's **Linked from**. `notebook_page_new` and `notebook_page_change` warn
+(`Action.warn`, shown on the proposal and returned to the assistant) of
+each quote with a page (`QUOTED`: “…” or "…" then `(p. 4)` or `(pp. 4–5)`)
+that isn't in the papers the text cites (`check_quotes`, quotes not already
+on the page): compared as lower-case words, a part left out with `[…]` or
+`…` skipped, a quote running onto the next page found on the page it
+starts; it says when a quote is on another page. Papers the person can't
+open, or with no text, aren't checked. On a protocol page
+`ai_routes.protocol_in_view` gives the context the papers it cites, so
+"the paper" is one of them.
+
 **Reading notes.** `app/citations.py` reads what a person pastes into
 **Fill in** or New page's **Paper** (`/notebook/api/cite`): CSL JSON, BibTeX
 or RIS (what Zotero's Quick Copy or Export gives), a `zotero://select/…`
