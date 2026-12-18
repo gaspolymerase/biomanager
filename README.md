@@ -852,7 +852,12 @@ database has a name of its own (one another database has is refused), so
     **Papers about this** on a protocol or an experiment finds the papers
     in your Reading about it; the AI (and any connected assistant, with
     `search_papers` and `read_paper`) reads a paper's Methods or pages and
-    gives each number with its quote and page.
+    gives each number with its quote and page. **Draft a protocol** turns a
+    paper's Methods into a protocol to approve, each step over the sentence
+    it came from and the paper cited, with what the paper leaves out left
+    blank; BioManager checks each quote against the paper before you
+    approve. **Compare with a paper** sets a protocol beside the paper it
+    cites, difference by difference.
   - **Cite a paper** in any page with `[@` or `/cite`: it goes in as
     *(Schultz et al., 1997)*, from the paper note's authors and year (a Chinese
     name whole, *(王小明 等, 2024)*), and

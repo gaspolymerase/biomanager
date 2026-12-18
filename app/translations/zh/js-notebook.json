@@ -677,5 +677,7 @@
   "This PDF is pictures of pages: its words can’t be searched.": "这份 PDF 是扫描的页面图片，里面的文字搜不到。",
   "This PDF couldn’t be read (damaged, or locked with a password): its words can’t be searched.": "这份 PDF 读不出来（文件损坏，或设了密码），里面的文字搜不到。",
   "Ask about this paper…": "问问这篇文献…",
-  "Ask this paper": "问这篇文献"
+  "Ask this paper": "问这篇文献",
+  "Draft a protocol from this paper’s methods. If they describe several procedures, list them and ask me which one first.": "根据这篇论文的方法起草一份实验流程。如果方法里有好几个操作，先列出来问我要哪一个。",
+  "Draft a protocol": "起草实验流程"
 }

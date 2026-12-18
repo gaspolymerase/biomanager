@@ -45,8 +45,8 @@ from app.assistant_tools import INSTRUCTIONS, PROMPTS  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "biomanager"
 # The plugin's version, and a digest of the skill and commands it was set for.
-VERSION = "1.10.0"
-CONTENT = "8a8df67dc144bc2a"
+VERSION = "1.11.0"
+CONTENT = "7882e90c4f011bd2"
 SITE = "https://biomanager.org"
 REPO = "https://github.com/gaspolymerase/biomanager"
 

@@ -1,6 +1,6 @@
 # Plan: papers you can open, search and ask
 
-Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; step 4 (the AI reads the papers) built 2026-12-18; step 5 (compare with a paper, draft a protocol) is still to come.
+Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; steps 4 (the AI reads the papers) and 5 (draft a protocol, compare with a paper) built 2026-12-18. Still to do: the run on a real model (see Tests).
 
 **Reading** already keeps a lab's papers: a reading page per paper with its
 authors, journal, year, DOI and Zotero link, filled in from a DOI or from
@@ -167,7 +167,7 @@ What it gives the person, in the panel:
   readout) and strains, and list each paper with its passage and page.
 - **Compare with a paper** on a protocol page: the lab's steps beside the
   paper's, the differences listed (dose, timing, anaesthesia, strain), each
-  with the paper's quote. Left to step 5, with Draft a protocol.
+  with the paper's quote. Built in step 5, with Draft a protocol.
 
 Built as described, with these choices:
 
@@ -183,7 +183,7 @@ Built as described, with these choices:
 - The run on Qwen4 and a hosted model waits for step 5's protocol draft,
   as the plan's tests say.
 
-## 5. Methods into a protocol
+## 5. Methods into a protocol (built)
 
 - **Draft a protocol** on a reading page (and in the panel: "turn the
   perfusion in Smith 2024 into a protocol"). The AI reads the Methods with
@@ -199,6 +199,25 @@ Built as described, with these choices:
 - It is a proposal like any new page from the AI: the person reads it and
   approves it. Once approved it is an ordinary protocol, versioned and run
   like the rest.
+- **Compare with a paper** in a protocol's bar: the panel sets the
+  protocol's steps beside the Methods of the paper it cites and lists each
+  difference with the paper's quote and page; it changes nothing.
+
+Built as described, with these choices:
+
+- Both are words to the panel (`data-ai-ask`), and how to lay a draft out
+  is in the instructions (and the plugin's skill, 1.11.0); no new tool. The
+  draft is written as `> “…” (p. 4)` under each step and `____ (not in the
+  paper)` for a blank.
+- `search_papers` and `read_paper` give each paper's `cite`, the Markdown a
+  page cites it with, so the draft's citation is right without guessing.
+- BioManager checks the quotes, not the model: a new or changed page that
+  quotes a paper it cites gets a warning, on the proposal and back to the
+  assistant, for each quote not in the paper as written or on another page.
+  Only papers the person may open and that have text are looked in; quotes
+  already on a page aren't warned of again.
+- On a protocol, the panel is told the papers it cites, so "compare with
+  the paper" needs no asking when it cites one.
 
 ## 6. Privacy, safety, copyright
 
@@ -245,7 +264,8 @@ new column. `scripts/upgrade-check.py` with SQLite and `--postgres`.
   says what is left; neither tool returns a paper the person can't open.
 - The protocol draft cites the paper and carries a quote under each step.
   Run for real on Qwen4 on the cluster and one hosted model before release,
-  as `ai-inside.md` does.
+  as `ai-inside.md` does. (Built: the quote check, the cite and the panel's
+  context are tested; the real run is still to do.)
 
 ### Docs (same piece of work)
 

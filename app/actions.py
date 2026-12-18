@@ -1995,7 +1995,8 @@ PAGE_KINDS = ("note", "experiment", "protocol", "reading", "meeting", "seminar")
                 Field("attachments", "captures", "Captures whose files (a photo, an instrument's CSV, a read) the "
                                                  "page keeps, by their ids from list_captures")),
         describe=lambda s, _t, v: gettext("Notebook: new page “%(title)s”%(start)s", title=v["title"],
-                                          start=_page_from(s, v)))
+                                          start=_page_from(s, v)),
+        warn=lambda s, _t, v: _quotes_warned(s, v.get("body") or ""))
 def _notebook_page_new(s, _target, v):
     import io
     from . import access, lab_notebook
@@ -2039,6 +2040,19 @@ def _notebook_page_new(s, _target, v):
     # The notebook's Import (a Markdown file), the one page that takes a
     # page's whole text at once.
     return [Call("POST", "/notebook/api/import", form=form)]
+
+
+def _quotes_warned(s, text: str, before: str = "") -> list[str]:
+    """A page that quotes a paper it cites (a protocol drafted from its
+    Methods: “…” (p. 4)): each quote not found on that page of the paper,
+    for the person to check before approving (app/paper_files.py)."""
+    from . import paper_files
+    return paper_files.check_quotes(s, text, before)
+
+
+def _page_change_quotes(s, page, v) -> list[str]:
+    now, after = _page_now_and_after(s, page, v)
+    return _quotes_warned(s, after["body"], now["body"])
 
 
 def _followed_protocol(s, v):
@@ -2363,7 +2377,8 @@ def _notebook_template_new(s, _target, v):
                 Field("edits", "edits", "Or parts of the text to change, each {find, replace}, in order"),
                 Field("kind", "text", "What kind of page it is", choices=PAGE_KINDS),
                 Field("tags", "list", "Its tags (replaces them all)")),
-        describe=_page_change_said, shows=_page_change_shows)
+        describe=_page_change_said, shows=_page_change_shows,
+        warn=lambda s, page, v: _page_change_quotes(s, page, v))
 def _notebook_page_change(s, page, v):
     from flask import g
     _editable_page(s, page)

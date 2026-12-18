@@ -476,11 +476,20 @@ def passage(text: str, terms: list[str], width: int = PASSAGE) -> str:
     return ("…" if start > 0 else "") + piece + ("…" if end < len(flat) else "")
 
 
+def cite_link(page, props: dict) -> str:
+    """How a page cites the paper, as the editor's [@ writes it:
+    [(Smith et al., 2024)](/notebook?page=8&cite=1). The paper's note lists
+    the page under Linked from, and the page lists the paper under References."""
+    from .citations import short_cite
+    short = short_cite(props.get("authors", ""), props.get("year", ""), page.title or "")
+    return "[(" + re.sub(r"([\\\[\]])", r"\\\1", short) + f")](/notebook?page={page.id}&cite=1)"
+
+
 def _paper(page, props: dict, base: str) -> dict:
     from .lab_notebook import page_url
     return {"ref": {"kind": "notebook_page", "id": page.id}, "paper": page.id, "title": page.title or "Untitled page",
             "authors": props.get("authors", ""), "year": props.get("year", ""), "journal": props.get("journal", ""),
-            "doi": props.get("doi", ""), "url": base + page_url(page.id)}
+            "doi": props.get("doi", ""), "cite": cite_link(page, props), "url": base + page_url(page.id)}
 
 
 def _pdf_state(s, upload: str) -> str:
@@ -606,4 +615,94 @@ def read_paper(s, page, pages=None, section: str = "", start: int = 0, base: str
     asked = (f"section={out['section']}" if section else f"pages={pages}" if "pages" in out else "no pages or section")
     out["next"] = (f"{out['left']} characters are left: call read_paper again with the same paper, {asked} and "
                    f"start={end} for the next part. " if out["left"] else "") + TEXT_IS_DATA
+    return out
+
+
+# ---------------------------------------------------------------- a paper quoted in a page
+
+# A page drafted from a paper (a protocol from its Methods) quotes it: each
+# step's sentence in quotation marks with its page, “…” (p. 4). Before the
+# person approves the page, BioManager looks for each quote in the text of
+# the papers the page cites, so a sentence the AI misread, or wrote itself,
+# is pointed out rather than kept as the paper's.
+CITED = re.compile(r"\]\(/notebook\?page=(\d+)&cite=1\)")
+QUOTED = re.compile(r"[“\"]([^“”\"\n]{12,600}?)[”\"]\s*\((pp?)\.\s*(\d{1,4})(?:\s*[-–—]\s*(\d{1,4}))?\)")
+LEFT_OUT = re.compile(r"\s*(?:\[[^\]]*\]|\.\.\.|…)\s*")
+QUOTES_CHECKED = 60
+
+
+def _plain(text: str) -> str:
+    """Text as a quote is compared: its letters and digits, in lower case,
+    one space between words, so line breaks, curly quotes, dashes and the
+    PDF's hyphenation don't hide a sentence that is there."""
+    text = HYPHEN_BREAK.sub(r"\1\2", unicodedata.normalize("NFKC", text or "").replace("­", ""))
+    return " ".join(WORD.findall(text.lower()))
+
+
+def quotes_in(text: str) -> list[dict]:
+    """The quotes with a page in Markdown: [{quote, page, last}]."""
+    out = []
+    for m in QUOTED.finditer(text or ""):
+        first = int(m.group(3))
+        last = max(first, int(m.group(4) or first))
+        out.append({"quote": " ".join(m.group(1).split()), "page": first, "last": min(last, first + 5)})
+    return out[:QUOTES_CHECKED]
+
+
+def _found_on(pages: dict[int, str], quote: str) -> list[int]:
+    """The pages a quote is on, each part of it between [...] or … in turn;
+    a quote running over to the next page is on the page it starts."""
+    parts = [p for p in (_plain(x) for x in LEFT_OUT.split(quote)) if len(p.split()) >= 2 or len(p) >= 8]
+    if not parts:
+        return []
+    found = []
+    for n in sorted(pages):
+        here, after = pages[n] + " " + pages.get(n + 1, ""), pages.get(n + 1, "")
+        if all(p in here for p in parts) and not all(p in after for p in parts):
+            found.append(n)
+    return found
+
+
+def check_quotes(s, text: str, before: str = "") -> list[str]:
+    """Warnings, in words, for the quotes in `text` (not already in `before`)
+    that aren't in the papers it cites on the page they give. Papers the
+    person can't open, or with no text, aren't checked."""
+    from . import lab_notebook
+    from .i18n import gettext
+    from .lab_notebook import PDF, property_map
+    from .models import NotebookPage
+    quotes = [q for q in quotes_in(text) if (q["quote"], q["page"]) not in
+              {(b["quote"], b["page"]) for b in quotes_in(before)}]
+    ids = list(dict.fromkeys(int(x) for x in CITED.findall(text or "")))[:10]
+    if not quotes or not ids:
+        return []
+    papers = []
+    for pid in ids:
+        page = s.get(NotebookPage, pid)
+        info = lab_notebook.info_for(s, pid) if page is not None else None
+        if info is None or info.kind != "reading" or lab_notebook.role_for(s, page) is None:
+            continue
+        props = property_map(page.properties)
+        upload = upload_of(props.get(PDF, ""))
+        if not upload or _pdf_state(s, upload) != "text":
+            continue
+        texts = {n: _plain(t) for n, t in s.execute(
+            select(PaperText.page_number, PaperText.text)
+            .where(PaperText.upload == upload, PaperText.page_number > 0))}
+        papers.append((page, props, texts))
+    if not papers:
+        return []
+    from .citations import short_cite
+    which = (short_cite(papers[0][1].get("authors", ""), papers[0][1].get("year", ""), papers[0][0].title or "")
+             if len(papers) == 1 else gettext("the papers it cites"))
+    out = []
+    for q in quotes:
+        on = sorted({n for _p, _pr, texts in papers for n in _found_on(texts, q["quote"])})
+        short = q["quote"] if len(q["quote"]) <= 80 else q["quote"][:77].rstrip() + "…"
+        if not on:
+            out.append(gettext("“%(quote)s” (p. %(page)s) is not in %(paper)s as written: check it against the PDF before approving.",  # noqa: E501
+                               quote=short, page=q["page"], paper=which))
+        elif not any(q["page"] <= n <= q["last"] for n in on):
+            out.append(gettext("“%(quote)s” is on p. %(found)s of %(paper)s, not p. %(page)s.", quote=short,
+                               found=", ".join(map(str, on[:3])), page=q["page"], paper=which))
     return out

@@ -467,24 +467,51 @@ def attach():
         return jsonify({"file": shown_files([{"id": c.id, "name": c.file_name, "type": c.file_type}])[0]})
 
 
-def paper_in_view(s, context: dict | None) -> dict | None:
-    """The paper in the person's Reading that the page they are looking at
-    is (/notebook?page=31, a reading note they may open), for the AI to read
-    when they ask about "this paper"."""
+def _page_in_view(s, context: dict | None):
+    """The notebook page the person is looking at (/notebook?page=31), if
+    they may open it: (page, its kind), or (None, "")."""
     from urllib.parse import parse_qs, urlsplit
     from . import lab_notebook
-    from .lab_notebook import PDF, property_map
     from .models import NotebookPage
     path = str((context or {}).get("path") or "")
     where = urlsplit(path)
     page_id = (parse_qs(where.query).get("page") or [""])[0]
     if where.path.rstrip("/") != "/notebook" or not page_id.isdigit():
-        return None
+        return None, ""
     page = s.get(NotebookPage, int(page_id))
     info = lab_notebook.info_for(s, page.id) if page is not None else None
-    if info is None or info.kind != "reading" or lab_notebook.role_for(s, page) is None:
+    if info is None or lab_notebook.role_for(s, page) is None:
+        return None, ""
+    return page, info.kind
+
+
+def paper_in_view(s, context: dict | None) -> dict | None:
+    """The paper in the person's Reading that the page they are looking at
+    is (/notebook?page=31, a reading note they may open), for the AI to read
+    when they ask about "this paper"."""
+    from .lab_notebook import PDF, property_map
+    page, kind = _page_in_view(s, context)
+    if page is None or kind != "reading":
         return None
     return {"id": page.id, "title": (page.title or "")[:200], "pdf": bool(property_map(page.properties).get(PDF))}
+
+
+def protocol_in_view(s, context: dict | None) -> dict | None:
+    """The protocol the person is looking at, and the papers in their
+    Reading it cites ([@…]), for Compare with a paper to read."""
+    from . import lab_notebook
+    from .models import NotebookPage
+    from .paper_files import CITED
+    page, kind = _page_in_view(s, context)
+    if page is None or kind != "protocol":
+        return None
+    cites = []
+    for pid in list(dict.fromkeys(int(x) for x in CITED.findall(page.body or "")))[:10]:
+        paper = s.get(NotebookPage, pid)
+        info = lab_notebook.info_for(s, pid) if paper is not None else None
+        if info is not None and info.kind == "reading" and lab_notebook.role_for(s, paper) is not None:
+            cites.append({"id": pid, "title": (paper.title or "")[:200]})
+    return {"id": page.id, "title": (page.title or "")[:200], "cites": cites}
 
 
 @bp.post("/conversations/<int:conversation_id>/messages")
@@ -515,6 +542,9 @@ def send(conversation_id: int):
         paper = paper_in_view(s, context)
         if paper:
             context = {**context, "paper": paper}
+        protocol = protocol_in_view(s, context)
+        if protocol:
+            context = {**context, "protocol": protocol}
         try:
             ids = captures.check_ids(s, g.user.username, raw_files) if raw_files else []
         except captures.CaptureError as e:
