@@ -1,6 +1,6 @@
 # Plan: papers you can open, search and ask
 
-Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; the rest is still to come.
+Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; step 4 (the AI reads the papers) built 2026-12-18; step 5 (compare with a paper, draft a protocol) is still to come.
 
 **Reading** already keeps a lab's papers: a reading page per paper with its
 authors, journal, year, DOI and Zotero link, filled in from a DOI or from
@@ -137,10 +137,10 @@ never fetched from Zotero.
   perfused). Every search is under 70 ms on both. A SQLite without FTS5
   falls back to `ILIKE`.
 
-## 4. The AI reads the papers
+## 4. The AI reads the papers (built)
 
 Two tools in `app/assistant_tools.py`, so the panel, the CLIs and the MCP
-server all get them:
+server all get them (over `/api/v1/papers`, `app/paper_files.py`):
 
 - `search_papers(q, limit)`: papers in the person's Reading whose note or
   text matches, each with a few passages (page number, a few sentences) and
@@ -157,13 +157,31 @@ filled in.
 
 What it gives the person, in the panel:
 
-- **Ask this paper** on a reading page, and **ask my papers** anywhere
-  ("which papers in my Reading did tamoxifen in P10 mice?").
-- **Papers about this** on a protocol or experiment page: a search with the
-  page's title, protocol steps and strains.
+- **Ask this paper** beside a reading page's PDF: the panel opens to a
+  question, and is told which paper the page is (`paper_in_view`), so
+  "this paper" is read with `read_paper`. **Ask my papers** anywhere
+  ("which papers in my Reading did tamoxifen in P10 mice?"): the tools are
+  there on every page, and in any connected assistant.
+- **Papers about this** on a protocol page and an experiment's page: it
+  asks the panel to search with the page's title, steps (or procedures and
+  readout) and strains, and list each paper with its passage and page.
 - **Compare with a paper** on a protocol page: the lab's steps beside the
   paper's, the differences listed (dose, timing, anaesthesia, strain), each
-  with the paper's quote.
+  with the paper's quote. Left to step 5, with Draft a protocol.
+
+Built as described, with these choices:
+
+- `read_paper` finds a section by its heading alone on a line (numbered or
+  not) or in capitals before the text; of several (a structured abstract's
+  "Methods"), the longest is the section. One not found lists the headings
+  that were, to read by pages instead.
+- A PDF not read yet is read during the call; a paper with no PDF, or a
+  scanned or locked one, says so and points to its note.
+- The rule about a paper's text is in the instructions (and the plugin's
+  skill, 1.10.0) and in every answer's `next`, so a model that skims the
+  instructions still meets it.
+- The run on Qwen4 and a hosted model waits for step 5's protocol draft,
+  as the plan's tests say.
 
 ## 5. Methods into a protocol
 

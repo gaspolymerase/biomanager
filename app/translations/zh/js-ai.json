@@ -129,6 +129,8 @@
   "Derived readout": "派生读数",
   "A plate on its layout": "按板布局的读数",
   "Verify sequencing": "核对测序结果",
+  "Search the lab's papers": "搜索实验室的文献",
+  "Read a paper": "读一篇文献",
   "%(n)s more not shown: ask for fewer.": "还有 %(n)s 条没有显示：请缩小范围再问。",
   "About": "简介",
   "Age (weeks)": "周龄",

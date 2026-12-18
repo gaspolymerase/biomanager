@@ -204,6 +204,16 @@ def build_server(api: Api):
                                reads: list | None = None) -> dict:
         return call_tool(api, "verify_sequencing", given(plasmid=plasmid, ref=ref, captures=captures, reads=reads))
 
+    # The lab's papers: the PDFs on the notes in the person's Reading (app/paper_files.py).
+    @server.tool(name="search_papers", description=description(api, "search_papers"))
+    def search_papers_tool(q: str, limit: int = 5) -> dict:
+        return call_tool(api, "search_papers", {"q": q, "limit": limit})
+
+    @server.tool(name="read_paper", description=description(api, "read_paper"))
+    def read_paper_tool(paper: int | None = None, ref: dict | None = None, section: str | None = None,
+                        pages: str | None = None, start: int | None = None) -> dict:
+        return call_tool(api, "read_paper", given(paper=paper, ref=ref, section=section, pages=pages, start=start))
+
     @server.tool(name="list_captures", description=description(api, "list_captures"))
     def list_captures_tool(status: str = "waiting") -> dict:
         return call_tool(api, "list_captures", {"status": status})

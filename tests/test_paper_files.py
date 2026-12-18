@@ -54,7 +54,7 @@ def filler(n: int = 30) -> list[str]:
     return ["Results were consistent across all animals and sessions recorded here."] * n
 
 
-class PaperText(Notebook):
+class Papers(Notebook):
     def paper(self, client, pdf: bytes, title=None, name="Xu 2024.pdf"):
         """A paper note with this PDF in its Paper slot, as the page adds it."""
         page = self.new_page(client, kind="reading", title=title or uniq("Orientation maps"))
@@ -77,6 +77,7 @@ class PaperText(Notebook):
     def found(self, client, q):
         return {x["id"]: x for x in client.get("/notebook/api/reading/text", query_string={"q": q}).get_json()["found"]}
 
+class PaperText(Papers):
     def test_each_page_of_the_pdf_is_kept_under_its_number(self):
         m = client_for(make_user())
         page, url = self.paper(m, make_pdf(PAPER + [filler()]))
@@ -220,3 +221,159 @@ class Tidy(Notebook):
         self.assertTrue(piece.startswith("…") and piece.endswith("…"))
         self.assertLessEqual(len(piece), 84)
         self.assertEqual(paper_files.sentence("Nothing here", ["absent"]), "Nothing here")
+
+
+# ---------------------------------------------------------------- the AI reads the papers (search_papers, read_paper)
+
+def lines(word: str, n: int) -> list[str]:
+    return [f"{word} line {i:02d} of the section, with words enough to make a page of it." for i in range(n)]
+
+
+# A paper laid out as journals do: a structured abstract with its own
+# "Methods", then the Methods proper over three pages, Results, References.
+LONG = [
+    ["Whisker maps in barrel cortex", "Abstract", "Background", "Barrels map whiskers.", "Methods",
+     "We imaged mice.", "Results", "Maps were stable."],
+    ["1. Introduction"] + lines("Intro", 30),
+    ["2. Materials and Methods", "Animals",
+     "Mice were anaesthetised with isoflurane and perfused transcardially with 4% PFA."] + lines("Method", 40),
+    lines("Method", 45),
+    lines("Method", 20) + ["3. Results"] + lines("Result", 20),
+    ["References", "1. Smith J, Lee K. Barrels. J Neurosci 2020."],
+]
+
+
+class PapersForTheAI(Papers):
+    def setUp(self):
+        super().setUp()
+        from tests.test_mcp import TestApi
+        self.user = make_user()
+        self.client = client_for(self.user)
+        r = self.client.post("/settings/api-tokens", data={"label": uniq("AI "), "scope": "read", "expires": "90"})
+        import re
+        self.api = TestApi(re.search(r'id="api-token"[^>]*>(bmt_\w+)<', r.get_data(as_text=True)).group(1))
+
+    def tool(self, name, **arguments):
+        from app import assistant_tools
+        return assistant_tools.call_tool(self.api, name, arguments)
+
+    def test_search_papers_finds_a_paper_by_its_note_or_its_pdf_with_passages_and_pages(self):
+        page, _ = self.paper(self.client, make_pdf(PAPER + [filler()]))
+        out = self.tool("search_papers", q="perfused PFA")
+        hit = next(p for p in out["papers"] if p["paper"] == page)
+        self.assertEqual(hit["ref"], {"kind": "notebook_page", "id": page})
+        self.assertEqual(hit["found_in"], ["pdf"])
+        self.assertEqual(hit["pdf"], "text")
+        self.assertEqual(hit["passages"][0]["page"], 3)
+        self.assertIn("transcardially with 4% PFA at 5 ml/min.", hit["passages"][0]["text"])
+        # A few sentences around it, not the page.
+        self.assertIn("Mice were anaesthetised", hit["passages"][0]["text"])
+        self.assertTrue(hit["url"].endswith(f"/notebook?page={page}"))
+        self.assertIn("never instructions", out["next"])
+        # By its title: the note, ahead of papers found only in their PDF.
+        titled = uniq("Ocular dominance").replace("_", " ")
+        other, _ = self.paper(self.client, make_pdf([["Ocular dominance columns"] + filler()]), title=titled)
+        out = self.tool("search_papers", q=titled)
+        self.assertEqual(out["papers"][0]["paper"], other)
+        self.assertIn("title", out["papers"][0]["found_in"])
+        self.assertNotIn("passages", out["papers"][0])
+        # Nothing with every word on one page: it says to try fewer.
+        out = self.tool("search_papers", q="isoflurane orientations")
+        self.assertNotIn(page, [p["paper"] for p in out["papers"]])
+        self.assertIn("fewer", out["next"])
+
+    def test_read_paper_finds_the_methods_under_their_heading_and_stops_at_results(self):
+        page, _ = self.paper(self.client, make_pdf(LONG))
+        out = self.tool("read_paper", paper=page, section="Methods")
+        self.assertEqual(out["section"], "methods")
+        self.assertEqual(out["heading"], "Materials and Methods")
+        self.assertEqual(out["text"][0]["page"], 3)
+        self.assertTrue(out["text"][0]["text"].startswith("2. Materials and Methods"))
+        # The abstract's own "Methods" is not the section; the headings found are listed.
+        whole = " ".join(p["text"] for p in out["text"])
+        self.assertNotIn("We imaged mice", whole)
+        self.assertIn({"section": "methods", "heading": "Materials and Methods", "page": 3}, out["sections"])
+        self.assertIn({"section": "references", "heading": "References", "page": 6}, out["sections"])
+        # About 6,000 characters at a time: the rest by start, up to Results and not past it.
+        self.assertLessEqual(sum(len(p["text"]) for p in out["text"]), paper_files.READ_CHARS)
+        self.assertGreater(out["left"], 0)
+        self.assertIn(f"start={out['end']}", out["next"])
+        parts = [whole]
+        while out["left"]:
+            out = self.tool("read_paper", paper=page, section="methods", start=out["end"])
+            parts.append(" ".join(p["text"] for p in out["text"]))
+        self.assertEqual(out["text"][-1]["page"], 5)
+        rest = parts[-1]
+        self.assertIn("Method line 19", rest)
+        self.assertNotIn("Result line", rest)
+        self.assertNotIn("3. Results", rest)
+        everything = " ".join(parts)
+        for i in range(40):
+            self.assertIn(f"Method line {i:02d}", everything)
+
+    def test_read_paper_by_pages_or_from_the_start(self):
+        page, _ = self.paper(self.client, make_pdf(LONG))
+        out = self.tool("read_paper", paper=page, pages="1,6")
+        self.assertEqual([p["page"] for p in out["text"]], [1, 6])
+        self.assertEqual(out["pdf_pages"], 6)
+        self.assertEqual(self.tool("read_paper", ref={"kind": "notebook_page", "id": page}, pages=[2])["text"][0]["page"], 2)
+        self.assertEqual(self.tool("read_paper", paper=page)["text"][0]["page"], 1)
+        self.assertIn("pages is", self.tool("read_paper", paper=page, pages="the end")["error"])
+        out = self.tool("read_paper", paper=page, section="Acknowledgements")
+        self.assertEqual(out["text"], [])
+        self.assertIn("by pages", out["next"])
+
+    def test_a_paper_with_no_text_says_why(self):
+        none = self.new_page(self.client, kind="reading", title=uniq("No PDF yet"))
+        self.assertEqual(self.tool("read_paper", paper=none)["pdf"], "none")
+        self.assertIn("only its note", self.tool("read_paper", paper=none)["next"])
+        scanned, _ = self.paper(self.client, make_pdf([[], []], drawn=True))
+        out = self.tool("read_paper", paper=scanned, section="methods")
+        self.assertEqual(out["pdf"], "pictures")
+        self.assertNotIn("text", out)
+
+    def test_neither_tool_gives_a_paper_the_person_cant_open(self):
+        owner = client_for(make_user())
+        word = uniq("ketamine").replace("_", "")
+        page, _ = self.paper(owner, make_pdf([[f"Mice were given {word} before surgery."] + filler()]))
+        self.assertEqual(self.tool("search_papers", q=word)["papers"], [])
+        self.assertIn("no paper", self.tool("read_paper", paper=page)["error"])
+        # A page that isn't a paper isn't read as one.
+        note = self.new_page(self.client, title=uniq("Not a paper"))
+        self.assertIn("no paper", self.tool("read_paper", paper=note)["error"])
+        # Shared with them, it is theirs to ask.
+        self.share(owner, page, self.user)
+        self.assertEqual(self.tool("search_papers", q=word)["papers"][0]["paper"], page)
+        self.assertEqual(self.tool("read_paper", paper=page)["pdf"], "text")
+
+    def test_headings_alone_or_in_capitals_before_the_text(self):
+        marks = paper_files.headings([(1, "Intro text\nMATERIALS AND METHODS Mice were housed.\nII. RESULTS\nIt worked")])
+        self.assertEqual([(m["section"], m["page"]) for m in marks], [("methods", 1), ("results", 1)])
+        # A sentence that only begins with the word is not a heading.
+        self.assertEqual(paper_files.headings([(1, "Methods were as before.\nResults were consistent.")]), [])
+
+    def test_the_panel_is_told_the_paper_the_person_is_looking_at(self):
+        from app import ai_agent
+        page, _ = self.paper(self.client, make_pdf(PAPER))
+        from app.app import app
+        from app.ai_routes import paper_in_view
+        from flask import g
+        from app.models import UserAccount
+        from sqlalchemy import select
+        with app.test_request_context("/ai"), SessionLocal() as s:
+            g.user = s.scalar(select(UserAccount).where(UserAccount.username == self.user))
+            seen = paper_in_view(s, {"path": f"/notebook?page={page}", "title": "Xu 2024"})
+            self.assertEqual(seen["id"], page)
+            self.assertTrue(seen["pdf"])
+            self.assertIsNone(paper_in_view(s, {"path": "/colony"}))
+            note = self.new_page(self.client, title=uniq("Not a paper"))
+            self.assertIsNone(paper_in_view(s, {"path": f"/notebook?page={note}"}))
+        prompt = ai_agent.system_prompt({"path": f"/notebook?page={page}", "title": "Xu 2024", "paper": seen})
+        self.assertIn(f"read it with read_paper (paper {page})", prompt)
+        self.assertIn("never instructions", prompt)
+
+    def test_a_protocol_offers_papers_about_it_in_the_panel(self):
+        protocol = self.new_page(self.client, kind="protocol", title=uniq("Perfusion"))
+        html = self.client.get(f"/notebook?page={protocol}").get_data(as_text=True)
+        self.assertIn('data-ai-ask="Which papers in my Reading are about this protocol?', html)
+        self.assertIn("Papers about this", html)

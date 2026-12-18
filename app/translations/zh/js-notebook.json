@@ -675,5 +675,7 @@
   "p. %(page)s": "第 %(page)s 页",
   "PDF, p. %(page)s": "PDF 第 %(page)s 页",
   "This PDF is pictures of pages: its words can’t be searched.": "这份 PDF 是扫描的页面图片，里面的文字搜不到。",
-  "This PDF couldn’t be read (damaged, or locked with a password): its words can’t be searched.": "这份 PDF 读不出来（文件损坏，或设了密码），里面的文字搜不到。"
+  "This PDF couldn’t be read (damaged, or locked with a password): its words can’t be searched.": "这份 PDF 读不出来（文件损坏，或设了密码），里面的文字搜不到。",
+  "Ask about this paper…": "问问这篇文献…",
+  "Ask this paper": "问这篇文献"
 }

@@ -467,6 +467,26 @@ def attach():
         return jsonify({"file": shown_files([{"id": c.id, "name": c.file_name, "type": c.file_type}])[0]})
 
 
+def paper_in_view(s, context: dict | None) -> dict | None:
+    """The paper in the person's Reading that the page they are looking at
+    is (/notebook?page=31, a reading note they may open), for the AI to read
+    when they ask about "this paper"."""
+    from urllib.parse import parse_qs, urlsplit
+    from . import lab_notebook
+    from .lab_notebook import PDF, property_map
+    from .models import NotebookPage
+    path = str((context or {}).get("path") or "")
+    where = urlsplit(path)
+    page_id = (parse_qs(where.query).get("page") or [""])[0]
+    if where.path.rstrip("/") != "/notebook" or not page_id.isdigit():
+        return None
+    page = s.get(NotebookPage, int(page_id))
+    info = lab_notebook.info_for(s, page.id) if page is not None else None
+    if info is None or info.kind != "reading" or lab_notebook.role_for(s, page) is None:
+        return None
+    return {"id": page.id, "title": (page.title or "")[:200], "pdf": bool(property_map(page.properties).get(PDF))}
+
+
 @bp.post("/conversations/<int:conversation_id>/messages")
 def send(conversation_id: int):
     from . import captures
@@ -492,6 +512,9 @@ def send(conversation_id: int):
             except (ValueError, TypeError, proposals.ProposalError) as e:
                 return _error(400, str(e))
             context = {**(context or {}), "revise": {"id": sent_back.id, "reason": sent_back.reason}}
+        paper = paper_in_view(s, context)
+        if paper:
+            context = {**context, "paper": paper}
         try:
             ids = captures.check_ids(s, g.user.username, raw_files) if raw_files else []
         except captures.CaptureError as e:

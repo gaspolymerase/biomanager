@@ -30,6 +30,10 @@
       </form>
     {% endif %}
   {% endif %}
+  {% if notebook_on and ai_panel_shown() %}
+    <button type="button" class="btn" data-ai-ask="{{ _('Which papers in my Reading are about this experiment? Search them with its name, its model and strains, its procedures and its readout, and list each paper with the passage that matches and its page.') }}"
+            title="{{ _('The AI panel searches the papers in your Reading') }}">{{ icon('book-open') }} {{ _('Papers about this') }}</button>
+  {% endif %}
   {% if analyses %}
     {% set latest = analyses[0] %}
     {% if latest.bioanalyst %}

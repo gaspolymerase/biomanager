@@ -304,7 +304,21 @@
     remember(true);
     cellsShown(true);
     el.context.textContent = pageContext().title || location.pathname;
-    load().then(function () { el.input.focus(); });
+    return load().then(function () { el.input.focus(); });
+  }
+  // A page's own button for the panel: data-ai-ask sends its words (Papers
+  // about this), data-ai-placeholder asks the person's question (Ask this paper).
+  function ask(opts) {
+    var ready = isOpen() ? Promise.resolve() : open();
+    return ready.then(function () {
+      if (opts.text && !state.running && state.model && state.model.ready) {
+        send(opts.text);
+        return;
+      }
+      if (opts.text) { el.input.value = opts.text; }
+      if (opts.placeholder) { el.input.placeholder = opts.placeholder; }
+      el.input.focus();
+    });
   }
   function close() {
     document.body.classList.remove('ai-open');
@@ -538,6 +552,7 @@
       line = userLine(text, files.map(function (f) { return { name: f.name, image: f.image, url: f.url }; }));
       eachCell(function (c) { c.event('phago'); });     // it takes in what was sent
       el.input.value = '';
+      if (!state.revise) { el.input.placeholder = t('Ask about this page, or tell it what you did…'); }
       state.files = [];
       drawFiles();
       setRunning(true);
@@ -1220,10 +1235,16 @@
         close();
       }
     });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-ai-ask],[data-ai-placeholder]');
+      if (!b || b.closest('.ai-panel')) { return; }
+      e.preventDefault();
+      ask({ text: b.getAttribute('data-ai-ask') || '', placeholder: b.getAttribute('data-ai-placeholder') || '' });
+    });
     var wasOpen = false;
     try { wasOpen = localStorage.getItem(OPEN_KEY) === '1'; } catch (_) { /* storage off */ }
     if (wasOpen) { open(); }
-    window.BioAI = { open: open, close: close, toggle: toggle, outline: outline, palette: setPalette,
+    window.BioAI = { open: open, close: close, toggle: toggle, ask: ask, outline: outline, palette: setPalette,
                      reload: function () { if (isOpen()) { load(); } } };
   }
 

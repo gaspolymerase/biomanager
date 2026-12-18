@@ -126,6 +126,7 @@ someone leaving the lab*.
 | `reorder_forecast`, `lab_checks`, `experiment_summary` | When stock runs out; the week's checks; an experiment's facts for its methods and its ARRIVE checklist |
 | `spending`, `vendors` | What orders cost by month and by person, project group, vendor or category, with the limits; the lab's vendors with their orders and contact |
 | `animal_use`, `handover` | Animals per protocol, species and strain over a year (born, added, used, died or euthanized with reasons, breeding), with what each count is based on; everything one person looks after, by rack and box, and what is due on it |
+| `search_papers`, `read_paper` | The papers in the person's Reading about something (by words in their notes or PDFs), with passages and their pages; a paper's text by section (Methods, Results…) or pages, about 6,000 characters at a time |
 | `verify_sequencing` | Sanger reads (an `.ab1` or FASTA uploaded as a capture, or the bases as text) checked against a plasmid's map: where each read lies, every mismatch, insertion and deletion with its quality, the features it falls in and the amino acid it changes, and a verdict for the clone |
 
 What may be proposed comes from your BioManager (`/api/v1/actions`), so an

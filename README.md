@@ -848,6 +848,11 @@ database has a name of its own (one another database has is refused), so
     there shows the sentence and its page, and opens its PDF at that page.
     The notebook's own search finds papers by their PDFs too. A scanned PDF
     (pictures of pages) says on its note that its words can't be searched.
+    **Ask this paper** beside the PDF asks the AI panel about it, and
+    **Papers about this** on a protocol or an experiment finds the papers
+    in your Reading about it; the AI (and any connected assistant, with
+    `search_papers` and `read_paper`) reads a paper's Methods or pages and
+    gives each number with its quote and page.
   - **Cite a paper** in any page with `[@` or `/cite`: it goes in as
     *(Schultz et al., 1997)*, from the paper note's authors and year (a Chinese
     name whole, *(王小明 等, 2024)*), and
