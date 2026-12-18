@@ -84,7 +84,18 @@ print("RESULT " + json.dumps(out))
 '''
 
 
-def fresh_schema(tmp: Path) -> dict[str, set[str]]:
+def sqlite_only(db: Path) -> set[str]:
+    """SQLite's virtual tables and the tables they keep beside them (an FTS5
+    word index, as paper_text_words): PostgreSQL has its own form of these,
+    a column and an index (app/paper_files.index_words), not tables."""
+    with sqlite3.connect(str(db)) as c:
+        virtual = [r[0] for r in c.execute("select name from sqlite_master where type='table' "
+                                           "and sql like 'CREATE VIRTUAL TABLE%'")]
+        tables = [r[0] for r in c.execute("select name from sqlite_master where type='table'")]
+    return {t for t in tables for v in virtual if t == v or t.startswith(v + "_")}
+
+
+def fresh_schema(tmp: Path, postgres: bool = False) -> dict[str, set[str]]:
     data = tmp / "fresh"
     data.mkdir()
     env = {**os.environ, "BIOMANAGER_DATA_DIR": str(data), "DATABASE_URL": f"sqlite:///{data / 'biomanager.db'}",
@@ -92,7 +103,12 @@ def fresh_schema(tmp: Path) -> dict[str, set[str]]:
     r = run([PY, "-c", "import sys; sys.path.insert(0, '.'); from app.app import app"], cwd=ROOT, env=env)
     if r.returncode:
         sys.exit(f"This version can't make a new database:\n{r.stderr[-2000:]}")
-    return columns(data / "biomanager.db")
+    want = columns(data / "biomanager.db")
+    if postgres:
+        for table in sqlite_only(data / "biomanager.db"):
+            want.pop(table, None)
+        want.setdefault("paper_texts", set()).add("words")  # PostgreSQL's word index
+    return want
 
 
 def verify(result: dict, before: dict[str, int], after: dict[str, int], have: dict[str, set[str]],
@@ -260,7 +276,7 @@ def main() -> int:
     failed = 0
     with tempfile.TemporaryDirectory(prefix="bm-upgrade-") as scratch:
         tmp = Path(scratch)
-        want = fresh_schema(tmp)
+        want = fresh_schema(tmp, postgres=pg is not None)
         for tag in tags:
             problems = check_postgres(tag, tmp, want, pg) if pg else check(tag, tmp, want)
             if problems:
