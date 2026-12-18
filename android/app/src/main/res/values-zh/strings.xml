@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BioManager</string>
+    <string name="setup_title">连接你的实验室</string>
+    <string name="setup_body">手机上的 BioManager 打开你实验室的 BioManager 服务器。服务器地址请问实验室的 BioManager 管理员。</string>
+    <string name="setup_hint">biomanager.example.edu</string>
+    <string name="setup_connect">连接</string>
+    <string name="setup_checking">正在检查…</string>
+    <string name="setup_footnote">在自己电脑上用 BioManager 桌面版？那份数据只在那台电脑上。要让电脑和手机共用一个实验室，你的实验室需要一台 BioManager 服务器。</string>
+    <string name="err_empty">请输入实验室服务器的地址。</string>
+    <string name="err_not_biomanager">这个地址有回应，但它不是 BioManager 服务器。</string>
+    <string name="err_unreachable">连不上 %1$s。请检查地址，以及手机是否在实验室的网络或 VPN 上。</string>
+    <string name="err_certificate">这台手机不信任服务器的证书。如果你的实验室用自己的证书，请在 设置 → 安全 → 加密与凭据 中安装它，然后再试。</string>
+    <string name="warn_http">这个地址不是 https，密码会以明文发送。只在你信任的网络上使用。</string>
+    <string name="offline_title">连不上实验室服务器</string>
+    <string name="retry">重试</string>
+    <string name="change_server">更换服务器</string>
+    <plurals name="leaving_title">
+        <item quantity="other">%d 项离线时做的更改还没送到实验室</item>
+    </plurals>
+    <string name="leaving_body">%1$s 不认识这部手机，所以这些更改发不过去。它们留在这部手机上，换回 %2$s 时会发出去。</string>
+    <string name="scan">扫描笼卡</string>
+    <string name="scan_unavailable">扫码需要 Google Play 服务，这台手机没有。也可以用相机应用扫描笼卡。</string>
+    <string name="scan_other_server">这个码属于另一台服务器：%1$s</string>
+    <string name="scan_not_link">这个码不是 BioManager 链接。</string>
+    <string name="downloading">正在下载 %1$s…</string>
+    <string name="get_ready">准备进动物房</string>
+    <string name="work_offline">离线工作</string>
+    <string name="ready">好了：这台手机有一份最新的实验室副本，没有信号也能用。</string>
+    <string name="no_copy">这台手机还没有实验室的副本。在有信号的地方登录打开一次 BioManager，它就会保存一份。</string>
+    <string name="setup_local">在这部手机上建实验室</string>
+    <string name="setup_local_open">打开本机实验室</string>
+    <string name="setup_local_body">没有服务器？也可以把实验室建在这部手机上：笼子、小鼠、鱼和果蝇管都存在手机里，不会发送到任何地方。以后可以用“导出表格”搬到电脑或服务器上。</string>
+    <string name="connect_server">连接实验室服务器</string>
+    <string name="share_unavailable">这部手机上没有能接收这些文件的应用。</string>
+</resources>

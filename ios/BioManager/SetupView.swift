@@ -2,14 +2,18 @@ import SwiftUI
 
 /// Asks for the lab server's address and checks it is a BioManager server before saving it.
 /// As Change server, it can be cancelled, and asks first before leaving changes behind.
+/// Or, with no server, a lab on this phone (Start a lab on this phone, or Open this
+/// phone's lab once there is one).
 struct SetupView: View {
     var onConnected: (URL) -> Void
+    var onLocal: () -> Void
     var onCancel: (() -> Void)? = nil
 
     @State private var address = Server.saved?.absoluteString ?? ""
     @State private var checking = false
     @State private var problem: String?
     @State private var leaving: Leaving?
+    @State private var hasLocal = OfflineStore.shared.hasLocalLab
     @FocusState private var focused: Bool
 
     /// Changes waiting for the old server, which the new one can't take.
@@ -72,7 +76,23 @@ struct SetupView: View {
                 .buttonBorderShape(.capsule)
                 .disabled(checking)
 
-                Text("Using the BioManager desktop app on your own computer? That copy only works on that computer. To use your phone too, your lab needs a BioManager server.")
+                Divider().padding(.top, 16)
+
+                Text("No server? Keep your lab on this phone instead: its cages, mice, fish and vials stay here and are sent nowhere. Export sheets moves it to a computer or server later.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+
+                Button(action: useLocal) {
+                    Text(hasLocal ? "Open this phone's lab" : "Start a lab on this phone")
+                        .bold()
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .disabled(checking)
+
+                Text("Using the BioManager desktop app on your own computer? That copy only works on that computer. To share one lab between a computer and phones, your lab needs a BioManager server.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -83,7 +103,8 @@ struct SetupView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .onAppear { focused = true }
+        // No keyboard at first: it would cover the other choice, a lab on this phone.
+        .onAppear { if onCancel != nil { focused = true } }
         .toolbar {
             if let onCancel {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
@@ -141,6 +162,13 @@ struct SetupView: View {
 
     private func use(_ url: URL) {
         Server.saved = url
+        Server.setLocal(false)   // the phone's own lab stays, to come back to
         onConnected(url)
+    }
+
+    /// A lab on this phone: no server, nothing sent anywhere.
+    private func useLocal() {
+        Server.setLocal(true)
+        onLocal()
     }
 }

@@ -4,10 +4,16 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 
-/** The lab server this phone opens: remembered once it has answered as BioManager. */
+/**
+ * The lab server this phone opens: remembered once it has answered as BioManager.
+ * Or a lab on this phone, with no server (app/static/offline/lab.js): chosen on
+ * the setup screen, and left by connecting to a server there (the phone's lab
+ * stays, to come back to). As Server.swift's and the HarmonyOS app's Server.ts.
+ */
 final class Server {
     private static final String PREFS = "biomanager";
     private static final String KEY = "server";
+    private static final String LOCAL = "local";
 
     private Server() {}
 
@@ -18,6 +24,15 @@ final class Server {
 
     static void set(Context context, String address) {
         prefs(context).edit().putString(KEY, address).apply();
+    }
+
+    /** A lab on this phone: no server, nothing sent anywhere. */
+    static boolean isLocal(Context context) {
+        return prefs(context).getBoolean(LOCAL, false);
+    }
+
+    static void setLocal(Context context, boolean on) {
+        prefs(context).edit().putBoolean(LOCAL, on).apply();
     }
 
     /**
