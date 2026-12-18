@@ -47,7 +47,7 @@ export function save(address: string): void {
  * anything.
  */
 const PRIVACY = 'privacy';
-const PRIVACY_VERSION = '2026-12-15';
+const PRIVACY_VERSION = '2026-12-18';
 
 export function agreedToPrivacy(): boolean {
   return prefs().getSync(PRIVACY, '') === PRIVACY_VERSION;
@@ -59,10 +59,27 @@ export function agreeToPrivacy(): void {
   p.flush();
 }
 
-/** The first page: the privacy notice, the setup screen, or the lab's BioManager. */
+/**
+ * A lab on this phone, with no server (app/static/offline/lab.js): chosen on
+ * the setup screen, and left by connecting to a server there (the phone's lab
+ * stays, to come back to). As Server.java's and Server.swift's.
+ */
+const LOCAL = 'local';
+
+export function isLocal(): boolean {
+  return prefs().getSync(LOCAL, false) === true;
+}
+
+export function setLocal(on: boolean): void {
+  const p = prefs();
+  p.putSync(LOCAL, on);
+  p.flush();
+}
+
+/** The first page: the privacy notice, the setup screen, or the lab (the server's, or this phone's). */
 export function firstPage(): string {
   if (!agreedToPrivacy()) return 'pages/Privacy';
-  return saved() === null ? 'pages/Setup' : 'pages/Main';
+  return saved() === null && !isLocal() ? 'pages/Setup' : 'pages/Main';
 }
 
 /**

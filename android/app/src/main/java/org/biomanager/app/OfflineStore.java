@@ -45,6 +45,11 @@ import java.util.TimeZone;
  * signed in through the app's page, it asks the server for a device token of
  * its own (POST /api/devices/this-app). Everything is in the app's private
  * storage, which Android encrypts.
+ *
+ * A lab on this phone (Server.isLocal: no server at all) is kept here too:
+ * the offline screens are its screens (app/static/offline/lab.js), and hand
+ * the whole lab back to keep after each change (MainActivity's "save", to
+ * files/lab/lab.json). Nothing of it is sent anywhere.
  */
 final class OfflineStore {
     private static final String PREFS = "biomanager-offline";
@@ -166,6 +171,36 @@ final class OfflineStore {
 
     boolean hasCopy() {
         return snapshot() != null;
+    }
+
+    // ------------------------------------------------------------ a lab on this phone
+    private File labFolder() {
+        return new File(context.getFilesDir(), "lab");
+    }
+
+    /** The phone's own lab, or null before it is made (the screens make it). */
+    synchronized JSONObject localLab() {
+        Object value = read(labFolder(), "lab");
+        return value instanceof JSONObject ? (JSONObject) value : null;
+    }
+
+    boolean hasLocalLab() {
+        return new File(labFolder(), "lab.json").isFile();
+    }
+
+    /** Keeps the whole lab, written whole or not at all. Throws when it can't. */
+    synchronized void saveLab(JSONObject lab) throws IOException {
+        if (lab == null || !"biomanager-phone-lab".equals(lab.optString("kind"))) {
+            throw new IOException("not a phone lab");
+        }
+        File dir = labFolder();
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("can't make " + dir);
+        File part = new File(dir, "lab.part");
+        try (FileOutputStream out = new FileOutputStream(part)) {
+            out.write(lab.toString().getBytes(StandardCharsets.UTF_8));
+            out.getFD().sync();
+        }
+        if (!part.renameTo(new File(dir, "lab.json"))) throw new IOException("can't keep the lab");
     }
 
     // ------------------------------------------------------------ what the screens do

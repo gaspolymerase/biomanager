@@ -28,7 +28,8 @@ import javax.net.ssl.SSLException;
 /**
  * Asks for the lab server's address and checks it is a BioManager server before saving it.
  * As Change server (Back returns to the server it has), it asks first before leaving
- * changes made offline behind.
+ * changes made offline behind. Or, with no server, a lab on this phone (Start a lab on
+ * this phone, or Open this phone's lab once there is one).
  */
 public class SetupActivity extends Activity {
     private final ExecutorService background = Executors.newSingleThreadExecutor();
@@ -37,6 +38,7 @@ public class SetupActivity extends Activity {
     private EditText field;
     private TextView message;
     private Button connect;
+    private Button useLocal;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +47,9 @@ public class SetupActivity extends Activity {
         field = findViewById(R.id.server);
         message = findViewById(R.id.message);
         connect = findViewById(R.id.connect);
+        useLocal = findViewById(R.id.local);
+        useLocal.setText(OfflineStore.get(this).hasLocalLab() ? R.string.setup_local_open : R.string.setup_local);
+        useLocal.setOnClickListener(v -> useLocal());
 
         String saved = Server.get(this);
         if (saved != null) field.setText(saved);
@@ -71,6 +76,7 @@ public class SetupActivity extends Activity {
         }
         message.setVisibility(View.GONE);
         connect.setEnabled(false);
+        useLocal.setEnabled(false);
         connect.setText(R.string.setup_checking);
 
         background.execute(() -> {
@@ -84,6 +90,7 @@ public class SetupActivity extends Activity {
             main.post(() -> {
                 if (isFinishing() || isDestroyed()) return;   // Back while it checked
                 connect.setEnabled(true);
+                useLocal.setEnabled(true);
                 connect.setText(R.string.setup_connect);
                 if (problem != null) {
                     show(problem);
@@ -107,11 +114,20 @@ public class SetupActivity extends Activity {
 
     private void use(String address) {
         Server.set(this, address);
+        Server.setLocal(this, false);   // the phone's own lab stays, to come back to
         if (address.startsWith("http://")) {
             Toast.makeText(this, R.string.warn_http, Toast.LENGTH_LONG).show();
         }
         // A fresh task holding only the main screen: nothing (an earlier setup
         // screen, the old server's page) is left underneath for Back to reveal.
+        startActivity(new Intent(this, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        finish();
+    }
+
+    /** A lab on this phone: no server, nothing sent anywhere. */
+    private void useLocal() {
+        Server.setLocal(this, true);
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         finish();

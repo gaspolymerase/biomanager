@@ -5,7 +5,8 @@ import * as OfflineStore from '../common/OfflineStore';
 /**
  * Asks for the lab server's address and checks it is a BioManager server before saving it.
  * As Change server (from the main screen) it has Cancel, and asks first before leaving
- * changes made offline behind.
+ * changes made offline behind. Or, with no server, a lab on this phone (Start a lab on
+ * this phone, or Open this phone's lab once there is one).
  */
 @Entry
 @Component
@@ -14,12 +15,14 @@ struct Setup {
   @State message: string = '';
   @State checking: boolean = false;
   @State changing: boolean = false;
+  @State hasLocal: boolean = false;
 
   aboutToAppear(): void {
     const saved = Server.saved();
     if (saved !== null) this.address = saved;
     const params = router.getParams() as Record<string, Object> | undefined;
-    this.changing = saved !== null && params !== undefined && params['changing'] === true;
+    this.changing = (saved !== null || Server.isLocal()) && params !== undefined && params['changing'] === true;
+    this.hasLocal = OfflineStore.hasLocalLab();
   }
 
   private text(id: Resource, ...args: string[]): string {
@@ -87,11 +90,18 @@ struct Setup {
 
   private use(address: string): void {
     Server.save(address);
+    Server.setLocal(false);   // the phone's own lab stays, to come back to
     if (address.startsWith('http://')) {
       promptAction.showToast({ message: $r('app.string.warn_http'), duration: 4000 });
     }
     // Only the main screen is left: nothing (an earlier setup screen, the old
     // server's page) stays underneath for Back to reveal.
+    router.replaceUrl({ url: 'pages/Main' }, router.RouterMode.Single, () => router.clear());
+  }
+
+  /** A lab on this phone: no server, nothing sent anywhere. */
+  private useLocal(): void {
+    Server.setLocal(true);
     router.replaceUrl({ url: 'pages/Main' }, router.RouterMode.Single, () => router.clear());
   }
 
@@ -106,7 +116,6 @@ struct Setup {
         TextInput({ text: $$this.address, placeholder: $r('app.string.setup_hint') })
           .type(InputType.URL)
           .enterKeyType(EnterKeyType.Go)
-          .defaultFocus(true)
           .height(48)
           .backgroundColor($r('app.color.surface'))
           .onSubmit(() => { this.check(); })
@@ -125,6 +134,14 @@ struct Setup {
             .enabled(!this.checking)
             .onClick(() => { router.back(); })
         }
+        Divider().margin({ top: 16 })
+        Text($r('app.string.setup_local_body'))
+          .fontSize(15).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center)
+        Button(this.hasLocal ? $r('app.string.setup_local_open') : $r('app.string.setup_local'))
+          .width('100%').height(48)
+          .backgroundColor($r('app.color.surface')).fontColor($r('app.color.accent'))
+          .enabled(!this.checking)
+          .onClick(() => { this.useLocal(); })
         Text($r('app.string.setup_footnote'))
           .fontSize(13).fontColor($r('app.color.text_secondary')).margin({ top: 24 })
       }

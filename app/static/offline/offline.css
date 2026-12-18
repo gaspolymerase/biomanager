@@ -73,3 +73,15 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: v
 .ask input, .ask select, .ask textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 10px;
                                          border: 1px solid var(--rule); background: var(--bg); }
 .error { color: var(--bad); font-size: 13.5px; }
+/* A lab on this phone (lab.js): its own dot, tools above each list, actions beside a record. */
+.local .bar-title strong::before { background: var(--brand); }
+.tools { margin-bottom: 10px; }
+.item.wide { flex-wrap: wrap; cursor: default; }
+.item .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.card h3:first-of-type { margin-top: 10px; }
+.ask label.tick { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
+.ask label.tick input { display: inline; width: 22px; height: 22px; margin: 0; accent-color: var(--brand); }
+.ask p.muted { margin: 12px 0 0; }
+/* Clear of the phone app's round Scan button, bottom right. */
+.local .main { padding-bottom: 110px; }
+.local .ask { margin-top: 16px; margin-bottom: 104px; max-height: calc(100% - 136px); }

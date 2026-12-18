@@ -34,7 +34,7 @@
     },
     {
       "name": "setup_footnote",
-      "value": "在自己电脑上用 BioManager 桌面版？那份数据只在那台电脑上。要在手机上也用，你的实验室需要一台 BioManager 服务器。"
+      "value": "在自己电脑上用 BioManager 桌面版？那份数据只在那台电脑上。要让电脑和手机共用一个实验室，你的实验室需要一台 BioManager 服务器。"
     },
     {
       "name": "err_empty",
@@ -126,7 +126,7 @@
     },
     {
       "name": "privacy_body",
-      "value": "手机上的 BioManager 打开你实验室自己的 BioManager 服务器。开始之前，这里说明它保存和发送什么。"
+      "value": "手机上的 BioManager 可以在这部手机上建实验室，也可以打开你实验室自己的 BioManager 服务器。开始之前，这里说明它保存和发送什么。"
     },
     {
       "name": "privacy_records_title",
@@ -134,7 +134,7 @@
     },
     {
       "name": "privacy_records",
-      "value": "你看到和填写的内容只在这台手机和你填写地址的实验室服务器之间传送。BioManager 的作者从不会收到这些内容，也没有 BioManager 账户或云端。"
+      "value": "建在这部手机上的实验室只存在这部手机上，不会发送到任何地方。连接实验室服务器时，你看到和填写的内容只在这部手机和你填写地址的服务器之间传送。BioManager 的作者从不会收到这些内容，也没有 BioManager 账户或云端。"
     },
     {
       "name": "privacy_phone_title",
@@ -142,7 +142,7 @@
     },
     {
       "name": "privacy_phone",
-      "value": "服务器地址、你在服务器上的登录状态，以及你保存的、没有信号时用的实验室副本。卸载应用就会把它们删除。"
+      "value": "建在这部手机上的实验室；或者服务器地址、你在服务器上的登录状态，以及你保存的、没有信号时用的实验室副本。导出的表格和备份只保存到你选择的位置。卸载应用会删除其余内容。"
     },
     {
       "name": "privacy_scan_title",
@@ -158,7 +158,7 @@
     },
     {
       "name": "privacy_permissions",
-      "value": "网络：连接实验室服务器，并判断是否离线。没有其他权限：不读位置、通讯录或麦克风。"
+      "value": "网络：连接实验室服务器，并判断是否离线；建在手机上的实验室不用网络。没有其他权限：不读位置、通讯录或麦克风。"
     },
     {
       "name": "privacy_read",
@@ -175,6 +175,22 @@
     {
       "name": "privacy_decline",
       "value": "不同意并退出"
+    },
+    {
+      "name": "setup_local",
+      "value": "在这部手机上建实验室"
+    },
+    {
+      "name": "setup_local_open",
+      "value": "打开本机实验室"
+    },
+    {
+      "name": "setup_local_body",
+      "value": "没有服务器？也可以把实验室建在这部手机上：笼子、小鼠、鱼和果蝇管都存在手机里，不会发送到任何地方。以后可以用“导出表格”搬到电脑或服务器上。"
+    },
+    {
+      "name": "connect_server",
+      "value": "连接实验室服务器"
     }
   ]
 }

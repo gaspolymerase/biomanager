@@ -5,9 +5,16 @@ import SwiftUI
 /// The first launch asks for the server's address; after that it opens straight
 /// into BioManager. Change server, on the screen shown when the server
 /// cannot be reached and on the offline screens, points it somewhere else.
+/// Or a lab on this phone, with no server (Server.isLocal): chosen on the setup
+/// screen, it opens straight into the phone's lab after that.
 @main
 struct BioManagerApp: App {
-    @State private var server: URL? = Server.saved
+    /// What the app shows: the setup screen, the lab server's BioManager, or this phone's lab.
+    enum Screen: Hashable {
+        case setup, server(URL), phone
+    }
+
+    @State private var screen: Screen = BioManagerApp.firstScreen()
     @Environment(\.scenePhase) private var phase
 
     init() {
@@ -24,6 +31,11 @@ struct BioManagerApp: App {
         }
     }
 
+    static func firstScreen() -> Screen {
+        if Server.isLocal { return .phone }
+        return Server.saved.map(Screen.server) ?? .setup
+    }
+
     static func scheduleRefresh() {
         let request = BGAppRefreshTaskRequest(identifier: OfflineStore.refreshTask)
         request.earliestBeginDate = Date(timeIntervalSinceNow: 60 * 60)
@@ -33,21 +45,27 @@ struct BioManagerApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if let server {
-                    MainView(server: server) { self.server = nil }
-                        .id(server)   // a new server starts a fresh page
-                } else {
-                    // Change server: Cancel goes back to the server it has.
+                switch screen {
+                case .server(let server):
+                    MainView(server: server) { screen = .setup }
+                        .id(screen)   // a new server starts a fresh page
+                case .phone:
+                    MainView(server: nil) { screen = .setup }
+                        .id(screen)
+                case .setup:
+                    // Change server: Cancel goes back to the server it has, or to this phone's lab.
                     SetupView(onConnected: { url in
-                        self.server = url
+                        screen = .server(url)
                         Task { await OfflineStore.shared.sync() }   // what came along from the old address
-                    }, onCancel: Server.saved == nil ? nil : { self.server = Server.saved })
+                    }, onLocal: {
+                        screen = .phone
+                    }, onCancel: BioManagerApp.firstScreen() == .setup ? nil : { screen = BioManagerApp.firstScreen() })
                 }
             }
             .tint(Color.accentColor)
             .onChange(of: phase) { now in
                 if now == .active { Task { await OfflineStore.shared.sync() } }
-                if now == .background { BioManagerApp.scheduleRefresh() }
+                if now == .background && !Server.isLocal { BioManagerApp.scheduleRefresh() }
             }
         }
     }

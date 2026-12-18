@@ -34,7 +34,7 @@
     },
     {
       "name": "setup_footnote",
-      "value": "Using the BioManager desktop app on your own computer? That copy only works on that computer. To use your phone too, your lab needs a BioManager server."
+      "value": "Using the BioManager desktop app on your own computer? That copy only works on that computer. To share one lab between a computer and phones, your lab needs a BioManager server."
     },
     {
       "name": "err_empty",
@@ -126,7 +126,7 @@
     },
     {
       "name": "privacy_body",
-      "value": "BioManager on your phone opens your lab's own BioManager server. Before you start, here is what it keeps and sends."
+      "value": "BioManager on your phone keeps a lab on this phone, or opens your lab's own BioManager server. Before you start, here is what it keeps and sends."
     },
     {
       "name": "privacy_records_title",
@@ -134,7 +134,7 @@
     },
     {
       "name": "privacy_records",
-      "value": "What you see and enter goes only between this phone and your lab's server, at the address you type in. BioManager's makers never receive it, and there is no BioManager account or cloud."
+      "value": "A lab on this phone stays on this phone and is never sent anywhere. With a lab server, what you see and enter goes only between this phone and the server at the address you type in. BioManager's makers never receive it, and there is no BioManager account or cloud."
     },
     {
       "name": "privacy_phone_title",
@@ -142,7 +142,7 @@
     },
     {
       "name": "privacy_phone",
-      "value": "The server's address, your sign-in to it, and, when you save one, a copy of the lab for working without signal. Removing the app removes them."
+      "value": "A lab kept on this phone; or the server's address, your sign-in to it, and, when you save one, a copy of the lab for working without signal. Sheets you export and backups go only where you save them. Removing the app removes the rest."
     },
     {
       "name": "privacy_scan_title",
@@ -158,7 +158,7 @@
     },
     {
       "name": "privacy_permissions",
-      "value": "Network access, to reach your lab's server and to tell when you are offline. Nothing else: no location, contacts or microphone."
+      "value": "Network access, to reach your lab's server and to tell when you are offline; a lab on this phone uses none. Nothing else: no location, contacts or microphone."
     },
     {
       "name": "privacy_read",
@@ -175,6 +175,22 @@
     {
       "name": "privacy_decline",
       "value": "Disagree and quit"
+    },
+    {
+      "name": "setup_local",
+      "value": "Start a lab on this phone"
+    },
+    {
+      "name": "setup_local_open",
+      "value": "Open this phone's lab"
+    },
+    {
+      "name": "setup_local_body",
+      "value": "No server? Keep your lab on this phone instead: its cages, mice, fish and vials stay here and are sent nowhere. Export sheets moves it to a computer or server later."
+    },
+    {
+      "name": "connect_server",
+      "value": "Connect to a lab server"
     }
   ]
 }

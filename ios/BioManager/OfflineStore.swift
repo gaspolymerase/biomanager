@@ -19,6 +19,12 @@ import WebKit
 /// signed in through the app's page, it asks the server for a device token of
 /// its own (POST /api/devices/this-app), kept in the Keychain. The copy is kept
 /// in the app's own files with iOS Data Protection.
+///
+/// A lab on this phone (Server.isLocal: no server at all) is kept here too: the
+/// offline screens are its screens (app/static/offline/lab.js), and hand the
+/// whole lab back to keep after each change ("save", Application Support/lab/lab.json).
+/// Its Export sheets and Back up go where its person sends them (the share
+/// sheet), and Restore reads a backup they pick. Nothing is sent anywhere.
 final class OfflineStore {
     static let shared = OfflineStore()
     static let refreshTask = "org.biomanager.app.refresh"
@@ -100,6 +106,63 @@ final class OfflineStore {
         lock.lock(); defer { lock.unlock() }
         try? FileManager.default.removeItem(at: folder)
         Keychain.write("device-token-" + key, nil)
+    }
+
+    // ------------------------------------------------------------ a lab on this phone
+    private var labFile: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("lab", isDirectory: true).appendingPathComponent("lab.json")
+    }
+
+    /// The phone's own lab, or nil before it is made (the screens make it).
+    func localLab() -> [String: Any]? {
+        lock.lock(); defer { lock.unlock() }
+        guard let data = try? Data(contentsOf: labFile) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
+
+    var hasLocalLab: Bool { localLab() != nil }
+
+    /// The whole lab, as the screens hand it back after each change: written whole or not at all.
+    func saveLab(_ lab: Any?) throws {
+        guard let lab = lab as? [String: Any], (lab["kind"] as? String) == "biomanager-phone-lab" else {
+            throw Self.refusal("not a phone lab")
+        }
+        let data = try JSONSerialization.data(withJSONObject: lab)
+        lock.lock(); defer { lock.unlock() }
+        try FileManager.default.createDirectory(at: labFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: labFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    /// Export sheets and Back up: the files, in a folder of their own to hand to the share sheet.
+    func stage(_ files: Any?) throws -> [URL] {
+        let list = (files as? [[String: Any]] ?? []).filter { $0["name"] is String }
+        guard !list.isEmpty else { return [] }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("export-" + UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return try list.enumerated().map { index, file in
+            var name = ((file["name"] as? String ?? "") as NSString).lastPathComponent
+                .replacingOccurrences(of: ":", with: "-")
+            if name.isEmpty || name.hasPrefix(".") { name = "file-\(index + 1)" + name }
+            let url = folder.appendingPathComponent(name)
+            try Data((file["text"] as? String ?? "").utf8).write(to: url, options: .atomic)
+            return url
+        }
+    }
+
+    /// Restore: the text of the backup its person picked.
+    func readBackup(_ url: URL) throws -> String {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        if size > 64 * 1024 * 1024 { throw Self.refusal("This file is too big to be a backup.") }
+        let data = try Data(contentsOf: url)
+        if data.count > 64 * 1024 * 1024 { throw Self.refusal("This file is too big to be a backup.") }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func refusal(_ text: String) -> NSError {
+        NSError(domain: "BioManager", code: 2, userInfo: [NSLocalizedDescriptionKey: text])
     }
 
     // ------------------------------------------------------------ what the screens do
@@ -190,6 +253,7 @@ final class OfflineStore {
     /// Send what waits, in order; then catch up with the lab.
     @discardableResult
     func sync() async -> [String: Any] {
+        if Server.isLocal { return ["local": true] }   // a lab on this phone has nothing to catch up with
         guard token != nil, begin() else { return status() }
         defer { end() }
         do {

@@ -1,8 +1,10 @@
 import SwiftUI
 
 /// BioManager full screen, with a Scan button for cage cards and an offline screen.
+/// With no server (nil): a lab on this phone, on the offline screens the app
+/// carries, with nothing to sync and nothing loaded from anywhere else.
 struct MainView: View {
-    let server: URL
+    let server: URL?
     var onChangeServer: () -> Void
 
     @StateObject private var page = LabPage()
@@ -23,7 +25,7 @@ struct MainView: View {
                 }
             }
 
-            if page.offline {
+            if page.offline, let server {
                 OfflineView(server: server, retry: page.reload, changeServer: onChangeServer)
             }
 
@@ -40,18 +42,21 @@ struct MainView: View {
                 // Before walking into a facility with no signal: a fresh copy, or its screens now.
                 // And Change server while the server answers (a lab that moved, or back to one).
                 .contextMenu {
-                    Button { getReady() } label: { Label("Get ready for the facility", systemImage: "arrow.down.circle") }
-                    Button { if !page.openOffline() { notice = noCopy } } label: {
-                        Label("Work offline", systemImage: "wifi.slash")
+                    if server == nil {
+                        // A lab on this phone: a server to move to, when the lab has one.
+                        Button(action: onChangeServer) { Label("Connect to a lab server", systemImage: "server.rack") }
+                    } else {
+                        Button { getReady() } label: { Label("Get ready for the facility", systemImage: "arrow.down.circle") }
+                        Button { if !page.openOffline() { notice = noCopy } } label: {
+                            Label("Work offline", systemImage: "wifi.slash")
+                        }
+                        Button(action: onChangeServer) { Label("Change server", systemImage: "server.rack") }
                     }
-                    Button(action: onChangeServer) { Label("Change server", systemImage: "server.rack") }
                 }
                 .padding(20)
             }
         }
-        .onReceive(Timer.publish(every: 15 * 60, on: .main, in: .common).autoconnect()) { _ in
-            Task { await OfflineStore.shared.sync() }
-        }
+        .modifier(KeepFresh(on: server != nil))
         .sheet(isPresented: $scanning) {
             NavigationStack {
                 QRScanner { value in
@@ -113,7 +118,8 @@ struct MainView: View {
     }
 
     private func open(scanned value: String) {
-        if page.usingOffline {         // the offline screens open the card themselves
+        // The offline screens (and a lab on this phone) open the card themselves.
+        guard let server, !page.usingOffline else {
             page.deliverScan(value)
             return
         }
@@ -125,6 +131,22 @@ struct MainView: View {
             page.load(url)
         } else {
             notice = "That code is for a different server: \(url.host ?? value)"
+        }
+    }
+}
+
+/// This phone's copy of the facility stays fresh while the app is open
+/// (a lab on this phone has nothing to catch up with).
+private struct KeepFresh: ViewModifier {
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        if on {
+            content.onReceive(Timer.publish(every: 15 * 60, on: .main, in: .common).autoconnect()) { _ in
+                Task { await OfflineStore.shared.sync() }
+            }
+        } else {
+            content
         }
     }
 }

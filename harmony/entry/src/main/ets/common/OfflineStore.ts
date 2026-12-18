@@ -1,4 +1,4 @@
-import { fileIo as fs } from '@kit.CoreFileKit';
+import { fileIo as fs, picker } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
 import { preferences } from '@kit.ArkData';
 import { util } from '@kit.ArkTS';
@@ -23,6 +23,12 @@ import * as Server from './Server';
  * signed in through the app's page, it asks the server for a device token of
  * its own (POST /api/devices/this-app). Everything is in the app's own files,
  * which HarmonyOS encrypts (el2: readable once the phone is unlocked).
+ *
+ * A lab on this phone (Server.isLocal(): no server at all) is kept here too:
+ * the offline screens are its screens (app/static/offline/lab.js), and hand
+ * the whole lab back to keep after each change ("save", files/lab/lab.json).
+ * Its Export sheets and Back up go where its person saves them (the system's
+ * save dialog), and Restore reads a backup they pick. Nothing is sent anywhere.
  *
  * Plain TypeScript, not ArkTS: it is JSON all the way through.
  */
@@ -93,21 +99,85 @@ function read(name: string, dir: string = folder()): Json {
   }
 }
 
-function write(name: string, value: Json, dir: string = folder()): void {
+/** Written whole or not at all: to a part file, synced, then renamed over the old. Throws when it can't. */
+function keep(name: string, value: Json, dir: string): void {
   try {
     fs.mkdirSync(dir, true);
   } catch (e) {
     // already there
   }
   const part = dir + '/' + name + '.part';
+  const file = fs.openSync(part, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.WRITE_ONLY);
   try {
-    const file = fs.openSync(part, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.WRITE_ONLY);
     fs.writeSync(file.fd, JSON.stringify(value));
     fs.fsyncSync(file.fd);
+  } finally {
     fs.closeSync(file);
-    fs.renameSync(part, dir + '/' + name + '.json');
+  }
+  fs.renameSync(part, dir + '/' + name + '.json');
+}
+
+function write(name: string, value: Json, dir: string = folder()): void {
+  try {
+    keep(name, value, dir);
   } catch (e) {
     // A full disk: the copy stays as it was.
+  }
+}
+
+// ------------------------------------------------------------ a lab on this phone
+function labFolder(): string {
+  return Server.appContext().filesDir + '/lab';
+}
+
+/** The phone's own lab, or null before it is made (the screens make it). */
+function localLab(): Json {
+  const value = read('lab', labFolder());
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+}
+
+export function hasLocalLab(): boolean {
+  return localLab() !== null;
+}
+
+function saveLab(lab: Json): void {
+  if (!lab || typeof lab !== 'object' || lab.kind !== 'biomanager-phone-lab') throw new Error('not a phone lab');
+  keep('lab', lab, labFolder());
+}
+
+/** Export sheets and Back up: the files, where its person saves them. How many were saved. */
+async function saveFiles(files: Json): Promise<number> {
+  const list: Json[] = Array.isArray(files) ? files.filter((f: Json) => f && typeof f.name === 'string') : [];
+  if (list.length === 0) return 0;
+  const chooser = new picker.DocumentViewPicker(Server.appContext());
+  const chosen: string[] = await chooser.save({ newFileNames: list.map((f: Json) => String(f.name)) });
+  let saved = 0;
+  for (let i = 0; i < chosen.length && i < list.length; i++) {
+    const file = fs.openSync(chosen[i], fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+    try {
+      fs.writeSync(file.fd, String(list[i].text ?? ''));
+      saved++;
+    } finally {
+      fs.closeSync(file);
+    }
+  }
+  return saved;
+}
+
+/** Restore: the text of the backup its person picks, or null when they pick none. */
+async function pickBackup(): Promise<string | null> {
+  const chooser = new picker.DocumentViewPicker(Server.appContext());
+  const chosen: string[] = await chooser.select({ maxSelectNumber: 1 });
+  if (chosen.length === 0) return null;
+  const file = fs.openSync(chosen[0], fs.OpenMode.READ_ONLY);
+  try {
+    const size = fs.statSync(file.fd).size;
+    if (size > 64 * 1024 * 1024) throw new Error('This file is too big to be a backup.');
+    const buffer = new ArrayBuffer(size);
+    fs.readSync(file.fd, buffer);
+    return util.TextDecoder.create('utf-8').decodeToString(new Uint8Array(buffer));
+  } finally {
+    fs.closeSync(file);
   }
 }
 
@@ -195,18 +265,34 @@ export async function answer(message: string): Promise<StoreReply | null> {
   try {
     const call = JSON.parse(message);
     id = typeof call.id === 'number' ? call.id : -1;
+    const local = Server.isLocal();
     switch (call.name) {
       case 'load':
-        value = { snapshot: snapshot(), queue: queue(), status: status() };
+        value = local ? { snapshot: localLab(), queue: [], status: { local: true } }
+                      : { snapshot: snapshot(), queue: queue(), status: status() };
         break;
+      case 'save':
+        if (!local) throw new Error('not a lab on this phone');
+        saveLab(call.arg);
+        value = { ok: true };
+        break;
+      case 'export':
+        value = { ok: true, saved: await saveFiles(call.arg && call.arg.files) };
+        break;
+      case 'restore': {
+        const text = await pickBackup();
+        value = text === null ? { cancelled: true } : { text };
+        break;
+      }
       case 'add':
+        if (local) throw new Error('a lab on this phone keeps no queue');
         value = { ok: true, waiting: add(call.arg) };
         break;
       case 'sync':
-        value = { ok: true, status: await sync() };
+        value = local ? { ok: true, status: { local: true } } : { ok: true, status: await sync() };
         break;
       case 'status':
-        value = { online: await reachable(), store: status() };
+        value = local ? { online: false, store: { local: true } } : { online: await reachable(), store: status() };
         break;
       case 'strings':
         value = strings();

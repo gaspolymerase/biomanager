@@ -10,7 +10,8 @@
 <body>
 <!-- The offline screens (app/static/offline/): the facility from this
      device's copy, while the lab's server can't be reached. The desktop's
-     relay serves them at /_offline/; the phone apps carry them. -->
+     relay serves them at /_offline/; the phone apps carry them. A phone app's
+     lab of its own, with no server, is shown here too (lab.js). -->
 <header class="bar">
   <div class="bar-row">
     <span class="mark" aria-hidden="true">B</span>
@@ -32,6 +33,7 @@
     <button type="button" data-tab="vials" data-t hidden>Flies and worms</button>
     <button type="button" data-tab="tanks" data-t hidden>Tanks</button>
     <button type="button" data-tab="sent" data-t>Sent</button>
+    <button type="button" data-tab="settings" data-t hidden>Settings</button>
   </nav>
 </header>
 <main id="main" class="main" aria-live="polite"></main>
@@ -46,6 +48,7 @@
     </div>
   </form>
 </dialog>
+<script src="lab.js"></script>
 <script src="offline.js"></script>
 </body>
 </html>

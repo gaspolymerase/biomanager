@@ -6,7 +6,7 @@
     <string name="setup_hint">biomanager.example.edu</string>
     <string name="setup_connect">Connect</string>
     <string name="setup_checking">Checking…</string>
-    <string name="setup_footnote">Using the BioManager desktop app on your own computer? That copy only works on that computer. To use your phone too, your lab needs a BioManager server.</string>
+    <string name="setup_footnote">Using the BioManager desktop app on your own computer? That copy only works on that computer. To share one lab between a computer and phones, your lab needs a BioManager server.</string>
     <string name="err_empty">Type your lab server\'s address.</string>
     <string name="err_not_biomanager">That address answered, but it isn\'t a BioManager server.</string>
     <string name="err_unreachable">Couldn\'t reach %1$s. Check the address, and that your phone is on the lab\'s network or VPN.</string>
@@ -29,4 +29,9 @@
     <string name="work_offline">Work offline</string>
     <string name="ready">Ready: this phone has a fresh copy of the lab to work on without a signal.</string>
     <string name="no_copy">This phone has no copy of the lab yet. Open BioManager once with a signal, signed in, and it keeps one.</string>
+    <string name="setup_local">Start a lab on this phone</string>
+    <string name="setup_local_open">Open this phone\'s lab</string>
+    <string name="setup_local_body">No server? Keep your lab on this phone instead: its cages, mice, fish and vials stay here and are sent nowhere. Export sheets moves it to a computer or server later.</string>
+    <string name="connect_server">Connect to a lab server</string>
+    <string name="share_unavailable">No app on this phone can take these files.</string>
 </resources>
