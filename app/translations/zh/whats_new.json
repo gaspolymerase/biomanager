@@ -336,5 +336,6 @@
   "An experiment's page opens its newest analysis, and **BioAnalyst** opens it in BioAnalyst.": "实验页面能打开最新的分析，**BioAnalyst** 会在 BioAnalyst 中打开它。",
   "The AI panel's model is chosen in the box (**Auto · High ▾**), and **Auto** uses the model its provider suggests.": "AI 面板的模型改在输入框里选（**自动 · 高 ▾**），**自动** 用服务商推荐的模型。",
   "A database's **Configure** page shows its name, description and words in your language, as the rest of the app does.": "数据库的 **配置** 页和 App 其他地方一样，用你的语言显示它的名称、描述和各种叫法。",
-  "**Reading**'s search finds words inside the papers' PDFs, and opens the PDF at the page.": "**文献** 的搜索能找到论文 PDF 里的字句，并在那一页打开 PDF。"
+  "**Reading**'s search finds words inside the papers' PDFs, and opens the PDF at the page.": "**文献** 的搜索能找到论文 PDF 里的字句，并在那一页打开 PDF。",
+  "The phone apps can be a lab of their own, with no server: **Start a lab on this phone**, and **Export sheets** when it moves to a computer.": "手机 App 可以自成一个实验室，不需要服务器：选 **在这部手机上建实验室**，以后搬到电脑上时用 **导出表格**。"
 }

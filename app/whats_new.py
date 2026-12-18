@@ -30,6 +30,11 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.5.0": {
+        "new": [
+            "The phone apps can be a lab of their own, with no server: **Start a lab on this phone**, and **Export sheets** when it moves to a computer.",
+        ],
+    },
     "3.4.2": {
         "new": [
             "**Reading**'s search finds words inside the papers' PDFs, and opens the PDF at the page.",
