@@ -1463,6 +1463,10 @@
     return '<div class="nb-prop nb-prop-pdf" data-pdf-row><span class="nb-prop-label">' + icon('file') + 'PDF</span>' +
       (src
         ? '<button type="button" class="nb-pdf-open" data-pdf="open" title="' + t('Open the PDF') + '">' + esc(name) + icon('external') + '</button>' +
+          // Ask this paper: the AI panel (static/ai-panel.js), where it is shown, reads it with read_paper.
+          (document.querySelector('script[src*="ai-panel.js"]')
+            ? '<button type="button" class="nb-pdf-act nb-pdf-ask" data-ai-placeholder="' + esc(t('Ask about this paper…')) + '">' +
+              icon('sparkle') + t('Ask this paper') + '</button>' : '') +
           (canEdit ? '<button type="button" class="nb-pdf-act" data-pdf="replace">' + t('Replace') + '</button>' +
             '<button type="button" class="nb-pdf-act" data-pdf="remove">' + t('Remove') + '</button>' : '')
         : '<button type="button" class="nb-pdf-add" data-pdf="add">' + icon('upload') + t('Add PDF') + '</button>' +

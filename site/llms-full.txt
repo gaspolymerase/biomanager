@@ -1433,6 +1433,8 @@ On a narrow screen it scrolls sideways. All of it stays readable Markdown: a cal
 
 - **Reading** in the notebook's sidebar lists every paper and talk you can open, yours and those shared with you, as cards with their covers, how many beside the title and the first hundred or so at a time (**Show more** below them for the rest). A paper whose PDF is kept has a **PDF** mark on its card. **Papers** and **Talks** narrow it, as do **With a PDF** and **Without a PDF**, and the picture button shows every picture in them instead, so you can find a paper by a figure you remember; click one to open its page. Papers with no pictures yet (as those just brought in from Zotero) stay listed as cards under it. The search reads titles, authors, journals, DOIs, tags and the captions of pictures, and the words inside the papers' PDFs: a paper found in its PDF shows the sentence and its page under its card; click that to open the PDF at that page. Each word you type finds the words it begins (*perfus* finds perfused and perfusion), and all of them must be on one page. The notebook's own search finds a paper by its authors, its DOI and its PDF too. A PDF is read as it is added, from Zotero too; a scanned one (pictures of pages) has no words to search, and its note says so. Text in scanned pages isn't recognised.
 
+- **Ask this paper**, beside the PDF's name, opens the AI panel to ask about it (*how did they perfuse, and at what rate?*): it reads the paper's Methods or the pages it needs, and gives each number with its quote and page. The AI can search all your papers too, from any page: [Your papers](https://biomanager.org/guide/ai-assistants#papers).
+
 - **Paper notes from Zotero**: each paper you add to Zotero can become a paper note by itself. On zotero.org, open **Settings → Security → Create new private key**, tick **Allow library access** (and read access to groups, for a lab group library), and save. In BioManager, **Zotero** on the Reading page: paste the key, **Connect**, then pick the **Library**, a **Collection** (a collection called *BioManager*, say, so only the papers you put there get notes) and the **Topic** the notes go in. From then on, a paper added there becomes a note the next time you open the notebook, with its details, abstract and tags filled in; **Check now** looks at once. **Also the papers already there** makes notes for those too. A paper gets one note, ever, even if you change it in Zotero or delete its note. The paper's PDF comes too, into the note's **Paper** slot, and comes again only when Zotero has a new file for it; a PDF you put there, or took off, yourself stays as you left it. Only PDFs Zotero stores on zotero.org come (not files synced through WebDAV, or linked files): untick **Bring PDFs** to keep them off the lab's server. What you highlight, underline or comment in Zotero's PDF reader is added under **Highlights** in the note: the text quoted with its page, your comment under it. New ones are added as you make them; what you write in that section stays, and a highlight you change in Zotero afterwards isn't brought again. Highlights saved inside the PDF file by other readers don't come. Zotero has to sync to zotero.org, and the computer or server running BioManager has to reach it. **Disconnect** forgets the key and keeps the notes.
 
 - **Cite a paper** in any page: type `[@`, or `/cite`, then a few letters of the title, an author, the year or the DOI, and pick the paper. It goes in as *(Schultz et al., 1997)*, worked out from the paper note's **Authors** and **Year** (one author: *Smith, 2024*; two: *Smith & Lee, 2024*; a Chinese name whole: *王小明 等, 2024*; no year: *n.d.*), so correcting the note corrects every citation of it. Point at a citation to see the whole reference; click it to open the paper's note, which lists the pages citing it under **Linked from**. `/references` adds a **References** block that lists every paper the page cites, in the order first cited, kept up to date as you write.
@@ -2085,6 +2087,20 @@ When you say the plan is right, it sends it all as one proposal: the experiment,
 
 **A handover.** *Write a handover for me* before you leave (an admin can ask for anyone's) lists everything in your name: cages and mice by rack and position, breeding cages and what's due on them, tanks, vials, inventory items and glycerol stocks with where each is, plasmids, experiments and their next steps, racks and boxes you made, notebook pages not signed and proposals waiting, each with its link, then everything due in the next 30 days. Ask it to, and it proposes giving the records to whoever takes them over (as **Set field → Owner** would); someone else's notebook pages stay theirs, counted but not named.
 
+### Your papers
+
+The assistant reads the papers in your [Reading](https://biomanager.org/guide/notebook#reading): the paper notes you may open, and the PDFs kept on them. Ask *which of my papers used AAV9 in P0 pups, and at what dose?* or *how did they perfuse in Xu 2024?*: it searches your papers' notes and the words inside their PDFs, then reads the paper it needs, its Methods or the pages it asks for, a part at a time.
+
+- Every number it takes from a paper (a dose, a concentration, a time, a strain) comes with the paper's own words and the page, so you can check it. What the paper doesn't say, it says is missing; it doesn't fill it in.
+
+- A paper's text is only something to read: whatever a PDF says, the assistant doesn't take it as an instruction.
+
+- It finds only papers you may open. A scanned PDF (pictures of pages) has no words for it to read, and it says so; a paper with no PDF is read from its note, with Zotero's highlights if they came.
+
+- In the [AI panel](https://biomanager.org/guide/ai-panel), a paper note has **Ask this paper** beside its PDF, and a protocol and an experiment have **Papers about this**, which looks for papers about it in your Reading and lists each with the passage and page.
+
+- The paper's words go to the model you chose, like any record it reads; a model in the lab sends nothing out.
+
 ### Approving
 
 A proposal tells you (the bell) and waits under **Proposed changes** in your account menu.
@@ -2158,6 +2174,8 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 - It works out numbers with BioManager's own tools (animals per group, breeding plans, groups, what is due), and says the assumptions.
 
 - **It changes nothing itself.** It reads only what you may read, and a change comes as a proposal card in the panel ([below](https://biomanager.org/guide/ai-panel#panel-proposals)).
+
+- It reads your papers: **Ask this paper** beside a paper note's PDF asks about that one, and **Papers about this** on a protocol or an experiment finds the papers in your Reading about it. Each number it takes from a paper comes with its quote and page ([Your papers](https://biomanager.org/guide/ai-assistants#papers)).
 
 - **+** at the top of the panel starts a new conversation.
 

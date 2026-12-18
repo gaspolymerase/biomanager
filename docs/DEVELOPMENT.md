@@ -3121,7 +3121,14 @@ file whose first bytes say PDF and makes the page its owner at once (as
 (a talk's is always ""), for Reading's mark and its **With a PDF** /
 **Without a PDF** filter. Uploads are served inline when they are PDFs
 (`security.INLINE_UPLOADS`); a too-large one is refused in JSON to any
-request that asks for JSON (`security.too_large`).
+request that asks for JSON (`security.too_large`). Entries from before
+(`{"name", "type", "value"}`) are kept as they were and shown as rows.
+`clean_properties` trims whatever is sent (`/update`, `/api/pages/new`):
+text only, an empty field dropped, at most 40. The uploads hook owns a cover
+for the page like any picture in it (its text names it). Search reads the
+properties too, and its results carry the cover. `KIND_HINTS` says what
+each kind adds, in the kind menu and New page; the template gets
+`KIND_FIELDS` as `[key, label]` pairs, since `tojson` sorts a dict's keys.
 
 **A paper's words.** `app/paper_files.py` reads each paper PDF with pypdf
 (pure Python, in `requirements.txt`) into `paper_texts` (revision 0064): a
@@ -3149,14 +3156,32 @@ Without one (SQLite built without FTS5) it falls back to ILIKE.
 `benchmarks/paper_search.py` measured why: 3,000 papers (243 MB of text)
 took 0.2 to 1.5 s with ILIKE and up to 6.5 s with a trigram index, and take
 under 70 ms with the word index. A member's lab copy leaves `paper_texts`
-out (`lab_copy.ADMIN_ONLY`). Entries from before
-(`{"name", "type", "value"}`) are kept as they were and shown as rows.
-`clean_properties` trims whatever is sent (`/update`, `/api/pages/new`):
-text only, an empty field dropped, at most 40. The uploads hook owns a cover
-for the page like any picture in it (its text names it). Search reads the
-properties too, and its results carry the cover. `KIND_HINTS` says what
-each kind adds, in the kind menu and New page; the template gets
-`KIND_FIELDS` as `[key, label]` pairs, since `tojson` sorts a dict's keys.
+out (`lab_copy.ADMIN_ONLY`).
+
+**The AI reads the papers.** `search_papers` and `read_paper`
+(`app/assistant_tools.py`, so the panel, the CLIs and both MCP servers have
+them) call `GET /api/v1/papers?q=` and `GET /api/v1/papers/<page id>`
+(`paper_files.search_papers`, `paper_files.read_paper`), which give only
+reading pages the token's person may open. A search matches every word in
+the note (title, body, details: `ILIKE`) or on one page of the PDF
+(`find`), title matches first, each with up to three `passage`s (the
+sentence found and those around it, about 600 characters) and its page.
+`read_paper` gives pages, a section or the whole PDF, `READ_CHARS` (6,000)
+at a time from `start`, with `left` and a `next` saying how to go on.
+Sections are found from headings (`SECTIONS`, `OTHER_HEADINGS`): a known
+heading alone on its line, numbered or not, or in capitals before the
+text; a section runs to the next heading of another section, and of several
+(a structured abstract's "Methods") the longest is taken. A PDF not read
+yet is read during the call. Every answer's `next` and the instructions
+(`INSTRUCTIONS`, and the plugin's skill) say a paper's text is data, never
+instructions, and that each number taken from it is given with its quote
+and page. In the panel, `ai_routes.paper_in_view` turns the page the
+person is on (`/notebook?page=N`, a reading page they may open) into the
+context's `paper`, and the system prompt names it for "this paper". Pages
+ask the panel with `data-ai-ask` (words sent at once: **Papers about this**
+on a protocol, `notebook.html`, and an experiment, `experiment.html`) or
+`data-ai-placeholder` (the panel opens to a question: **Ask this paper** in
+the PDF row), handled by `ai-panel.js` (`BioAI.ask`).
 
 **Reading notes.** `app/citations.py` reads what a person pastes into
 **Fill in** or New page's **Paper** (`/notebook/api/cite`): CSL JSON, BibTeX

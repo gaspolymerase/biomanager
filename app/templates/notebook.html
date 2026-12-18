@@ -337,6 +337,7 @@
             <button type="button" class="nb-chip-btn is-primary" data-action="start-experiment">{{ icon('flask') }} {{ _('Start experiment') }}</button>
             {% if can_edit %}<button type="button" class="nb-chip-btn" data-action="release" title="{{ _('Experiments started from now on follow this version') }}">{{ icon('success') }} {{ _('Save as v%(number)s', number=(p.release or 0) + 1) }}</button>{% endif %}
             <button type="button" class="nb-chip-btn" data-panel="experiments">{{ icon('list') }} {{ _('Experiments that used it') }}</button>
+            {% if ai_panel_shown() %}<button type="button" class="nb-chip-btn" data-ai-ask="{{ _('Which papers in my Reading are about this protocol? Search them with its title, its steps and the strains and reagents it uses, and list each paper with the passage that matches and its page.') }}" title="{{ _('The AI panel searches the papers in your Reading') }}">{{ icon('book-open') }} {{ _('Papers about this') }}</button>{% endif %}
             {% if p.real_role in ('owner', 'edit') %}
               <label class="nb-folder-select" title="{{ _('The folder it is in, in the lab’s protocols') }}">{{ icon('folder') }}
                 <select id="nb-protocol-folder" aria-label="{{ _('Folder') }}">

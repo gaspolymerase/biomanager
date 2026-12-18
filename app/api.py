@@ -1116,6 +1116,42 @@ def notebook_page(page_id: int):
                         "body": page.body or ""})
 
 
+@bp.get("/papers")
+def papers():
+    """The papers in this person's Reading whose note or PDF has the words
+    asked for, each with passages of its PDF and their pages
+    (app/paper_files.py): the AI's search_papers."""
+    from . import paper_files
+    _feature("notebook")
+    q = " ".join((request.args.get("q") or "").split())[:200]
+    if not q:
+        abort(400, "Send q: the words to look for.")
+    with SessionLocal() as s:
+        return jsonify(paper_files.search_papers(s, q, _int_arg("limit", 5, 1, paper_files.PAPERS_MAX),
+                                                 request.host_url.rstrip("/")))
+
+
+@bp.get("/papers/<int:page_id>")
+def paper(page_id: int):
+    """A paper's text, from its PDF: by pages, by a section found from its
+    headings (methods, results…), or all of it, a part at a time (start):
+    the AI's read_paper."""
+    from . import lab_notebook, paper_files
+    from .models import NotebookPage
+    _feature("notebook")
+    with SessionLocal() as s:
+        page = s.get(NotebookPage, page_id)
+        info = lab_notebook.info_for(s, page.id) if page is not None else None
+        if page is None or lab_notebook.role_for(s, page) is None or info is None or info.kind != "reading":
+            abort(404, f"There is no paper {page_id} in your Reading.")
+        try:
+            return jsonify(paper_files.read_paper(
+                s, page, request.args.get("pages"), request.args.get("section") or "",
+                _int_arg("start", 0, 0, 10_000_000), request.host_url.rstrip("/")))
+        except ValueError as e:
+            abort(400, str(e))
+
+
 @bp.get("/experiments/<int:experiment_id>")
 def experiment(experiment_id: int):
     """The experiment, its animals, its readout table (with tests by day)
@@ -1741,6 +1777,11 @@ ENDPOINTS = [
     ("GET", "/api/v1/notebook/pages/{page_id}", "read",
      "One notebook page you may read: title, kind, tags, its protocol folder, whether you may change it, and its "
      "text", ()),
+    ("GET", "/api/v1/papers", "read",
+     "The papers in your Reading whose note or PDF has these words, with passages and their pages", ("q", "limit")),
+    ("GET", "/api/v1/papers/{page_id}", "read",
+     "A paper's text from its PDF: by pages (3-5), by a section (methods, results…) or all of it, a part at a time",
+     ("pages", "section", "start")),
     ("GET", "/api/v1/resolve", "read", "The records a phrase could mean, with references", ("q", "kinds")),
     ("GET", "/api/v1/vocabulary", "read", "What this lab calls things", ()),
     ("GET", "/api/v1/due", "read", "What is due (Home's list), with the change that records each done", ("days",)),

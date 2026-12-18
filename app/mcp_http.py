@@ -38,7 +38,8 @@ COMPUTE_TITLES = {"search": "Search", "history": "A record's history", "lineage"
                   "animal_use": "Animal use for a review", "handover": "A handover",
                   "derive": "Derived readout",
                   "plate_readout": "A plate on its layout",
-                  "verify_sequencing": "Verify sequencing"}
+                  "verify_sequencing": "Verify sequencing",
+                  "search_papers": "Search the lab's papers", "read_paper": "Read a paper"}
 READ_ONLY |= set(COMPUTE_TITLES)
 TITLES.update(COMPUTE_TITLES)
 

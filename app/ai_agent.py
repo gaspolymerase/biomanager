@@ -123,6 +123,13 @@ def system_prompt(context: dict | None) -> str:
         picked = context.get("selection") or []
         if picked:
             where += " They have selected: " + ", ".join(str(x)[:60] for x in picked[:30]) + "."
+        paper = context.get("paper")
+        if isinstance(paper, dict) and paper.get("id"):
+            pid = int(paper["id"])
+            where += (f" It is a paper in their Reading (paper {pid}" + (", with its PDF" if paper.get("pdf") else
+                                                                         ", with no PDF") +
+                      f"): when they ask about \"this paper\", read it with read_paper (paper {pid}); its note, "
+                      f"with Zotero's highlights, is notebook/pages/{pid}.")
         revise = context.get("revise")
         if isinstance(revise, dict) and revise.get("id"):
             where += (f"\n\nThe person sent proposal #{int(revise['id'])} back from its card: "

@@ -93,6 +93,8 @@
 /api/v1/mice/<int:mouse_id>/weights	api.weights	GET
 /api/v1/notebook/pages/<int:page_id>	api.notebook_page	GET
 /api/v1/openapi.json	api.openapi	GET
+/api/v1/papers	api.papers	GET
+/api/v1/papers/<int:page_id>	api.paper	GET
 /api/v1/path	api.record_path	GET
 /api/v1/plasmids	api.plasmids	GET
 /api/v1/plasmids/<int:plasmid_id>	api.plasmid	GET

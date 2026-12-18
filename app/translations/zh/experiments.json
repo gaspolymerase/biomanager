@@ -158,5 +158,8 @@
   "Opens the analysis “%(title)s” in BioAnalyst on this computer. Its report is the notebook page beside it.": "在这台电脑的 BioAnalyst 中打开分析“%(title)s”。它的报告是旁边那页笔记。",
   "%(num)s analysis of this experiment, sent from BioAnalyst. This opens the newest, “%(title)s”.": "这个实验有 %(num)s 份从 BioAnalyst 发来的分析。这里打开最新的一份“%(title)s”。",
   "%(num)s analyses of this experiment, sent from BioAnalyst. This opens the newest, “%(title)s”.": "这个实验有 %(num)s 份从 BioAnalyst 发来的分析。这里打开最新的一份“%(title)s”。",
-  "Opens this analysis in BioAnalyst on this computer": "在这台电脑的 BioAnalyst 中打开这份分析"
+  "Opens this analysis in BioAnalyst on this computer": "在这台电脑的 BioAnalyst 中打开这份分析",
+  "Which papers in my Reading are about this experiment? Search them with its name, its model and strains, its procedures and its readout, and list each paper with the passage that matches and its page.": "我“文献”里的哪些论文和这个实验有关？请用它的名称、模型和品系、处理步骤以及读数去搜，列出每篇论文里对得上的段落和页码。",
+  "The AI panel searches the papers in your Reading": "AI 面板会在你“文献”里的论文中搜索",
+  "Papers about this": "相关文献"
 }
