@@ -1,12 +1,24 @@
 import Foundation
 
-/// The lab server this phone opens, remembered once it has answered as BioManager.
+/// The lab server this phone opens, remembered once it has answered as BioManager;
+/// or a lab on this phone (isLocal), with no server at all.
 enum Server {
     private static let key = "server"
 
     static var saved: URL? {
         get { UserDefaults.standard.string(forKey: key).flatMap(URL.init(string:)) }
         set { UserDefaults.standard.set(newValue?.absoluteString, forKey: key) }
+    }
+
+    /// A lab on this phone, with no server (app/static/offline/lab.js): chosen on
+    /// the setup screen, and left by connecting to a server there (the phone's lab
+    /// stays, to come back to). As Server.java's and Server.ts's.
+    private static let localKey = "local"
+
+    static var isLocal: Bool { UserDefaults.standard.bool(forKey: localKey) }
+
+    static func setLocal(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: localKey)
     }
 
     /// What someone typed, as an address to try: https:// when no scheme was

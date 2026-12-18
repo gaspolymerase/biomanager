@@ -2866,8 +2866,31 @@ pages' own routes. Nothing is merged; the lab keeps one master copy.
   and HarmonyOS apps all do this; on HarmonyOS the main screen also picks up
   the new address when it shows again (`Main.onPageShow`).
 
+- **A lab on this phone** (`docs/adr/0011`). The setup screen's **Start a
+  lab on this phone** sets the app's `local` preference (`Server.isLocal`
+  on each platform); the main screen then opens the carried
+  `offline/index.html` and nothing else, with no sync timer or network
+  listener. The store answers `load` with the phone's lab as the snapshot
+  and `status.local`, and the screens switch to it: `app/static/offline/lab.js`
+  (window.BMLab; plain functions on JSON, `module.exports` for Node) holds
+  the lab, `empty`/`check` (a new lab, a lab read back), `apply` (each
+  change, refused with a reason as a whole), `view` (what the server would
+  work out: a cage's breeding, its litters' due days, `weaning_due`), `due`,
+  `exportSheets` and `backup`. `offline.js` applies a change to a copy of
+  the lab and hands the whole lab to the store's `save` (written whole:
+  part file, sync, rename; `files/lab/lab.json` on HarmonyOS and Android,
+  Application Support on iPhone); `export` gives files to the system's save
+  dialog (HarmonyOS) or share sheet (Android through `SharedFiles`, a
+  read-only provider of `cacheDir/export`; iPhone), and `restore` reads one
+  the person picks. A dialog pushes a history entry so a phone's Back closes
+  it. **Connect to a lab server** (`change_server`) opens setup; connecting
+  clears `local` and keeps the lab's file, and setup then offers **Open this
+  phone's lab**.
+
 `tests/test_sync.py` covers the rules; `tests/test_relay.py` the desktop
-going offline and back; `tests/js/offline.check.mjs` the screens' Change
+going offline and back; `tests/js/phone-lab.check.mjs` (run by
+`tests/test_phone_lab.py`, which also imports its Export sheets through
+`sheet_import`) a lab on the phone; `tests/js/offline.check.mjs` the screens' Change
 server, `tests/test_lab_devices.py` the token check it relies on, and
 `tests/test_harmony_app.py` that the HarmonyOS store answers every call the
 screens make.

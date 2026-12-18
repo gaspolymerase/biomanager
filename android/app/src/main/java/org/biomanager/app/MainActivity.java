@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
@@ -32,9 +33,20 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -45,9 +57,16 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
  * The lab server's BioManager, full screen. Links to the server stay in the
  * app; anything else opens in the browser. A Scan button reads a cage card's
  * QR code and opens the record it points to.
+ *
+ * Or a lab on this phone (Server.isLocal): the offline screens the app
+ * carries are its screens, on the phone's own lab (OfflineStore.localLab),
+ * and nothing is loaded from anywhere else.
  */
 public class MainActivity extends Activity {
     private static final int PICK_FILE = 1;
+    private static final int PICK_BACKUP = 2;
+    /** The most a backup to restore may be. */
+    private static final int BACKUP_LIMIT = 64 * 1024 * 1024;
     /** The offline screens the app carries (app/static/offline/, copied into the assets). */
     private static final String OFFLINE = "file:///android_asset/offline/";
     private static final long REFRESH_EVERY = 15 * 60 * 1000L;
@@ -66,6 +85,10 @@ public class MainActivity extends Activity {
     private volatile String currentUrl = "";
 
     private String server;
+    /** A lab on this phone: chosen on the setup screen, which opens a new main screen when it changes. */
+    private boolean local;
+    /** The offline screens' Restore waiting for the backup its person picks (its call's id), or -1. */
+    private int pendingRestore = -1;
     private WebView web;
     private ProgressBar progress;
     private View offline;
@@ -78,8 +101,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        server = Server.get(this);
-        if (server == null) {
+        local = Server.isLocal(this);
+        server = local ? null : Server.get(this);
+        if (server == null && !local) {
             startActivity(new Intent(this, SetupActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             finish();
@@ -103,6 +127,16 @@ public class MainActivity extends Activity {
         // And Change server while the server answers (a lab that moved, or back to one).
         scanButton.setOnLongClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, v);
+            if (local) {
+                // A lab on this phone: only the way to a lab server.
+                menu.getMenu().add(0, 3, 0, R.string.connect_server);
+                menu.setOnMenuItemClickListener(item -> {
+                    changeServer();
+                    return true;
+                });
+                menu.show();
+                return true;
+            }
             menu.getMenu().add(0, 1, 0, R.string.get_ready);
             menu.getMenu().add(0, 2, 1, R.string.work_offline);
             menu.getMenu().add(0, 3, 2, R.string.change_server);
@@ -116,8 +150,8 @@ public class MainActivity extends Activity {
             return true;
         });
         hideWhileTyping(scanButton);
-        // Catch up whenever the network comes back.
-        ConnectivityManager net = getSystemService(ConnectivityManager.class);
+        // Catch up whenever the network comes back (a lab on this phone has nothing to catch up with).
+        ConnectivityManager net = local ? null : getSystemService(ConnectivityManager.class);
         if (net != null) {
             net.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
                 @Override
@@ -131,8 +165,13 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
-            web.loadUrl(server + "/");
+            web.loadUrl(home());
         }
+    }
+
+    /** What the web view opens first: the server's BioManager, or this phone's lab. */
+    private String home() {
+        return local ? OFFLINE + "index.html" : server + "/";
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -179,7 +218,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView v, WebResourceRequest request, WebResourceError error) {
-                if (!request.isForMainFrame()) return;
+                if (!request.isForMainFrame() || local) return;
                 if (unreachable(error.getErrorCode())) {
                     // With a copy of the facility, the offline screens; without, "can't reach".
                     if (openOffline()) return;
@@ -298,24 +337,53 @@ public class MainActivity extends Activity {
                 id = call.getInt("id");
                 switch (call.optString("name")) {
                     case "load":
+                        if (local) {
+                            JSONObject lab = store.localLab();
+                            value.put("snapshot", lab == null ? JSONObject.NULL : lab).put("queue", new JSONArray())
+                                    .put("status", new JSONObject().put("local", true));
+                            break;
+                        }
                         JSONObject snap = store.snapshot();
                         value.put("snapshot", snap == null ? JSONObject.NULL : snap).put("queue", store.queue())
                                 .put("status", store.status());
                         break;
+                    case "save":
+                        if (!local) throw new IOException("not a lab on this phone");
+                        store.saveLab(call.optJSONObject("arg"));
+                        value.put("ok", true);
+                        break;
+                    case "export": {
+                        JSONObject arg = call.optJSONObject("arg");
+                        value.put("ok", true).put("saved", share(arg == null ? null : arg.optJSONArray("files")));
+                        break;
+                    }
+                    case "restore":
+                        // Answered when its person has picked a backup, or none (onActivityResult).
+                        pickBackup(id);
+                        return;
                     case "add":
+                        if (local) throw new IOException("a lab on this phone keeps no queue");
                         value.put("ok", true).put("waiting", store.add(call.getJSONObject("arg")));
                         break;
                     case "sync":
+                        if (local) {
+                            value.put("ok", true).put("status", new JSONObject().put("local", true));
+                            break;
+                        }
                         value.put("ok", true).put("status", store.sync());
                         break;
                     case "status":
+                        if (local) {
+                            value.put("online", false).put("store", new JSONObject().put("local", true));
+                            break;
+                        }
                         value.put("online", store.reachable()).put("store", store.status());
                         break;
                     case "strings":
                         value = store.strings();
                         break;
                     case "online":
-                        runOnUiThread(() -> web.loadUrl(server + "/"));
+                        if (!local) runOnUiThread(() -> web.loadUrl(server + "/"));
                         break;
                     case "change_server":
                         // A lab that moved to a new address is followed from the offline screens too.
@@ -325,18 +393,144 @@ public class MainActivity extends Activity {
                         ok = false;
                         value.put("error", "unknown call");
                 }
-            } catch (JSONException e) {
+            } catch (JSONException | IOException | RuntimeException e) {
                 ok = false;
-                try {
-                    value = new JSONObject().put("error", String.valueOf(e.getMessage()));
-                } catch (JSONException ignored) {
-                    value = new JSONObject();
-                }
+                value = error(e);
             }
-            if (id < 0) return;
-            String script = "window.BMStoreReply(" + id + ", " + ok + ", " + value + ")";
-            runOnUiThread(() -> web.evaluateJavascript(script, null));
+            reply(id, ok, value);
         }
+    }
+
+    private static JSONObject error(Exception e) {
+        try {
+            return new JSONObject().put("error", String.valueOf(e.getMessage()));
+        } catch (JSONException ignored) {
+            return new JSONObject();
+        }
+    }
+
+    /** Answers the offline screens' call `id` (window.BMStoreReply). From any thread. */
+    private void reply(int id, boolean ok, JSONObject value) {
+        if (id < 0) return;
+        String script = "window.BMStoreReply(" + id + ", " + ok + ", " + value + ")";
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript(script, null);
+        });
+    }
+
+    // ------------------------------------------------------------ Export sheets, Back up and Restore
+    /**
+     * Export sheets and Back up: the files, for the app its person picks in the
+     * share sheet (to save to Files or Drive, mail them, ...), through SharedFiles.
+     * How many were handed over. Off the main thread.
+     */
+    private int share(JSONArray files) throws IOException, JSONException {
+        File dir = SharedFiles.folder(this);
+        File[] old = dir.listFiles();
+        for (int i = 0; old != null && i < old.length; i++) {
+            //noinspection ResultOfMethodCallIgnored
+            old[i].delete();
+        }
+        if (files == null || files.length() == 0) return 0;
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("can't make " + dir);
+        ArrayList<Uri> uris = new ArrayList<>();
+        Set<String> types = new HashSet<>();
+        Set<String> names = new HashSet<>();
+        for (int i = 0; i < files.length(); i++) {
+            JSONObject f = files.optJSONObject(i);
+            if (f == null || !(f.opt("name") instanceof String)) continue;
+            String name = fileName(f.getString("name"), names);
+            File file = new File(dir, name);
+            try (OutputStream out = new FileOutputStream(file)) {
+                out.write(f.optString("text", "").getBytes(StandardCharsets.UTF_8));
+            }
+            uris.add(SharedFiles.uri(this, file));
+            types.add(SharedFiles.type(name));
+        }
+        if (uris.isEmpty()) return 0;
+        Intent send;
+        if (uris.size() == 1) {
+            send = new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris.get(0));
+        } else {
+            send = new Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        }
+        String type = types.size() == 1 ? types.iterator().next() : "*/*";
+        send.setType(type);
+        // The grant travels with the clip, through the share sheet to the app picked.
+        ClipData clip = ClipData.newRawUri(null, uris.get(0));
+        for (int i = 1; i < uris.size(); i++) clip.addItem(new ClipData.Item(uris.get(i)));
+        send.setClipData(clip);
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Intent chooser = Intent.createChooser(send, null);
+        runOnUiThread(() -> {
+            try {
+                startActivity(chooser);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, R.string.share_unavailable, Toast.LENGTH_LONG).show();
+            }
+        });
+        return uris.size();
+    }
+
+    /** A file's name as the screens gave it, safe to keep in the export folder and not used twice. */
+    private static String fileName(String given, Set<String> used) {
+        String name = given.replaceAll("[/\\\\:*?\"<>|\\p{Cntrl}]", "_").trim();
+        while (name.startsWith(".")) name = name.substring(1);
+        if (name.isEmpty()) name = "biomanager";
+        String base = name, extension = "";
+        int dot = name.lastIndexOf('.');
+        if (dot > 0) {
+            base = name.substring(0, dot);
+            extension = name.substring(dot);
+        }
+        for (int n = 2; used.contains(name); n++) name = base + "-" + n + extension;
+        used.add(name);
+        return name;
+    }
+
+    /** Restore: asks its person for a backup; answered in onActivityResult. */
+    private void pickBackup(int id) {
+        runOnUiThread(() -> {
+            if (pendingRestore >= 0) reply(pendingRestore, true, cancelled());
+            pendingRestore = id;
+            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*")
+                    .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/json", "*/*"});
+            try {
+                startActivityForResult(pick, PICK_BACKUP);
+            } catch (ActivityNotFoundException e) {
+                pendingRestore = -1;
+                reply(id, false, error(e));
+            }
+        });
+    }
+
+    private static JSONObject cancelled() {
+        try {
+            return new JSONObject().put("cancelled", true);
+        } catch (JSONException e) {
+            return new JSONObject();
+        }
+    }
+
+    /** The backup's text, read off the main thread, to the Restore that asked. */
+    private void readBackup(int id, Uri uri) {
+        io.execute(() -> {
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new IOException("Couldn't open that file.");
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buffer = new byte[65536];
+                int n;
+                while ((n = in.read(buffer)) > 0) {
+                    if (out.size() + n > BACKUP_LIMIT) throw new IOException("This file is too big to be a backup.");
+                    out.write(buffer, 0, n);
+                }
+                reply(id, true, new JSONObject().put("text", new String(out.toByteArray(), StandardCharsets.UTF_8)));
+            } catch (IOException | JSONException | RuntimeException e) {
+                reply(id, false, error(e));
+            }
+        });
     }
 
     /** The offline screens, on this phone's copy. False when there is no copy yet. */
@@ -418,12 +612,23 @@ public class MainActivity extends Activity {
             pendingFiles = null;
             return;
         }
+        if (requestCode == PICK_BACKUP) {
+            int id = pendingRestore;
+            pendingRestore = -1;
+            if (id < 0) return;
+            Uri picked = resultCode == RESULT_OK && data != null ? data.getData() : null;
+            if (picked == null) reply(id, true, cancelled());
+            else readBackup(id, picked);
+            return;
+        }
         super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // A lab on this phone stays as it is (the setup screen opens a new main screen to leave it).
+        if (local || Server.isLocal(this)) return;
         // Back from Change server with a new address: open it.
         String saved = Server.get(this);
         if (saved != null && !saved.equals(server)) {
@@ -453,7 +658,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         // This phone's copy of the facility stays fresh while the app is open.
-        if (store != null) {
+        if (store != null && !local) {
             ticker.removeCallbacks(refresh);
             ticker.post(refresh);
         }

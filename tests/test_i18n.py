@@ -195,10 +195,15 @@ class TheTranslations(unittest.TestCase):
 
     def test_every_word_on_the_phone_s_offline_screens_has_its_chinese(self):
         """app/static/offline/ is carried by the phone apps and the desktop's
-        relay, with its words in js-offline.json (not the app's catalog)."""
-        source = (ROOT / "app" / "static" / "offline" / "offline.js").read_text(encoding="utf-8")
+        relay, with its words in js-offline.json (not the app's catalog), and
+        a lab on the phone (lab.js) with them: t("…") and the labels of its
+        buttons, button("act", "…")."""
+        folder = ROOT / "app" / "static" / "offline"
+        source = "".join((folder / name).read_text(encoding="utf-8") for name in ("offline.js", "lab.js"))
         words = json.loads((ROOT / "app" / "translations" / "zh" / "js-offline.json").read_text(encoding="utf-8"))
-        missing = sorted(set(re.findall(r'\bt\("((?:[^"\\]|\\.)*)"', source)) - set(words))
+        used = set(re.findall(r'\bt\("((?:[^"\\]|\\.)*)"', source))
+        used |= set(re.findall(r'\bbutton\("[^"]+",\s*"((?:[^"\\]|\\.)*)"', source))
+        missing = sorted(used - set(words))
         self.assertEqual(missing, [], "\n".join(missing))
 
     def test_every_wrapped_text_in_a_translated_template_has_its_chinese(self):

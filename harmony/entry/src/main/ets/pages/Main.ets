@@ -56,12 +56,18 @@ class StoreBridge {
  * The lab server's BioManager, full screen. Links to the server stay in the
  * app; anything else opens in the browser. A Scan button reads a cage card's
  * QR code and opens the record it points to.
+ *
+ * Or a lab on this phone (Server.isLocal()): the offline screens the app
+ * carries are its screens, on the phone's own lab, and nothing is loaded from
+ * anywhere else.
  */
 @Entry
 @Component
 struct Main {
   private controller: webview.WebviewController = new webview.WebviewController();
   private server: string = Server.saved() ?? '';
+  /** A lab on this phone: chosen on the setup screen, which opens a new main screen when it changes. */
+  private local: boolean = Server.isLocal();
   private pageBridge: PageBridge = new PageBridge();
   private storeBridge: StoreBridge = new StoreBridge();
   private downloads: webview.WebDownloadDelegate = new webview.WebDownloadDelegate();
@@ -116,12 +122,14 @@ struct Main {
       this.toast(this.text($r('app.string.download_failed'), item.getSuggestedFileName() || ''));
     });
 
-    // Catch up whenever the network comes back.
-    this.net = connection.createNetConnection();
-    this.net.on('netAvailable', () => {
-      OfflineStore.sync();
-    });
-    this.net.register(() => {});
+    // Catch up whenever the network comes back (a lab on this phone has nothing to catch up with).
+    if (!this.local) {
+      this.net = connection.createNetConnection();
+      this.net.on('netAvailable', () => {
+        OfflineStore.sync();
+      });
+      this.net.register(() => {});
+    }
 
     // The Scan button would cover form fields while the keyboard is up.
     window.getLastWindow(getContext(this)).then((win: window.Window) => {
@@ -138,6 +146,7 @@ struct Main {
 
   // This phone's copy of the facility stays fresh while the app is open.
   onPageShow(): void {
+    if (this.local) return;
     // Back from Change server with a new address: its BioManager, here.
     const saved = Server.saved() ?? '';
     if (saved && saved !== this.server) {
@@ -275,8 +284,25 @@ struct Main {
     router.pushUrl({ url: 'pages/Setup', params: { changing: true } });
   }
 
+  /** What the web view opens first: the server's BioManager, or this phone's lab. */
+  private home(): string {
+    return this.local ? OFFLINE + 'index.html' : this.server + '/';
+  }
+
   @Builder
   scanMenu() {
+    if (this.local) {
+      Menu() {
+        MenuItem({ content: $r('app.string.connect_server') })
+          .onClick(() => { this.changeServer(); })
+      }
+    } else {
+      this.serverMenu()
+    }
+  }
+
+  @Builder
+  serverMenu() {
     Menu() {
       MenuItem({ content: $r('app.string.get_ready') })
         .onClick(() => { this.getReady(); })
@@ -292,7 +318,7 @@ struct Main {
 
   build() {
     Stack({ alignContent: Alignment.BottomEnd }) {
-      Web({ src: this.server + '/', controller: this.controller })
+      Web({ src: this.home(), controller: this.controller })
         .javaScriptAccess(true)
         .domStorageAccess(true)  // tabs and preferences live in localStorage
         .fileAccess(false)
@@ -305,7 +331,7 @@ struct Main {
           webview.WebCookieManager.putAcceptCookieEnabled(true);
           webview.WebCookieManager.putAcceptThirdPartyCookieEnabled(false);
           // The bridges take effect from the next load: start (again) here.
-          this.controller.loadUrl(this.server + '/');
+          this.controller.loadUrl(this.home());
         })
         .onLoadIntercept((event) => {
           const link = event.data.getRequestUrl();
@@ -330,7 +356,7 @@ struct Main {
           this.loading = false;
           const address = event.url ?? '';
           // Signed in through the page: this phone gets its own device token to sync with.
-          if (Server.owns(this.server, address) && OfflineStore.token() === null) {
+          if (!this.local && Server.owns(this.server, address) && OfflineStore.token() === null) {
             const cookie = webview.WebCookieManager.fetchCookieSync(this.server);
             OfflineStore.registerIfNeeded(cookie, this.controller.getCustomUserAgent());
           }

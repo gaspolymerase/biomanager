@@ -1525,6 +1525,29 @@ field is kept along with yours; one the lab refuses is listed with the
 reason. If the lab's server moves to a new address, **Sent → Change server**
 on the offline screens follows it, and what waits goes there too.
 
+### 📒 A lab on the phone, no server
+
+A lab with no server can keep its records on a phone instead. On the phone
+app's first screen, **Start a lab on this phone** (**Open this phone's
+lab** once there is one) makes a lab that lives only on that phone and is
+sent nowhere. It is the offline screens with more you can do: **New rack**,
+**New cage** (number, purpose, owner, rack and position), **New mouse**,
+**Set up mating**, **Edit**, **Retire** an empty cage, and on a Breeding
+cage **Litter born**, **Genotyping** (how many males and females: the pups
+become numbered mice) and **Wean**, which moves the males and the females
+to the cages you name, new or existing, and refuses pups younger than P18
+unless **Wean early** is ticked. **To-dos** lists the litters due for
+weaning and genotyping (day 21 and 28 unless you change them) beside your
+own to-dos. **Settings** names the lab and chooses what it keeps (mice,
+zebrafish, flies, worms), with **New tank**, **New fly vial** and **New
+worm plate** on their tabs. A phone lab leaves by **Export sheets**: mice,
+cages, litters, weights, fish and vials as CSV files that the desktop
+app's **Import from Excel** reads, to move the lab to a computer or a
+server; **Back up** and **Restore** keep and put back the whole lab as one
+file. **Connect to a lab server** switches the app to a server and keeps
+the phone's lab to come back to. A phone lab is its own lab: it is never
+merged with a server's.
+
 ---
 
 ## 🏁 Getting started
