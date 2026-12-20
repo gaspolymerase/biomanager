@@ -79,6 +79,7 @@ def run(session, records, apply, *, may_edit, action: str, what: str, table: str
 _COUNTS = {
     "mouse": lambda n: ngettext("%(num)s mouse", "%(num)s mice", n),
     "cage": lambda n: ngettext("%(num)s cage", "%(num)s cages", n),
+    "litter": lambda n: ngettext("%(num)s litter", "%(num)s litters", n),
     "tank": lambda n: ngettext("%(num)s tank", "%(num)s tanks", n),
     "fish row": lambda n: ngettext("%(num)s fish row", "%(num)s fish rows", n),
     "line": lambda n: ngettext("%(num)s line", "%(num)s lines", n),

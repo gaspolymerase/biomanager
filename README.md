@@ -144,7 +144,9 @@ never what you may edit.
   own weaning and genotyping dates, or **Correct the date** of the first.
   The cage lists each litter with its age, Home and the calendar show
   each one ("Wean Cage 101 (born Sep 29)"), and **Genotyping** and
-  **Wean** ask which litter, the oldest first.
+  **Wean** ask which litter, the oldest first. A litter made by mistake
+  is deleted on the **Litters** tab (its row's bin, or tick several and
+  **Delete**) once it has no mice; **Batch history** undoes it.
 - **Breeders** — the Breeder cages, the lab's breeding stock, at a glance,
   with the breeders counted by genotype and those past 30 weeks flagged;
   **Pick** takes a breeder as yours to set up a mating, and its owner is
@@ -782,8 +784,10 @@ database has a name of its own (one another database has is refused), so
   `anti-β-actin` or `Waf1/Cip1`), a catalogue number or lot, a database's
   name (`@antib` offers Antibodies and lists its records) or a colleague's
   name, for `@jordan` (**@** alone lists first what you made or changed in
-  the last 30 days); the chip shows the
-  record's name after its number, and its popover shows its lot and place. The record's
+  the last 30 days); a plasmid named what you typed comes before the
+  plasmids built on it. The chip shows the record's name only (a mouse its
+  number) and wraps inside a table cell; the cursor on it shows what was
+  typed, and its popover shows its number, lot and place. The record's
   dialog lists the pages that link it (**Used in notebook pages**), so the
   record and the notes point at each other. A page an AI assistant writes
   links the records it is about the same way. A colleague's `@name` is shown in

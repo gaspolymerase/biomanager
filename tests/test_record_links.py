@@ -58,6 +58,25 @@ class RecordLinks(InventoryCase):
         got = self.m.get(f"/notebook/search/all?q={stem}").get_json()["items"]
         self.assertEqual(len([i for i in got if i["type"] == self.abs]), 6)
 
+    def test_a_plasmid_comes_before_the_plasmids_built_on_it(self):
+        # GitHub #210: "@pJC048" listed the newest plasmids whose backbone is
+        # pJC048, two of them, and never pJC048 itself.
+        stem = uniq("pJC").replace("_", "")
+        original = self.make_plasmid(self.m, f"{stem}048", backbone="pGADT7-SfiI")
+        number = one("select plasmid_id from plasmids where id=?", original)
+        built = [self.make_plasmid(self.m, f"{stem}{n}", backbone=f"{stem}048 pGADT7-SfiI") for n in range(1060, 1070)]
+        got = self.m.get(f"/notebook/search/all?q={stem}048").get_json()["items"]
+        self.assertEqual((got[0]["type"], got[0]["id"]), ("plasmid", number))
+        self.assertEqual(len([i for i in got if i["type"] == "plasmid"]), 8)   # the menu is full, not two
+        self.assertNotIn("name", got[0])
+        got = self.m.get(f"/notebook/search/plasmid?q={stem}048").get_json()["items"]
+        self.assertEqual(got[0]["id"], number)
+        # Its number still finds it, and part of a name finds the rest.
+        got = {i["id"] for i in self.m.get(f"/notebook/search/all?q={stem}106").get_json()["items"]
+               if i["type"] == "plasmid"}
+        self.assertEqual(len(got), 8)
+        self.assertLessEqual(got, {one("select plasmid_id from plasmids where id=?", b) for b in built})
+
     def test_ctrl_k_finds_a_lot_number(self):
         lot = "0" + "".join(ch for ch in uniq("7") if ch.isdigit())[-5:] + "M4817V"
         item = self.make_item(self.m, self.abs, uniq("anti-actin "), lot=lot)

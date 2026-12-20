@@ -213,6 +213,7 @@
 /colony/experiments/notebook-list.json	expsteps.notebook_list	GET
 /colony/litters/<int:litter_row_id>/add-existing-mouse	add_existing_mouse_to_litter	POST
 /colony/litters/<int:litter_row_id>/update	update_litter	POST
+/colony/litters/bulk	bulk_litters	POST
 /colony/litters/create	create_litter	POST
 /colony/litters/rows	colony_litter_rows	GET
 /colony/mice/<int:mouse_row_id>/delete	delete_mouse	POST

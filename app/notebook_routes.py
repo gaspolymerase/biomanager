@@ -766,13 +766,34 @@ def _mention_items(db_session, module: InventoryModule, query: str, limit: int) 
     return list(db_session.scalars(stmt.order_by(InventoryItem.number.desc()).limit(limit)))
 
 
+def _plasmid_hits(db_session, query: str, limit: int) -> list[PlasmidRecord]:
+    """Plasmids for the @ menu. A number is that plasmid; words find a
+    plasmid by its name or its backbone. The plasmid named what was typed
+    comes first, then names that start with it, then names that hold it,
+    and only then plasmids built on it (whose backbone names it): "@pJC048"
+    is pJC048 before the many plasmids made from it (GitHub #210)."""
+    stmt = select(PlasmidRecord)
+    number = _record_number(query)
+    if number is not None:
+        stmt = stmt.where(PlasmidRecord.plasmid_id == number)
+    elif query:
+        like, q = like_pattern(query), query.lower()
+        name = func.lower(func.coalesce(PlasmidRecord.name, ""))
+        stmt = stmt.where(PlasmidRecord.name.ilike(like, escape="\\")
+                          | PlasmidRecord.backbone.ilike(like, escape="\\"))
+        lowered = like_pattern(q)
+        stmt = stmt.order_by(case((name == q, 0), (name.like(lowered[1:], escape="\\"), 1),
+                                  (name.like(lowered, escape="\\"), 2), else_=3))
+    return list(db_session.scalars(stmt.order_by(PlasmidRecord.plasmid_id.desc()).limit(limit)))
+
+
 def _mouse_mention(m: MouseRecord) -> dict:
     return {"type": "mouse", "id": m.mouse_id,
             "label": f"Mouse #{m.mouse_id} · {m.gender or '?'} · {m.genotype or '(no genotype)'}"}
 
 
 def _plasmid_mention(p: PlasmidRecord) -> dict:
-    return {"type": "plasmid", "id": p.plasmid_id,
+    return {"type": "plasmid", "id": p.plasmid_id, "name": p.name or "",
             "label": f"Plasmid #{p.plasmid_id} · {p.name or '(no name)'} · {p.backbone or '?'}"}
 
 
@@ -1024,13 +1045,7 @@ def notebook_search_entity(entity_type: str):
                 for m in rows
             ]})
         if entity_type == "plasmid":
-            stmt = select(PlasmidRecord)
-            if _record_number(query) is not None:
-                stmt = stmt.where(PlasmidRecord.plasmid_id == int(query))
-            elif query:
-                stmt = stmt.where(PlasmidRecord.name.ilike(like_pattern(query), escape="\\") | PlasmidRecord.backbone.ilike(like_pattern(query), escape="\\"))
-            stmt = stmt.order_by(PlasmidRecord.plasmid_id.desc()).limit(limit)
-            rows = db_session.scalars(stmt).all()
+            rows = _plasmid_hits(db_session, query, limit)
             return jsonify({"ok": True, "items": [
                 {"id": p.plasmid_id, "label": f"#{p.plasmid_id} · {p.name or '(no name)'} · {p.backbone or '?'}"}
                 for p in rows
@@ -1078,6 +1093,12 @@ def notebook_search_entity(entity_type: str):
                                           "label": _mention_label(module, i, True)})
             items += codes
 
+            # Once something is typed, each kind looks for as many as the menu
+            # holds, and the menu takes them in turn: one kind with many
+            # matches (six SO-RNA tubes, the plasmids named pJC…) fills it
+            # when the others have few, rather than two of each (GitHub #210).
+            # A bare "@" keeps to a few of the newest of each.
+            each = limit if query else per_type_limit
             mouse_stmt = select(MouseRecord)
             if number is not None:
                 mouse_stmt = mouse_stmt.where(MouseRecord.mouse_id == number)
@@ -1088,48 +1109,41 @@ def notebook_search_entity(entity_type: str):
                     | MouseRecord.ear_tag.ilike(like, escape="\\")
                     | MouseRecord.strain.ilike(like, escape="\\") | MouseRecord.attrs.ilike(like, escape="\\")
                 )
-            mouse_stmt = mouse_stmt.order_by(MouseRecord.mouse_id.desc()).limit(per_type_limit)
-            for m in db_session.scalars(mouse_stmt).all():
-                items.append(_mouse_mention(m))
-
-            plasmid_stmt = select(PlasmidRecord)
-            if number is not None:
-                plasmid_stmt = plasmid_stmt.where(PlasmidRecord.plasmid_id == number)
-            elif query:
-                like = like_pattern(query)
-                plasmid_stmt = plasmid_stmt.where(
-                    PlasmidRecord.name.ilike(like, escape="\\") | PlasmidRecord.backbone.ilike(like, escape="\\")
-                )
-            plasmid_stmt = plasmid_stmt.order_by(PlasmidRecord.plasmid_id.desc()).limit(per_type_limit)
-            for p in db_session.scalars(plasmid_stmt).all():
-                items.append(_plasmid_mention(p))
-
-            for o in _order_items_query(db_session, query, per_type_limit):
-                items.append(_order_mention(o))
+            mouse_stmt = mouse_stmt.order_by(MouseRecord.mouse_id.desc()).limit(each)
+            kinds = [[_mouse_mention(m) for m in db_session.scalars(mouse_stmt).all()],
+                     [_plasmid_mention(p) for p in _plasmid_hits(db_session, query, each)],
+                     [_order_mention(o) for o in _order_items_query(db_session, query, each)]]
 
             # A bare "@": what this person made or changed lately comes first,
             # then the newest mice, plasmids and orders not among them.
             if not query:
                 mine = _recent_mentions(db_session, g.user.username, limit)
-                items = mine + [i for i in items if (i["type"], i["id"]) not in {(m["type"], m["id"]) for m in mine}]
-
-            # Every other inventory, most recent first; a bare "@" keeps to
-            # the person's own and the three above so the list stays short.
-            if query:
-                # Each database's matches, taken in turn, so one with many
-                # (six SO-RNA tubes) fills the list when the others have few.
-                found = [[{"type": module.key, "type_label": module.label, "id": i.number,
-                           "label": _mention_label(module, i, True)}
-                          for i in _mention_items(db_session, module, query, limit)]
-                         for module in _mention_modules(db_session).values()]
+                taken = {(m["type"], m["id"]) for m in mine}
+                items = mine + [i for hits in kinds for i in hits if (i["type"], i["id"]) not in taken]
+            else:
+                # Every other inventory's matches, most recent first; a bare
+                # "@" keeps to the person's own and the three above so the
+                # list stays short.
+                kinds += [[{"type": module.key, "type_label": module.label, "id": i.number,
+                            "label": _mention_label(module, i, True), "name": i.name or ""}
+                           for i in _mention_items(db_session, module, query, limit)]
+                          for module in _mention_modules(db_session).values()]
+                # The kind whose best match is named exactly what was typed
+                # goes first, so "@pJC048" opens on pJC048.
+                q = query.lower()
+                named = lambda hit: (hit.get("name") or "").lower() == q  # noqa: E731
+                kinds.sort(key=lambda hits: not (hits and named(hits[0])))
+                shown = {(c["type"], c["id"]) for c in codes}
                 room = limit - len(items)
-                while room > 0 and any(found):
-                    for hits in found:
+                while room > 0 and any(kinds):
+                    for hits in kinds:
                         if hits and room > 0:
                             hit = hits.pop(0)
-                            if hit not in codes:
+                            if (hit["type"], hit["id"]) not in shown:
                                 items.append(hit)
                                 room -= 1
+            for hit in items:
+                hit.pop("name", None)
 
             return jsonify({"ok": True, "items": items[:limit]})
         module = _mention_modules(db_session, with_old=True).get(entity_type)
