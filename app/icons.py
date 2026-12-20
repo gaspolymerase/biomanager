@@ -24,6 +24,7 @@ SPRITE = Path(__file__).resolve().parent / "static" / "icons.svg"
 ALIASES = {
     "bug": "fly",
     "refresh-cw": "refresh",
+    "external-link": "external",
     "git-branch": "sitemap",
     "heart-handshake": "heart",
     "droplets": "droplet",

@@ -3,8 +3,10 @@ they are for, a folder's totals for itself and every folder inside it, who
 may change what, and the API's projects and folders."""
 from __future__ import annotations
 
+import os
 import re
 from datetime import date
+from unittest import mock
 
 # tests.base first: it points the app at a throwaway database before app is imported.
 from tests.base import AppTestCase, count, location, one, uniq
@@ -212,7 +214,14 @@ class Totals(InventoryCase, Base):
         exp_page = self.get_ok(self.m, f"/colony/experiments/{low}")
         self.assertIn(f'href="{link.replace("&", "&amp;")}" target="_blank"', exp_page)
         self.assertIn("in BioAnalyst on this computer", exp_page)
-        self.assertNotIn("bioanalyst://", self.get_ok(self.m, f"/colony/experiments/{top}"))
+        # with none yet, its page offers to analyse it in BioAnalyst (at this BioManager's address) or to get BioAnalyst
+        top_page = self.get_ok(self.m, f"/colony/experiments/{top}")
+        self.assertNotIn("bioanalyst://run/", top_page)
+        self.assertIn(f'href="bioanalyst://experiment/{top}?server=http%3A%2F%2Flocalhost"', top_page)
+        self.assertIn('href="https://biomanager.org/bioanalyst.html#get"', top_page)
+        with mock.patch.dict(os.environ, {"BIOMANAGER_BASE_URL": "https://lab.example.org"}):
+            self.assertIn(f"bioanalyst://experiment/{top}?server=https%3A%2F%2Flab.example.org",
+                          self.get_ok(self.m, f"/colony/experiments/{top}"))
 
     def token(self, client):
         r = client.post("/settings/api-tokens", data={"label": uniq("Script "), "scope": "read", "expires": "90"})

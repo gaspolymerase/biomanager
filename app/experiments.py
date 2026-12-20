@@ -1185,6 +1185,7 @@ def render_page(experiment_id: int):
             readouts=readout_choices(place), derived_readouts=derived_choices(place), readout=data["readout"], add=candidates(s, exp, place) if data["editable"] else None,
             notebook_on=lab.feature_on(s, "notebook"), notebook_page=xs.my_notebook_page(s, exp.id),
             analyses=projects.analyses_of(s, exp.id) if lab.feature_on(s, "notebook") else [],
+            analyse=projects.analyse_link(exp.id) if lab.feature_on(s, "notebook") else None,
             back_url=place.list_url)
 
 

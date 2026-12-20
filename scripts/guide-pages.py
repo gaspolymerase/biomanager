@@ -215,6 +215,7 @@ def header(lang, slug):
       <a href="{h}features.html">{t['features']}</a>
       <a href="{h}server.html">{t['server']}</a>
       <a href="{h}guide.html" aria-current="page">{t['guide']}</a>
+      <a href="{h}bioanalyst.html">BioAnalyst</a>
     </nav>
     <a class="nav-gh" href="{REPO}" aria-label="{t['github']}"><svg aria-hidden="true"><use href="{u}assets/icons.svg#github"/></svg><span>GitHub</span></a>
     <a class="lang-link" href="{other}" hreflang="{t['other_code']}" lang="{t['other_code']}" data-lang="{t['other_data']}">{t['other']}</a>
