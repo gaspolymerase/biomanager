@@ -160,9 +160,11 @@ files bring the lab's key back, so later backups open by themselves.
    ```bash
    # Mac
    scp ~/BioManagerBackups/db/<newest>.dump.age ~/BioManagerBackups/files/<newest>.tar.gz.age <your server>:/tmp/
+   scp -r ~/BioManagerBackups/uploads <your server>:/tmp/uploads-from-mac   # each upload, stored once
    # server: into BACKUP_DIR (see .env), which the backup service sees as /backups
    sudo mv /tmp/biomanager-*.dump.age <BACKUP_DIR>/db/
    sudo mv /tmp/biomanager-files-*.tar.gz.age <BACKUP_DIR>/files/
+   sudo mkdir -p <BACKUP_DIR>/uploads && sudo mv /tmp/uploads-from-mac/* <BACKUP_DIR>/uploads/
    docker compose stop app
    docker compose --profile restore run --rm -e BIOMANAGER_RECOVERY_KEY='AGE-SECRET-KEY-1…' restore \
      /backups/db/<newest>.dump.age /backups/files/<newest>.tar.gz.age
@@ -185,6 +187,7 @@ files bring the lab's key back, so later backups open by themselves.
    docker compose exec backup restic snapshots --tag biomanager   # ID, time and files of each copy
    docker compose exec backup restic restore <ID> --target /backups/from-offsite
    docker compose exec backup sh -c 'ls /backups/from-offsite/backups/db /backups/from-offsite/backups/files'
+   # the uploads come back beside them, in /backups/from-offsite/backups/uploads, where the restore looks
    docker compose stop app
    docker compose --profile restore run --rm -e BIOMANAGER_RECOVERY_KEY='AGE-SECRET-KEY-1…' restore \
      /backups/from-offsite/backups/db/<name>.dump.age /backups/from-offsite/backups/files/<name>.tar.gz.age
@@ -405,35 +408,39 @@ the other apps that run on a lab computer don't need it.
 ## Papers' PDFs and backup size
 
 A paper note in Reading can hold its PDF (added by hand, or brought from
-Zotero). Those PDFs are uploads like any other, so they are in every backup,
-and they are usually the biggest thing a lab keeps:
+Zotero). Those PDFs are uploads like any other, and usually the biggest
+thing a lab keeps:
 
-- **A PDF**: 1 to 5 MB for most papers, more with supplements. Gzip hardly
-  shrinks them, so the nightly files archive grows by about their full size.
+- **A PDF**: 1 to 5 MB for most papers, more with supplements; gzip hardly
+  shrinks them.
 - **Its text**: BioManager keeps each PDF's words for search (about 80 KB a
   paper; 3,000 papers came to 243 MB) in the database, so the nightly dump
-  grows too, though it compresses well.
-- **Every copy is whole.** Each backup is a full archive locked with the lab's
-  key, so neither the server nor restic can share one PDF between nights:
-  `KEEP_LOCAL` copies on the server, and off-site the 30 daily, 12 weekly and
-  24 monthly copies it keeps each hold every PDF again.
+  grows, though it compresses well.
+- **Each upload is backed up once.** Uploads (PDFs, pictures, attachments)
+  are kept in `BACKUP_DIR/uploads/`, a file each, locked with the lab's key
+  and named by a hash, not by its name. Each night's files archive holds the
+  rest of the app's files and the list of stored uploads it needs; the plain
+  list beside it, in `uploads-lists/`, names only stored files. A night
+  stores only what is new, and an upload no kept backup lists is let go.
+  Off-site, restic keeps each stored upload once too.
 
-So 1,000 papers at 2 MB add about 2 GB to each backup: some 60 GB on the
-server with `KEEP_LOCAL=30`, and over 100 GB off-site in time. To see where
-your lab is:
+So 1,000 papers at 2 MB take about 2 GB in the backups, on the server and
+off-site, however many nights are kept. (Backups made before uploads were
+stored once hold every upload in their archive: they still restore as they
+are, and go as `KEEP_LOCAL` and the off-site rules let them.) To see where your lab is:
 
 ```bash
 # server
 docker compose exec db psql -U biomanager -d biomanager -Atc "SELECT count(DISTINCT upload) FROM paper_texts"   # PDFs read
 docker compose exec app du -sh /data/uploads           # all uploads, PDFs included
-docker compose exec backup sh -c 'ls -lht /backups/files | head -n 4; du -sh /backups'
+docker compose exec backup sh -c 'du -sh /backups/uploads /backups/files /backups/db'
 ```
 
-If that is more than the disk or the off-site storage can take, lower
-`KEEP_LOCAL` in `.env` (`docker compose up -d backup`), or give the backups a
-bigger disk (`BACKUP_DIR`). Backups can't yet leave papers' PDFs out, nor
-keep each one only once; a paper note's text and details are in the database
-either way.
+A restore needs the archive and the uploads folder beside it
+(`/backups/uploads` for `/backups/files/…`): copy both when you move
+backups, or give the folder's place as `-e UPLOADS_STORE=…`. The weekly
+restore test checks that every upload the newest backup lists is stored, and
+opens a few.
 
 ## Checking on it by hand
 

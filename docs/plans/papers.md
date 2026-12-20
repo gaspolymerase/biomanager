@@ -1,6 +1,6 @@
 # Plan: papers you can open, search and ask
 
-Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; steps 4 (the AI reads the papers) and 5 (draft a protocol, compare with a paper) built 2026-12-18. Run for real on Claude Code 2026-12-19; a two-column paper tested and the runbook's backup sizes written 2026-12-20. Still to do: a run on an open model (see Tests), and backups that keep each PDF once (§6).
+Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; steps 4 (the AI reads the papers) and 5 (draft a protocol, compare with a paper) built 2026-12-18. Run for real on Claude Code 2026-12-19; a two-column paper tested and the runbook's backup sizes written 2026-12-20. Backups keep each upload once 2026-12-20. Still to do: a run on an open model (see Tests).
 
 **Reading** already keeps a lab's papers: a reading page per paper with its
 authors, journal, year, DOI and Zotero link, filled in from a DOI or from
@@ -228,11 +228,14 @@ Built as described, with these choices:
   open the note, as in a Zotero group library. Nothing here publishes a
   PDF or its text.
 - The lab's backups grow with its PDFs; the runbook says how much to expect
-  (`deploy/RUNBOOK.md`, *Papers' PDFs and backup size*). Every backup is a
+  (`deploy/RUNBOOK.md`, *Papers' PDFs and backup size*). Every backup was a
   whole archive locked with the lab's key, so each copy kept, on the server
-  and off-site, holds every PDF again. Not built: leaving papers' PDFs out of
-  a backup, or keeping each PDF once beside the nightly archives, so they
-  don't multiply.
+  and off-site, held every PDF again. Built: each upload (PDFs and every
+  other file) is stored once beside the archives (`BACKUP_DIR/uploads/`,
+  locked, named by a hash keyed with the lab's public key), each night's
+  archive lists the ones it needs, and `restore.sh` and the weekly restore
+  test use that list (`deploy/backup/labkey.sh`). Leaving PDFs out of a
+  backup isn't needed then.
 
 ## 7. Building it
 
