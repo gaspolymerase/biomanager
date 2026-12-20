@@ -643,8 +643,9 @@
       {# Litters as a sheet: one row per litter. Its date of birth is the
          age of every mouse in it, so changing it asks first (as on the
          mouse sheet), and only someone who may edit all its mice can. #}
-      <section class="data-table-card sheet dt-held" data-table-id="litters-v2" data-dt-views="colony-litters"
+      <section class="data-table-card sheet dt-held" data-table-id="litters-v3" data-dt-views="colony-litters"
                data-noun="litter" data-noun-plural="litters" data-export-name="litters"
+               data-selection-scope="litters" data-selection-noun="litter" data-selection-noun-plural="litters"
                {% if litter_rows_url %}data-dt-rows-url="{{ litter_rows_url }}"{% endif %}>
         <div class="dt-toolbar">
           <div class="dt-toolbar-search">
@@ -663,7 +664,10 @@
           <table class="dt sheet-table" data-resizable="1">
             <thead>
               <tr>
-                <th class="dt-sortable sheet-pin sheet-pin-0" data-sort-key="litter_id" data-sort-type="text" style="width: 96px; min-width: 96px;">
+                <th class="sheet-pin sheet-pin-0" style="width: 40px; min-width: 40px;">
+                  <input type="checkbox" data-select-all aria-label="{{ _('Select all visible litters') }}">
+                </th>
+                <th class="dt-sortable sheet-pin sheet-pin-1" data-sort-key="litter_id" data-sort-type="text" style="width: 96px; min-width: 96px;">
                   <span class="dt-col-head">{{ icon('litter', 'dt-col-icon') }}{{ _('Litter') }}<span class="dt-sort-indicator"></span></span>
                 </th>
                 <th class="dt-sortable" data-sort-key="date_of_birth" style="width: 112px;" title="{{ _('The date of birth of every mouse in the litter') }}">
@@ -687,7 +691,7 @@
                 <th class="dt-sortable" data-sort-key="notes" style="min-width: 168px;">
                   <span class="dt-col-head">{{ icon('note', 'dt-col-icon') }}{{ _('Notes') }}<span class="dt-sort-indicator"></span></span>
                 </th>
-                <th class="sheet-pin sheet-pin-end" style="width: 56px; min-width: 56px;"><span class="sr-only">{{ _('Actions') }}</span></th>
+                <th class="sheet-pin sheet-pin-end" style="width: 72px; min-width: 72px;"><span class="sr-only">{{ _('Actions') }}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -714,6 +718,19 @@
             </select>
             <span>{{ _('per page') }}</span>
           </div>
+        </div>
+
+        {# Batch actions on the ticked litters (static/selection-bar.js). #}
+        <div class="selbar" data-selection-bar hidden>
+          <span class="selbar-count" data-selection-count></span>
+          <form method="post" action="{{ url_for('bulk_litters') }}" class="selbar-group" data-selection-form
+                data-confirm="{{ _('Delete {n} litter(s)? A litter that still has mice is kept. Undo from Batch history.') }}">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="scope" value="{{ scope }}">
+            <button type="submit" class="btn btn-sm btn-danger">{{ icon('trash') }} {{ _('Delete') }}</button>
+          </form>
+          <div class="selbar-spacer"></div>
+          <button type="button" class="btn btn-sm btn-ghost" data-selection-clear>{{ _('Clear') }}</button>
         </div>
       </section>
 

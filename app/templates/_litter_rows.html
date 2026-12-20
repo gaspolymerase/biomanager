@@ -15,7 +15,10 @@
                     data-mice="{{ litter.mice|length }}"
                     data-mouse-ids="{{ litter.mice|map(attribute='mouse_id')|join(' ') }}"
                     class="{% if locked %}is-locked{% endif %}">
-                  <td class="sheet-pin sheet-pin-0">{{ sheet_ui.id_cell(litter.litter_id, locked=locked, owner=_('Other members'), noun='litter') }}</td>
+                  <td class="sheet-pin sheet-pin-0">
+                    <input type="checkbox" data-select-row value="{{ litter.id }}" aria-label="{{ _('Select litter %(id)s', id=litter.litter_id) }}">
+                  </td>
+                  <td class="sheet-pin sheet-pin-1">{{ sheet_ui.id_cell(litter.litter_id, locked=locked, owner=_('Other members'), noun='litter') }}</td>
                   <td><input type="date" name="date_of_birth" form="{{ f }}" value="{{ litter.date_of_birth }}"
                              data-empty="{{ '0' if litter.date_of_birth else '1' }}" data-autosave="1" data-litter-dob
                              data-original-dob="{{ litter.date_of_birth }}" data-mice-count="{{ litter.mice|length }}"
@@ -40,11 +43,18 @@
                                 data-add-existing-mouse data-litter
                                 data-action="{{ url_for('add_existing_mouse_to_litter', litter_row_id=litter.id) }}"
                                 data-target-label="{{ litter.litter_id }}">{{ icon('plus') }}</button>
+                        {# The same route as the selection bar's Delete (bulk_litters), told what in its
+                           address: a named input in the row would read as one of its cells (data-table.js). #}
+                        <form method="post" action="{{ url_for('bulk_litters', action='delete', selected_ids=litter.id, scope=scope or None) }}"
+                              data-confirm="{{ _('Delete litter %(id)s? A litter that still has mice is kept. Undo from Batch history.', id=litter.litter_id) }}">
+                          <button type="submit" class="row-icon-btn danger-button"
+                                  title="{{ _('Delete litter %(id)s', id=litter.litter_id) }}">{{ icon('trash') }}</button>
+                        </form>
                       {% endif %}
                     </div>
                   </td>
                 </tr>
               {% else %}{% if not fragment %}
-                <tr><td class="dt-empty" colspan="9">{{ _('No litters yet. Use <strong>New litter</strong>, or record a litter from a breeding cage’s card.') }}</td></tr>
+                <tr><td class="dt-empty" colspan="10">{{ _('No litters yet. Use <strong>New litter</strong>, or record a litter from a breeding cage’s card.') }}</td></tr>
               {% endif %}{% endfor %}
               {% endfilter %}
