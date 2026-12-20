@@ -30,6 +30,16 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.6.0": {
+        "new": [
+            "An experiment's page has **Analyse in BioAnalyst**, and **Get BioAnalyst for Mac**, now a free download.",
+            "The AI panel reads your **Reading**: **Ask this paper**, **Papers about this**, and **Draft a protocol** from a paper's Methods.",
+            "**Compare with a paper** sets a protocol beside the paper it cites, each difference with its quote and page.",
+        ],
+        "fixed": [
+            "An experiment's title row fits on a laptop: some of its buttons show their icon only.",
+        ],
+    },
     "3.5.0": {
         "new": [
             "The phone apps can be a lab of their own, with no server: **Start a lab on this phone**, and **Export sheets** when it moves to a computer.",
