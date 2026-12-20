@@ -760,12 +760,21 @@ p { margin: 0 0 1em; color: var(--fg-2); }
 .dl-steps li > span b { font-weight: 600; color: var(--fg); }
 .dl-steps code { font-size: 13px; }
 .dl-extras { display: grid; gap: 12px; margin-top: 12px; }
-@media (min-width: 900px) { .dl-extras { grid-template-columns: repeat(3, 1fr); } }
-.dl-extra { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-content: start; padding: 20px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+@media (min-width: 900px) { .dl-extras { grid-template-columns: 5fr 6fr; } }
+.dl-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 20px 24px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
 .dl-extra .ic { margin: 0; }
+.dl-extra > div:nth-child(2) { flex: 1 1 200px; }
 .dl-extra h3 { margin: 0; font-size: 1.05rem; line-height: 1.4; }
 .dl-extra p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--fg-3); }
-.dl-extra-btns { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dl-extra-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The star is the one thing on the page asked of the visitor: gold, and a filled button. */
+.dl-star { --star: #e3a008; border-color: color-mix(in srgb, var(--star) 55%, transparent); background: color-mix(in srgb, var(--star) 13%, var(--card)); }
+.dl-star .ic { width: 48px; height: 48px; border-radius: 50%; color: #fff; background: var(--star); }
+.dl-star .ic svg { width: 26px; height: 26px; }
+.dl-star h3 { font-size: 1.25rem; }
+.dl-star p { color: var(--fg-2); }
+.dl-star .btn:first-child { border-color: transparent; background: var(--star); color: #2b1d00; }
+.dl-star .btn:first-child:hover { background: #f0b429; color: #2b1d00; }
 .dl-links-more { font-size: 14px; color: var(--fg-3); margin: 18px 0 0; }
 .dl-page .promises-row { margin-top: clamp(40px, 5vw, 64px); }
 /* The version the buttons download (written in the page, brought up to date
