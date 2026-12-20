@@ -337,5 +337,9 @@
   "The AI panel's model is chosen in the box (**Auto · High ▾**), and **Auto** uses the model its provider suggests.": "AI 面板的模型改在输入框里选（**自动 · 高 ▾**），**自动** 用服务商推荐的模型。",
   "A database's **Configure** page shows its name, description and words in your language, as the rest of the app does.": "数据库的 **配置** 页和 App 其他地方一样，用你的语言显示它的名称、描述和各种叫法。",
   "**Reading**'s search finds words inside the papers' PDFs, and opens the PDF at the page.": "**文献** 的搜索能找到论文 PDF 里的字句，并在那一页打开 PDF。",
-  "The phone apps can be a lab of their own, with no server: **Start a lab on this phone**, and **Export sheets** when it moves to a computer.": "手机 App 可以自成一个实验室，不需要服务器：选 **在这部手机上建实验室**，以后搬到电脑上时用 **导出表格**。"
+  "The phone apps can be a lab of their own, with no server: **Start a lab on this phone**, and **Export sheets** when it moves to a computer.": "手机 App 可以自成一个实验室，不需要服务器：选 **在这部手机上建实验室**，以后搬到电脑上时用 **导出表格**。",
+  "An experiment's page has **Analyse in BioAnalyst**, and **Get BioAnalyst for Mac**, now a free download.": "实验页面上有 **在 BioAnalyst 中分析**，以及 **获取 BioAnalyst Mac 版**，现在可以免费下载。",
+  "The AI panel reads your **Reading**: **Ask this paper**, **Papers about this**, and **Draft a protocol** from a paper's Methods.": "AI 面板能读你的 **文献** 了：**问这篇文献**、**相关文献**，以及从论文的方法部分 **起草实验流程**。",
+  "**Compare with a paper** sets a protocol beside the paper it cites, each difference with its quote and page.": "**对比文献** 把实验流程和它所引的论文并排对比，每处不同都附有原文引文和页码。",
+  "An experiment's title row fits on a laptop: some of its buttons show their icon only.": "在笔记本电脑上，实验的标题栏放得下了：部分按钮只显示图标。"
 }
