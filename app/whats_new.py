@@ -30,6 +30,18 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.6.1": {
+        "new": [
+            "Delete a litter made by mistake on the **Litters** tab: its row's bin, or tick several and **Delete**.",
+        ],
+        "changed": [
+            "A notebook link shows the record's name only; put the cursor on it to see what was typed.",
+        ],
+        "fixed": [
+            "A link in a notebook table stays inside its cell.",
+            "**@** lists the plasmid named what you typed first, before the plasmids built on it.",
+        ],
+    },
     "3.6.0": {
         "new": [
             "An experiment's page has **Analyse in BioAnalyst**, and **Get BioAnalyst for Mac**, now a free download.",
