@@ -26,7 +26,7 @@
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=a9b51c9dc6">
+  <link rel="stylesheet" href="style.css?v=2d9130b9af">
 </head>
 <body class="ba-page">
 
@@ -52,14 +52,14 @@
     <div class="wrap ba-hero-grid">
       <div class="ba-hero-text">
         <p class="ba-lockup"><picture><source srcset="assets/bioanalyst/icon-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/bioanalyst/icon.svg" alt="" width="44" height="44"></picture><span>BioAnalyst</span><span class="ba-family">from the BioManager family</span></p>
-        <h1>Your lab's raw data, analysed on your own computer.</h1>
+        <h1>Your lab's raw data, analysed the same way every time.</h1>
       </div>
       <div class="ba-hero-side">
-        <p class="lede">BioAnalyst takes a flow file, a plate, a gel or a single-cell matrix all the way to the figure and the report.
-          It may write only numbers that a tested tool computed, and every one of them links back to where it came from.</p>
+        <p class="lede">BioAnalyst takes a flow file, a plate, a gel or a single-cell matrix to the figure and the report, on your own computer.
+          Save an analysis as a workflow, and next week's files go through the same gates, settings and checks. Every number in the report links back to where it came from.</p>
         <div class="cta">
           <a class="btn btn-primary btn-large" href="https://github.com/gaspolymerase/bioanalyst/releases/latest/download/BioAnalyst-macOS-AppleSilicon.dmg">Download for Mac</a>
-          <a class="btn btn-large" href="#by-hand">See the hands-on tools</a>
+          <a class="btn btn-large" href="#try">Try it in your browser</a>
         </div>
       </div>
 
@@ -97,6 +97,102 @@
         </div>
         <figcaption>A real report from BioAnalyst's demo plate (made-up samples), with the values its tools stored.</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================ try it: the gate workbench on four real mice -->
+  <section class="section band" id="try">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Try the gate workbench. <span class="mute">Four real mice after a bone marrow transplant. Move a gate and every mouse is counted again.</span></h2>
+        <p>Drag the Donor or Host gate, pull a corner, or move the live cut on PI below the plot. The table compares each mouse with the gates the FlowCAP-I experts drew by hand.</p>
+      </div>
+
+      <div class="gb" data-gb="assets/bioanalyst/hsct-4-mice.bin">
+        <div class="gb-main">
+          <div class="gb-head">
+            <b data-gb-title>Mouse 05</b>
+            <span>Live cells, CD45.1 against CD45.2</span>
+            <button type="button" class="btn btn-small" data-gb-reset>Reset gates</button>
+          </div>
+          <div class="gb-frame">
+            <span class="gb-y" aria-hidden="true">CD45.2 APC, host cells</span>
+            <div class="gb-plot">
+              <canvas width="256" height="256" aria-hidden="true"></canvas>
+              <div class="gb-gate gb-donor" data-gate="donor" tabindex="0" role="group"><span class="gb-tag">Donor <b data-pct></b></span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>
+              <div class="gb-gate gb-host" data-gate="host" tabindex="0" role="group"><span class="gb-tag">Host <b data-pct></b></span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>
+            </div>
+            <span class="gb-x" aria-hidden="true">CD45.1 FITC, donor cells</span>
+          </div>
+          <div class="gb-pi">
+            <canvas width="512" height="56" aria-hidden="true"></canvas>
+            <span class="gb-cut" role="slider" tabindex="0" aria-label="Live cells: the PI cut" aria-valuemin="32" aria-valuemax="1023"></span>
+          </div>
+          <p class="gb-pi-label"><span>Live: low PI</span><span>PI, dead cells</span></p>
+          <p class="gb-status" aria-live="polite"></p>
+        </div>
+
+        <div class="gb-side">
+          <div class="gb-mice">
+            <button type="button" class="gb-mouse" aria-pressed="true"><canvas width="128" height="128" aria-hidden="true"></canvas><span>Mouse 05</span><b data-pct></b></button>
+            <button type="button" class="gb-mouse" aria-pressed="false"><canvas width="128" height="128" aria-hidden="true"></canvas><span>Mouse 06</span><b data-pct></b></button>
+            <button type="button" class="gb-mouse" aria-pressed="false"><canvas width="128" height="128" aria-hidden="true"></canvas><span>Mouse 09</span><b data-pct></b></button>
+            <button type="button" class="gb-mouse" aria-pressed="false"><canvas width="128" height="128" aria-hidden="true"></canvas><span>Mouse 12</span><b data-pct></b></button>
+          </div>
+          <table class="gb-table">
+            <caption>Donor cells, as a share of live cells</caption>
+            <thead><tr><th scope="col">Mouse</th><th scope="col">Your gates</th><th scope="col">FlowCAP experts</th><th scope="col">Difference</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">05</th><td></td><td></td><td></td></tr>
+              <tr><th scope="row">06</th><td></td><td></td><td></td></tr>
+              <tr><th scope="row">09</th><td></td><td></td><td></td></tr>
+              <tr><th scope="row">12</th><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <p class="gb-next">In BioAnalyst, <b>Save as workflow</b> keeps these gates, and the next cohort's files are gated the same way, with no model in the loop.</p>
+          <p class="gb-fine">Every event of each mouse's file, nothing simulated: the FlowCAP-I HSCT set (Aghaeepour et al., <i>Nature Methods</i> 2013), as distributed in the R package <a href="https://cran.r-project.org/package=ks">ks</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ what it does -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>From the raw file to the report. <span class="mute">And every number on the way can be checked.</span></h2>
+      </div>
+      <ul class="ba-feats">
+        <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#import"/></svg></span><b>Reads the instrument's own files</b><span>FCS files, plate reader and qPCR exports, gel and blot images, microscope stacks, 10x matrices: <a href="#assays">15 assays</a>.</span></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#search"/></svg></span><b>Every number traced</b><span>The report may hold only numbers a tested tool computed and stored. Press one to see the wells or the file it came from.</span></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#shield"/></svg></span><b>A verifier reads the data first</b><span>A bad replicate, a sample out of range, a well that didn't respond: each is a finding you accept or overrule.</span></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#history"/></svg></span><b>The same steps every time</b><span>Save an analysis as a workflow and apply it to new data, with the same gates, settings, checks and figure layout. <a href="#automate">How workflows run</a>.</span></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#table"/></svg></span><b>Every step by hand, too</b><span>Gate every sample at once, edit a qPCR plate, rerun the single-cell code. With the AI's draft, or without any AI. <a href="#by-hand">The hands-on tools</a>.</span></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="assets/icons.svg?v=7f88b8dc9a#notebook"/></svg></span><b>Figures and methods to use</b><span>Figures in your lab's style, and a methods section written from what the analysis did, with every parameter and software version. No model writes it.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ automate: workflows -->
+  <section class="section band" id="automate">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Analyse it once. <span class="mute">Then every new batch goes through the same analysis.</span></h2>
+      </div>
+      <div class="ba-auto">
+        <ol class="ba-auto-steps">
+          <li><h3>Save as workflow</h3><p>From any finished analysis. It keeps the steps, the settings you pinned, the experiment sheet as a template and the figure layout.</p></li>
+          <li><h3>Apply it to new data</h3><p>Flow cytometry replays with no model at all: the same gates on the new files, each threshold kept as it was or found again at the new sample's density valley. Other assays run guided: the model follows the workflow's steps as the lab's procedure, and you confirm anything that moved.</p></li>
+          <li><h3>The same checks, a full report</h3><p>File checks, the verifier and the review cards still run, and the result is an ordinary analysis: tables, figures, report and methods. Any analysis can also be replayed from its recorded steps, without the model.</p></li>
+          <li><h3>Share it with the lab</h3><p>In a shared library folder, or as one file another lab imports. Sample names and local paths are taken out, and imported code waits for that lab's approval.</p></li>
+        </ol>
+        <aside class="ba-auto-proof">
+          <p class="ba-num">0.912 <span>three times</span></p>
+          <p>Three runs on a Seahorse plate, an assay BioAnalyst has no tool for, guided by a workflow saved from an earlier run: the same numbers each time. Without the workflow, three runs gave 0.865 to 0.945.</p>
+          <p class="ba-auto-catch">A workflow repeats its first run, mistakes included. This one carried a basal respiration 25% too high into every rerun, which is why a workflow's first run, and any code in it, waits for your review.</p>
+          <p class="ba-auto-fine">Exploratory test on synthetic plates, 3 runs per arm, accuracy against Agilent's definitions.</p>
+        </aside>
+      </div>
     </div>
   </section>
 
@@ -209,55 +305,87 @@
   <section class="section" id="evidence">
     <div class="wrap">
       <div class="section-head">
-        <h2>Tested in the open, including where it loses.</h2>
-        <p>Each comparison was registered before its data were drawn: fresh public datasets, three runs per dataset, the test fixed in advance, and the result reported whatever it showed.</p>
+        <h2>Same data, same answer. <span class="mute">Tested in the open, on fresh public data.</span></h2>
+        <p>Each comparison was registered before its data were drawn: three runs per dataset, the test fixed in advance, and the result reported whatever it showed. The model chooses the steps and tested tools do the arithmetic, so a rerun lands on the same number.</p>
       </div>
 
       <div class="ba-evidence">
         <div class="ba-claims">
           <div>
-            <p class="ba-num">0.678 <span>vs 0.541 and 0.494</span></p>
-            <p>Naming cell types in 10 fresh single-cell datasets, with the same local model in each harness: BioAnalyst's tools against a plain Python sandbox and against Biomni.</p>
+            <p class="ba-num">10 of 12 <span>Claude Code: 0 of 12</span></p>
+            <p>Brain donors on which all three runs gave the same answer, measuring neuron density across cortical layers. Biomni, on the same local model as BioAnalyst: 0 of 12.</p>
           </div>
           <div>
             <p class="ba-num">0.215 <span>vs 0.388</span></p>
-            <p>Error in neuron density across cortical layers on 12 brain donors: BioAnalyst's tools with a local model, against Claude Code on a frontier model. Lower on 10 of 12.</p>
+            <p>The error on those donors, against Claude Code on Claude Opus 5.5. Lower on 10 of 12.</p>
+          </div>
+          <div>
+            <p class="ba-num">100% <span>vs 47% and 97%</span></p>
+            <p>Runs that finished with every table asked for, against a plain Python sandbox and Biomni on the same local model.</p>
+          </div>
+          <div>
+            <p class="ba-num">0.678 <span>vs 0.541 and 0.494</span></p>
+            <p>Naming cell types in 10 fresh single-cell datasets, with the same local model in each: BioAnalyst's tools against the sandbox and Biomni.</p>
           </div>
         </div>
 
-        <figure class="ba-chart" aria-labelledby="chart-title">
-          <figcaption id="chart-title"><b>Naming cell types, against Claude Code.</b> Mean agreement with the authors' labels (adjusted Rand index) over 10 fresh datasets per round. Claude Code has led in every round.</figcaption>
-          <div class="ba-axis" aria-hidden="true"><span style="--x:0">0.4</span><span style="--x:.25">0.5</span><span style="--x:.5">0.6</span><span style="--x:.75">0.7</span><span style="--x:1">0.8</span></div>
-          <ul class="ba-rounds">
-            <li style="--a:.3375; --b:.55">
-              <span class="ba-rl">Round 1 <small>local model</small></span>
-              <span class="ba-track"><i class="ba-gap"></i><b class="ba-dot ba-dot-ba" title="BioAnalyst 0.535" data-v="0.535"></b><b class="ba-dot ba-dot-cc" title="Claude Code 0.620" data-v="0.620"></b></span>
-            </li>
-            <li style="--a:.695; --b:.865">
-              <span class="ba-rl">Round 2 <small>local model</small></span>
-              <span class="ba-track"><i class="ba-gap"></i><b class="ba-dot ba-dot-ba" title="BioAnalyst 0.678" data-v="0.678"></b><b class="ba-dot ba-dot-cc" title="Claude Code 0.746" data-v="0.746"></b></span>
-            </li>
-            <li style="--a:.1925; --b:.5775">
-              <span class="ba-rl">Round 3 <small>local model</small></span>
-              <span class="ba-track"><i class="ba-gap"></i><b class="ba-dot ba-dot-ba" title="BioAnalyst 0.477" data-v="0.477"></b><b class="ba-dot ba-dot-cc" title="Claude Code 0.631" data-v="0.631"></b></span>
-            </li>
-            <li style="--a:.5375; --b:.645">
-              <span class="ba-rl">Round 4 <small>same model, Claude Sonnet 5.5</small></span>
-              <span class="ba-track"><i class="ba-gap"></i><b class="ba-dot ba-dot-ba" title="BioAnalyst 0.615" data-v="0.615"></b><b class="ba-dot ba-dot-cc" title="Claude Code 0.658" data-v="0.658"></b></span>
-            </li>
-          </ul>
-          <p class="ba-key"><span class="ba-key-ba">BioAnalyst</span><span class="ba-key-cc">Claude Code</span></p>
-          <div class="ba-sr"><table>
-            <caption>Mean adjusted Rand index per round</caption>
-            <tr><th scope="col">Round</th><th scope="col">BioAnalyst</th><th scope="col">Claude Code</th></tr>
-            <tr><th scope="row">1, local model</th><td>0.535</td><td>0.620</td></tr>
-            <tr><th scope="row">2, local model</th><td>0.678</td><td>0.746</td></tr>
-            <tr><th scope="row">3, local model</th><td>0.477</td><td>0.631</td></tr>
-            <tr><th scope="row">4, both Claude Sonnet 5.5</th><td>0.615</td><td>0.658</td></tr>
+        <figure class="ba-chart ba-spread" aria-labelledby="chart-title">
+          <figcaption id="chart-title"><b>Neuron density on 12 brain donors, three runs each.</b> Each dot is one run's error against the study's own counts; lower is better. Where all three runs agree, they make one dot.</figcaption>
+          <div class="ba-spread-panels">
+            <div class="ba-spread-panel ba-spread-ba">
+              <p class="ba-spread-name">BioAnalyst <small>local model</small></p>
+              <div class="ba-axis" aria-hidden="true"><span style="--x:0">0</span><span style="--x:0.25">0.3</span><span style="--x:0.5">0.6</span><span style="--x:0.75">0.9</span><span style="--x:1">1.2</span></div>
+              <ul class="ba-donors">
+                <li class="same" style="--lo:0.1133; --hi:0.1133" title="all three runs the same"><span>Donor 1</span><span class="ba-lane"><i></i><b style="--v:0.1133"></b><b style="--v:0.1133"></b><b style="--v:0.1133"></b></span></li>
+                <li style="--lo:0.2083; --hi:0.7783" title="runs: 0.93, 0.93, 0.25"><span>Donor 2</span><span class="ba-lane"><i></i><b style="--v:0.7783"></b><b style="--v:0.7783"></b><b style="--v:0.2083"></b></span></li>
+                <li class="same" style="--lo:0.1950; --hi:0.1950" title="all three runs the same"><span>Donor 3</span><span class="ba-lane"><i></i><b style="--v:0.1950"></b><b style="--v:0.1950"></b><b style="--v:0.1950"></b></span></li>
+                <li class="same" style="--lo:0.1075; --hi:0.1075" title="all three runs the same"><span>Donor 4</span><span class="ba-lane"><i></i><b style="--v:0.1075"></b><b style="--v:0.1075"></b><b style="--v:0.1075"></b></span></li>
+                <li class="same" style="--lo:0.1583; --hi:0.1583" title="all three runs the same"><span>Donor 5</span><span class="ba-lane"><i></i><b style="--v:0.1583"></b><b style="--v:0.1583"></b><b style="--v:0.1583"></b></span></li>
+                <li style="--lo:0.0775; --hi:0.1092" title="runs: 0.09, 0.13, 0.09"><span>Donor 6</span><span class="ba-lane"><i></i><b style="--v:0.0783"></b><b style="--v:0.1092"></b><b style="--v:0.0775"></b></span></li>
+                <li class="same" style="--lo:0.0608; --hi:0.0608" title="all three runs the same"><span>Donor 7</span><span class="ba-lane"><i></i><b style="--v:0.0608"></b><b style="--v:0.0608"></b><b style="--v:0.0608"></b></span></li>
+                <li class="same" style="--lo:0.2325; --hi:0.2325" title="all three runs the same"><span>Donor 8</span><span class="ba-lane"><i></i><b style="--v:0.2325"></b><b style="--v:0.2325"></b><b style="--v:0.2325"></b></span></li>
+                <li class="same" style="--lo:0.0442; --hi:0.0442" title="all three runs the same"><span>Donor 9</span><span class="ba-lane"><i></i><b style="--v:0.0442"></b><b style="--v:0.0442"></b><b style="--v:0.0442"></b></span></li>
+                <li class="same" style="--lo:0.2317; --hi:0.2317" title="all three runs the same"><span>Donor 10</span><span class="ba-lane"><i></i><b style="--v:0.2317"></b><b style="--v:0.2317"></b><b style="--v:0.2317"></b></span></li>
+                <li class="same" style="--lo:0.0533; --hi:0.0533" title="all three runs the same"><span>Donor 11</span><span class="ba-lane"><i></i><b style="--v:0.0533"></b><b style="--v:0.0533"></b><b style="--v:0.0533"></b></span></li>
+                <li class="same" style="--lo:0.2742; --hi:0.2742" title="all three runs the same"><span>Donor 12</span><span class="ba-lane"><i></i><b style="--v:0.2742"></b><b style="--v:0.2742"></b><b style="--v:0.2742"></b></span></li>
+              </ul>
+            </div>
+            <div class="ba-spread-panel ba-spread-cc">
+              <p class="ba-spread-name">Claude Code <small>Claude Opus 5.5</small></p>
+              <div class="ba-axis" aria-hidden="true"><span style="--x:0">0</span><span style="--x:0.25">0.3</span><span style="--x:0.5">0.6</span><span style="--x:0.75">0.9</span><span style="--x:1">1.2</span></div>
+              <ul class="ba-donors">
+                <li style="--lo:0.2483; --hi:0.3433" title="runs: 0.30, 0.38, 0.41"><span>Donor 1</span><span class="ba-lane"><i></i><b style="--v:0.2483"></b><b style="--v:0.3192"></b><b style="--v:0.3433"></b></span></li>
+                <li style="--lo:0.3200; --hi:0.5417" title="runs: 0.65, 0.58, 0.38"><span>Donor 2</span><span class="ba-lane"><i></i><b style="--v:0.5417"></b><b style="--v:0.4842"></b><b style="--v:0.3200"></b></span></li>
+                <li style="--lo:0.5517; --hi:0.9025" title="runs: 0.80, 1.08, 0.66"><span>Donor 3</span><span class="ba-lane"><i></i><b style="--v:0.6667"></b><b style="--v:0.9025"></b><b style="--v:0.5517"></b></span></li>
+                <li style="--lo:0.1725; --hi:0.2283" title="runs: 0.21, 0.23, 0.27"><span>Donor 4</span><span class="ba-lane"><i></i><b style="--v:0.1725"></b><b style="--v:0.1892"></b><b style="--v:0.2283"></b></span></li>
+                <li style="--lo:0.1483; --hi:0.2025" title="runs: 0.18, 0.24, 0.24"><span>Donor 5</span><span class="ba-lane"><i></i><b style="--v:0.1483"></b><b style="--v:0.2025"></b><b style="--v:0.1983"></b></span></li>
+                <li style="--lo:0.0975; --hi:0.1925" title="runs: 0.23, 0.13, 0.12"><span>Donor 6</span><span class="ba-lane"><i></i><b style="--v:0.1925"></b><b style="--v:0.1075"></b><b style="--v:0.0975"></b></span></li>
+                <li style="--lo:0.0133; --hi:0.2733" title="runs: 0.04, 0.33, 0.02"><span>Donor 7</span><span class="ba-lane"><i></i><b style="--v:0.0317"></b><b style="--v:0.2733"></b><b style="--v:0.0133"></b></span></li>
+                <li style="--lo:0.3383; --hi:0.4392" title="runs: 0.45, 0.53, 0.41"><span>Donor 8</span><span class="ba-lane"><i></i><b style="--v:0.3750"></b><b style="--v:0.4392"></b><b style="--v:0.3383"></b></span></li>
+                <li style="--lo:0.1617; --hi:0.2267" title="runs: 0.27, 0.26, 0.19"><span>Donor 9</span><span class="ba-lane"><i></i><b style="--v:0.2267"></b><b style="--v:0.2183"></b><b style="--v:0.1617"></b></span></li>
+                <li style="--lo:0.6558; --hi:0.9358" title="runs: 0.93, 0.79, 1.12"><span>Donor 10</span><span class="ba-lane"><i></i><b style="--v:0.7725"></b><b style="--v:0.6558"></b><b style="--v:0.9358"></b></span></li>
+                <li style="--lo:0.1108; --hi:0.3225" title="runs: 0.36, 0.13, 0.39"><span>Donor 11</span><span class="ba-lane"><i></i><b style="--v:0.2983"></b><b style="--v:0.1108"></b><b style="--v:0.3225"></b></span></li>
+                <li style="--lo:0.1608; --hi:0.2167" title="runs: 0.19, 0.26, 0.19"><span>Donor 12</span><span class="ba-lane"><i></i><b style="--v:0.1608"></b><b style="--v:0.2167"></b><b style="--v:0.1608"></b></span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="ba-sr"><table><caption>Error in neuron density per run</caption><tr><th scope="col">Donor</th><th scope="col">BioAnalyst, three runs</th><th scope="col">Claude Code, three runs</th></tr>
+          <tr><th scope="row">Donor 1</th><td>0.14, 0.14, 0.14</td><td>0.30, 0.38, 0.41</td></tr>
+          <tr><th scope="row">Donor 2</th><td>0.93, 0.93, 0.25</td><td>0.65, 0.58, 0.38</td></tr>
+          <tr><th scope="row">Donor 3</th><td>0.23, 0.23, 0.23</td><td>0.80, 1.08, 0.66</td></tr>
+          <tr><th scope="row">Donor 4</th><td>0.13, 0.13, 0.13</td><td>0.21, 0.23, 0.27</td></tr>
+          <tr><th scope="row">Donor 5</th><td>0.19, 0.19, 0.19</td><td>0.18, 0.24, 0.24</td></tr>
+          <tr><th scope="row">Donor 6</th><td>0.09, 0.13, 0.09</td><td>0.23, 0.13, 0.12</td></tr>
+          <tr><th scope="row">Donor 7</th><td>0.07, 0.07, 0.07</td><td>0.04, 0.33, 0.02</td></tr>
+          <tr><th scope="row">Donor 8</th><td>0.28, 0.28, 0.28</td><td>0.45, 0.53, 0.41</td></tr>
+          <tr><th scope="row">Donor 9</th><td>0.05, 0.05, 0.05</td><td>0.27, 0.26, 0.19</td></tr>
+          <tr><th scope="row">Donor 10</th><td>0.28, 0.28, 0.28</td><td>0.93, 0.79, 1.12</td></tr>
+          <tr><th scope="row">Donor 11</th><td>0.06, 0.06, 0.06</td><td>0.36, 0.13, 0.39</td></tr>
+          <tr><th scope="row">Donor 12</th><td>0.33, 0.33, 0.33</td><td>0.19, 0.26, 0.19</td></tr>
           </table></div>
         </figure>
       </div>
-      <p class="ba-note">In round 4, with the same model on both sides, the gap was the smallest so far (−0.043, 95% CI −0.108 to +0.016), and BioAnalyst was not better. Where it lost, it gave one general name, such as "epithelial cell", to cell types the authors kept apart.</p>
+      <p class="ba-note">Where it loses: naming cell types. Claude Code has led in all four rounds, including the last with the same model on both sides (0.658 against BioAnalyst's 0.615), and there its runs varied about as much as BioAnalyst's. <a href="https://github.com/gaspolymerase/bioanalyst/tree/main/results">Every run's score</a> and <a href="https://github.com/gaspolymerase/bioanalyst/tree/main/eval">the plans registered before each round</a> are on GitHub.</p>
     </div>
   </section>
 
@@ -394,6 +522,7 @@
   buttons.forEach(function (b) { b.addEventListener('click', function () { show(b); }); });
 })();
 </script>
+<script src="assets/bioanalyst/gates.js?v=328c0f33ca" defer></script>
 <script src="site.js?v=ebc9ff92ce"></script>
 </body>
 </html>
