@@ -77,7 +77,7 @@ fi
 
 # --no-wildcards: an upload's name is matched as written, brackets and all.
 if ! tar -C "$APPDATA_DIR" --exclude="./.before-restore-*" --anchored --no-wildcards --exclude-from="$work/stored" \
-        -czf "$files.partial" . -C "$work" .uploads-in-store \
+        -czf "$files.partial" . -C "$work" ./.uploads-in-store \
     || ! tar -tzf "$files.partial" > /dev/null; then
   rm -f -- "$dump"
   log "could not archive the app's files in $APPDATA_DIR. No backup taken."
