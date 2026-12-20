@@ -341,5 +341,9 @@
   "An experiment's page has **Analyse in BioAnalyst**, and **Get BioAnalyst for Mac**, now a free download.": "实验页面上有 **在 BioAnalyst 中分析**，以及 **获取 BioAnalyst Mac 版**，现在可以免费下载。",
   "The AI panel reads your **Reading**: **Ask this paper**, **Papers about this**, and **Draft a protocol** from a paper's Methods.": "AI 面板能读你的 **文献** 了：**问这篇文献**、**相关文献**，以及从论文的方法部分 **起草实验流程**。",
   "**Compare with a paper** sets a protocol beside the paper it cites, each difference with its quote and page.": "**对比文献** 把实验流程和它所引的论文并排对比，每处不同都附有原文引文和页码。",
-  "An experiment's title row fits on a laptop: some of its buttons show their icon only.": "在笔记本电脑上，实验的标题栏放得下了：部分按钮只显示图标。"
+  "An experiment's title row fits on a laptop: some of its buttons show their icon only.": "在笔记本电脑上，实验的标题栏放得下了：部分按钮只显示图标。",
+  "Delete a litter made by mistake on the **Litters** tab: its row's bin, or tick several and **Delete**.": "建错的窝可以在 **窝** 标签页删除：点这一行的垃圾桶，或者勾选多窝后点 **删除**。",
+  "A notebook link shows the record's name only; put the cursor on it to see what was typed.": "记录本里的链接只显示记录名称；把光标移到上面可以看到原来输入的内容。",
+  "A link in a notebook table stays inside its cell.": "记录本表格里的链接不会再超出格子。",
+  "**@** lists the plasmid named what you typed first, before the plasmids built on it.": "**@** 会先列出名称就是你所输入内容的质粒，再列出以它为骨架的质粒。"
 }
