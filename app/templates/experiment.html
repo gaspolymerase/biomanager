@@ -19,20 +19,20 @@
 
 {% block page_actions %}
   <span class="sheet-save" data-save-status aria-live="polite"></span>
-  <a class="btn" href="{{ back_url }}">{{ icon('back') }} {{ _('All experiments') }}</a>
+  <a class="btn" href="{{ back_url }}" title="{{ _('All experiments') }}">{{ icon('back') }} <span class="xp-act-label">{{ _('All experiments') }}</span></a>
   {% if notebook_on %}
     {% if notebook_page %}
       <a class="btn" href="{{ url_for('notebook', page=notebook_page) }}"
-         title="{{ _('Your notebook page for this experiment, with its manipulations and readout') }}">{{ icon('notebook') }} {{ _('Notebook page') }}</a>
+         title="{{ _('Your notebook page for this experiment, with its manipulations and readout') }}">{{ icon('notebook') }} <span class="xp-act-label">{{ _('Notebook page') }}</span></a>
     {% else %}
       <form method="post" action="{{ url_for('expsteps.add_to_notebook', experiment_id=experiment.id) }}">
-        <button type="submit" class="btn" title="{{ _("A page in your notebook with this experiment's manipulations and readout, kept up to date") }}">{{ icon('notebook') }} {{ _('Add to notebook') }}</button>
+        <button type="submit" class="btn" title="{{ _("A page in your notebook with this experiment's manipulations and readout, kept up to date") }}">{{ icon('notebook') }} <span class="xp-act-label">{{ _('Add to notebook') }}</span></button>
       </form>
     {% endif %}
   {% endif %}
   {% if notebook_on and ai_panel_shown() %}
     <button type="button" class="btn" data-ai-ask="{{ _('Which papers in my Reading are about this experiment? Search them with its name, its model and strains, its procedures and its readout, and list each paper with the passage that matches and its page.') }}"
-            title="{{ _('The AI panel searches the papers in your Reading') }}">{{ icon('book-open') }} {{ _('Papers about this') }}</button>
+            title="{{ _('The AI panel searches the papers in your Reading') }}">{{ icon('book-open') }} <span class="xp-act-label">{{ _('Papers about this') }}</span></button>
   {% endif %}
   {% if analyses %}
     {% set latest = analyses[0] %}
@@ -42,6 +42,16 @@
     {% endif %}
     <a class="btn" href="{{ latest.url }}"
        title="{{ ngettext('%(num)s analysis of this experiment, sent from BioAnalyst. This opens the newest, “%(title)s”.', '%(num)s analyses of this experiment, sent from BioAnalyst. This opens the newest, “%(title)s”.', analyses|length, title=latest.title) }}">{{ icon('book-open') }} {{ _('Analysis') }}{% if analyses|length > 1 %} <span class="badge">{{ analyses|length }}</span>{% endif %}</a>
+  {% elif analyse %}
+    {# No analysis yet: open the experiment in BioAnalyst, or get it (projects.analyse_link) #}
+    <details class="xp-analyse" data-popover>
+      <summary class="btn" title="{{ _("Analyse this experiment's raw data in BioAnalyst, on your computer") }}">{{ icon('external-link') }} BioAnalyst</summary>
+      <div class="menu xp-analyse-menu">
+        <a class="menu-item" href="{{ analyse.app }}" target="_blank" rel="noopener">{{ icon('external-link') }} {{ _('Analyse in BioAnalyst') }}</a>
+        <a class="menu-item" href="{{ analyse.site }}" target="_blank" rel="noopener">{{ icon('download') }} {{ _('Get BioAnalyst for Mac') }}</a>
+        <p class="xp-analyse-note">{{ _('BioAnalyst analyses the raw data on your computer and sends its report back here, as a notebook page for you to approve. Free, for macOS on Apple silicon.') }}</p>
+      </div>
+    </details>
   {% endif %}
   {% if experiment.editable and experiment.status == 'planned' %}
     <form method="post" action="{{ url_for('experiments.start', experiment_id=experiment.id) }}"

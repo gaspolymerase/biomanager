@@ -28,7 +28,7 @@
   <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=85a80fc6bd">
+  <link rel="stylesheet" href="../style.css?v=a9b51c9dc6">
 </head>
 <body>
 
@@ -39,6 +39,7 @@
       <a href="features.html">功能</a>
       <a href="server.html">为实验室部署</a>
       <a href="guide.html">用户指南</a>
+      <a href="bioanalyst.html">BioAnalyst</a>
     </nav>
     <a class="nav-gh" href="https://github.com/gaspolymerase/biomanager" aria-label="BioManager 的 GitHub 仓库"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#github"/></svg><span>GitHub</span></a>
     <a class="lang-link" href="../download.html" hreflang="en" lang="en" data-lang="en">English</a>
@@ -115,6 +116,20 @@
                 <p class="fine">Claude：<b>Customize → Plugins → Add → Upload plugin</b>，选这个 zip。ChatGPT：在
                   platform.openai.com/plugins 上传，再分享给实验室成员。详细步骤和其他应用见
                   <a href="guide/connect-an-ai-assistant.html">连接 AI 助手</a>。</p>
+              </div>
+            </div>
+          </div>
+          <div class="mobile-dl" id="bioanalyst">
+            <div class="card">
+              <span class="ic ic-blue"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#chart"/></svg></span>
+              <div>
+                <h3>给你的原始数据：BioAnalyst</h3>
+                <p>同一家族的 BioAnalyst 在你自己的电脑上分析流式文件、酶标板、凝胶、图像和单细胞数据，每个数字都能追溯到出处。它能打开你在 BioManager 里记录的实验，并把报告送回来由你批准。</p>
+                <div class="cta left">
+                  <a class="btn btn-primary" href="https://github.com/gaspolymerase/bioanalyst/releases/latest/download/BioAnalyst-macOS-AppleSilicon.dmg">BioAnalyst Mac 版（.dmg）</a>
+                  <a class="btn" href="bioanalyst.html">了解 BioAnalyst</a>
+                </div>
+                <p class="fine">适用于 Apple 芯片的 macOS。第一次打开时会下载分析工具，约 1 GB，只需一次。第一次打开的方法和 BioManager 一样（<b>隐私与安全性 → 仍要打开</b>）。它用本地模型，或 Claude Code、Codex 做分析。</p>
               </div>
             </div>
           </div>

@@ -1508,14 +1508,24 @@ kbd {
 @media (min-width: 900px) { .ba-get { grid-template-columns: minmax(0, 1fr) auto; } }
 .ba-get h2 { margin-bottom: 0.4em; }
 .ba-get p { max-width: 36em; margin: 0; }
+.ba-get p + p { margin-top: 0.6em; }
+.ba-get-note { font-size: 14px; color: var(--fg-3); }
 .ba-get-cta { display: flex; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 859px) {
   .ba-compare-zh .ba-row [role="cell"]:nth-child(2)::before { content: "本地模型："; }
   .ba-compare-zh .ba-row [role="cell"]:nth-child(3)::before { content: "Claude Code 或 Codex："; }
 }
-/* The home page's pointer to BioAnalyst, under the AI panel's points. */
-.ai-new-also { margin: -6px 0 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; max-width: 34em; }
-.ai-new-also b { color: var(--fg); }
+/* The home page's BioAnalyst section: its gate workbench beside what it does, in BioAnalyst's blue. */
+.ba-home-row { display: grid; gap: clamp(28px, 4vw, 48px); align-items: center; }
+@media (min-width: 980px) { .ba-home-row { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.ba-home-shot { margin: 0; }
+.ba-home-shot img { display: block; width: 100%; height: auto; }
+.ba-home-shot figcaption { margin-top: 10px; font-size: 13px; color: var(--fg-3); text-align: center; }
+.ba-home .ba-lockup { margin-bottom: 16px; }
+.ba-home h2 { margin-bottom: 22px; }
+.ba-home .ai-new-points .ic { color: #3458d0; background: rgba(52, 88, 208, 0.09); }
+@media (prefers-color-scheme: dark) { .ba-home .ai-new-points .ic { color: #8fb2ff; background: rgba(143, 178, 255, 0.12); } }
+.ba-home-fine { margin: 14px 0 0; font-size: 13px; color: var(--fg-3); }
 :lang(zh) .ba-hero h1 { font-size: clamp(1.9rem, 1.1rem + 2.6vw, 3.2rem); max-width: none; }
 :lang(zh) .ba-rail li { grid-template-columns: 4.2em minmax(0, 1fr); }
 @media (max-width: 560px) { :lang(zh) .ba-rail li { grid-template-columns: 1fr; } }

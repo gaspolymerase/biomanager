@@ -293,6 +293,20 @@ def bioanalyst_link(body: str) -> str:
     return m.group(0) if m else ""
 
 
+def analyse_link(experiment_id: int) -> dict:
+    """Analyse in BioAnalyst, on an experiment's page that has no analysis
+    yet: the bioanalyst:// link that opens the experiment in BioAnalyst
+    (0.2.1 and later), with the address BioAnalyst connects to (the lab
+    server's BIOMANAGER_BASE_URL, else the one this page was opened at), and
+    BioAnalyst's page on the website, in the page's language, for a
+    computer that doesn't have it."""
+    from urllib.parse import urlencode
+    from . import lab, security
+    server = security.base_url() or request.host_url.rstrip("/")
+    return {"app": f"bioanalyst://experiment/{experiment_id}?{urlencode({'server': server})}",
+            "site": lab.guide_url().replace("guide.html", "bioanalyst.html#get")}
+
+
 def analyses_of(session, experiment_id: int) -> list[dict]:
     """The analyses of one experiment the viewer may open, the newest first:
     notebook pages tagged analysis that show or link to it, as BioAnalyst
