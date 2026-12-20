@@ -40,7 +40,7 @@ These come from the watchdog (`deploy/host/install.sh`). Without it, look at
 | --- | --- | --- |
 | **site** | `/healthz` does not answer over HTTPS | [The site is down](#the-site-is-down) |
 | **containers** | a service stopped or is unhealthy | **server** `docker compose ps`, then `docker compose logs --tail 100 <service>`; `docker compose up -d` restarts anything stopped |
-| **disk** | the disk is over 85% full | **server** `df -h /`, `docker system df`; `docker image prune -f` frees old images. If backups grew, lower `KEEP_LOCAL` in `.env` |
+| **disk** | the disk is over 85% full | **server** `df -h /`, `docker system df`; `docker image prune -f` frees old images. If backups grew, lower `KEEP_LOCAL` in `.env`; papers' PDFs are often why ([Papers' PDFs and backup size](#papers-pdfs-and-backup-size)) |
 | **backup** | no good backup for 26 hours | **server** `docker compose logs backup`; run one now with `docker compose exec backup backup.sh` |
 | **restore-test** | the weekly restore test has not passed for 8 days | **server** `docker compose exec backup restore-test.sh` and read what it says. Treat this as urgent: the backups may not be restorable |
 | **offsite** | last night's off-site copy failed (the local backup is fine) | **server** `docker compose logs backup` names the reason: no answer from the storage, a wrong password, or a key that may not write. Run one now: `docker compose exec backup backup.sh` |
@@ -401,6 +401,39 @@ the other apps that run on a lab computer don't need it.
 | Off-site storage key | create a new key (this bucket, read and write), **server** `sudo host/offsite-setup.sh` again with it, then delete the old key | nothing |
 | Backup password | not rotated in place: it encrypts every stored copy. To change it: `docker compose exec backup restic key add` (it asks for the new one), put the new one in `.env` and your password manager, `docker compose up -d`, then `docker compose exec backup restic key list` and `restic key remove <ID>` the old one (restic won't remove the key it is using) | nothing |
 | An admin's SSH key | make a new key, put its `.pub` in the server's `~/.ssh/authorized_keys`, remove the old line | nothing |
+
+## Papers' PDFs and backup size
+
+A paper note in Reading can hold its PDF (added by hand, or brought from
+Zotero). Those PDFs are uploads like any other, so they are in every backup,
+and they are usually the biggest thing a lab keeps:
+
+- **A PDF**: 1 to 5 MB for most papers, more with supplements. Gzip hardly
+  shrinks them, so the nightly files archive grows by about their full size.
+- **Its text**: BioManager keeps each PDF's words for search (about 80 KB a
+  paper; 3,000 papers came to 243 MB) in the database, so the nightly dump
+  grows too, though it compresses well.
+- **Every copy is whole.** Each backup is a full archive locked with the lab's
+  key, so neither the server nor restic can share one PDF between nights:
+  `KEEP_LOCAL` copies on the server, and off-site the 30 daily, 12 weekly and
+  24 monthly copies it keeps each hold every PDF again.
+
+So 1,000 papers at 2 MB add about 2 GB to each backup: some 60 GB on the
+server with `KEEP_LOCAL=30`, and over 100 GB off-site in time. To see where
+your lab is:
+
+```bash
+# server
+docker compose exec db psql -U biomanager -d biomanager -Atc "SELECT count(DISTINCT upload) FROM paper_texts"   # PDFs read
+docker compose exec app du -sh /data/uploads           # all uploads, PDFs included
+docker compose exec backup sh -c 'ls -lht /backups/files | head -n 4; du -sh /backups'
+```
+
+If that is more than the disk or the off-site storage can take, lower
+`KEEP_LOCAL` in `.env` (`docker compose up -d backup`), or give the backups a
+bigger disk (`BACKUP_DIR`). Backups can't yet leave papers' PDFs out, nor
+keep each one only once; a paper note's text and details are in the database
+either way.
 
 ## Checking on it by hand
 
