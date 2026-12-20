@@ -631,12 +631,18 @@ LEFT_OUT = re.compile(r"\s*(?:\[[^\]]*\]|\.\.\.|…)\s*")
 QUOTES_CHECKED = 60
 
 
+# A hyphen inside a word, or at a line's end before the rest of it: a PDF
+# that breaks "post-fixed" over a line keeps "postfixed" (tidy), so both
+# sides of a comparison drop it.
+IN_WORD_HYPHEN = re.compile(r"(?<=[^\W_])-\s*(?=[^\W_])")
+
+
 def _plain(text: str) -> str:
     """Text as a quote is compared: its letters and digits, in lower case,
     one space between words, so line breaks, curly quotes, dashes and the
     PDF's hyphenation don't hide a sentence that is there."""
-    text = HYPHEN_BREAK.sub(r"\1\2", unicodedata.normalize("NFKC", text or "").replace("­", ""))
-    return " ".join(WORD.findall(text.lower()))
+    text = unicodedata.normalize("NFKC", text or "").replace("­", "")
+    return " ".join(WORD.findall(IN_WORD_HYPHEN.sub("", text).lower()))
 
 
 def quotes_in(text: str) -> list[dict]:
