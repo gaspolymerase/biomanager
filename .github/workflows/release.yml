@@ -237,7 +237,7 @@ jobs:
             org.opencontainers.image.title=BioManager
             org.opencontainers.image.description=BioManager lab server (see biomanager-server.tar.gz in the release)
             org.opencontainers.image.version=${{ env.VERSION }}
-            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.licenses=LicenseRef-MITNC-1.0
             org.opencontainers.image.url=https://biomanager.org/server.html
 
       # The same image as files for the release; the layers come from the build's cache.

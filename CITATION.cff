@@ -11,7 +11,7 @@ authors:
   - name: gaspolymerase
 repository-code: "https://github.com/gaspolymerase/biomanager"
 url: "https://biomanager.org"
-license: MIT
+license-url: "https://github.com/gaspolymerase/biomanager/blob/master/LICENSE"
 keywords:
   - lab management
   - mouse colony management

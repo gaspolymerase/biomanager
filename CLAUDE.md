@@ -14,6 +14,17 @@ Decisions that are hard to reverse, and why they were made, are in
 `docs/adr/` (one short file each, numbered). Read the ones in the area you
 change; add one when you make such a decision.
 
+## Licence and commit authors
+
+BioManager is under MITNC-1.0 (`LICENSE`, `docs/adr/0012`); call it that
+wherever the licence is named, and `LicenseRef-MITNC-1.0` where a field
+takes an SPDX id. Never make a commit as Claude: set git's `user.name` and
+`user.email` to the maintainer's own name and GitHub address (as their
+earlier commits show) before committing, so Claude is never listed among the
+contributors. A `Co-Authored-By: Claude`
+trailer is allowed. `.github/workflows/authors.yml` checks every pull
+request and push to master.
+
 ## Changing the database's shape
 
 Never add a column or table by hand-written ALTER at start-up any more

@@ -1,0 +1,36 @@
+name: authors
+
+# GitHub lists a commit's author as a contributor. Claude may help write a
+# commit (a Co-Authored-By trailer is fine), but no commit is authored or
+# committed as Claude, so Claude is never listed (docs/adr/0012).
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  no-claude-author:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: No commit authored or committed by Claude
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            range="$HEAD"
+          else
+            range="$BASE..$HEAD"
+          fi
+          bad=$(git log --format='%h %an <%ae> / %cn <%ce>' "$range" \
+                | grep -i -E '<noreply@anthropic\.com>|<[^>]*claude[^>]*>' || true)
+          if [ -n "$bad" ]; then
+            echo "These commits are authored or committed as Claude; set git's user.name and user.email to a person and amend them:"
+            echo "$bad"
+            exit 1
+          fi

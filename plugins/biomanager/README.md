@@ -80,5 +80,5 @@ terms at [biomanager.org/terms](https://biomanager.org/terms).
 
 ## Licence
 
-MIT, like BioManager. Source and issues:
+MITNC-1.0, like BioManager. Source and issues:
 [github.com/gaspolymerase/biomanager](https://github.com/gaspolymerase/biomanager).

@@ -5229,6 +5229,9 @@ success" — remove the marker then. GitHub Actions runs the suite on every
 pull request and every push to master, on SQLite and on PostgreSQL, with
 `scripts/test-parallel.py -j 4` (`.github/workflows/tests.yml`; Actions →
 tests → *Run workflow* tests a branch with no pull request).
+`.github/workflows/authors.yml` fails a pull request or a push to master
+holding a commit authored or committed as Claude, which GitHub would list
+among the contributors (ADR 0012); a `Co-Authored-By` trailer is fine.
 
 ### A big lab: the load test
 

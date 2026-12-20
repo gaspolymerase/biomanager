@@ -140,7 +140,7 @@ def plugin_json() -> dict:
         "author": {"name": "BioManager", "url": SITE},
         "homepage": f"{SITE}/guide/ai-assistants",
         "repository": REPO,
-        "license": "MIT",
+        "license": "LicenseRef-MITNC-1.0",
         "keywords": ["lab", "laboratory", "mouse colony", "zebrafish", "drosophila", "lab notebook",
                      "animal facility", "LIMS"],
         "icon": "./icon.svg",
@@ -172,7 +172,7 @@ def portable_json() -> dict:
         "author": {"name": "BioManager", "url": SITE},
         "homepage": f"{SITE}/guide/ai-assistants",
         "repository": REPO,
-        "license": "MIT",
+        "license": "LicenseRef-MITNC-1.0",
         "keywords": plugin_json()["keywords"],
         "extensions": {"com.openai": {"interface": {
             "displayName": "BioManager",
@@ -207,7 +207,7 @@ def kimi_json() -> dict:
         "keywords": plugin_json()["keywords"],
         "author": {"name": "BioManager"},
         "homepage": f"{SITE}/guide/ai-assistants",
-        "license": "MIT",
+        "license": "LicenseRef-MITNC-1.0",
         "skills": "./skills/",
         "commands": "./commands/",
         "interface": {

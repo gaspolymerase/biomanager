@@ -16,7 +16,7 @@
     "name": "BioManager"
   },
   "homepage": "https://biomanager.org/guide/ai-assistants",
-  "license": "MIT",
+  "license": "LicenseRef-MITNC-1.0",
   "skills": "./skills/",
   "commands": "./commands/",
   "interface": {

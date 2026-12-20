@@ -15,7 +15,7 @@
   <img alt="SQLite or PostgreSQL" src="https://img.shields.io/badge/database-SQLite%20%7C%20PostgreSQL-4169E1?logo=postgresql&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/runs%20on-macOS%20%7C%20Windows%20%7C%20Linux-555555">
   <img alt="Dark mode" src="https://img.shields.io/badge/dark%20mode-yes-1f2937">
-  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2ea44f"></a>
+  <a href="LICENSE"><img alt="MITNC-1.0 licence" src="https://img.shields.io/badge/licence-MITNC--1.0-2ea44f"></a>
 </p>
 
 <p align="center">
@@ -2095,7 +2095,7 @@ screenshots, see `scripts/screenshots.py`.
 
 ## 🙏 Licence and credits
 
-BioManager is released under the [MIT licence](LICENSE). If you use it in
+BioManager is released under the [MITNC-1.0 licence](LICENSE). If you use it in
 your research, **Cite this repository** on the GitHub page gives the
 citation in APA or BibTeX (from [CITATION.cff](CITATION.cff)).
 

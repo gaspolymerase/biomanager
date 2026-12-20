@@ -302,8 +302,8 @@ FOOT = {
         product="Product", learn="Learn", project="Project",
         features="Features", download="Download", server="Run it for your lab", releases="All releases",
         guide="User guide", try_it="Try it first", excel="Coming from Excel", trouble="Troubleshooting",
-        source="Source on GitHub", licence="MIT licence", privacy="Privacy", terms="Terms",
-        legal=('Released under the <a href="{repo}/blob/master/LICENSE">MIT licence</a>. Icons from '
+        source="Source on GitHub", licence="MITNC-1.0 licence", privacy="Privacy", terms="Terms",
+        legal=('Released under the <a href="{repo}/blob/master/LICENSE">MITNC-1.0 licence</a>. Icons from '
                '<a href="https://lucide.dev">Lucide</a> (ISC licence), with the lab\'s own drawn for BioManager. Text in '
                '<a href="https://vercel.com/font">Geist</a> (SIL Open Font Licence). '
                'The people and records in the screenshots and clips are made up.')),
@@ -314,8 +314,8 @@ FOOT = {
         product="产品", learn="上手", project="项目",
         features="功能", download="下载", server="为实验室部署", releases="所有版本",
         guide="用户指南", try_it="先试一遍", excel="从 Excel 过来", trouble="常见问题排查",
-        source="GitHub 源代码", licence="MIT 许可证", privacy="隐私", terms="使用条款",
-        legal=('以 <a href="{repo}/blob/master/LICENSE">MIT 许可证</a>发布。图标来自 '
+        source="GitHub 源代码", licence="MITNC-1.0 许可证", privacy="隐私", terms="使用条款",
+        legal=('以 <a href="{repo}/blob/master/LICENSE">MITNC-1.0 许可证</a>发布。图标来自 '
                '<a href="https://lucide.dev">Lucide</a>（ISC 许可证），实验室用的图标为 BioManager 自绘。文字字体为 '
                '<a href="https://vercel.com/font">Geist</a>（SIL 开源字体许可证）。'
                '截图和视频中的人员和记录均为虚构。')),
