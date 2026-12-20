@@ -715,21 +715,59 @@ p { margin: 0 0 1em; color: var(--fg-2); }
 }
 
 /* ------------------------------------------------------------ download */
-.get { display: grid; gap: 40px; align-items: start; }
-@media (min-width: 900px) { .get { grid-template-columns: 5fr 7fr; gap: 64px; } }
-.downloads { display: grid; gap: 12px; }
-@media (min-width: 520px) { .downloads { grid-template-columns: repeat(2, 1fr); } }
-.dl {
-  display: flex; flex-direction: column; gap: 4px; padding: 18px 20px;
-  border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--card);
-  color: var(--fg); transition: border-color 0.15s;
+/* The Download page: a tab for each system, the visitor's own chosen by
+   site.js, over one panel with that system's file and its three steps; then
+   what goes with the app. Without scripts every panel shows, one after another. */
+.dl-page { padding: clamp(28px, 5vw, 64px) 0 var(--section); }
+.dl-head h1 { margin: 0 0 8px; font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.25rem); }
+.dl-head .lede { margin: 0 0 6px; }
+.dl-head .dl-version { margin: 0; }
+.dl-pick { margin-top: clamp(28px, 4vw, 44px); }
+.dl-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px; border-radius: 16px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.dl-tabs[hidden] { display: none; }
+.dl-tabs button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 42px; padding: 0 4px;
+  border: 0; border-radius: 12px; background: none; cursor: pointer; white-space: nowrap;
+  font: 600 13px/1 var(--font-body); color: var(--fg-2);
 }
-.dl:hover { text-decoration: none; border-color: var(--accent); }
-.dl.mine { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.dl-os { font: 600 18px/1.2 var(--font-display); letter-spacing: -0.015em; }
-.dl-os::after { content: " ↓"; color: var(--accent-ink); }
-.dl-sub { font-size: 14px; color: var(--fg-3); }
-.dl-links { font-size: 14px; color: var(--fg-3); margin: 16px 0 0; }
+.dl-tabs button:hover { color: var(--fg); }
+.dl-tabs svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+.dl-tabs button[aria-selected="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 40, 30, 0.16); }
+@media (min-width: 900px) {
+  .dl-tabs { display: inline-flex; }
+  .dl-tabs button { gap: 9px; padding: 0 16px; font-size: 15px; }
+  .dl-tabs button.mine::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+}
+.dl-panels { display: grid; gap: 12px; margin-top: 12px; }
+.dl-panel { display: grid; gap: 28px; padding: clamp(22px, 3.4vw, 40px); border-radius: 20px; border: 1px solid var(--line-strong); background: var(--card); }
+.dl-panel[hidden] { display: none; }
+@media (min-width: 900px) { .dl-panel { grid-template-columns: 5fr 6fr; gap: 48px; } }
+.dl-os { width: 44px; height: 44px; fill: currentColor; color: var(--accent-ink); }
+.dl-get h2 { margin: 16px 0 6px; font-size: 1.7rem; }
+.dl-get p { margin: 0 0 22px; font-size: 15px; color: var(--fg-3); }
+.dl-get p b { font-weight: 600; color: var(--fg-2); }
+.dl-mine { margin-left: 10px; padding: 3px 10px; border-radius: 999px; font: 600 12px/1.5 var(--font-body); letter-spacing: 0; vertical-align: 5px; background: var(--accent-soft); color: var(--accent-ink); }
+.dl-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.dl-steps { margin: 0; padding: 0; list-style: none; counter-reset: dl; align-self: center; }
+.dl-steps li { position: relative; padding: 0 0 20px 46px; counter-increment: dl; }
+.dl-steps li:last-child { padding-bottom: 0; }
+.dl-steps li::before {
+  content: counter(dl); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font: 600 14px/1 var(--font-display); background: var(--accent-soft); color: var(--accent-ink);
+}
+.dl-steps li > b { display: block; font: 600 16px/1.9 var(--font-display); color: var(--fg); }
+.dl-steps li > span { font-size: 15px; color: var(--fg-2); }
+.dl-steps li > span b { font-weight: 600; color: var(--fg); }
+.dl-steps code { font-size: 13px; }
+.dl-extras { display: grid; gap: 12px; margin-top: 12px; }
+@media (min-width: 900px) { .dl-extras { grid-template-columns: repeat(3, 1fr); } }
+.dl-extra { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-content: start; padding: 20px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+.dl-extra .ic { margin: 0; }
+.dl-extra h3 { margin: 0; font-size: 1.05rem; line-height: 1.4; }
+.dl-extra p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--fg-3); }
+.dl-extra-btns { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dl-links-more { font-size: 14px; color: var(--fg-3); margin: 18px 0 0; }
+.dl-page .promises-row { margin-top: clamp(40px, 5vw, 64px); }
 /* The version the buttons download (written in the page, brought up to date
    from GitHub when it answers), and the invitation to star and give feedback. */
 .dl-version { font-size: 14px; color: var(--fg-3); margin: 0 0 14px; }
@@ -753,15 +791,7 @@ p { margin: 0 0 1em; color: var(--fg-2); }
 }
 .step p { font-size: 15px; margin: 0; }
 
-.dl-alt u { cursor: pointer; color: var(--accent-ink); text-decoration: none; }
-.dl-alt u:hover { text-decoration: underline; }
-.mobile-dl { margin-top: 16px; }
-.mobile-dl .card { display: flex; gap: 18px; align-items: flex-start; }
-.mobile-dl .card .ic { margin: 0; }
-.mobile-dl h3 { font-size: 1.1rem; }
-.mobile-dl p { font-size: 15px; }
 .cta.left { justify-content: flex-start; margin-bottom: 14px; }
-[data-os].mine { box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* FAQ */
 details { border-bottom: 1px solid var(--line); padding: 4px 0; }
