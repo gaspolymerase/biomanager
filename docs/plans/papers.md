@@ -1,6 +1,6 @@
 # Plan: papers you can open, search and ask
 
-Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; steps 4 (the AI reads the papers) and 5 (draft a protocol, compare with a paper) built 2026-12-18. Still to do: the run on a real model (see Tests).
+Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; steps 4 (the AI reads the papers) and 5 (draft a protocol, compare with a paper) built 2026-12-18. Run for real on Claude Code 2026-12-19; still to do: a run on an open model (see Tests).
 
 **Reading** already keeps a lab's papers: a reading page per paper with its
 authors, journal, year, DOI and Zotero link, filled in from a DOI or from
@@ -265,7 +265,25 @@ new column. `scripts/upgrade-check.py` with SQLite and `--postgres`.
 - The protocol draft cites the paper and carries a quote under each step.
   Run for real on Qwen4 on the cluster and one hosted model before release,
   as `ai-inside.md` does. (Built: the quote check, the cite and the panel's
-  context are tested; the real run is still to do.)
+  context are tested.)
+- Run for real on 2026-12-19 with Claude Code (`claude -p`, the panel's CLI
+  provider, over MCP) in a demo lab, on a made-up paper whose Methods hold
+  three procedures:
+  - **Draft a protocol** read the Methods, listed the three procedures and
+    asked which; told "the perfusion and histology", it proposed a protocol
+    with the paper cited first, the strain from Animals, eight steps each
+    over its sentence and page, and a `____ (not in the paper)` blank for
+    every volume, needle, time and concentration the paper leaves out,
+    including a step the paper skips (freezing and embedding). BioManager
+    found every quote in the paper (some run over the PDF's line breaks):
+    no warning.
+  - **Compare with a paper** found the one paper the protocol cites without
+    asking, and listed the six differences planted in it (dose, PBS
+    temperature, flow rate, post-fix time, section thickness, instrument),
+    each with the paper's words, and what each side leaves out. It changed
+    nothing.
+  - Still to do: the same run on an open model. The cluster GPU used for
+    Qwen4 before is no longer available; a model on a lab computer will do.
 
 ### Docs (same piece of work)
 
