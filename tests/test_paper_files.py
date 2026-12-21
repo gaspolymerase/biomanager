@@ -11,17 +11,29 @@ from app import paper_files, uploads  # noqa: E402
 from app.db import SessionLocal  # noqa: E402
 
 
-def make_pdf(pages: list[list[str]], drawn: bool = False) -> bytes:
+def _escaped(line: str) -> str:
+    return line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
+
+def make_pdf(pages: list, drawn: bool = False) -> bytes:
     """A PDF whose pages carry these lines of text (Helvetica), or, with
-    `drawn`, pictures only: a filled box a page, as a scan has no words."""
+    `drawn`, pictures only: a filled box a page, as a scan has no words.
+    A page given as {"title", "left", "right"} is set as journals set one:
+    a title across the page, then two columns, each line placed where it
+    goes, the left column written before the right."""
     objects = ["<< /Type /Catalog /Pages 2 0 R >>", "",
                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
     kids = []
     for lines in pages:
         if drawn:
             stream = "0.5 g 72 72 450 650 re f"
+        elif isinstance(lines, dict):
+            placed = [(72, 740, lines["title"])]
+            for x, column in ((72, lines["left"]), (320, lines["right"])):
+                placed += [(x, 700 - 12 * i, line) for i, line in enumerate(column)]
+            stream = "BT /F1 9 Tf " + " ".join(f"1 0 0 1 {x} {y} Tm ({_escaped(t)}) Tj" for x, y, t in placed) + " ET"
         else:
-            esc = [line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") for line in lines]
+            esc = [_escaped(line) for line in lines]
             stream = "BT /F1 11 Tf 14 TL 72 720 Td " + " ".join(f"({line}) Tj T*" for line in esc) + " ET"
         objects.append(f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream")
         content = len(objects)
@@ -492,3 +504,74 @@ class MethodsIntoAProtocol(AIPapers):
         html = self.client.get(f"/notebook?page={protocol}").get_data(as_text=True)
         self.assertIn('data-ai-ask="Compare this protocol with the paper it cites', html)
         self.assertIn("Compare with a paper", html)
+
+
+# A page set in two columns, as most journals set theirs: the Methods start
+# at the foot of the left column and run on at the top of the right, with
+# words broken over lines (trans-cardially) and over the columns (post-fixed).
+TWO_COLUMNS = {
+    "title": "Orientation maps in mouse visual cortex",
+    "left": ["Introduction", "Neurons in V1 prefer some", "orientations over others, and", "the maps they form differ",
+             "from cat to mouse in layout.", "Methods", "Mice were anaesthetised with", "isoflurane and perfused trans-",
+             "cardially with 4% PFA at 5 ml/min.", "Brains were post-"],
+    "right": ["fixed overnight at 4 C and cut", "at 40 um on a vibratome.", "Sections were stained with",
+              "DAPI and imaged on a confocal.", "Results", "Most cells in layer 2/3 were", "tuned to one orientation and",
+              "kept it across all sessions."],
+}
+
+
+class TwoColumns(AIPapers):
+    """A two-column paper reads column by column: search, read_paper's
+    sections and the quote check see its sentences whole. (pypdf reads a
+    page's text in the order the PDF writes it, which for a journal's page
+    is a column at a time.)"""
+    scope = "propose"
+
+    def test_the_left_column_is_read_before_the_right_and_the_lines_arent_mixed(self):
+        _page, url = self.paper(self.client, make_pdf([TWO_COLUMNS]))
+        text = self.texts(url)[1]
+        self.assertIn("isoflurane and perfused transcardially with 4% PFA at 5 ml/min.", text)
+        self.assertIn("Brains were postfixed overnight at 4 C and cut", text)
+        self.assertLess(text.index("Introduction"), text.index("Methods"))
+        self.assertLess(text.index("Methods"), text.index("Results"))
+        for line in text.splitlines():  # no line with words of both columns
+            self.assertFalse(any(w in line for w in ("prefer", "anaesthetised")) and
+                             any(w in line for w in ("vibratome", "confocal", "tuned")), line)
+
+    def test_search_and_read_paper_find_the_methods_over_both_columns(self):
+        page, _ = self.paper(self.client, make_pdf([TWO_COLUMNS]))
+        self.assertEqual(self.text_state(self.client, page), "text")
+        self.assertIn(page, self.found(self.client, "transcardially vibratome"))
+        out = self.tool("read_paper", paper=page, section="methods")
+        methods = " ".join(p["text"] for p in out["text"])
+        self.assertTrue(methods.startswith("Methods"), methods)
+        self.assertIn("perfused transcardially", methods)
+        self.assertIn("at 40 um on a vibratome.", methods)
+        self.assertNotIn("Neurons in V1", methods)
+        self.assertNotIn("Most cells", methods)
+
+    def test_a_quote_running_over_the_columns_is_found(self):
+        page, _ = self.paper(self.client, make_pdf([TWO_COLUMNS, ["Supplement"] + filler()]))
+        cite = self.tool("read_paper", paper=page, pages="1")["cite"]
+        body = f"""Drafted from {cite}.
+
+## Steps
+1. Perfuse.
+   > “Mice were anaesthetised with isoflurane and perfused transcardially with 4% PFA at 5 ml/min.” (p. 1)
+2. Post-fix and cut.
+   > “Brains were post-fixed overnight at 4 C and cut at 40 um on a vibratome.” (p. 1)
+3. Stain.
+   > “Sections were stained with DAPI and imaged on a two-photon microscope.” (p. 1)
+"""
+        out = self.tool("propose_changes", summary="A protocol from a two-column paper", changes=[
+            {"action": "notebook_page_new", "fields": {"title": uniq("Perfusion"), "kind": "protocol", "body": body}}])
+        self.assertNotIn("error", out, out)
+        warned = out.get("warnings", [])
+        self.assertEqual(len(warned), 1, warned)
+        self.assertIn("two-photon microscope.” (p. 1) is not in", warned[0])
+
+    def test_a_word_hyphenated_in_the_quote_or_broken_in_the_pdf_is_the_same(self):
+        pages = {1: paper_files._plain(paper_files.tidy("Brains were post-\nfixed. AAV-\nPHP.eB was given."))}
+        self.assertEqual(paper_files._found_on(pages, "Brains were post-fixed."), [1])
+        self.assertEqual(paper_files._found_on(pages, "Brains were postfixed."), [1])
+        self.assertEqual(paper_files._found_on(pages, "AAV-PHP.eB was given"), [1])

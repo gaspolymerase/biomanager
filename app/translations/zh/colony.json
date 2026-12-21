@@ -441,5 +441,12 @@
   "The Status column of the mouse sheet.": "小鼠表格里的「状态」列。",
   "The Strain column of the mouse sheet; anyone may still type their own.": "小鼠表格里的「品系」列；任何人仍然可以自己输入。",
   "Add a transgene": "添加转基因",
-  "Add another after this": "保存后再加一只"
+  "Add another after this": "保存后再加一只",
+  "Litter %(litter)s still has mouse %(mice)s, so it was kept: a litter is its mice's date of birth. Delete that mouse or move it to another litter first.": "窝 %(litter)s 里还有小鼠 %(mice)s，所以没有删除：窝记录的是其中小鼠的出生日期。请先删除这只小鼠，或把它移到别的窝。",
+  "Litter %(litter)s still has %(num)s mice (%(mice)s), so it was kept: a litter is its mice's date of birth. Delete those mice or move them to another litter first.": "窝 %(litter)s 里还有 %(num)s 只小鼠（%(mice)s），所以没有删除：窝记录的是其中小鼠的出生日期。请先删除这些小鼠，或把它们移到别的窝。",
+  "Select litter %(id)s": "选择窝 %(id)s",
+  "Select all visible litters": "选择所有可见的窝",
+  "Delete litter %(id)s": "删除窝 %(id)s",
+  "Delete litter %(id)s? A litter that still has mice is kept. Undo from Batch history.": "删除窝 %(id)s？还有小鼠的窝会保留。可以在批量操作记录中撤销。",
+  "Delete {n} litter(s)? A litter that still has mice is kept. Undo from Batch history.": "删除 {n} 窝？还有小鼠的窝会保留。可以在批量操作记录中撤销。"
 }

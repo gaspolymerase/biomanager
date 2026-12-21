@@ -173,9 +173,13 @@
    blue background, medium blue text, small icon on the left per entity
    type. */
 .entity-mention {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  /* Inline, not inline-flex, so a long chip wraps inside a narrow table
+     cell like the words around it instead of running past the cell's
+     edge; each line of it keeps the chip's background (GitHub #211). */
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  overflow-wrap: break-word;
   padding: 1px 8px 1px 6px;
   border-radius: 5px;
   background: var(--color-brand-50);
@@ -192,9 +196,23 @@
 
 /* The record's name after its number (MentionDecoration.js); shown, not typed. */
 .entity-mention[data-entity-name]::after {
-  content: '· ' attr(data-entity-name);
+  content: ' · ' attr(data-entity-name);
   font-weight: 400;
   opacity: 0.85;
+}
+
+/* A named record's chip shows its name only (MentionDecoration.js): the
+   "@plasmid 48" it stands for is hidden until the cursor comes onto it. */
+.entity-mention-source {
+  display: none;
+}
+
+/* The name's chip moves to the next line whole, so its icon stays with the
+   name; it wraps inside only when it is wider than its table cell. */
+.entity-mention-named {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
 }
 
 .entity-mention:hover {
@@ -207,7 +225,8 @@
   display: inline-block;
   width: 13px;
   height: 13px;
-  flex: 0 0 13px;
+  margin-right: 4px;
+  vertical-align: -2px;
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;

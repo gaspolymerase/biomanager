@@ -135,6 +135,52 @@ class LitterUpdateTests(AppTestCase):
         self.assertNotRegex(open_, r'name="date_of_birth"[^>]*disabled')
 
 
+class LitterDeleteTests(AppTestCase):
+    """Litters made by mistake can be deleted, once they have no mice
+    (GitHub #222: emptying them of mice left no way to remove them)."""
+
+    def delete(self, client, *litters):
+        return self.post(client, "/colony/litters/bulk",
+                         {"action": "delete", "selected_ids": [str(n) for n in litters]})
+
+    def test_the_sheet_offers_delete_for_each_litter_and_for_the_ticked_ones(self):
+        litter = self.make_litter(self.m)
+        html = self.get_ok(self.m, "/colony?view=litters&scope=all")
+        self.assertIn(f'data-select-row value="{litter}"', html)
+        self.assertIn('data-selection-scope="litters"', html)
+        self.assertIn('action="/colony/litters/bulk"', html)
+
+    def test_empty_litters_are_deleted_in_one_batch_that_undoes(self):
+        first, second = self.make_litter(self.m), self.make_litter(self.m)
+        cage = self.make_cage(self.m, purpose="Breeding")
+        execute("insert into cage_litters (cage_id_fk, born, litter_id_fk, created_at) values (?, ?, ?, ?)",
+                cage, days_ago(3), first, days_ago(3))
+        r = self.delete(self.m, first, second)
+        self.assertNoErrors(r)
+        self.assertFlash(r, "2 litters")
+        self.assertEqual(count("litters", "id in (?, ?)", first, second), 0)
+        # The cage keeps its litter's birth date, no longer tied to the litter.
+        self.assertEqual(rows("select litter_id_fk from cage_litters where cage_id_fk=?", cage), [(None,)])
+        self.post(self.m, f"/batches/{last_batch()[0]}/undo")
+        self.assertEqual(count("litters", "id in (?, ?)", first, second), 2)
+
+    def test_a_litter_whose_mice_are_deleted_can_then_be_deleted(self):
+        col = self.make_colony(self.m, self.member, n_mice=2)
+        r = self.delete(self.m, col["litter_id"])
+        self.assertIn("still has 2 mice", " ".join(errors(r)))
+        self.assertEqual(count("litters", "id=?", col["litter_id"]), 1)
+        for mouse in col["mice"]:
+            self.post(self.m, f"/colony/mice/{mouse}/delete")
+        self.assertNoErrors(self.delete(self.m, col["litter_id"]))
+        self.assertEqual(count("litters", "id=?", col["litter_id"]), 0)
+
+    def test_someone_elses_litter_is_skipped(self):
+        col = self.make_colony(self.o, self.other, n_mice=1)
+        r = self.delete(self.m, col["litter_id"])
+        self.assertFlash(r, "not yours", "error")
+        self.assertEqual(count("litters", "id=?", col["litter_id"]), 1)
+
+
 class LitterAddExistingMouseTests(AppTestCase):
 
     def test_member_cannot_put_someone_elses_mouse_into_a_litter(self):

@@ -40,7 +40,7 @@ These come from the watchdog (`deploy/host/install.sh`). Without it, look at
 | --- | --- | --- |
 | **site** | `/healthz` does not answer over HTTPS | [The site is down](#the-site-is-down) |
 | **containers** | a service stopped or is unhealthy | **server** `docker compose ps`, then `docker compose logs --tail 100 <service>`; `docker compose up -d` restarts anything stopped |
-| **disk** | the disk is over 85% full | **server** `df -h /`, `docker system df`; `docker image prune -f` frees old images. If backups grew, lower `KEEP_LOCAL` in `.env` |
+| **disk** | the disk is over 85% full | **server** `df -h /`, `docker system df`; `docker image prune -f` frees old images. If backups grew, lower `KEEP_LOCAL` in `.env`; papers' PDFs are often why ([Papers' PDFs and backup size](#papers-pdfs-and-backup-size)) |
 | **backup** | no good backup for 26 hours | **server** `docker compose logs backup`; run one now with `docker compose exec backup backup.sh` |
 | **restore-test** | the weekly restore test has not passed for 8 days | **server** `docker compose exec backup restore-test.sh` and read what it says. Treat this as urgent: the backups may not be restorable |
 | **offsite** | last night's off-site copy failed (the local backup is fine) | **server** `docker compose logs backup` names the reason: no answer from the storage, a wrong password, or a key that may not write. Run one now: `docker compose exec backup backup.sh` |
@@ -160,9 +160,11 @@ files bring the lab's key back, so later backups open by themselves.
    ```bash
    # Mac
    scp ~/BioManagerBackups/db/<newest>.dump.age ~/BioManagerBackups/files/<newest>.tar.gz.age <your server>:/tmp/
+   scp -r ~/BioManagerBackups/uploads <your server>:/tmp/uploads-from-mac   # each upload, stored once
    # server: into BACKUP_DIR (see .env), which the backup service sees as /backups
    sudo mv /tmp/biomanager-*.dump.age <BACKUP_DIR>/db/
    sudo mv /tmp/biomanager-files-*.tar.gz.age <BACKUP_DIR>/files/
+   sudo mkdir -p <BACKUP_DIR>/uploads && sudo mv /tmp/uploads-from-mac/* <BACKUP_DIR>/uploads/
    docker compose stop app
    docker compose --profile restore run --rm -e BIOMANAGER_RECOVERY_KEY='AGE-SECRET-KEY-1…' restore \
      /backups/db/<newest>.dump.age /backups/files/<newest>.tar.gz.age
@@ -185,6 +187,7 @@ files bring the lab's key back, so later backups open by themselves.
    docker compose exec backup restic snapshots --tag biomanager   # ID, time and files of each copy
    docker compose exec backup restic restore <ID> --target /backups/from-offsite
    docker compose exec backup sh -c 'ls /backups/from-offsite/backups/db /backups/from-offsite/backups/files'
+   # the uploads come back beside them, in /backups/from-offsite/backups/uploads, where the restore looks
    docker compose stop app
    docker compose --profile restore run --rm -e BIOMANAGER_RECOVERY_KEY='AGE-SECRET-KEY-1…' restore \
      /backups/from-offsite/backups/db/<name>.dump.age /backups/from-offsite/backups/files/<name>.tar.gz.age
@@ -401,6 +404,43 @@ the other apps that run on a lab computer don't need it.
 | Off-site storage key | create a new key (this bucket, read and write), **server** `sudo host/offsite-setup.sh` again with it, then delete the old key | nothing |
 | Backup password | not rotated in place: it encrypts every stored copy. To change it: `docker compose exec backup restic key add` (it asks for the new one), put the new one in `.env` and your password manager, `docker compose up -d`, then `docker compose exec backup restic key list` and `restic key remove <ID>` the old one (restic won't remove the key it is using) | nothing |
 | An admin's SSH key | make a new key, put its `.pub` in the server's `~/.ssh/authorized_keys`, remove the old line | nothing |
+
+## Papers' PDFs and backup size
+
+A paper note in Reading can hold its PDF (added by hand, or brought from
+Zotero). Those PDFs are uploads like any other, and usually the biggest
+thing a lab keeps:
+
+- **A PDF**: 1 to 5 MB for most papers, more with supplements; gzip hardly
+  shrinks them.
+- **Its text**: BioManager keeps each PDF's words for search (about 80 KB a
+  paper; 3,000 papers came to 243 MB) in the database, so the nightly dump
+  grows, though it compresses well.
+- **Each upload is backed up once.** Uploads (PDFs, pictures, attachments)
+  are kept in `BACKUP_DIR/uploads/`, a file each, locked with the lab's key
+  and named by a hash, not by its name. Each night's files archive holds the
+  rest of the app's files and the list of stored uploads it needs; the plain
+  list beside it, in `uploads-lists/`, names only stored files. A night
+  stores only what is new, and an upload no kept backup lists is let go.
+  Off-site, restic keeps each stored upload once too.
+
+So 1,000 papers at 2 MB take about 2 GB in the backups, on the server and
+off-site, however many nights are kept. (Backups made before uploads were
+stored once hold every upload in their archive: they still restore as they
+are, and go as `KEEP_LOCAL` and the off-site rules let them.) To see where your lab is:
+
+```bash
+# server
+docker compose exec db psql -U biomanager -d biomanager -Atc "SELECT count(DISTINCT upload) FROM paper_texts"   # PDFs read
+docker compose exec app du -sh /data/uploads           # all uploads, PDFs included
+docker compose exec backup sh -c 'du -sh /backups/uploads /backups/files /backups/db'
+```
+
+A restore needs the archive and the uploads folder beside it
+(`/backups/uploads` for `/backups/files/…`): copy both when you move
+backups, or give the folder's place as `-e UPLOADS_STORE=…`. The weekly
+restore test checks that every upload the newest backup lists is stored, and
+opens a few.
 
 ## Checking on it by hand
 

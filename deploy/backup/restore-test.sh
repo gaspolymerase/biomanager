@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Prove a backup can be restored: load it into a scratch database, check the
-# tables have rows, check the files archive reads, then drop the scratch
+# tables have rows, check the files archive reads and the uploads it lists
+# are stored (a few opened and checked), then drop the scratch
 # copy. An untested backup is a hope, not a backup.
 #
 #   restore-test.sh                          the newest backup
 #   restore-test.sh /backups/db/<file>.dump  that one (and its files archive)
 set -euo pipefail
-: "${BACKUP_ROOT:=/backups}"
+: "${BACKUP_ROOT:=/backups}" "${RESTORE_TEST_UPLOADS:=5}"
 log() { echo "[$(date -Is)] $*"; }
 # shellcheck source=labkey.sh
 . "$(dirname "$0")/labkey.sh"
@@ -52,10 +53,38 @@ for table in users mice strains plasmids organisms audit_log; do
   fi
   report="$report $table=$restored/$live"
 done
-tar -tzf "$files" > /dev/null
+tar -tzf "$files" > "$opened/members"
+
+# The uploads it lists (backup.sh) must all be in the store; a few, picked
+# at random, are opened and must still be the file they were stored as.
+uploads=""
+if grep -qx './.uploads-in-store' "$opened/members"; then
+  store="$BACKUP_ROOT/uploads"
+  tar -xzOf "$files" ./.uploads-in-store > "$opened/uploads"
+  missing=0
+  while IFS=$'\t' read -r name _rel; do
+    [ -n "$(labkey_stored "$store" "$name")" ] || missing=$(( missing + 1 ))
+  done < "$opened/uploads"
+  total=$(wc -l < "$opened/uploads")
+  if [ "$missing" -gt 0 ]; then
+    log "RESTORE TEST FAILED: $missing of the $total uploads $named lists are not in $store"
+    exit 1
+  fi
+  checked=0
+  while IFS=$'\t' read -r name _rel; do
+    if ! labkey_unstore "$(labkey_stored "$store" "$name")" "$opened/upload" \
+        || [ "$(labkey_upload_name "$opened/upload")" != "$name" ]; then
+      log "RESTORE TEST FAILED: a stored upload ($name) could not be opened, or is not the file it was"
+      exit 1
+    fi
+    rm -f -- "$opened/upload"
+    checked=$(( checked + 1 ))
+  done < <(shuf -n "$RESTORE_TEST_UPLOADS" "$opened/uploads")
+  uploads=", $total uploads stored ($checked opened and checked)"
+fi
 
 date -u +%s > "$BACKUP_ROOT/last-restore-test"
-log "restore test passed for $named (restored/live:$report)"
+log "restore test passed for $named (restored/live:$report)$uploads"
 
 # The off-site copy, read back with the repository password: the check that
 # matters on the day this server is gone. restic check reads a fifth of the

@@ -280,11 +280,16 @@ function showPopoverFor(chip) {
     });
 }
 
-/* A chip reads "@antibodies 6 · Anti-p53 (DO-1)": the record's name after
-   its number, from the same lookup as the popover. The page's text stays
-   "@antibodies 6"; the name is only shown (styles.css, ::after). */
+/* A record with a name shows only its name: "@plasmid 48" reads as a
+   chip "pJC048", the number kept for the popover (GitHub #211). The page's
+   text stays "@plasmid 48"; the name is shown in a widget over it, from
+   the same lookup as the popover. When the cursor is on or next to the
+   chip, its text shows again ("@plasmid 48 · pJC048", the name after it in
+   styles.css's ::after), so it can be edited or deleted as typed. A mouse
+   has no name and always reads "@mouse 12". */
 const nameCache = new Map(); // `${type}:${id}` -> name ('' when it has none)
 const nameWaiting = new Set();
+const NAME_SHOWN = 40;
 
 function nameOf(type, data) {
   if (!data) return '';
@@ -292,6 +297,8 @@ function nameOf(type, data) {
   if (type === 'order') return data.item_name || '';
   return data.name || '';
 }
+
+const shortName = (name) => (name.length > NAME_SHOWN ? `${name.slice(0, NAME_SHOWN - 1)}…` : name);
 
 function fetchNames(doc, view, key) {
   const wanted = [];
@@ -320,28 +327,62 @@ function fetchNames(doc, view, key) {
   });
 }
 
-function buildDecorations(doc) {
-  const decos = [];
+/* Every @link in the page: [{from, to, type, id}]. */
+function findMentions(doc) {
+  const found = [];
   doc.descendants((node, pos) => {
     if (!node.isText || !node.text) return;
-    const text = node.text;
     const re = mentionRe();
     let match;
-    while ((match = re.exec(text)) !== null) {
+    while ((match = re.exec(node.text)) !== null) {
       const from = pos + match.index;
-      const to = from + match[0].length;
-      const name = nameCache.get(`${match[1]}:${match[2]}`);
-      decos.push(
-        Decoration.inline(from, to, {
-          class: `entity-mention entity-mention-${styleOf(match[1])}`,
-          'data-entity-type': match[1],
-          'data-entity-id': match[2],
-          ...(name ? { 'data-entity-name': name.length > 40 ? `${name.slice(0, 39)}…` : name } : {}),
-        })
-      );
+      found.push({ from, to: from + match[0].length, type: match[1], id: match[2] });
     }
   });
+  return found;
+}
+
+/* The link the selection is on or next to (its text is shown), or -1. */
+function openMention(mentions, selection) {
+  return mentions.findIndex((m) => selection.from <= m.to && selection.to >= m.from);
+}
+
+function chipWidget(m, name) {
+  const chip = document.createElement('span');
+  chip.className = `entity-mention entity-mention-${styleOf(m.type)} entity-mention-named`;
+  chip.setAttribute('contenteditable', 'false');
+  chip.setAttribute('data-entity-type', m.type);
+  chip.setAttribute('data-entity-id', m.id);
+  chip.textContent = shortName(name);
+  if (name.length > NAME_SHOWN) chip.title = name;
+  return chip;
+}
+
+function buildDecorations(doc, mentions, open) {
+  const decos = [];
+  mentions.forEach((m, i) => {
+    const name = nameCache.get(`${m.type}:${m.id}`);
+    if (name && i !== open) {
+      decos.push(Decoration.widget(m.from, () => chipWidget(m, name),
+        { side: -1, key: `mention:${m.type}:${m.id}:${name}`, ignoreSelection: true }));
+      decos.push(Decoration.inline(m.from, m.to, { class: 'entity-mention-source' }));
+      return;
+    }
+    decos.push(
+      Decoration.inline(m.from, m.to, {
+        class: `entity-mention entity-mention-${styleOf(m.type)}`,
+        'data-entity-type': m.type,
+        'data-entity-id': m.id,
+        ...(name ? { 'data-entity-name': shortName(name) } : {}),
+      })
+    );
+  });
   return DecorationSet.create(doc, decos);
+}
+
+function mentionState(doc, selection, mentions = findMentions(doc)) {
+  const open = openMention(mentions, selection);
+  return { mentions, open, decos: buildDecorations(doc, mentions, open) };
 }
 
 export const MentionDecoration = Extension.create({
@@ -353,11 +394,15 @@ export const MentionDecoration = Extension.create({
       new Plugin({
         key,
         state: {
-          init(_config, { doc }) {
-            return buildDecorations(doc);
+          init(_config, { doc, selection }) {
+            return mentionState(doc, selection);
           },
-          apply(tr, old) {
-            return tr.docChanged || tr.getMeta(key) === 'names' ? buildDecorations(tr.doc) : old;
+          apply(tr, old, _oldState, newState) {
+            if (tr.docChanged) return mentionState(newState.doc, newState.selection);
+            if (tr.getMeta(key) === 'names') return mentionState(newState.doc, newState.selection, old.mentions);
+            // Moving the cursor redraws only when it comes onto or leaves a link.
+            if (openMention(old.mentions, newState.selection) === old.open) return old;
+            return mentionState(newState.doc, newState.selection, old.mentions);
           },
         },
         view(editorView) {
@@ -370,7 +415,7 @@ export const MentionDecoration = Extension.create({
         },
         props: {
           decorations(state) {
-            return key.getState(state);
+            return key.getState(state).decos;
           },
           handleClick(view, _pos, event) {
             const target = event.target;

@@ -1,6 +1,6 @@
 # Plan: papers you can open, search and ask
 
-Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; steps 4 (the AI reads the papers) and 5 (draft a protocol, compare with a paper) built 2026-12-18. Run for real on Claude Code 2026-12-19; still to do: a run on an open model (see Tests).
+Status: proposed 2026-12-14. Steps 1 (the PDF on its note), 2 (PDFs and highlights from Zotero) and 3 (the paper's text, searched) built 2026-12-16; steps 4 (the AI reads the papers) and 5 (draft a protocol, compare with a paper) built 2026-12-18. Run for real on Claude Code 2026-12-19; a two-column paper tested and the runbook's backup sizes written 2026-12-20. Backups keep each upload once 2026-12-20. Still to do: a run on an open model (see Tests).
 
 **Reading** already keeps a lab's papers: a reading page per paper with its
 authors, journal, year, DOI and Zotero link, filled in from a DOI or from
@@ -228,7 +228,14 @@ Built as described, with these choices:
   open the note, as in a Zotero group library. Nothing here publishes a
   PDF or its text.
 - The lab's backups grow with its PDFs; the runbook says how much to expect
-  and how to leave PDFs out of a backup.
+  (`deploy/RUNBOOK.md`, *Papers' PDFs and backup size*). Every backup was a
+  whole archive locked with the lab's key, so each copy kept, on the server
+  and off-site, held every PDF again. Built: each upload (PDFs and every
+  other file) is stored once beside the archives (`BACKUP_DIR/uploads/`,
+  locked, named by a hash keyed with the lab's public key), each night's
+  archive lists the ones it needs, and `restore.sh` and the weekly restore
+  test use that list (`deploy/backup/labkey.sh`). Leaving PDFs out of a
+  backup isn't needed then.
 
 ## 7. Building it
 
@@ -253,7 +260,15 @@ new column. `scripts/upgrade-check.py` with SQLite and `--postgres`.
 
 - Text from a few real PDFs (one column, two columns, a scanned one, one
   with ligatures) lands on the right pages; the scanned one is named as
-  such.
+  such. (Built with PDFs the tests write. A page set in two columns, the
+  left written before the right as journals' are, reads a column at a time:
+  search, `read_paper`'s Methods and the quote check see a sentence that
+  runs over the columns whole. Testing it found a quote of "post-fixed"
+  warned of where the PDF broke the line at that hyphen; the quote check now
+  ignores a hyphen inside a word. A PDF that writes its columns line across
+  line would mix them: pypdf reads in the order the PDF writes. Journals'
+  PDFs are usually written a column at a time; a real one that isn't would
+  be the case to look at.)
 - Zotero against recorded responses: a PDF attachment arriving with its
   parent and after it; the same `md5` not fetched twice; a replaced PDF left
   alone; WebDAV and linked files skipped in words; highlights appended once,

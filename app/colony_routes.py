@@ -3016,6 +3016,41 @@ def update_litter(litter_row_id: int):
     return autosave_response("litters")
 
 
+@app.route("/colony/litters/bulk", methods=["POST"])
+@login_required
+def bulk_litters():
+    """Delete the ticked litters (the sheet's selection bar, or one row's
+    trash button): a litter made by mistake goes, once it has no mice. A
+    litter's date of birth is every one of its mice's, so a litter that
+    still has mice is kept and says which; delete them or move them to
+    another litter first (GitHub #222). A cage's litter that pointed to it
+    keeps its birth date. One batch, so Batch history can undo it. A row's
+    bin says what in the address (request.values), the bar in its form."""
+    form = request.values
+    back = url_for("colony", view="litters", scope=access.resolve_scope(form.get("scope")))
+    if (form.get("action") or "").strip() != "delete":
+        flash(gettext("Pick an action."), "error")
+        return redirect(back)
+    with SessionLocal() as db_session:
+        def apply(litter):
+            if litter.mice:
+                mice = sorted(m.mouse_id for m in litter.mice)
+                shown = ", ".join(f"#{n}" for n in mice[:8]) + ("…" if len(mice) > 8 else "")
+                return ngettext("Litter %(litter)s still has mouse %(mice)s, so it was kept: a litter is its mice's date of birth. Delete that mouse or move it to another litter first.",
+                                "Litter %(litter)s still has %(num)s mice (%(mice)s), so it was kept: a litter is its mice's date of birth. Delete those mice or move them to another litter first.",
+                                len(mice), litter=litter.litter_id, mice=shown)
+            for cage_litter in db_session.scalars(select(CageLitter).where(CageLitter.litter_id_fk == litter.id)):
+                cage_litter.litter_id_fk = None
+            db_session.delete(litter)
+            return None
+
+        done = bulk.run(db_session, bulk.selected(db_session, LitterRecord, form), apply,
+                        may_edit=access.can_edit_litter, action="delete", what="delete litters", table="litters")
+        db_session.commit()
+    bulk.report(done, gettext("Deleted"), "litter")
+    return redirect(back)
+
+
 @app.route("/colony/litters/<int:litter_row_id>/add-existing-mouse", methods=["POST"])
 @login_required
 def add_existing_mouse_to_litter(litter_row_id: int):
