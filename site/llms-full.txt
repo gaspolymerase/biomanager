@@ -1557,7 +1557,7 @@ Experiments, to-dos and bookings, with the colony's dates filled in for you.
 
 - **Time away**: leave or a conference. **Away soon** lists what of theirs falls due meanwhile — animals, vials, to-dos, bookings, protocol steps — and asks who covers it; that person is told.
 
-- **Connected calendars** shows Google Calendar and any iCal subscription alongside, read-only.
+- **Connected calendars** shows Google Calendar and any iCal subscription alongside, read-only. A subscription is an https:// or webcal:// address on the internet: the server won't read a file, or an address inside the lab's own network.
 
 - **Proposed changes**, once an assistant has proposed something to you: what your pending proposals would put on the calendar, dashed and read-only, until you approve or discard them. Click one to open its proposal ([Proposals in the panel](https://biomanager.org/guide/ai-panel#panel-proposals)).
 
