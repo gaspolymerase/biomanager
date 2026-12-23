@@ -19,7 +19,7 @@ from unittest import mock
 # tests.base first: it points the app at a throwaway database before app is imported.
 from tests.base import AppTestCase, app, client_for, execute, location, make_user, one, uniq
 from tests.test_paper_files import make_pdf
-from app import ai_providers, lab, lab_copy, paper_files, uploads  # noqa: E402
+from app import ai_providers, guests, lab, lab_copy, paper_files, uploads  # noqa: E402
 from app.db import SessionLocal  # noqa: E402
 from werkzeug.security import generate_password_hash  # noqa: E402
 
@@ -213,6 +213,10 @@ class CalendarColours(AppTestCase):
 
 
 class AGuestsFeed(AppTestCase):
+    def setUp(self):
+        super().setUp()
+        guests.guest_throttle.reset()
+
     def test_ends_with_the_pass(self):
         admin = client_for(make_user(uniq("adm"), role="admin"))
         r = admin.post("/admin/guests", data={"label": uniq("Visitor"), "days": "1"})
