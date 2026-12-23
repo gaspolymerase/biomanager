@@ -68,7 +68,12 @@ pages had modules, and its parts are moving out by topic.
 genotyping days, a cage's open litters, `weaning_due`, the list Home, the
 calendar, the cage sheet and the reminder emails all read);
 `app/calendar_feeds.py` reads the calendars a person subscribes to (a
-remote .ics, a linked Google Calendar). `app/startup.py` is what runs when
+remote .ics, a linked Google Calendar). A subscription is fetched by the
+server for whoever added it, so `feed_url` keeps http(s) only and the fetch
+(`_download`, its own opener with no file or FTP handler) connects only to
+public addresses, checked on the socket it opens (`_connect_checked`) and
+after every redirect, at most `ICS_MAX_BYTES`; `last_error` is a sentence
+from `_plain_error`, never the exception's text (ADR 0013). `app/startup.py` is what runs when
 the app opens a database (`init_database`, the frozen
 `ensure_schema_updates`, the seeds and one-time moves of data);
 `app/record_numbers.py` hands out mouse, cage and litter numbers;

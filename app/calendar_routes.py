@@ -34,6 +34,8 @@ from .models import (
 )
 from .calendar_feeds import (
     GOOGLE_OAUTH_SCOPES,
+    FeedRefused,
+    feed_url,
     fetch_google_calendar_items,
     fetch_ics_subscription,
     google_client_config,
@@ -303,10 +305,10 @@ def calendar_subscriptions():
             color = (payload.get("color") or "#10b981").strip()
             if not url:
                 return jsonify({"ok": False, "error": "url required"}), 400
-            # Allow webcal:// URLs — most calendars publish their iCal feed
-            # with that scheme; swap to https for urllib.
-            if url.startswith("webcal://"):
-                url = "https://" + url[len("webcal://"):]
+            try:
+                url = feed_url(url)
+            except FeedRefused as exc:
+                return jsonify({"ok": False, "error": str(exc)}), 400
             sub = CalendarSubscription(owner=owner, name=name, url=url, color=color, enabled=True)
             db_session.add(sub)
             db_session.commit()
@@ -351,10 +353,10 @@ def calendar_subscription_update(sub_id: int):
         if "name" in payload: sub.name = (payload["name"] or "").strip() or sub.name
         if "color" in payload: sub.color = payload["color"] or sub.color
         if "url" in payload and payload["url"]:
-            new_url = payload["url"].strip()
-            if new_url.startswith("webcal://"):
-                new_url = "https://" + new_url[len("webcal://"):]
-            sub.url = new_url
+            try:
+                sub.url = feed_url(payload["url"])
+            except FeedRefused as exc:
+                return jsonify({"ok": False, "error": str(exc)}), 400
             sub.cached_payload = ""  # invalidate cache on URL change
         if "enabled" in payload: sub.enabled = bool(payload["enabled"])
         db_session.commit()
