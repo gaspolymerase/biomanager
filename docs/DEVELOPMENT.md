@@ -5966,6 +5966,31 @@ private network such as Tailscale.
 - **Changing or resetting a password signs out every other session** of
   that account — the fix for a lost laptop. So does disabling it
   (`security.end_sessions`), and enabling it again doesn't bring them back.
+  A stolen password can also join an app or make a token, which a session
+  stamp doesn't cover, so a reset and disabling end those too, and a
+  change does unless the person unticks the box
+  (`security.end_app_access`: app devices, API tokens, whose rows an
+  assistant connection's access and refresh both use, and lab-copy keys).
+- **The desktop's own server answers only to 127.0.0.1, localhost or ::1**
+  (`security.refuse_foreign_host`, when `LOCAL_SETUP`). A page elsewhere
+  can point a name of its own at 127.0.0.1 (DNS rebinding); its requests
+  then look same-site and come from this computer, which
+  `devices.on_this_computer` trusts. What reaches a sharing desktop from
+  the network keeps its own address.
+- **A lab server never calls itself for a person's model**
+  (`ai_providers._refuse_the_server_itself`, in `_open`): no loopback,
+  link-local (a cloud's metadata), unspecified or multicast address. The
+  checks in `ai_settings` are the lab's policy and also judge models the
+  person's own computer calls, where 127.0.0.1 is their Ollama, so they
+  can't refuse loopback.
+- **A file is opened only by whoever may fetch it** (`uploads.may_fetch`),
+  whichever way they ask: a reading note's PDF (`paper_files.upload_of`
+  with a session) and a member's lab copy (`lab_copy.member_files`) check
+  it too, so a name typed into one's own record never opens the file. A
+  step's reagent (`experiment_steps.visible_reagent`) likewise comes only
+  from a database its person may open. The master copy is handed over only
+  to a copy key (`devices._handover_key`): a joined device's row id is from
+  another table.
 - **Sign out ends that session for good.** Each session has an id
   (`session["sid"]`); Sign out records it in `app_settings`
   (`signed_out:<id>`, forgotten after the session lifetime), so a copy of the

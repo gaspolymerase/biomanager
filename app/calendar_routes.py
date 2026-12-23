@@ -302,7 +302,7 @@ def calendar_subscriptions():
             payload = request.get_json(silent=True) or {}
             name = (payload.get("name") or "").strip() or "Subscription"
             url = (payload.get("url") or "").strip()
-            color = (payload.get("color") or "#10b981").strip()
+            color = lab_calendar._color(payload.get("color"), "#10b981")
             if not url:
                 return jsonify({"ok": False, "error": "url required"}), 400
             try:
@@ -351,7 +351,7 @@ def calendar_subscription_update(sub_id: int):
         if sub is None or sub.owner != owner:
             return jsonify({"ok": False}), 404
         if "name" in payload: sub.name = (payload["name"] or "").strip() or sub.name
-        if "color" in payload: sub.color = payload["color"] or sub.color
+        if "color" in payload: sub.color = lab_calendar._color(payload["color"], sub.color)
         if "url" in payload and payload["url"]:
             try:
                 sub.url = feed_url(payload["url"])
@@ -555,7 +555,8 @@ def calendar_item_create():
     if start and end and end < start:
         # Saved like that, it would vanish from Month and Week (List only).
         return jsonify({"ok": False, "error": gettext("It has to end after it starts.")}), 400
-    color = (payload.get("backgroundColor") or payload.get("color") or "").strip()
+    # A colour is written into the page's styles: "#rrggbb" or nothing.
+    color = lab_calendar._color(payload.get("backgroundColor") or payload.get("color"))
     owner = g.user.username if g.user else ""
     days = _whole_days(start, end) if is_all_day else None
 
@@ -658,7 +659,7 @@ def calendar_item_update(item_key: str):
                     return jsonify({"ok": False, "error": refused}), 403
             if "title" in payload: row.title = (payload["title"] or "").strip() or row.title
             if "body" in payload: row.notes = payload["body"] or ""
-            if "backgroundColor" in payload: row.color = payload["backgroundColor"] or ""
+            if "backgroundColor" in payload: row.color = lab_calendar._color(payload["backgroundColor"])
             if "priority" in payload: row.priority = payload["priority"]
             start = _parse(payload.get("start"))
             end = _parse(payload.get("end"))
@@ -682,7 +683,7 @@ def calendar_item_update(item_key: str):
                     return jsonify({"ok": False, "error": refused}), 403
             if "title" in payload: row.title = (payload["title"] or "").strip() or row.title
             if "body" in payload: row.description = payload["body"] or ""
-            if "backgroundColor" in payload: row.color = payload["backgroundColor"] or ""
+            if "backgroundColor" in payload: row.color = lab_calendar._color(payload["backgroundColor"])
             if "event_type" in payload: row.event_type = payload["event_type"]
             start = _parse(payload.get("start"))
             end = _parse(payload.get("end"))

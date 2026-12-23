@@ -533,5 +533,7 @@
   "Only %(owner)s or an admin can give %(what)s to someone else.": "只有 %(owner)s 或管理员可以把%(what)s转给别人。",
   "Only %(owner)s or an admin can change whom %(what)s is shared with.": "只有 %(owner)s 或管理员可以更改%(what)s共享给谁。",
   "A date of death can't be in the future (%(day)s). Nothing was saved.": "死亡日期不能晚于今天（%(day)s）。什么都没有保存。",
-  "Theme applied.": "主题已应用。"
+  "Theme applied.": "主题已应用。",
+  "Password updated. You are signed out everywhere else, your apps and API tokens too: sign in on them again.": "密码已更新。其他地方的登录都已退出，你的应用和 API 令牌也一样：请在这些应用上重新登录。",
+  "Password reset for %(user)s. They are signed out everywhere, their apps and API tokens too.": "已重置 %(user)s 的密码。此人在各处的登录都已退出，其应用和 API 令牌也一样。"
 }

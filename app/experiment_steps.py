@@ -238,6 +238,21 @@ def step_dict(step: ExperimentStep, family: str = "mouse", session=None) -> dict
             "reading": ex.is_reading(step.kind), "reagent_id": step.reagent_item_id_fk, "reagent": reagent}
 
 
+def visible_reagent(session, raw) -> int | None:
+    """The inventory item a step or a day names by id, if the person
+    choosing it may open its database; else none. An id is a number anyone
+    can count through, and the step answers with the item's name and lot."""
+    raw = str(raw or "")
+    if not raw.isdigit():
+        return None
+    item = session.get(InventoryItem, int(raw))
+    if item is None:
+        return None
+    from .models import InventoryModule
+    module = session.get(InventoryModule, item.module_id_fk)
+    return item.id if module is not None and lab.can_see(module) else None
+
+
 def reagent_snapshot(session, item_id) -> dict:
     """An inventory item as a manipulation keeps it: name, lot, expiry."""
     if not item_id:
@@ -298,8 +313,7 @@ def reagent_used(session, step: ExperimentStep, data: dict, on: date) -> dict:
     isn't that item's: another item of the same name with that lot, or
     else that lot as typed (its expiry unknown)."""
     if "reagent_id" in data:
-        raw = str(data.get("reagent_id") or "")
-        item_id = int(raw) if raw.isdigit() else None
+        item_id = visible_reagent(session, data.get("reagent_id"))
     else:
         item_id = default_reagent(session, step, on)[0]
     snapshot = reagent_snapshot(session, item_id) if item_id else {}
@@ -573,8 +587,7 @@ def _fill_step(session, exp, place, data, days, step=None):
     step.treatment_group = str(data.get("group") or "").strip()[:80]
     step.notes = str(data.get("notes") or "").strip()
     if "reagent_id" in data:
-        raw = str(data.get("reagent_id") or "")
-        step.reagent_item_id_fk = int(raw) if raw.isdigit() and session.get(InventoryItem, int(raw)) else None
+        step.reagent_item_id_fk = visible_reagent(session, data.get("reagent_id"))
     exp.updated_at = datetime.utcnow()
     session.flush()
     return step, None

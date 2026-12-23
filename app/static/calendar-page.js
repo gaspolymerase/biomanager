@@ -117,8 +117,14 @@
   /* A chip is a tint of its colour with a solid edge in the colour itself,
      and text in the page's ink, so pastel and saturated colours both read.
      How strong the tint is, light or dark, is in calendar.css (--cal-chip). */
+  // A colour goes into style="…": a hex colour or rgb(…) only, whatever was
+  // saved (an older event's colour was kept as typed).
+  function safeColor(value) {
+    const v = String(value || '').trim();
+    return /^#(?:[0-9a-f]{3}){1,2}$/i.test(v) || /^rgba?\([\d\s.,%]+\)$/i.test(v) ? v : '';
+  }
   function paint(item) {
-    const base = item.backgroundColor || LAYER_COLORS[layerOf(item)] || '#8e8e93';
+    const base = safeColor(item.backgroundColor) || safeColor(LAYER_COLORS[layerOf(item)]) || '#8e8e93';
     const edge = luminance(base) > 0.72 ? tone(base, 'var(--cal-chip-edge, 72%)', INK) : base;
     const fill = tone(base, item.kind === 'away' ? 'var(--cal-chip-away, 12%)' : 'var(--cal-chip, 20%)', SURFACE);
     const out = Object.assign({}, item, {
@@ -1846,7 +1852,7 @@
       }
       subsListEl.innerHTML = subs.map((s) => `
         <li class="biocal-sub-row" data-id="${s.id}">
-          <span class="biocal-sub-swatch" style="background:${s.color}"></span>
+          <span class="biocal-sub-swatch" style="background:${safeColor(s.color) || LAYER_COLORS.subs}"></span>
           <div class="biocal-sub-main">
             <div class="biocal-sub-name">${escapeHtml(s.name)}</div>
             <div class="biocal-sub-url">${escapeHtml(s.url)}</div>

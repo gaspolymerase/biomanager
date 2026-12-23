@@ -906,7 +906,10 @@ def feed_ics(token: str):
     with SessionLocal() as s:
         feed = s.scalar(select(CalendarFeed).where(CalendarFeed.token_hash == _hash(token)))
         user = s.scalar(select(UserAccount).where(UserAccount.username == feed.owner)) if feed else None
-        if feed is None or user is None or user.disabled:
+        # A guest's link ends with their pass (ending one sets expires_at, not
+        # disabled), and a sign-up not yet approved has none.
+        if (feed is None or user is None or user.disabled or user.role == "pending"
+                or (user.expires_at is not None and user.expires_at <= datetime.utcnow())):
             abort(404)
         # In its owner's language: a phone's calendar app asks for none.
         lang = i18n.language_for(s, user.username)
