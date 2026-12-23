@@ -23,9 +23,12 @@ an address it wasn't meant for (ai_settings.check_destination).
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
+import socket
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from . import ai_settings as settings
@@ -50,7 +53,31 @@ _opener = urllib.request.build_opener(_NoRedirect)
 
 def _open(req, timeout):
     """Every call to a model goes through here (tests replace it)."""
+    _refuse_the_server_itself(req.full_url)
     return _opener.open(req, timeout=timeout)
+
+
+def _refuse_the_server_itself(url: str) -> None:
+    """A lab server calls a model in the lab for whoever chose it, so it
+    doesn't call its own loopback, or the link-local addresses where a
+    cloud's metadata service answers: those reach what only the server
+    should. (The address checks in ai_settings are the lab's policy, and
+    also judge a model the person's own computer calls, where 127.0.0.1 is
+    their Ollama; the desktop app's own calls are let through here too.)"""
+    from flask import current_app, has_app_context
+    if has_app_context() and current_app.config.get("LOCAL_SETUP"):
+        return
+    host = urllib.parse.urlsplit(url).hostname or ""
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (socket.gaierror, UnicodeError):
+        return              # not reached either; the call says so
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        if ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast:
+            raise urllib.error.URLError("that is this server itself: on a lab server, run the model on another computer in the lab")  # noqa: E501
 
 
 def _detail(e: urllib.error.HTTPError) -> str:

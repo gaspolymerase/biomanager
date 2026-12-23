@@ -380,15 +380,20 @@ _member_files: dict[int, tuple[float, set[str]]] = {}
 MEMBER_FILES_FOR = 30 * 60           # seconds a member's list of files is kept
 
 
-def member_files(user: UserAccount, key_id: int) -> set[str]:
-    """The uploaded files a member's copy may hold: those named in it."""
+def member_files(user: UserAccount, key_id) -> set[str]:
+    """The uploaded files a member's copy may hold: those named in it that
+    they may open in the app too (uploads.may_fetch). A name typed into
+    their own page is in their copy, but never gives them the file."""
     cached = _member_files.get(key_id)
     if cached is not None and time.monotonic() - cached[0] < MEMBER_FILES_FOR:
         return cached[1]
+    from . import uploads
     with tempfile.TemporaryDirectory(prefix="biomanager-files-") as tmp:
         path = Path(tmp) / "view.db"
         write_snapshot(path, user)
-        names = uploads_named_in(path)
+        named = uploads_named_in(path)
+    with SessionLocal() as s:
+        names = {n for n in named if uploads.may_fetch(s, user, n)}
     _member_files[key_id] = (time.monotonic(), names)
     return names
 

@@ -860,7 +860,7 @@ def _pdf_text(session, page: NotebookPage, info) -> str:
     if not info or info.kind != "reading":
         return ""
     from . import paper_files
-    upload = paper_files.upload_of(property_map(page.properties).get(PDF, ""))
+    upload = paper_files.upload_of(property_map(page.properties).get(PDF, ""), session)
     if not upload:
         return ""
     found = paper_files.state(session, upload)
@@ -2199,7 +2199,7 @@ def reading():
             })
         # PDFs added before their words were kept (app/paper_files.py): read now.
         from . import paper_files
-        paper_files.read_unread(s, [paper_files.upload_of(x["pdf"]) for x in items if x["pdf"]])
+        paper_files.read_unread(s, [paper_files.upload_of(x["pdf"], s) for x in items if x["pdf"]])
         return jsonify({"ok": True, "items": items})
 
 

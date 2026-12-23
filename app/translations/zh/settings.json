@@ -512,5 +512,6 @@
   "Decline": "拒绝",
   "May use providers %(where)s": "可以使用%(where)s的提供方",
   "Take back": "收回",
-  "Nobody has asked yet.": "还没有人申请。"
+  "Nobody has asked yet.": "还没有人申请。",
+  "Sign out my apps, API tokens and AI assistant connections too": "同时退出我的应用、API 令牌和 AI 助手连接"
 }

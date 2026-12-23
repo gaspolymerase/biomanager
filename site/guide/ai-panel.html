@@ -186,9 +186,10 @@
         subscriptions stay in the desktop app.</p>
       <ul>
         <li><b>In the lab</b>: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the
-          server's address (Ollama's is <code>http://127.0.0.1:11434/v1</code>), and its key if it asks for one (vLLM
-          started with <code>--api-key</code>, LM Studio with authentication on). Nothing you write, and nothing it
-          reads, leaves the lab.</li>
+          server's address (Ollama's on your own computer is <code>http://127.0.0.1:11434/v1</code>), and its key if it asks
+          for one (vLLM started with <code>--api-key</code>, LM Studio with authentication on). Nothing you write, and
+          nothing it reads, leaves the lab. A lab's server calls a model on another computer in the lab, never one on the
+          server itself.</li>
         <li><b>Your subscription</b>: <b>Claude Code</b> (a Claude plan), <b>Codex</b> (a ChatGPT
           plan), <b>Gemini CLI</b> (a Gemini API key or a Google Cloud project) or <b>Qwen Code</b> (your Qwen account), installed and signed
           in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no
@@ -338,7 +339,7 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 12 min read</p>
+      <p>On this page · 13 min read</p>
       <ol>
         <li class="lvl2"><a href="#open">Open it</a></li>
         <li class="lvl2"><a href="#model">Choose your model</a></li>

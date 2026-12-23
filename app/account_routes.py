@@ -191,11 +191,16 @@ def settings():
                     flash(gettext("New passwords do not match."), "error")
                 else:
                     user.password_hash = generate_password_hash(new_pw)
+                    # Apps and tokens made with the old password end too, unless
+                    # the person keeps them (an instrument's token, say).
+                    ended = (security.end_app_access(db_session, user, by=user.username)
+                             if request.form.get("end_apps") == "1" else 0)
                     db_session.commit()
                     # Other sessions (another browser, a lost laptop) end;
                     # this one carries on under the new password.
                     session["auth"] = security.session_stamp(user)
-                    flash(gettext("Password updated. Any other signed-in sessions have been signed out."), "success")
+                    flash(gettext("Password updated. You are signed out everywhere else, your apps and API tokens too: sign in on them again.")  # noqa: E501
+                          if ended else gettext("Password updated. Any other signed-in sessions have been signed out."), "success")
             # Back to the pane the form was on (templates/settings.html).
             pane = {"appearance": "appearance", "theme": "appearance", "language": "appearance", "notifications": "notifications",
                     "password": "security"}.get(action, "profile")
@@ -556,10 +561,8 @@ def admin_toggle_disabled(user_id: int):
         target.disabled = not target.disabled
         if target.disabled:
             security.end_sessions(db_session, target)   # enabling it again won't bring them back
-            from .models import LabCopyKey
-            for key in db_session.scalars(select(LabCopyKey).where(LabCopyKey.user_id_fk == target.id,
-                                                                     LabCopyKey.revoked_at.is_(None))):
-                key.revoked_at = datetime.utcnow()      # their computers' copy keys too
+            # Nor their apps, API tokens, assistant connections or copy keys.
+            security.end_app_access(db_session, target, by=g.user.username)
             from . import ai_settings
             ai_settings.remove_keys_of(db_session, target.username)    # and their own AI providers' keys
             ai_settings.forget_cloud(db_session, target.username)
@@ -582,12 +585,15 @@ def admin_reset_password(user_id: int):
             flash(problem, "error")
             return redirect(url_for("settings", _anchor="people"))
         target.password_hash = generate_password_hash(new_password)
+        # A reset is for a password forgotten or known to someone else: the
+        # apps and tokens made with the old one end as well.
+        security.end_app_access(db_session, target, by=g.user.username)
         db_session.commit()
         # Their sessions end (session_stamp); an admin resetting their own
         # password stays signed in here.
         if target.id == g.user.id:
             session["auth"] = security.session_stamp(target)
-        flash(gettext("Password reset for %(user)s. Their other sessions have been signed out.", user=target.username),
+        flash(gettext("Password reset for %(user)s. They are signed out everywhere, their apps and API tokens too.", user=target.username),  # noqa: E501
               "success")
     return redirect(url_for("settings", _anchor="people"))
 

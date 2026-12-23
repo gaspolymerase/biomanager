@@ -350,14 +350,17 @@ def hello():
         k.device_url = str(body.get("url", ""))[:300]
         k.last_seen_at = datetime.utcnow()
         s.commit()
-        for_me = st.get("key_id") == k.id
+        for_me = isinstance(k, LabCopyKey) and st.get("key_id") == k.id
         return jsonify({"ok": True, "version": version(), "phase": st.get("phase", "") if for_me else "",
                         "master": is_master(s), "for_me": for_me, "label": k.label})
 
 
 def _handover_key(s, *phases):
+    """The linked key the master copy is being handed to. Only a copy key:
+    a joined device's row is in another table, and its id can be the same
+    number (lab_copy._authorised answers with either)."""
     k, st = _key_and_state(s)
-    if st.get("key_id") != k.id or st.get("phase") not in phases:
+    if not isinstance(k, LabCopyKey) or st.get("key_id") != k.id or st.get("phase") not in phases:
         abort(409)
     return k, st
 

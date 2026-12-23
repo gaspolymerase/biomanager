@@ -1925,7 +1925,8 @@ what it needs to track.
   short welcome tour (**Help → Welcome tour** brings it back).
 - **Guests.** An admin can let someone outside the lab in for a day to 30
   days with a **guest pass**: a one-time code instead of a password, an
-  account that stops working when the pass ends, and nothing they can do
+  account (and any phone calendar link it made) that stops working when
+  the pass ends, and nothing they can do
   to the lab's setup or other people's records. **New guest pass**, under
   Guests in **Settings → People & access**, makes one, and **End now**
   stops it early. From the internet, someone not signed in only ever sees
@@ -1935,7 +1936,9 @@ what it needs to track.
   admin hands their racks to someone else there. **Set field → Owner** on
   each sheet puts their records in someone else's name, and **Disable the
   account** (the **···** beside them in **Settings → People & access**)
-  closes it; their records and history stay. An AI assistant can write
+  closes it, with their apps, API tokens and AI assistant connections;
+  their records and history stay. Resetting someone's password ends those
+  too, and changing your own does unless you keep them. An AI assistant can write
   the handover first: everything in their name, by rack and box, with
   what is due on it in the next 30 days.
 - **An API for scripts and instruments.** **Settings → AI assistant & tokens**
