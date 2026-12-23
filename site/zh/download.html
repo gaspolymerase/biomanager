@@ -28,7 +28,7 @@
   <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=2d9130b9af">
+  <link rel="stylesheet" href="../style.css?v=71f7ef363d">
 </head>
 <body>
 
@@ -41,117 +41,145 @@
       <a href="guide.html">用户指南</a>
       <a href="bioanalyst.html">BioAnalyst</a>
     </nav>
-    <a class="nav-gh" href="https://github.com/gaspolymerase/biomanager" aria-label="BioManager 的 GitHub 仓库"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#github"/></svg><span>GitHub</span></a>
+    <a class="nav-gh" href="https://github.com/gaspolymerase/biomanager" aria-label="BioManager 的 GitHub 仓库"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#github"/></svg><span>GitHub</span></a>
     <a class="lang-link" href="../download.html" hreflang="en" lang="en" data-lang="en">English</a>
     <a class="btn btn-small btn-primary" href="download.html" aria-current="page">下载</a>
   </div>
 </header>
 
 <main id="top">
-  <section class="page-head">
-    <div class="wrap">
-      <p class="eyebrow">下载</p>
-      <h1>下载 BioManager。<span class="mute">免费，不用注册，不用订阅。</span></h1>
-      <p class="lede">有 macOS、Windows 和 Linux 版，还有配合实验室服务器使用的 Android 应用。数据只留在自己的电脑或实验室自己的服务器上。</p>
-    </div>
-  </section>
-
   <!-- ============================================================ download -->
-  <section id="download" class="section section-first">
+  <section id="download" class="dl-page">
     <div class="wrap">
-      <div class="get">
-        <ul class="promises rise">
-          <li><b>数据归你。</b>除非你接入日历或邮箱，记录不会离开你的电脑或实验室服务器。BioManager 每天向开发者发送一次
-            <a href="guide/your-data.html#counts">匿名统计</a>，不含任何姓名，管理员可以关闭。</li>
-          <li><b>不会被锁定。</b>在<strong>设置 → 导出我的数据</strong>，随时下载你保存的全部记录。</li>
-          <li><b>永久免费。</b>以 MITNC-1.0 许可证发布：可以自由使用、分享和修改。它就是 MITNC-1.0 许可证，只是不授权给 Anthropic。</li>
-        </ul>
-        <div class="rise">
-          <p class="dl-version" data-latest>版本 <b data-version>3.6.2</b><span data-date></span> &nbsp;·&nbsp; <a data-notes href="https://github.com/gaspolymerase/biomanager/releases/tag/v3.6.2">这个版本的更新内容</a></p>
-          <div class="downloads">
-            <a class="dl" data-os="mac-arm" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-macOS-AppleSilicon.zip">
-              <span class="dl-os">macOS</span><span class="dl-sub">Apple 芯片（M1 及更新）</span>
-            </a>
-            <a class="dl" data-os="mac-intel" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-macOS-Intel.zip">
-              <span class="dl-os">macOS</span><span class="dl-sub">Intel</span>
-            </a>
-            <a class="dl" data-os="win" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Windows.zip">
-              <span class="dl-os">Windows</span><span class="dl-sub">10 和 11，64 位</span>
-            </a>
-            <a class="dl" data-os="linux" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Linux.AppImage">
-              <span class="dl-os">Linux</span><span class="dl-sub">AppImage，x86-64 · <span class="dl-alt">或 <u data-href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Linux.tar.gz">.tar.gz</u></span></span>
-            </a>
-          </div>
-          <div class="callout warn" id="windows-unzip"><b>Windows：请先解压，再打开 BioManager</b>右键点
-            <b>BioManager-Windows.zip</b> →“全部解压缩”（WinRAR 选“解压到当前文件夹”，7-Zip 选“提取到当前位置”），然后打开解压出来的 <b>BioManager</b> 文件夹里的 <b>BioManager.exe</b>。不要在压缩包里或 WinRAR
-            窗口里直接双击运行：那样会报错打不开，以后也无法自动更新。</div>
-          <div class="mobile-dl">
-            <div class="card">
-              <span class="ic ic-green"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#phone"/></svg></span>
-              <div>
-                <h3>手机上用</h3>
-                <p>手机应用打开的是你们实验室的 BioManager 服务器，和组里其他人用的是同一份数据，
-                  还带一个扫笼卡用的<b>扫码</b>按钮。服务器地址找实验室管理员要。</p>
-                <div class="cta left">
-                  <a class="btn btn-primary" data-os="android" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Android.apk">Android 应用（.apk）</a>
-                </div>
-                <p class="fine">用 iPhone，或者不想装应用：在 Safari 或 Chrome 里打开服务器，选
-                  <b>共享 → 添加到主屏幕</b>（iPhone）或 <b>⋮ → 安装应用</b>（Android）。
-                  在 Android 上装 .apk 时，浏览器如果询问，请允许安装。HarmonyOS 4 及更早的版本可以用 Android 应用；
-                  HarmonyOS 5 上，从浏览器菜单把服务器添加到桌面。</p>
+      <div class="dl-head">
+        <h1>下载 BioManager</h1>
+        <p class="lede">免费，不用注册，不用订阅。</p>
+        <p class="dl-version" data-latest>版本 <b data-version>3.6.2</b><span data-date></span> &nbsp;·&nbsp; <a data-notes href="https://github.com/gaspolymerase/biomanager/releases/tag/v3.6.2">这个版本的更新内容</a></p>
+      </div>
+      <div class="dl-pick">
+        <div class="dl-tabs" role="tablist" aria-label="选择系统" hidden>
+          <button type="button" role="tab" data-os="mac" aria-controls="dl-mac"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-apple"/></svg>macOS</button>
+          <button type="button" role="tab" data-os="win" aria-controls="dl-win"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-windows"/></svg>Windows</button>
+          <button type="button" role="tab" data-os="linux" aria-controls="dl-linux"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-linux"/></svg>Linux</button>
+          <button type="button" role="tab" data-os="android" aria-controls="dl-android"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-android"/></svg>Android</button>
+          <button type="button" role="tab" data-os="harmony" aria-controls="dl-harmony"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-harmony"/></svg>HarmonyOS</button>
+          <button type="button" role="tab" data-os="ios" aria-controls="dl-ios"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-apple"/></svg>iPhone 和 iPad</button>
+        </div>
+        <div class="dl-panels">
+          <section class="dl-panel" id="dl-mac" data-os="mac">
+            <div class="dl-get">
+              <svg class="dl-os" aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-apple"/></svg>
+              <h2>macOS 版</h2>
+              <p>M1 及更新的 Mac 选 Apple 芯片。</p>
+              <div class="dl-btns">
+              <a class="btn btn-primary btn-large" data-file="mac-arm" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-macOS-AppleSilicon.zip">下载 Apple 芯片版</a>
+              <a class="btn btn-large" data-file="mac-intel" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-macOS-Intel.zip">下载 Intel 版</a>
               </div>
             </div>
-          </div>
-          <div class="mobile-dl" id="ai-plugin">
-            <div class="card">
-              <span class="ic ic-purple"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#sparkle"/></svg></span>
-              <div>
-                <h3>给你的 AI 助手</h3>
-                <p>BioManager 插件教 Claude 或 ChatGPT 使用你们实验室的 BioManager：告诉它你做了什么，它提出记录，由你批准。
-                  先添加插件，再连接你的 BioManager（应用里的 <b>帮助 → 连接 AI 助手</b>）。</p>
-                <div class="cta left">
-                  <a class="btn btn-primary" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-plugin-Claude.zip">Claude 插件（.zip）</a>
-                  <a class="btn" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-plugin-ChatGPT.zip">ChatGPT 插件（.zip）</a>
-                </div>
-                <p class="fine">Claude：<b>Customize → Plugins → Add → Upload plugin</b>，选这个 zip。ChatGPT：在
-                  platform.openai.com/plugins 上传，再分享给实验室成员。详细步骤和其他应用见
-                  <a href="guide/connect-an-ai-assistant.html">连接 AI 助手</a>。</p>
+            <ol class="dl-steps">
+              <li><b>解压，放好</b><span>把 <b>BioManager</b> 拖进“应用程序”。</span></li>
+              <li><b>首次打开</b><span><b>系统设置 → 隐私与安全性 → 仍要打开</b>。</span></li>
+              <li><b>建好实验室</b><span>创建账号，勾选实验室要管的内容。</span></li>
+            </ol>
+          </section>
+          <section class="dl-panel" id="dl-win" data-os="win">
+            <div class="dl-get">
+              <svg class="dl-os" aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-windows"/></svg>
+              <h2>Windows 版</h2>
+              <p>Windows 10 和 11，64 位。</p>
+              <div class="dl-btns">
+              <a class="btn btn-primary btn-large" data-file="win" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Windows.zip">下载 Windows 版</a>
               </div>
             </div>
-          </div>
-          <div class="mobile-dl" id="bioanalyst">
-            <div class="card">
-              <span class="ic ic-blue"><svg aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#chart"/></svg></span>
-              <div>
-                <h3>给你的原始数据：BioAnalyst</h3>
-                <p>同一家族的 BioAnalyst 在你自己的电脑上分析流式文件、酶标板、凝胶、图像和单细胞数据，每个数字都能追溯到出处。它能打开你在 BioManager 里记录的实验，并把报告送回来由你批准。</p>
-                <div class="cta left">
-                  <a class="btn btn-primary" href="https://github.com/gaspolymerase/bioanalyst/releases/latest/download/BioAnalyst-macOS-AppleSilicon.dmg">BioAnalyst Mac 版（.dmg）</a>
-                  <a class="btn" href="bioanalyst.html">了解 BioAnalyst</a>
-                </div>
-                <p class="fine">适用于 Apple 芯片的 macOS。第一次打开时会下载分析工具，约 1 GB，只需一次。第一次打开的方法和 BioManager 一样（<b>隐私与安全性 → 仍要打开</b>）。它用本地模型，或 Claude Code、Codex 做分析。</p>
+            <ol class="dl-steps">
+              <li id="windows-unzip"><b>先解压</b><span>右键点 zip →“全部解压缩”，不要在压缩包里直接运行。</span></li>
+              <li><b>打开 BioManager.exe</b><span>提示时选 <b>更多信息 → 仍要运行</b>。</span></li>
+              <li><b>建好实验室</b><span>创建账号，勾选实验室要管的内容。</span></li>
+            </ol>
+          </section>
+          <section class="dl-panel" id="dl-linux" data-os="linux">
+            <div class="dl-get">
+              <svg class="dl-os" aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-linux"/></svg>
+              <h2>Linux 版</h2>
+              <p>x86-64。</p>
+              <div class="dl-btns">
+              <a class="btn btn-primary btn-large" data-file="linux" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Linux.AppImage">下载 AppImage</a>
+              <a class="btn btn-large" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Linux.tar.gz">.tar.gz</a>
               </div>
             </div>
+            <ol class="dl-steps">
+              <li><b>加上可执行权限</b><span><code>chmod +x BioManager-Linux.AppImage</code></span></li>
+              <li><b>打开它</b><span>打不开就改用 .tar.gz。</span></li>
+              <li><b>建好实验室</b><span>创建账号，勾选实验室要管的内容。</span></li>
+            </ol>
+          </section>
+          <section class="dl-panel" id="dl-android" data-os="android">
+            <div class="dl-get">
+              <svg class="dl-os" aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-android"/></svg>
+              <h2>Android 版</h2>
+              <p>Android 7 及更新，连接实验室的服务器。</p>
+              <div class="dl-btns">
+              <a class="btn btn-primary btn-large" data-file="android" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Android.apk">下载 Android 应用</a>
+              </div>
+            </div>
+            <ol class="dl-steps">
+              <li><b>安装</b><span>浏览器询问时，允许安装 .apk。</span></li>
+              <li><b>填服务器地址</b><span>地址找实验室管理员要。</span></li>
+              <li><b>扫笼卡</b><span>点 <b>扫码</b> 按钮。</span></li>
+            </ol>
+          </section>
+          <section class="dl-panel" id="dl-harmony" data-os="harmony">
+            <div class="dl-get">
+              <svg class="dl-os" aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-harmony"/></svg>
+              <h2>HarmonyOS</h2>
+              <p>HarmonyOS 4 及更早可以装 Android 应用。</p>
+              <div class="dl-btns">
+              <a class="btn btn-primary btn-large" data-file="harmony-next" href="guide/phones-and-cage-cards.html#harmonyos">HarmonyOS 5 的步骤</a>
+              <a class="btn btn-large" data-file="harmony-apk" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-Android.apk">Android 应用（.apk）</a>
+              </div>
+            </div>
+            <ol class="dl-steps">
+              <li><b>打开服务器</b><span>在手机浏览器里打开实验室的服务器。</span></li>
+              <li><b>添加到桌面</b><span>从浏览器菜单里添加。</span></li>
+              <li><b>扫笼卡</b><span>用相机对准笼卡。</span></li>
+            </ol>
+          </section>
+          <section class="dl-panel" id="dl-ios" data-os="ios">
+            <div class="dl-get">
+              <svg class="dl-os" aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#os-apple"/></svg>
+              <h2>iPhone 和 iPad</h2>
+              <p>不用下载，连接实验室的服务器。</p>
+              <div class="dl-btns">
+              <a class="btn btn-primary btn-large" data-file="ios" href="guide/phones-and-cage-cards.html">查看详细步骤</a>
+              </div>
+            </div>
+            <ol class="dl-steps">
+              <li><b>打开服务器</b><span>在 <b>Safari</b> 里打开实验室的服务器。</span></li>
+              <li><b>添加到主屏幕</b><span>点 <b>共享 → 添加到主屏幕</b>。</span></li>
+              <li><b>像应用一样用</b><span>有自己的图标，全屏打开。</span></li>
+            </ol>
+          </section>
+        </div>
+        <div class="dl-extras">
+          <div class="dl-extra" id="ai-plugin">
+            <span class="ic ic-purple"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#sparkle"/></svg></span>
+            <div><h3>AI 助手插件</h3><p>让 Claude 或 ChatGPT 替你记录，由你批准。 <a href="guide/connect-an-ai-assistant.html">怎么连接</a></p></div>
+            <div class="dl-extra-btns"><a class="btn btn-small" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-plugin-Claude.zip">Claude</a><a class="btn btn-small" href="https://github.com/gaspolymerase/biomanager/releases/latest/download/BioManager-plugin-ChatGPT.zip">ChatGPT</a></div>
           </div>
-          <p class="dl-links"><a href="guide.html">阅读用户指南</a> &nbsp;·&nbsp; <a href="https://github.com/gaspolymerase/biomanager/releases">所有版本和更新说明</a></p>
-          <div class="gh-cta">
-            <div>
-              <h3>喜欢 BioManager？在 GitHub 上给它点个星标吧。</h3>
-              <p>星标能帮更多实验室找到它。遇到问题，或者缺了你实验室需要的功能？在 GitHub 上告诉我们。</p>
-            </div>
-            <div class="gh-btns">
-              <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager"><svg class="star" width="16" height="16" aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#star"/></svg>在 GitHub 上标星</a>
-              <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager/issues/new/choose"><svg width="16" height="16" aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#github"/></svg>提交反馈</a>
-            </div>
+          <div class="dl-extra dl-star">
+            <span class="ic"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#star"/></svg></span>
+            <div><h3>喜欢 BioManager？点个星标</h3><p>帮更多实验室找到它。</p></div>
+            <div class="dl-extra-btns"><a class="btn" href="https://github.com/gaspolymerase/biomanager"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#star"/></svg>在 GitHub 上标星</a><a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager/issues/new/choose"><svg aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#github"/></svg>提交反馈</a></div>
           </div>
         </div>
+        <p class="dl-links-more"><a href="guide.html">用户指南</a> &nbsp;·&nbsp; <a href="https://github.com/gaspolymerase/biomanager/releases">所有版本和更新说明</a> &nbsp;·&nbsp; <a href="bioanalyst.html">下载 BioAnalyst</a></p>
       </div>
-
-      <div class="steps">
-        <div class="step rise"><span>1</span><div><h4>解压，放好</h4><p>Mac：把 <b>BioManager</b> 拖进“应用程序”文件夹。Windows：先把整个 zip 解压（右键 →“全部解压缩”），再打开解压出来的文件夹里的 <b>BioManager.exe</b>，不要在压缩包里直接运行。Linux：给 AppImage 加上可执行权限，再打开。</p></div></div>
-        <div class="step rise"><span>2</span><div><h4>首次打开</h4><p>macOS：打开它，在警告里选“完成”，再到 <b>系统设置 → 隐私与安全性 → 仍要打开</b>（macOS 15 之前，<b>右键 → 打开</b> 即可）。Windows：<b>更多信息 → 仍要运行</b>。系统只问这一次，因为本应用没有 Apple 或 Microsoft 的签名。</p></div></div>
-        <div class="step rise"><span>3</span><div><h4>建好实验室</h4><p>创建账号（第一个账号就是管理员），勾选实验室要管的内容。BioManager 只建这些数据库，之后由<b>入门步骤</b>带你走完前几步。其余见<a href="guide.html">用户指南</a>。</p></div></div>
-      </div>
+      <ul class="promises promises-row">
+      <li><b>数据归你。</b>除非你接入日历或邮箱，记录不会离开你的电脑或实验室服务器。BioManager 每天向开发者发送一次
+      <a href="guide/your-data.html#counts">匿名统计</a>，不含任何姓名，管理员可以关闭。</li>
+      <li><b>不会被锁定。</b>在<strong>设置 → 导出我的数据</strong>，随时下载你保存的全部记录。</li>
+      <li><b>永久免费。</b>以 MITNC-1.0 许可证发布：可以自由使用、分享和修改。它就是 MITNC-1.0 许可证，只是不授权给 Anthropic。</li>
+      </ul>
     </div>
   </section>
 
@@ -226,8 +254,8 @@
         <div class="brand"><img src="../assets/icon.svg" alt="" width="22" height="22">BioManager</div>
         <p>BioManager 免费开源。如果它帮到了你的实验室，欢迎在 GitHub 上点个星标，让更多实验室找到它；遇到问题或有想法，也欢迎在 GitHub 上提给我们。</p>
         <div class="footer-btns">
-          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager"><svg class="star" width="16" height="16" aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#star"/></svg>在 GitHub 上标星</a>
-          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager/issues/new/choose"><svg width="16" height="16" aria-hidden="true"><use href="../assets/icons.svg?v=7f88b8dc9a#github"/></svg>提交反馈</a>
+          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager"><svg class="star" width="16" height="16" aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#star"/></svg>在 GitHub 上标星</a>
+          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager/issues/new/choose"><svg width="16" height="16" aria-hidden="true"><use href="../assets/icons.svg?v=0b14603361#github"/></svg>提交反馈</a>
         </div>
       </div>
       <nav class="footer-cols" aria-label="网站地图">
@@ -265,6 +293,6 @@
   </div>
 </footer>
 
-<script src="../site.js?v=ebc9ff92ce"></script>
+<script src="../site.js?v=e2f2c57af9"></script>
 </body>
 </html>

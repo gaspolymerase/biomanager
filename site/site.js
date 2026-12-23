@@ -535,24 +535,81 @@ var bmClips = (function () {
 })();
 
 // Download: the front page's button names this visitor's system and, where it
-// can tell the file, downloads it; the Download page marks that file. Browsers
-// can't tell an Apple-silicon Mac from an Intel one reliably, so Macs get the page.
+// can tell the file, downloads it; the Download page opens on that system's tab,
+// with its file as the filled button. A Mac's chip is known
+// only where the browser says (Chromium's client hints, or the graphics
+// card's name); elsewhere a Mac is offered both files.
 (function () {
   var zh = document.documentElement.lang.indexOf('zh') === 0;
   var latest = 'https://github.com/gaspolymerase/biomanager/releases/latest/download/';
-  var ua = navigator.userAgent, os = null, label = null;
-  if (/Android/.test(ua)) { os = 'android'; label = zh ? '获取 Android 应用' : 'Get the Android app'; }
-  else if (/Windows/.test(ua)) { os = 'win'; label = zh ? '下载 Windows 版' : 'Download for Windows'; }
-  else if (/Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua)) { label = zh ? '下载 Mac 版' : 'Download for Mac'; }
-  else if (/Linux/.test(ua)) { os = 'linux'; label = zh ? '下载 Linux 版' : 'Download for Linux'; }
-  var files = { android: 'BioManager-Android.apk', win: 'BioManager-Windows.zip', linux: 'BioManager-Linux.AppImage' };
+  var ua = navigator.userAgent, os = null, file = null, label = null;
+  // HarmonyOS 5 says OpenHarmony and installs no .apk; 4 and earlier say
+  // Android and HarmonyOS, and run the Android app. An iPad says Macintosh.
+  if (/OpenHarmony/.test(ua)) { os = 'harmony'; file = 'harmony-next'; }
+  else if (/HarmonyOS/.test(ua)) { os = 'harmony'; file = 'harmony-apk'; label = zh ? '获取 Android 应用' : 'Get the Android app'; }
+  else if (/Android/.test(ua)) { os = file = 'android'; label = zh ? '获取 Android 应用' : 'Get the Android app'; }
+  else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) { os = file = 'ios'; }
+  else if (/Windows/.test(ua)) { os = file = 'win'; label = zh ? '下载 Windows 版' : 'Download for Windows'; }
+  else if (/Macintosh|Mac OS X/.test(ua)) { os = 'mac'; label = zh ? '下载 Mac 版' : 'Download for Mac'; }
+  else if (/Linux|X11/.test(ua) && !/CrOS/.test(ua)) { os = file = 'linux'; label = zh ? '下载 Linux 版' : 'Download for Linux'; }
+  var files = { 'android': 'BioManager-Android.apk', 'harmony-apk': 'BioManager-Android.apk', 'win': 'BioManager-Windows.zip', 'linux': 'BioManager-Linux.AppImage' };
   var hero = document.getElementById('hero-download');
   if (hero && label) hero.textContent = label;
-  if (hero && os) hero.href = latest + files[os];
-  if (os) document.querySelectorAll('[data-os="' + os + '"]').forEach(function (a) { a.classList.add('mine'); });
-  document.querySelectorAll('u[data-href]').forEach(function (u) {
-    u.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); location.href = u.dataset.href; });
+  if (hero && files[file]) hero.href = latest + files[file];
+
+  // The Download page: a tab to a system, this visitor's chosen to start with.
+  var tabs = document.querySelector('.dl-tabs');
+  if (!tabs) return;
+  var buttons = [].slice.call(tabs.querySelectorAll('button'));
+  function open(which) {
+    buttons.forEach(function (b) {
+      var on = b.dataset.os === which;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  buttons.forEach(function (b, i) {
+    b.addEventListener('click', function () { open(b.dataset.os); });
+    b.addEventListener('keydown', function (e) {
+      var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+      if (to < 0 || to >= buttons.length) return;
+      e.preventDefault(); buttons[to].focus(); buttons[to].click();
+    });
   });
+  tabs.hidden = false;
+  open(os || 'mac');
+  var panel = os && document.getElementById('dl-' + os);
+  if (!panel) return;
+  tabs.querySelector('[data-os="' + os + '"]').classList.add('mine');
+  var mark = document.createElement('span');
+  mark.className = 'dl-mine';
+  mark.textContent = zh ? '你的设备' : 'Your device';
+  panel.querySelector('h2').appendChild(mark);
+
+  // The file this device wants goes first, as the filled button.
+  function choose(which) {
+    var one = which && panel.querySelector('a[data-file="' + which + '"]');
+    if (!one) return;
+    [].forEach.call(panel.querySelectorAll('.dl-btns a'), function (a) { a.classList.toggle('btn-primary', a === one); });
+    one.parentNode.insertBefore(one, one.parentNode.firstChild);
+  }
+  choose(file);
+  if (os !== 'mac') return;
+  var hints = navigator.userAgentData;
+  if (hints && hints.getHighEntropyValues) {
+    hints.getHighEntropyValues(['architecture']).then(function (h) {
+      choose(h.architecture === 'arm' ? 'mac-arm' : h.architecture === 'x86' ? 'mac-intel' : null);
+    }).catch(function () {});
+    return;
+  }
+  // Firefox names the card; Safari says only "Apple GPU" on either chip.
+  try {
+    var gl = document.createElement('canvas').getContext('webgl');
+    var info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    var card = gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : '';
+    choose(/Apple M\d/.test(card) ? 'mac-arm' : /Intel|AMD|Radeon|NVIDIA|GeForce/.test(card) ? 'mac-intel' : null);
+  } catch (e) {}
 })();
 
 // The version: written in the page (so it shows where GitHub can't be
