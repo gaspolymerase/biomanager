@@ -184,5 +184,13 @@
   "A card needs a title.": "卡片需要一个标题。",
   "That is not a date.": "这不是一个日期。",
   "A meeting that comes round every week, and who presents in turn": "每周一次的会议，以及轮流由谁报告",
-  "The day picked": "选中的那一天"
+  "The day picked": "选中的那一天",
+  "A calendar subscription needs an address starting https://, http:// or webcal://.": "日历订阅的地址需以 https://、http:// 或 webcal:// 开头。",
+  "That address is inside the lab's network or on this server, so BioManager won't read it. Subscribe to a calendar on the internet.": "这个地址在实验室内部网络中或就在本服务器上，BioManager 不会读取它。请订阅互联网上的日历。",
+  "That calendar is larger than %(size)s MB, so it wasn't read.": "这个日历超过 %(size)s MB，所以没有读取。",
+  "That calendar took too long to download.": "这个日历下载用时太长。",
+  "The calendar's server answered with an error (%(code)s).": "日历的服务器返回了错误（%(code)s）。",
+  "Couldn't reach that address.": "无法连接到这个地址。",
+  "That address isn't an iCal calendar.": "这个地址不是 iCal 日历。",
+  "Couldn't read that calendar.": "无法读取这个日历。"
 }

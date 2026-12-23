@@ -701,7 +701,9 @@ database has a name of its own (one another database has is refused), so
 - **Calendar** — experiments and to-dos, with colony dates (weanings,
   genotyping, sac reminders), fly and worm flips, organism schedules and
   reagent expiry filled in for you. Shows your **Google Calendar** and any
-  iCal subscription alongside, read-only, under **Connected calendars**.
+  iCal subscription alongside, read-only, under **Connected calendars**
+  (an https:// or webcal:// address on the internet; the server won't read
+  a file or an address inside the lab's network).
   - **Month** shows the kinds of things as a row of chips above the grid
     (each its colour and count, to hide or show), and beside it the day
     you pick with what is on it, then meetings, equipment and protocols.
