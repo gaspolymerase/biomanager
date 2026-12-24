@@ -46,7 +46,7 @@
     return [d[0], d[1], d[2]];
   }
   function readColours() {
-    var s = getComputedStyle(document.documentElement);
+    var s = getComputedStyle(document.body);
     colours = { accent: rgb(s.getPropertyValue('--accent').trim()), muted: rgb(s.getPropertyValue('--fg-3').trim()) };
   }
 
