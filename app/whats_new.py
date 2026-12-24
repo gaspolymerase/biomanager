@@ -30,6 +30,22 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.6.3": {
+        "changed": [
+            "A new password, an admin's reset or disabling an account ends that person's apps and API tokens too.",
+        ],
+        "fixed": [
+            "A guest's phone calendar link ends with the pass, and the desktop app answers only its own window.",
+        ],
+    },
+    "3.6.2": {
+        "changed": [
+            "Backups keep each upload once, so a lab's PDFs no longer take space for every night kept.",
+        ],
+        "fixed": [
+            "A calendar subscription reads calendars on the internet only. Admins of a lab server: change the server's keys after updating (see the release notes).",
+        ],
+    },
     "3.6.1": {
         "new": [
             "Delete a litter made by mistake on the **Litters** tab: its row's bin, or tick several and **Delete**.",

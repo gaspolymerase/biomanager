@@ -11,7 +11,8 @@
 # files are copied and nothing is deleted because the server deleted it, so
 # a damaged or compromised server cannot empty this copy. Each new database
 # dump is checked readable (a dump locked with the lab's key, .age, is checked
-# to be a whole locked file: only the lab's key opens it). The newest KEEP are kept.
+# to be a whole locked file: only the lab's key opens it). The newest KEEP are kept,
+# with the uploads they list (each upload is stored once, in uploads/).
 #
 # A macOS notification says when it fails, or when the server's newest
 # backup is more than STALE_HOURS old: the server's own alerts cannot
@@ -26,7 +27,7 @@ KEEP=${KEEP:-30}
 STALE_HOURS=${STALE_HOURS:-48}
 LOG="$DEST/pull.log"
 
-mkdir -p "$DEST/db" "$DEST/files" && chmod 700 "$DEST"
+mkdir -p "$DEST/db" "$DEST/files" "$DEST/uploads" "$DEST/uploads-lists" && chmod 700 "$DEST"
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
 notify() { osascript -e "display notification \"$2\" with title \"$1\" sound name \"Basso\"" >/dev/null 2>&1 || true; }
 fail() { log "FAILED: $1"; notify "BioManager backup copy failed" "$1"; exit 1; }
@@ -35,7 +36,7 @@ had=$(mktemp)
 trap 'rm -f "$had"' EXIT
 ls -1 "$DEST/db" | sort > "$had"
 
-for kind in db files; do
+for kind in db files uploads-lists uploads; do
   rsync -rt --ignore-existing --chmod=Du=rwx,Dgo=,Fu=rw,Fgo= \
         -e "ssh -o BatchMode=yes -o ConnectTimeout=30" --rsync-path="sudo rsync" \
         "$HOST:$FROM/$kind/" "$DEST/$kind/" 2>> "$LOG" \
@@ -54,7 +55,16 @@ done
 # Keep the newest KEEP of each (names sort by date).
 prune() { local total; total=$(ls -1 "$1" | wc -l); [ "$total" -gt "$KEEP" ] || return 0
           ls -1 "$1" | sort | head -n $(( total - KEEP )) | while read -r old; do rm -f -- "$1/$old"; done; }
-prune "$DEST/db"; prune "$DEST/files"
+prune "$DEST/db"; prune "$DEST/files"; prune "$DEST/uploads-lists"
+# A stored upload no kept backup lists is let go (lists from the server's
+# backups since uploads were stored once; older archives hold their own).
+kept=$(mktemp)
+cat "$DEST"/uploads-lists/*.list 2>/dev/null | sort -u > "$kept"
+if [ -s "$kept" ]; then
+  ls -1 "$DEST/uploads" | sed 's/\.age$//' | sort -u | comm -23 - "$kept" \
+    | while read -r old; do rm -f -- "$DEST/uploads/$old" "$DEST/uploads/$old.age"; done
+fi
+rm -f "$kept"
 
 newest=$(ls -1 "$DEST/db" | sort | tail -n 1)
 [ -n "$newest" ] || fail "No backups on the server yet."

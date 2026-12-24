@@ -190,8 +190,10 @@ a source checkout keeps them in `app/static/uploads/`.
 The `backup` service runs nightly at `BACKUP_TIME`, and once when it starts:
 
 1. `pg_dump` of the database, checked with `pg_restore --list` before it is kept.
-2. A tarball of the app volume: uploads, and the signing key that decrypts
-   stored Google tokens.
+2. A tarball of the app volume (the signing key that decrypts stored Google
+   tokens, and the rest), without the uploads: each upload is stored once,
+   in `uploads/` beside it, and the tarball lists the ones it needs. A night
+   stores only new uploads; one no kept backup lists is let go.
 3. Both are locked with **the lab's key** (age; `.dump.age` and
    `.tar.gz.age`), so a backup that leaks can't be read. The app writes the
    key into its own `labkey` volume, never into a backup; the weekly test and

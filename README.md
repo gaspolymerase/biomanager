@@ -701,7 +701,9 @@ database has a name of its own (one another database has is refused), so
 - **Calendar** — experiments and to-dos, with colony dates (weanings,
   genotyping, sac reminders), fly and worm flips, organism schedules and
   reagent expiry filled in for you. Shows your **Google Calendar** and any
-  iCal subscription alongside, read-only, under **Connected calendars**.
+  iCal subscription alongside, read-only, under **Connected calendars**
+  (an https:// or webcal:// address on the internet; the server won't read
+  a file or an address inside the lab's network).
   - **Month** shows the kinds of things as a row of chips above the grid
     (each its colour and count, to hide or show), and beside it the day
     you pick with what is on it, then meetings, equipment and protocols.
@@ -1923,7 +1925,8 @@ what it needs to track.
   short welcome tour (**Help → Welcome tour** brings it back).
 - **Guests.** An admin can let someone outside the lab in for a day to 30
   days with a **guest pass**: a one-time code instead of a password, an
-  account that stops working when the pass ends, and nothing they can do
+  account (and any phone calendar link it made) that stops working when
+  the pass ends, and nothing they can do
   to the lab's setup or other people's records. **New guest pass**, under
   Guests in **Settings → People & access**, makes one, and **End now**
   stops it early. From the internet, someone not signed in only ever sees
@@ -1933,7 +1936,9 @@ what it needs to track.
   admin hands their racks to someone else there. **Set field → Owner** on
   each sheet puts their records in someone else's name, and **Disable the
   account** (the **···** beside them in **Settings → People & access**)
-  closes it; their records and history stay. An AI assistant can write
+  closes it, with their apps, API tokens and AI assistant connections;
+  their records and history stay. Resetting someone's password ends those
+  too, and changing your own does unless you keep them. An AI assistant can write
   the handover first: everything in their name, by rack and box, with
   what is due on it in the next 30 days.
 - **An API for scripts and instruments.** **Settings → AI assistant & tokens**

@@ -24,7 +24,7 @@
   <link rel="icon" href="../../assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
   <link rel="preload" href="../../assets/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=8c0f21b024">
+  <link rel="stylesheet" href="../../style.css?v=771d485366">
 </head>
 <body class="docs-page">
 
@@ -37,7 +37,7 @@
       <a href="../guide.html" aria-current="page">用户指南</a>
       <a href="../bioanalyst.html">BioAnalyst</a>
     </nav>
-    <a class="nav-gh" href="https://github.com/gaspolymerase/biomanager" aria-label="BioManager 的 GitHub 仓库"><svg aria-hidden="true"><use href="../../assets/icons.svg?v=7f88b8dc9a#github"/></svg><span>GitHub</span></a>
+    <a class="nav-gh" href="https://github.com/gaspolymerase/biomanager" aria-label="BioManager 的 GitHub 仓库"><svg aria-hidden="true"><use href="../../assets/icons.svg?v=0b14603361#github"/></svg><span>GitHub</span></a>
     <a class="lang-link" href="../../guide/people-and-guests.html" hreflang="en" lang="en" data-lang="en">English</a>
     <a class="btn btn-small btn-primary" href="../download.html">下载</a>
   </div>
@@ -148,13 +148,13 @@
           旁边的 <b>···</b> 修改。</dd>
         <dt>加入</dt><dd>新注册的账号在 <b>等待加入</b> （Waiting to join）下等待，直到管理员点 <b>批准</b> （Approve）。如果服务器支持，成员也可以用 Google 或
           微软账号，或所在机构自己的账号登录，并在 <b>设置 → 个人资料</b> （Settings → Profile）里关联（<a href="../server.html#sign-in">如何设置</a>）。</dd>
-        <dt>管理员</dt><dd>某人旁边的 <b>···</b> 可以设置他的角色（管理员、成员、动物饲养、动物房主管）、重置密码或停用账号。
-          至少保留两位管理员。</dd>
+        <dt>管理员</dt><dd>某人旁边的 <b>···</b> 可以设置他的角色（管理员、成员、动物饲养、动物房主管）、重置密码或停用账号。重置密码或停用后，此人在各处的登录都会退出，
+          其应用、API 令牌和 AI 助手连接也一样。至少保留两位管理员。</dd>
         <dt>离开</dt><dd><b>设置 → 统计</b> （Settings → Statistics）显示每个人养了多少动物；在那里移交他的笼架（谁可以修改每个笼架），
           用 <b>批量设置 → 负责人</b> （Set field → Owner）把他的记录交给别人，然后停用账号。他的记录和历史都会保留。</dd>
         <dt id="guests">访客</dt><dd>给实验室以外的人——合作者、来访者——用一天到一个月：在 <b>访客</b> （Guests，管理员）下点 <b>新建访客通行码</b> （New guest pass），
           填写给谁、多长时间，点 <b>生成通行码</b> （Make a code）。对方打开链接、输入通行码，就能用自己的账号像成员一样
-          工作，直到期限结束或你点 <b>立即结束</b> （End now）。在 Tailscale 服务器上，管理员可以允许访客不装 Tailscale、直接从
+          工作，直到期限结束或你点 <b>立即结束</b> （End now）；他们生成的手机日历链接也会同时失效。在 Tailscale 服务器上，管理员可以允许访客不装 Tailscale、直接从
           互联网进入（<a href="../server.html#guests">方法</a>）。没有通行码的人可以在访客页上点 <b>向实验室管理员申请</b>
           （Ask the lab's admins for one），每位管理员都会收到一条带联系方式的通知；登录页上的 <b>忘记密码？</b> （Forgot your password?）也是这样申请。</dd>
       </dl>
@@ -189,8 +189,8 @@
         <div class="brand"><img src="../../assets/icon.svg" alt="" width="22" height="22">BioManager</div>
         <p>BioManager 免费开源。如果它帮到了你的实验室，欢迎在 GitHub 上点个星标，让更多实验室找到它；遇到问题或有想法，也欢迎在 GitHub 上提给我们。</p>
         <div class="footer-btns">
-          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager"><svg class="star" width="16" height="16" aria-hidden="true"><use href="../../assets/icons.svg?v=7f88b8dc9a#star"/></svg>在 GitHub 上标星</a>
-          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager/issues/new/choose"><svg width="16" height="16" aria-hidden="true"><use href="../../assets/icons.svg?v=7f88b8dc9a#github"/></svg>提交反馈</a>
+          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager"><svg class="star" width="16" height="16" aria-hidden="true"><use href="../../assets/icons.svg?v=0b14603361#star"/></svg>在 GitHub 上标星</a>
+          <a class="btn btn-quiet" href="https://github.com/gaspolymerase/biomanager/issues/new/choose"><svg width="16" height="16" aria-hidden="true"><use href="../../assets/icons.svg?v=0b14603361#github"/></svg>提交反馈</a>
         </div>
       </div>
       <nav class="footer-cols" aria-label="网站地图">
@@ -227,6 +227,6 @@
     <p class="footer-legal">以 <a href="https://github.com/gaspolymerase/biomanager/blob/master/LICENSE">MITNC-1.0 许可证</a>发布。图标来自 <a href="https://lucide.dev">Lucide</a>（ISC 许可证），实验室用的图标为 BioManager 自绘。文字字体为 <a href="https://vercel.com/font">Geist</a>（SIL 开源字体许可证）。截图和视频中的人员和记录均为虚构。</p>
   </div>
 </footer>
-<script src="../../site.js?v=ebc9ff92ce"></script>
+<script src="../../site.js?v=e2f2c57af9"></script>
 </body>
 </html>

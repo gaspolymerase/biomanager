@@ -1557,7 +1557,7 @@ Experiments, to-dos and bookings, with the colony's dates filled in for you.
 
 - **Time away**: leave or a conference. **Away soon** lists what of theirs falls due meanwhile — animals, vials, to-dos, bookings, protocol steps — and asks who covers it; that person is told.
 
-- **Connected calendars** shows Google Calendar and any iCal subscription alongside, read-only.
+- **Connected calendars** shows Google Calendar and any iCal subscription alongside, read-only. A subscription is an https:// or webcal:// address on the internet: the server won't read a file, or an address inside the lab's own network.
 
 - **Proposed changes**, once an assistant has proposed something to you: what your pending proposals would put on the calendar, dashed and read-only, until you approve or discard them. Click one to open its proposal ([Proposals in the panel](https://biomanager.org/guide/ai-panel#panel-proposals)).
 
@@ -1720,11 +1720,11 @@ Who and where: Admins
 
 - **Joining**: New sign-ups wait under **Waiting to join** until an admin presses **Approve**. Members can also sign in with Google or Microsoft, or with the institution's own account, if the server offers it, and connect it in **Settings → Profile** ([setting it up](https://biomanager.org/server#sign-in)).
 
-- **Admins**: The **···** beside someone sets their role (admin, member, animal care, facility manager), resets their password, or disables the account. Keep at least two admins.
+- **Admins**: The **···** beside someone sets their role (admin, member, animal care, facility manager), resets their password, or disables the account. A reset or disabling signs them out everywhere, their apps, API tokens and AI assistant connections too. Keep at least two admins.
 
 - **Leaving**: **Settings → Statistics** shows how many animals each person keeps; hand their racks over there (who may change each rack), give their records to someone else with **Set field → Owner**, then disable the account. Their records and history stay.
 
-- **Guests**: For someone outside the lab — a collaborator, a visitor — for a day to a month: **New guest pass** under **Guests** (admins), who it's for and how long, **Make a code**. They open the link, enter the code, and work as a member with their own account until the pass ends or you press **End now**. On a Tailscale server, the admin can let guests in from the internet without Tailscale ([how](https://biomanager.org/server#guests)). Someone without a code chooses **No code? Ask the lab's admins for one** on the guest page, and every admin gets it as a notification, with how to reach them; **Forgot your password?** on the sign-in page asks the same way.
+- **Guests**: For someone outside the lab — a collaborator, a visitor — for a day to a month: **New guest pass** under **Guests** (admins), who it's for and how long, **Make a code**. They open the link, enter the code, and work as a member with their own account until the pass ends or you press **End now**; a phone calendar link they made stops then too. On a Tailscale server, the admin can let guests in from the internet without Tailscale ([how](https://biomanager.org/server#guests)). Someone without a code chooses **No code? Ask the lab's admins for one** on the guest page, and every admin gets it as a notification, with how to reach them; **Forgot your password?** on the sign-in page asks the same way.
 
 ### Troubleshooting
 
@@ -1875,7 +1875,7 @@ One device holds the lab's **master copy**; every other one works on it through 
 
 #### Your devices
 
-Every computer, phone and browser you are signed in on is one of your devices, listed under **Your devices** in **Settings → Devices & copies**: what it is, when it was last seen and from where. Rename one by typing its new name; **Sign out** ends it there at once, without changing your password (a lost phone, a shared computer). Admins also see **Everyone's devices**.
+Every computer, phone and browser you are signed in on is one of your devices, listed under **Your devices** in **Settings → Devices & copies**: what it is, when it was last seen and from where. Rename one by typing its new name; **Sign out** ends it there at once, without changing your password (a lost phone, a shared computer). Changing your password in **Settings → Profile** signs out the rest as well, your apps, API tokens and AI assistant connections included, unless you untick **Sign out my apps, API tokens and AI assistant connections too**. Admins also see **Everyone's devices**.
 
 - **The desktop app joins the lab as one of your devices.** **Open your lab** (on a new desktop app's first page, or **Go → Your Lab's BioManager**) finds the lab's address, then asks you to sign in as you do at the lab. Signed in with Google or Microsoft? **Use a code**: it shows a code to type under **A device shows a code?** on a computer or phone already signed in. The app's window then works on the lab through the app itself, never the server's page, and keeps its daily copy. **Go → This Computer's BioManager** comes back to its own lab, and **Go → Your Lab's BioManager** returns to the lab. **Sign out** in its window asks **Sign this computer out of the lab?**, which ends the device and forgets what it kept of the lab.
 
@@ -2165,7 +2165,7 @@ Your models are kept by the BioManager desktop app, on your own computer, and ev
 
 In a browser, the panel answers only with a model in the lab that your lab's server reaches; your keys and subscriptions stay in the desktop app.
 
-- **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's is `http://127.0.0.1:11434/v1`), and its key if it asks for one (vLLM started with `--api-key`, LM Studio with authentication on). Nothing you write, and nothing it reads, leaves the lab.
+- **In the lab**: a model on your computer or the lab's network (Ollama, LM Studio, vLLM, SGLang). Give the server's address (Ollama's on your own computer is `http://127.0.0.1:11434/v1`), and its key if it asks for one (vLLM started with `--api-key`, LM Studio with authentication on). Nothing you write, and nothing it reads, leaves the lab. A lab's server calls a model on another computer in the lab, never one on the server itself.
 
 - **Your subscription**: **Claude Code** (a Claude plan), **Codex** (a ChatGPT plan), **Gemini CLI** (a Gemini API key or a Google Cloud project) or **Qwen Code** (your Qwen account), installed and signed in on this computer. BioManager runs it for each answer, in an empty folder, with none of its own tools (no shell, no files): only BioManager's, the same ones as an [assistant app](https://biomanager.org/guide/connect-an-ai-assistant), for this one answer. It never sees your sign-in. Settings says whether each is installed, and how to install one that isn't. When the desktop app works on your lab's server, the CLI still runs on your own computer, signed in as you: the lab's server keeps the conversation and checks what the lab allows, and your computer sends it each step as the CLI takes it.
 

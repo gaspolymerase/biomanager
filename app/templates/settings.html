@@ -129,6 +129,8 @@
             <label class="field-label">{{ _('Confirm new password') }}
               <input type="password" name="confirm_password" autocomplete="new-password" required>
             </label>
+            <label class="flex items-center gap-2"><input type="checkbox" name="end_apps" value="1" checked>
+              {{ _('Sign out my apps, API tokens and AI assistant connections too') }}</label>
             <div><button type="submit" class="btn btn-primary">{{ _('Update password') }}</button></div>
           </form>
         </details>

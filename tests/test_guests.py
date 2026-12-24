@@ -17,6 +17,7 @@ class GuestCase(AppTestCase):
         super().setUp()
         from app import guests
         guests.guest_throttle.reset()
+        self.addCleanup(guests.guest_throttle.reset)
 
     def make_pass(self, label=None, days="3") -> tuple[str, str]:
         """(code, guest username) of a new pass, from the admin page."""

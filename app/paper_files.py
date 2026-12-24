@@ -52,11 +52,28 @@ _busy: set[str] = set()
 _lock = threading.Lock()
 
 
-def upload_of(address: str) -> str:
+def upload_of(address: str, s: Session | None = None) -> str:
     """A note's PDF (its "pdf" property, /static/uploads/<name>) as the
-    'uploads/<name>' its text is kept under, or "" for none."""
+    'uploads/<name>' its text is kept under, or "" for none. With a session,
+    only a PDF the person asking may open (uploads.may_fetch): a note of
+    their own pointed at someone else's file doesn't read it to them."""
     names = uploads.names_in(address or "")
-    return f"uploads/{min(names)}" if names else ""
+    if not names:
+        return ""
+    name = min(names)
+    if s is not None and not _may_open(s, name):
+        return ""
+    return f"uploads/{name}"
+
+
+def _may_open(s: Session, name: str) -> bool:
+    from flask import g, has_request_context
+    if not has_request_context():
+        return False
+    seen = g.setdefault("_pdfs_may_open", {})      # a search asks of every paper note
+    if name not in seen:
+        seen[name] = uploads.may_fetch(s, g.get("user"), name)
+    return seen[name]
 
 
 # ---------------------------------------------------------------- reading a PDF
@@ -210,7 +227,7 @@ def reading_pdfs(s) -> dict[str, list[int]]:
         .where(NotebookPageInfo.kind == "reading", NotebookPage.properties.like('%"pdf"%')))
     out: dict[str, list[int]] = {}
     for page_id, props in s.execute(stmt):
-        upload = upload_of(property_map(props).get(PDF, ""))
+        upload = upload_of(property_map(props).get(PDF, ""), s)
         if upload:
             out.setdefault(upload, []).append(page_id)
     return out
@@ -542,7 +559,7 @@ def search_papers(s, q: str, limit: int = 5, base: str = "") -> dict:
     out = []
     for r in rows[:limit]:
         page, props = r.NotebookPage, property_map(r.NotebookPage.properties)
-        upload = upload_of(props.get(PDF, ""))
+        upload = upload_of(props.get(PDF, ""), s)
         item = {**_paper(page, props, base), "found_in": [w for w, yes in (("title", r.in_title), ("note", r.in_note),
                                                                             ("pdf", page.id in in_pdf)) if yes],
                 "pdf": _pdf_state(s, upload)}
@@ -569,7 +586,7 @@ def read_paper(s, page, pages=None, section: str = "", start: int = 0, base: str
     is left and how to ask for it."""
     from .lab_notebook import PDF, property_map
     props = property_map(page.properties)
-    upload = upload_of(props.get(PDF, ""))
+    upload = upload_of(props.get(PDF, ""), s)
     out = {**_paper(page, props, base), "pdf": _pdf_state(s, upload)}
     if out["pdf"] != "text":
         out["next"] = PDF_SAYS[out["pdf"]]
@@ -689,7 +706,7 @@ def check_quotes(s, text: str, before: str = "") -> list[str]:
         if info is None or info.kind != "reading" or lab_notebook.role_for(s, page) is None:
             continue
         props = property_map(page.properties)
-        upload = upload_of(props.get(PDF, ""))
+        upload = upload_of(props.get(PDF, ""), s)
         if not upload or _pdf_state(s, upload) != "text":
             continue
         texts = {n: _plain(t) for n, t in s.execute(

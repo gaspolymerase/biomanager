@@ -193,8 +193,18 @@ class PaperText(Papers):
         self.assertEqual(self.text_state(m, page), "text")
 
     def test_a_pdf_added_before_its_words_were_kept_is_read_when_reading_opens(self):
-        m = client_for(make_user())
-        saved = uploads.save_bytes("old.pdf", make_pdf(PAPER))
+        me = make_user()
+        m = client_for(me)
+
+        def uploaded(name, pdf):
+            # As the page uploads one: its uploader may open it.
+            saved = uploads.save_bytes(name, pdf)
+            with SessionLocal() as s:
+                uploads.note_uploader(s, saved, me)
+                s.commit()
+            return saved
+
+        saved = uploaded("old.pdf", make_pdf(PAPER))
         page = self.new_page(m, kind="reading", title=uniq("From before"))
         self.save(m, page, properties=json.dumps([{"key": "pdf", "value": "/static/" + saved}]))
         self.assertEqual(self.texts("/static/" + saved), {})
@@ -202,7 +212,7 @@ class PaperText(Papers):
         m.get("/notebook/api/reading")
         self.assertEqual(self.found(m, "isoflurane")[page]["page"], 3)
         # A note opened reads its own as well.
-        saved = uploads.save_bytes("older.pdf", make_pdf(PAPER + [filler()]))
+        saved = uploaded("older.pdf", make_pdf(PAPER + [filler()]))
         other = self.new_page(m, kind="reading", title=uniq("Older"))
         self.save(m, other, properties=json.dumps([{"key": "pdf", "value": "/static/" + saved}]))
         self.assertEqual(self.text_state(m, other), "reading")

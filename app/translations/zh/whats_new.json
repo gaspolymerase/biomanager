@@ -345,5 +345,9 @@
   "Delete a litter made by mistake on the **Litters** tab: its row's bin, or tick several and **Delete**.": "建错的窝可以在 **窝** 标签页删除：点这一行的垃圾桶，或者勾选多窝后点 **删除**。",
   "A notebook link shows the record's name only; put the cursor on it to see what was typed.": "记录本里的链接只显示记录名称；把光标移到上面可以看到原来输入的内容。",
   "A link in a notebook table stays inside its cell.": "记录本表格里的链接不会再超出格子。",
-  "**@** lists the plasmid named what you typed first, before the plasmids built on it.": "**@** 会先列出名称就是你所输入内容的质粒，再列出以它为骨架的质粒。"
+  "**@** lists the plasmid named what you typed first, before the plasmids built on it.": "**@** 会先列出名称就是你所输入内容的质粒，再列出以它为骨架的质粒。",
+  "Backups keep each upload once, so a lab's PDFs no longer take space for every night kept.": "备份里的每个上传文件只保存一份，实验室的 PDF 不再为保留的每一晚各占一份空间。",
+  "A calendar subscription reads calendars on the internet only. Admins of a lab server: change the server's keys after updating (see the release notes).": "日历订阅只读取互联网上的日历。实验室服务器的管理员：更新后请更换服务器的密钥（见更新说明）。",
+  "A new password, an admin's reset or disabling an account ends that person's apps and API tokens too.": "修改密码、管理员重置密码或停用账号，也会让此人的应用和 API 令牌失效。",
+  "A guest's phone calendar link ends with the pass, and the desktop app answers only its own window.": "访客的手机日历链接会随通行码一起失效；桌面应用只响应它自己的窗口。"
 }

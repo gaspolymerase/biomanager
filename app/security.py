@@ -222,6 +222,31 @@ def end_sessions(db, user) -> None:
     set_setting(db, key, str(int(current) + 1 if current.isdigit() else 1))
 
 
+def end_app_access(db, user, by: str = "") -> int:
+    """Everything that signs in as this account without its password ends:
+    the apps that joined (phones, desktops: their device tokens), API
+    tokens, assistant connections (their tokens are API tokens) and lab-copy
+    keys. Browser sessions end by end_sessions or the password's stamp.
+    A stolen password can make all of these, so changing the password has
+    to end them too. Returns how many were ended."""
+    from datetime import datetime
+
+    from sqlalchemy import select
+
+    from .models import ApiToken, LabCopyKey, LabDevice
+    now = datetime.utcnow()
+    ended = 0
+    for device in db.scalars(select(LabDevice).where(LabDevice.user_id_fk == user.id, LabDevice.kind == "app",
+                                                     LabDevice.revoked_at.is_(None))):
+        device.revoked_at, device.revoked_by = now, by
+        ended += 1
+    for model in (ApiToken, LabCopyKey):
+        for row in db.scalars(select(model).where(model.user_id_fk == user.id, model.revoked_at.is_(None))):
+            row.revoked_at = now
+            ended += 1
+    return ended
+
+
 def sign_out(db) -> None:
     """End this browser's session for good: a copy of its cookie (a shared
     computer, a stolen laptop) no longer signs anyone in. Kept as long as a
@@ -297,6 +322,7 @@ def init_app(app) -> None:
     hops = _int("BIOMANAGER_PROXY_HOPS", 0)
     if hops:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=hops, x_port=hops)
+    app.before_request(refuse_foreign_host)
     app.before_request(refuse_cross_site)
     app.before_request(guard_uploads)
     app.after_request(add_security_headers)
@@ -346,6 +372,26 @@ def cross_site_reason() -> str | None:
     if referer:
         host = urlparse(referer).netloc
         return None if host == request.host or host in _trusted_hosts() else f"Referer: {referer}"
+    return None
+
+
+OWN_HOST_NAMES = {"127.0.0.1", "localhost", "::1"}
+
+
+def refuse_foreign_host():
+    """The desktop app's own server answers only to its own address. A web
+    page elsewhere can point a name of its own at 127.0.0.1 (DNS
+    rebinding): the browser then thinks the page and this server are one
+    site, so the cross-site check passes, and the server would take the
+    request for the person at this computer (devices.on_this_computer).
+    What reaches a sharing desktop from the network (devices.via_network)
+    is signed in as on a server, and keeps its own address."""
+    from flask import abort, current_app, request
+    if not current_app.config.get("LOCAL_SETUP") or request.environ.get("biomanager.lan") == "1":
+        return None
+    if (urlparse(f"//{request.host}").hostname or "") not in OWN_HOST_NAMES:
+        log.warning("refused a request to %s on the desktop's own server", request.host)
+        abort(403)
     return None
 
 
