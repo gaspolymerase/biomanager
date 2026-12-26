@@ -589,5 +589,12 @@
   "Its reverse complement is in the lab, binding the same site on the other strand:": "实验室里已有它的反向互补序列，在另一条链上结合同一位置：",
   "The same sequence as %(row)s, earlier in this file.": "与本文件前面的 %(row)s 序列相同。",
   "What the strain itself resists. A glycerol stock’s Resistance fills with its plasmid’s and its strain’s.": "菌株本身的抗性。甘油菌的抗性会填入其质粒和菌株的抗性。",
-  "A %(noun)s’s Resistance fills with its plasmid’s and its %(label)s’s, when either is picked and Resistance is empty or was filled this way.": "选择质粒或%(label)s时，如果%(noun)s的抗性为空，或者是之前这样自动填入的，就会填入质粒和%(label)s的抗性。"
+  "A %(noun)s’s Resistance fills with its plasmid’s and its %(label)s’s, when either is picked and Resistance is empty or was filled this way.": "选择质粒或%(label)s时，如果%(noun)s的抗性为空，或者是之前这样自动填入的，就会填入质粒和%(label)s的抗性。",
+  "A box of %(database)s, which shares it with this one: change it there.": "这是%(database)s的冻存盒，与本数据库共用：请到那里修改它。",
+  "Also holds": "同时存放",
+  "One box for several databases: their entries can go in it too, and its grid shows them all.": "多个数据库共用一个冻存盒：这些数据库的条目也可以放进来，冻存盒视图会显示全部条目。",
+  "Taken": "已占用",
+  "Taken, by a database you don’t see.": "已被一个你看不到的数据库占用。",
+  "That cell holds %(item)s from another database. Drop it on an empty cell.": "这个位置放着另一个数据库的%(item)s。请放到空位上。",
+  "Not saved: %(databases)s still have entries in %(box)s. Move them out of it first.": "未保存：%(databases)s在%(box)s里还有条目。请先把它们移出来。"
 }

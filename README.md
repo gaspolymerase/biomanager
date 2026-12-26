@@ -669,6 +669,11 @@ database has a name of its own (one another database has is refused), so
   search lists what is in it, so the solvents in the explosion-proof
   cabinet are one search away. A place typed once is offered in every
   inventory.
+- **One box for several databases** — a box's **Also holds** lets other
+  inventories (antibodies, chemicals…) put their entries in it too: their
+  **Box** menu offers it, and the **Box grid** shows every tube in it, each
+  of another database marked with its name and opening there. A tube of a
+  database you don't see shows only as taken.
 - **From the box to the shelf** — when an order is marked received,
   BioManager asks **Add it to stock?**: a new reagent, chemical, antibody
   or virus, or an item in a list of the lab's own (a Consumables list made

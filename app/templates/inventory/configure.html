@@ -57,7 +57,7 @@
                  aria-label="{{ _('Prefix') }}" autocomplete="off"></td>
     {% endif %}
     {% if resistances is not none %}
-      <td><input type="text" name="{{ name }}_{{ i }}_resistance" value="{{ resistances.get(value, '') }}" maxlength="80" class="field w-28"
+      <td><input type="text" name="{{ name }}_{{ i }}_resistance" value="{{ resistances.get(value, '') }}" maxlength="80" class="field w-24"
                  aria-label="{{ _('Resistance') }}" placeholder="{{ _('none') }}" autocomplete="off"></td>
     {% endif %}
     <td class="choice-usage">{% if n %}{{ _('%(n)s %(noun)s', n=n, noun=m.item_noun|tr('inventory') if n == 1 else m.item_noun_plural|tr('inventory')) }}{% elif value %}<span class="text-sand-400">{{ _('unused') }}</span>{% endif %}</td>

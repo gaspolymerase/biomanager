@@ -121,7 +121,7 @@ const INV_CONFIGURE = JSON.parse(document.getElementById('inventory-configure-da
         resistance.type = 'text';
         resistance.name = `${name}_${i}_resistance`;
         resistance.maxLength = 80;
-        resistance.className = 'field w-28';
+        resistance.className = 'field w-24';
         resistance.autocomplete = 'off';
         resistance.placeholder = t('none');
         resistance.setAttribute('aria-label', t('Resistance'));

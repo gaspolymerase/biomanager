@@ -221,15 +221,17 @@ def _rack_edit(r) -> str:
     """What a box's dialog opens with (Boxes above the sheet, the grid's Edit)."""
     return json.dumps({"id": r.id, "_label": r.name, "name": r.name, "rows": r.rows, "cols": r.cols,
                        "kind": r.kind, "stored_at": r.stored_at, "place": r.place or "",
+                       "also_holds": ",".join(str(m) for m in svc.also_holds(r)),
                        **{f"naming_{k}": v for k, v in positions.scheme(r.naming).items()}})
 
 
-def _grid_payload(mv, racks, items, tab: str = "") -> dict:
+def _grid_payload(mv, racks, items, tab: str = "", neighbours=()) -> dict:
     return {
         # "group": the fridge or cabinet it is kept in, the grid's first picker.
         "racks": [{"id": r.id, "name": r.name, "rows": r.rows, "cols": r.cols, "group": (r.place or "").strip(),
                    "naming": positions.scheme(r.naming),
-                   **({"edit": {"data-record-payload": _rack_edit(r)}} if access.can_edit_rack(r) else {})}
+                   **({"edit": {"data-record-payload": _rack_edit(r)}}
+                      if r.module_id_fk == mv.id and access.can_edit_rack(r) else {})}
                   for r in racks],
         "items": [{
             "id": i.id, "label": i.name or f"#{i.number}",
@@ -244,7 +246,10 @@ def _grid_payload(mv, racks, items, tab: str = "") -> dict:
             "edit": {"data-record-edit": "item-dialog", "data-record-payload": json.dumps(_item_payload(mv, i))},
         } for i in items
             # A tube used up or thrown out left its box: not waiting to be placed.
-            if i.rack_id_fk or (i.status or "").lower() not in svc.GONE_FROM_BOX],
+            if i.rack_id_fk or (i.status or "").lower() not in svc.GONE_FROM_BOX]
+        # Tubes of other databases in a shared box: they take their cells,
+        # and open in their own database; one you may not see only shows taken.
+        + [_neighbour_tile(i, m) for i, m in neighbours],
         "create": {"attrs": {"data-record-edit": "item-dialog"},
                    "payload": {"owner": g.user.username, "status": mv.statuses[0] if mv.statuses else "",
                                "is_shared": "0", **({"category": tab} if tab else {})},
@@ -553,15 +558,58 @@ def grid_data(key: str):
         if not mv.has("storage"):
             abort(404)
         chosen = _chosen(session, row, mv)
-        return jsonify(_grid_payload(mv, chosen["racks"], chosen["all_items"], chosen["tab"]))
+        return jsonify(_grid_payload(mv, chosen["racks"], chosen["all_items"], chosen["tab"],
+                                     _neighbours(session, row, chosen["racks"])))
+
+
+def _neighbours(session, row, racks) -> list[tuple]:
+    """(item, its inventory) for each entry of another inventory that sits
+    in one of these boxes, which are shared."""
+    shared = {r.id: r for r in racks if len(svc.rack_holders(r)) > 1}
+    if not shared:
+        return []
+    items = plain_records.inventory_items(session, InventoryItem.rack_id_fk.in_(sorted(shared)),
+                                          InventoryItem.module_id_fk != row.id,
+                                          order_by=[InventoryItem.id], racks=shared)
+    ids = {i.module_id_fk for i in items}
+    modules = {m.id: m for m in session.scalars(select(InventoryModule).where(InventoryModule.id.in_(ids)))} if ids else {}
+    return [(i, modules.get(i.module_id_fk)) for i in items]
+
+
+def _neighbour_tile(i, module) -> dict:
+    """A box grid tile for another database's entry: its name and where it
+    opens if the person sees that database, otherwise only that the cell
+    is taken."""
+    where = {"rack": i.rack_id_fk, "row": i.rack_row, "col": i.rack_col, "locked": True}
+    if module is None or not lab.can_see(module):
+        return {"id": i.id, "label": gettext("Taken"), "title": gettext("Taken, by a database you don’t see."),
+                "search": "", "taken": True, **where}
+    database = _tr(module.label)
+    return {"id": i.id, "label": i.name or f"#{i.number}", "sub": database, "from": database,
+            "title": " · ".join(filter(None, [i.name, i.category, database])),
+            "search": " ".join(filter(None, [i.name, i.category, module.label])).lower(),
+            "href": url_for("inventory.module", key=module.key, open=i.id), **where}
+
+
+def _lenders(session, row, racks) -> dict[int, str]:
+    """{box id: the database it belongs to} for boxes another database lends this one."""
+    ids = {r.module_id_fk for r in racks if r.module_id_fk != row.id}
+    names = {m.id: _tr(m.label) for m in session.scalars(select(InventoryModule).where(InventoryModule.id.in_(ids)))} if ids else {}
+    return {r.id: names.get(r.module_id_fk, "") for r in racks if r.module_id_fk != row.id}
+
+
+def _box_holders(session, row) -> list[dict]:
+    """The other databases a box of this one may also hold: those with
+    boxes of their own (storage) that the person sees."""
+    return [{"id": m.id, "label": _tr(m.label)} for m in svc.list_modules(session)
+            if m.id != row.id and lab.can_see(m) and svc.view(m).has("storage")]
 
 
 def _chosen(session, row, mv, only: list[int] | None = None) -> dict:
     """The items the sheet lists (items), what its box grid shows
     (all_items, racks), for the page's ?type= and ?ended=."""
     # By the fridge or cabinet each is kept in, then by name.
-    racks = sorted(session.scalars(select(InventoryRack).where(InventoryRack.module_id_fk == row.id)),
-                   key=svc.box_order)
+    racks = svc.racks_for(session, row.id)
     where = [InventoryItem.module_id_fk == row.id]
     if only is not None:
         # Only those asked for: whether the sheet lists each is decided below.
@@ -703,14 +751,17 @@ def _sheet_context(session, key: str, only: list[int] | None = None) -> dict:
         # What a new entry of each numbered type is named (the New dialog).
         "type_codes": svc.type_codes(session, mv) if mv.prefixes else {},
         "col_sig": format(zlib.crc32(layout.encode()), "x"),
-        "manageable_racks": {r.id for r in racks if access.can_edit_rack(r)},
+        # A box another database lends this one is changed in its own.
+        "manageable_racks": {r.id for r in racks if r.module_id_fk == row.id and access.can_edit_rack(r)},
+        "lent_racks": _lenders(session, row, racks),
         "places": svc.places_in_use(session) if mv.has("storage") else [],
         "box_width": _box_width(racks),
         # The box grid's tiles come when the grid is first shown (grid_data):
         # a tile carries its item's whole dialog, megabytes on a long inventory.
         "grid_url": url_for("inventory.grid_data", key=key, type=request.args.get("type"),
                             ended=request.args.get("ended")) if mv.has("storage") else "",
-        "rack_edits": {r.id: _rack_edit(r) for r in racks if access.can_edit_rack(r)},
+        "rack_edits": {r.id: _rack_edit(r) for r in racks if r.module_id_fk == row.id and access.can_edit_rack(r)},
+        "box_holders": _box_holders(session, row) if mv.has("storage") else [],
         "hidden_old": hidden_old, "show_ended": show_ended, "recent_days": RECENT_DAYS,
         "usernames": current_lab_usernames(session),
         "plasmid_options": plasmid_options,
@@ -1107,7 +1158,7 @@ def _create_many(session, row: InventoryModule, mv, form):
     rack_raw = (form.get("rack_id") or "").strip() if mv.has("storage") else ""
     if rack_raw:
         rack = session.get(InventoryRack, int(rack_raw)) if rack_raw.isdigit() else None
-        if rack is None or rack.module_id_fk != row.id:
+        if not svc.may_hold(rack, row.id):
             return _done(key, error=gettext("That box is not part of this inventory."))
         start = None
         if pos:
@@ -1299,13 +1350,17 @@ def place_item(key: str, item_id: int):
             r, c = int(request.form.get("row", "")), int(request.form.get("col", ""))
         except ValueError:
             return jsonify({"ok": False, "error": gettext("Missing row or column.")}), 400
-        if rack is None or rack.module_id_fk != row.id or not (1 <= r <= rack.rows and 1 <= c <= rack.cols):
+        if not svc.may_hold(rack, row.id) or not (1 <= r <= rack.rows and 1 <= c <= rack.cols):
             return jsonify({"ok": False, "error": gettext("That position is not in the box.")}), 400
         holder = session.scalar(select(InventoryItem).where(
             InventoryItem.rack_id_fk == rack.id, InventoryItem.rack_row == r,
             InventoryItem.rack_col == c, InventoryItem.id != item.id))
         if holder is not None:
             holder_label = holder.name or f"#{holder.number}"
+            if holder.module_id_fk != row.id:
+                # A tube of another database in a shared box moves from there.
+                return jsonify({"ok": False, "error": gettext("That cell holds %(item)s from another database. Drop it on an empty cell.",
+                                                              item=holder_label)}), 409
             if item.rack_id_fk is None or item.rack_row is None or item.rack_col is None:
                 return jsonify({"ok": False, "error": gettext("That cell holds %(item)s. Drop it on an empty cell, or move %(item)s out first.", item=holder_label)}), 409
             if not access.can_edit_item(holder):
@@ -1618,7 +1673,7 @@ def bulk(key: str):
             return _done(key, error=gettext("Type whose they should be."))
         if action == "rack" and value:
             rack = session.get(InventoryRack, int(value)) if value.isdigit() else None
-            if rack is None or rack.module_id_fk != row.id:
+            if not svc.may_hold(rack, row.id):
                 return _done(key, error=gettext("That box is not part of this inventory."))
         field = None
         if action == "field":
@@ -1769,6 +1824,12 @@ def save_rack(key: str):
         if rack is None:
             rack = InventoryRack(module_id_fk=row.id, created_by=g.user.username)
             session.add(rack)
+        if "also_holds_sent" in form:
+            refused = _share_box(session, row, rack, form.getlist("also_holds"))
+            if refused:
+                session.rollback()
+                flash(refused, "error")
+                return redirect(url_for("inventory.module", key=key))
         with rack_layout.batch(session, change):
             rack.name = (form.get("name") or "").strip()[:120] or "Box"
             rack.kind = (form.get("kind") or "box").strip()[:40]
@@ -1792,12 +1853,34 @@ def save_rack(key: str):
 MAX_BOXES_AT_ONCE = 50
 
 
+def _share_box(session, row, rack, chosen) -> str | None:
+    """Set the other databases a box also holds, from those the person may
+    pick (any they don't see stays as it was). A database whose entries are
+    still in the box keeps it: why not, in words, or None."""
+    offered = {d["id"] for d in _box_holders(session, row)}
+    before = svc.also_holds(rack)
+    wanted = {int(v) for v in chosen if str(v).isdigit()} & offered
+    kept = [m for m in before if m not in offered or m in wanted] + sorted(wanted - set(before))
+    dropped = set(before) - set(kept)
+    if rack.id is not None and dropped:
+        left = session.scalars(select(InventoryModule).where(InventoryModule.id.in_(dropped), InventoryModule.id.in_(
+            select(InventoryItem.module_id_fk).where(InventoryItem.rack_id_fk == rack.id)))).all()
+        if left:
+            return gettext("Not saved: %(databases)s still have entries in %(box)s. Move them out of it first.",
+                           databases=gettext(", ").join(_tr(m.label) for m in left), box=rack.name)
+    rack.also_holds = json.dumps(kept) if kept else ""
+    return None
+
+
 def _create_boxes(session, row, mv, form, rows: int, cols: int, count: int):
     """Several boxes alike at once ("Tower A" × 13 → Tower A 1 … Tower A 13),
     numbered on from any already named so."""
     base = (form.get("name") or "").strip()[:110] or "Box"
     taken = set(session.scalars(select(InventoryRack.name).where(InventoryRack.module_id_fk == row.id)))
     naming = json.dumps(positions.scheme_from_form(form))
+    offered = {d["id"] for d in _box_holders(session, row)}
+    shared = sorted({int(v) for v in form.getlist("also_holds") if str(v).isdigit()} & offered)
+    also = json.dumps(shared) if shared else ""
     made, n = [], 1
     while len(made) < count:
         name = f"{base} {n}"
@@ -1807,7 +1890,7 @@ def _create_boxes(session, row, mv, form, rows: int, cols: int, count: int):
         session.add(InventoryRack(module_id_fk=row.id, created_by=g.user.username, name=name,
                                   kind=(form.get("kind") or "box").strip()[:40], rows=rows, cols=cols, naming=naming,
                                   stored_at=(form.get("stored_at") or "").strip()[:40],
-                                  place=(form.get("place") or "").strip()[:120]))
+                                  place=(form.get("place") or "").strip()[:120], also_holds=also))
         made.append(name)
     session.commit()
     flash(ngettext("Made %(num)s box: %(first)s to %(last)s.", "Made %(num)s boxes: %(first)s to %(last)s.", count,
@@ -2222,8 +2305,7 @@ def delete_module(key: str):
             return redirect(url_for("inventory.configure", key=key))
         for item in session.scalars(select(InventoryItem).where(InventoryItem.module_id_fk == row.id)):
             session.delete(item)
-        for rack in session.scalars(select(InventoryRack).where(InventoryRack.module_id_fk == row.id)):
-            session.delete(rack)
+        svc.forget_boxes_of(session, row.id)
         label = row.label
         session.delete(row)
         session.commit()

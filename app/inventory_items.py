@@ -19,7 +19,7 @@ from . import inventory as presets
 from . import inventory_service as svc
 from .formutil import MAX_ID, form_changed
 from .i18n import gettext
-from .models import InventoryItem, InventoryRack
+from .models import InventoryItem
 
 
 class Refused(Exception):
@@ -286,8 +286,8 @@ def change_item_values(session, module, mv, item: InventoryItem, values: dict,
             form[f"attr_{k}"] = "" if v is None else str(v)
     if "box" in values or "position" in values:
         box = values.get("box", item.rack.name if item.rack else "")
-        rack = session.scalar(select(InventoryRack).where(InventoryRack.module_id_fk == module.id,
-                                                          InventoryRack.name == box)) if box else None
+        # Its own boxes first, then those of other inventories that hold it too.
+        rack = next((r for r in svc.racks_for(session, module.id) if r.name == box), None) if box else None
         if box and rack is None:
             raise Refused(f"{module.label} has no box {box}.", 400)
         form["rack_id"] = str(rack.id) if rack else ""

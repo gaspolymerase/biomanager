@@ -160,5 +160,8 @@
   "Reset column order": "恢复默认列顺序",
   "Some rows could not be loaded. Check the connection and try again.": "有些行没能载入。请检查网络连接后再试。",
   "Couldn’t load the grid: %(error)s": "无法加载网格：%(error)s",
-  "%(where)s holds %(n)s cages with living mice. The rack shows the latest; open the others to move or end them.": "%(where)s 放着 %(n)s 个有活鼠的笼。笼架上显示最新的那个；打开其他的笼来移走或结束它们。"
+  "%(where)s holds %(n)s cages with living mice. The rack shows the latest; open the others to move or end them.": "%(where)s 放着 %(n)s 个有活鼠的笼。笼架上显示最新的那个；打开其他的笼来移走或结束它们。",
+  "%(item)s belongs to %(database)s; move it there.": "%(item)s属于%(database)s，请到那里移动它。",
+  "%(where)s is taken by another database. Pick an empty position.": "%(where)s已被另一个数据库占用。请选一个空位。",
+  "This position is taken by a database you don’t see.": "这个位置已被一个你看不到的数据库占用。"
 }

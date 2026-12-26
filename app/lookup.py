@@ -454,7 +454,6 @@ def _inventory_vocabulary(session) -> list[dict]:
     """Each inventory this person can open: its key, kind, statuses, the
     categories it offers, its own columns and its boxes."""
     from . import inventory_service as isvc
-    from .models import InventoryRack
     out = []
     for module in isvc.list_modules(session):
         if not lab.can_see(module):
@@ -465,9 +464,7 @@ def _inventory_vocabulary(session) -> list[dict]:
                     "prefixes": dict(mv.prefixes),
                     "fields": [{"key": f["key"], "label": f["label"], "type": f["type"]} for f in mv.fields],
                     "required": list(mv.required),
-                    "boxes": sorted((n for (n,) in session.execute(select(InventoryRack.name)
-                                                            .where(InventoryRack.module_id_fk == module.id))),
-                             key=place_order)})
+                    "boxes": sorted({r.name for r in isvc.racks_for(session, module.id)}, key=place_order)})
     return out
 
 

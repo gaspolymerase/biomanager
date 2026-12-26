@@ -233,7 +233,8 @@
       el.addEventListener('dragend', () => el.classList.remove('is-dragging'));
       if (picked === item.id) el.classList.add('is-picked');
       el.addEventListener('click', (event) => {
-        if (!moving) { if (item.edit) trigger(item.edit); return; }
+        // Another database's tube in a shared box opens in its own database.
+        if (!moving) { if (item.edit) trigger(item.edit); else if (item.href) window.location.assign(item.href); return; }
         event.stopPropagation();
         tapTile(item);
       });
@@ -447,7 +448,10 @@
       const where = item.rack ? rackById(item.rack) : null;
       if (holding && where && placedIn(where, item)) { moveTo(holding.id, where, item.row, item.col); return; }
       if (item.locked) {
-        say('error', item.owner
+        say('error', item.from
+          ? t('%(item)s belongs to %(database)s; move it there.', { item: item.label, database: item.from })
+          : item.taken ? t('This position is taken by a database you don’t see.')
+          : item.owner
           ? t('%(item)s is %(owner)s\'s; you may not move it.', { item: item.label, owner: item.owner })
           : t('%(item)s is someone else’s; you may not move it.', { item: item.label }));
         return;
@@ -493,7 +497,9 @@
       // A swap is with the one the cell shows; any others there stay.
       const occupant = rack ? itemsAt(rack, r, c, item)[0] || null : null;
       if (occupant && occupant.locked) {
-        say('error', occupant.owner
+        say('error', occupant.from || occupant.taken
+          ? t('%(where)s is taken by another database. Pick an empty position.', { where: whereText(rack, r, c) })
+          : occupant.owner
           ? t('%(where)s holds %(item)s (%(owner)s\'s), which you may not move. Pick an empty position.',
               { where: whereText(rack, r, c), item: occupant.label, owner: occupant.owner })
           : t('%(where)s holds %(item)s, which you may not move. Pick an empty position.',
