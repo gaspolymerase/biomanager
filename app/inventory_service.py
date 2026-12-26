@@ -82,6 +82,22 @@ class ModuleView:
         return prefix_for(self.settings["prefixes"], category)
 
     @property
+    def resistances(self) -> dict[str, str]:
+        """{strain: what it resists}, for the types on the list: the lab's
+        from Configure, or the preset's until it has set them."""
+        chosen = self.settings.get("resistances")
+        if chosen is None:
+            chosen = (presets.PRESETS.get(self.row.kind) or {}).get("resistances") or {}
+        folded = {c.casefold(): v for c, v in chosen.items()}
+        return {c: folded[c.casefold()] for c in self.categories if folded.get(c.casefold())}
+
+    @property
+    def fills_resistance(self) -> bool:
+        """Its Resistance column fills from the plasmid and the strain: a
+        glycerol stock's, or any database with both columns."""
+        return any(f["key"] == "resistance" for f in self.fields) and bool(plasmid_fields(self))
+
+    @property
     def offered_types(self) -> dict[str, str]:
         """{type: suggested prefix} a lab picks its first types from (Samples)."""
         return dict((presets.PRESETS.get(self.row.kind) or {}).get("offered_types") or {})
@@ -902,11 +918,64 @@ def derive_primer(session, item: InventoryItem) -> None:
         item.attrs = json.dumps(attrs)
 
 
+def joined_resistance(*parts) -> str:
+    """"Amp" and "Str" → "Amp; Str": each named once, in order, whatever
+    joins them ("Amp + Kan", "Amp, Kan", "Amp/Kan")."""
+    out: list[str] = []
+    for part in parts:
+        for word in re.split(r"\s*[;,+/、，；]\s*|\s+and\s+", str(part or "").strip()):
+            word = word.strip()
+            if word and word.casefold() not in {w.casefold() for w in out}:
+                out.append(word)
+    return "; ".join(out)
+
+
+def _resistance_of(session, mv, attrs: dict, category) -> str:
+    """What bacteria with these values resist: the plasmid's and the strain's."""
+    plasmid = next((p for p in (resolve_plasmid(session, str(attrs.get(f["key"]) or ""))
+                                for f in plasmid_fields(mv)) if p is not None), None)
+    strain = next((v for c, v in mv.resistances.items() if c.casefold() == str(category or "").strip().casefold()), "")
+    return joined_resistance(plasmid.resistance if plasmid is not None else "", strain)
+
+
+def derive_resistance(session, item: InventoryItem, new: bool) -> None:
+    """A glycerol stock's Resistance fills from its plasmid and its strain
+    when either is chosen or changed: if it is empty, or still holds what
+    the old plasmid and strain gave (so one typed by hand is kept)."""
+    if not item.module_id_fk:
+        return
+    module = session.get(InventoryModule, item.module_id_fk)
+    mv = view(module) if module is not None else None
+    if mv is None or not mv.fills_resistance:
+        return
+    attrs = item.attrs_dict
+    keys = [f["key"] for f in plasmid_fields(mv)]
+    if new:
+        before_attrs, before_category = {}, None
+    else:
+        was = get_history(item, "attrs").deleted
+        before_attrs = presets.load(was[0]) if was else attrs
+        was = get_history(item, "category").deleted
+        before_category = was[0] if was else item.category
+        if ([before_attrs.get(k) for k in keys] == [attrs.get(k) for k in keys]
+                and (before_category or "") == (item.category or "")):
+            return
+    now = str(attrs.get("resistance") or "").strip()
+    earlier = "" if new else _resistance_of(session, mv, before_attrs, before_category)
+    if now and now != earlier:
+        return
+    filled = _resistance_of(session, mv, attrs, item.category)
+    if filled != now:
+        attrs["resistance"] = filled
+        item.attrs = json.dumps(attrs)
+
+
 @event.listens_for(Session, "before_flush", insert=True)
 def _items_follow_their_box(session, _context, _instances) -> None:
     """Whichever way an item changed box (dialog, sheet, grid drag, Move,
     Add many, import), its "Stored at" follows; whichever way a primer's
-    sequence changed, so do its length, GC and Tm. Runs before the audit
+    sequence changed, so do its length, GC and Tm, and whichever way a
+    glycerol stock's plasmid or strain changed, its Resistance. Runs before the audit
     listener, so undoing the change puts the old values back too."""
     for obj in list(session.new) + list(session.dirty):
         if not isinstance(obj, InventoryItem):
@@ -916,6 +985,8 @@ def _items_follow_their_box(session, _context, _instances) -> None:
             follow_box(session, obj)
         if new or get_history(obj, "attrs").has_changes():
             derive_primer(session, obj)
+        if new or get_history(obj, "attrs").has_changes() or get_history(obj, "category").has_changes():
+            derive_resistance(session, obj, new)
 
 
 def apply_position(session, item: InventoryItem, rack_raw, position_raw) -> str | None:

@@ -45,7 +45,7 @@
   </tr>
 {% endmacro %}
 
-{% macro choice_row(name, i, value, n, prefixes=none) %}
+{% macro choice_row(name, i, value, n, prefixes=none, resistances=none) %}
   <tr data-choice-row data-count="{{ n }}">
     <td>
       <input type="hidden" name="{{ name }}_{{ i }}_was" value="{{ value }}" data-choice-was>
@@ -55,6 +55,10 @@
     {% if prefixes is not none %}
       <td><input type="text" name="{{ name }}_{{ i }}_prefix" value="{{ prefixes.get(value, '') }}" maxlength="12" class="field w-24 font-mono"
                  aria-label="{{ _('Prefix') }}" autocomplete="off"></td>
+    {% endif %}
+    {% if resistances is not none %}
+      <td><input type="text" name="{{ name }}_{{ i }}_resistance" value="{{ resistances.get(value, '') }}" maxlength="80" class="field w-28"
+                 aria-label="{{ _('Resistance') }}" placeholder="{{ _('none') }}" autocomplete="off"></td>
     {% endif %}
     <td class="choice-usage">{% if n %}{{ _('%(n)s %(noun)s', n=n, noun=m.item_noun|tr('inventory') if n == 1 else m.item_noun_plural|tr('inventory')) }}{% elif value %}<span class="text-sand-400">{{ _('unused') }}</span>{% endif %}</td>
     <td class="text-center">{% if value %}<input type="checkbox" name="{{ name }}_{{ i }}_remove" value="1" aria-label="{{ _('Remove %(value)s', value=value|tr('inventory')) }}" data-choice-remove>{% endif %}</td>
@@ -68,15 +72,15 @@
   </tr>
 {% endmacro %}
 
-{% macro choice_editor(name, values, counts, title, add_label, hint, prefixes=none) %}
+{% macro choice_editor(name, values, counts, title, add_label, hint, prefixes=none, resistances=none) %}
   {% set orphans = counts.keys() | reject('in', values) | reject('equalto', '') | list %}
-  <div class="field-label" data-choice-editor="{{ name }}"{% if prefixes is not none %} data-choice-prefixes{% endif %}>
+  <div class="field-label" data-choice-editor="{{ name }}"{% if prefixes is not none %} data-choice-prefixes{% endif %}{% if resistances is not none %} data-choice-resistances{% endif %}>
     <span>{{ title }}</span>
     <table class="field-editor choice-editor">
-      <thead><tr><th>{{ _('Name') }}</th>{% if prefixes is not none %}<th title="{{ _('New entries of this type left without a name are numbered after it: T1, T2…') }}">{{ _('Prefix') }}</th>{% endif %}<th>{{ _('Used by') }}</th><th>{{ _('Remove') }}</th><th></th></tr></thead>
+      <thead><tr><th>{{ _('Name') }}</th>{% if prefixes is not none %}<th title="{{ _('New entries of this type left without a name are numbered after it: T1, T2…') }}">{{ _('Prefix') }}</th>{% endif %}{% if resistances is not none %}<th title="{{ _('What the strain itself resists. A glycerol stock’s Resistance fills with its plasmid’s and its strain’s.') }}">{{ _('Resistance') }}</th>{% endif %}<th>{{ _('Used by') }}</th><th>{{ _('Remove') }}</th><th></th></tr></thead>
       <tbody data-choice-body>
-        {% for v in values %}{{ choice_row(name, loop.index0, v, counts.get(v, 0), prefixes) }}{% endfor %}
-        {{ choice_row(name, values|length, '', 0, prefixes) }}
+        {% for v in values %}{{ choice_row(name, loop.index0, v, counts.get(v, 0), prefixes, resistances) }}{% endfor %}
+        {{ choice_row(name, values|length, '', 0, prefixes, resistances) }}
       </tbody>
     </table>
     <input type="hidden" name="{{ name }}_count" value="{{ values|length + 1 }}" data-choice-count>
@@ -137,6 +141,11 @@
                            _('No choices means free text. Rename one and every %(noun)s with it follows.', noun=noun) ~ ' ' ~
                            _('A new %(noun)s left without a name is numbered after its prefix, each type on its own (T1, T2…; BL1…); without a prefix it is not.', noun=noun),
                            prefixes=m.prefixes) }}
+        {% elif m.fills_resistance %}
+          {{ choice_editor('categories', m.categories, category_counts, _('%(label)s choices', label=m.category_label|tr('inventory')), _('Add a choice'),
+                           _('No choices means free text. Rename one and every %(noun)s with it follows.', noun=noun) ~ ' ' ~
+                           _('A %(noun)s’s Resistance fills with its plasmid’s and its %(label)s’s, when either is picked and Resistance is empty or was filled this way.', noun=noun, label=m.category_label|tr('inventory')|lower),
+                           resistances=m.resistances) }}
         {% else %}
           {{ choice_editor('categories', m.categories, category_counts, _('%(label)s choices', label=m.category_label|tr('inventory')), _('Add a choice'),
                            _('No choices means free text. Rename one and every %(noun)s with it follows.', noun=noun)) }}

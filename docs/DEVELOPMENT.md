@@ -2532,7 +2532,15 @@ crossing the origin keeps `start > end`.
   says which plasmid the bacteria carry. `made_from_plasmid(kinds=…)`
   finds them for the Storage tab's Glycerol stocks card (with the box,
   `rack_label`), and `NOT_MADE_FROM` keeps them, like primers, out of Made
-  from this plasmid and Used to make.
+  from this plasmid and Used to make. Its *Resistance* fills from the
+  plasmid's `resistance` and the strain's (`settings["resistances"]`,
+  {strain: text}, set in Configure's Strain rows; `None` until a lab saves
+  them, so `ModuleView.resistances` gives the preset's): the
+  `before_flush` listener calls `derive_resistance` when the plasmid or
+  the strain changes, and writes `joined_resistance(plasmid, strain)` if
+  the column is empty or still holds what the old pair gave, so one typed
+  by hand stays. Any inventory with a plasmid column and a `resistance`
+  column does the same (`fills_resistance`).
 - **Out:** `to_genbank` / `to_fasta` (`sequence_parser.py`) write what
   `parse_genbank` reads back the same: features and primers (as
   `primer_bind`) with every qualifier, a wrap across the origin as a join.

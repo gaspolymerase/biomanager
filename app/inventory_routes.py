@@ -1992,6 +1992,9 @@ def configure(key: str):
                 "features": form.getlist("features"),
                 "category_label": (form.get("category_label") or "Category").strip(),
                 "categories": choices["categories"], "prefixes": prefixes, "statuses": choices["statuses"],
+                "resistances": _resistances_from(choice_rows.get("categories"), choices["categories"],
+                                                 presets.normalise_settings(row.settings)["resistances"],
+                                                 svc.view(row).resistances),
                 "fields": _fields_from_form(form, choices["categories"],
                                             {old: new for old, (new, _how) in plans["category"].relabel.items()}
                                             if "category" in plans else {}),
@@ -2166,7 +2169,9 @@ def _choice_rows(form, name: str, limit: int) -> list[dict] | None:
              "remove": bool(form.get(f"{name}_{i}_remove")),
              "replace": (form.get(f"{name}_{i}_replace") or "").strip(),
              "prefix": presets.clean_prefix(form.get(f"{name}_{i}_prefix")),
-             "has_prefix": f"{name}_{i}_prefix" in form}
+             "has_prefix": f"{name}_{i}_prefix" in form,
+             "resistance": presets.clean_resistance(form.get(f"{name}_{i}_resistance")),
+             "has_resistance": f"{name}_{i}_resistance" in form}
             for i in range(_int(form.get(f"{name}_count"), 0, 0, 200))]
 
 
@@ -2183,6 +2188,25 @@ def _prefixes_from(rows: list[dict] | None, categories: list[str], before: dict[
         prefix = r["prefix"] if r["has_prefix"] else svc.prefix_for(before, r["was"] or r["value"])
         if prefix:
             out[r["value"]] = prefix
+    return out
+
+
+def _resistances_from(rows: list[dict] | None, categories: list[str], stored: dict | None,
+                      shown: dict[str, str]) -> dict | None:
+    """{strain: what it resists} from Configure's rows, as `_prefixes_from`:
+    a row without the column keeps what its strain had (renamed too); a
+    form without it changes nothing (None stays None, so the preset's
+    still apply)."""
+    if rows is None or not any(r["has_resistance"] for r in rows):
+        return stored
+    folded = {c.casefold(): v for c, v in shown.items()}
+    out = {}
+    for r in rows:
+        if r["remove"] or not r["value"] or r["value"] not in categories or r["value"] in out:
+            continue
+        value = r["resistance"] if r["has_resistance"] else folded.get((r["was"] or r["value"]).casefold(), "")
+        if value:
+            out[r["value"]] = value
     return out
 
 

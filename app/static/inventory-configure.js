@@ -114,6 +114,20 @@ const INV_CONFIGURE = JSON.parse(document.getElementById('inventory-configure-da
         cell.appendChild(prefix);
         tr.firstElementChild.after(cell);
       }
+      if ('choiceResistances' in editor.dataset) {
+        // What a strain itself resists, added to a glycerol stock's plasmid's.
+        const cell = document.createElement('td');
+        const resistance = document.createElement('input');
+        resistance.type = 'text';
+        resistance.name = `${name}_${i}_resistance`;
+        resistance.maxLength = 80;
+        resistance.className = 'field w-28';
+        resistance.autocomplete = 'off';
+        resistance.placeholder = t('none');
+        resistance.setAttribute('aria-label', t('Resistance'));
+        cell.appendChild(resistance);
+        tr.firstElementChild.after(cell);
+      }
       tr.querySelector('[data-choice-was]').name = `${name}_${i}_was`;
       const input = tr.querySelector('[data-choice-value]');
       input.placeholder = t('New…');

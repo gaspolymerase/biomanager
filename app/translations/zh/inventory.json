@@ -587,5 +587,7 @@
   "%(type)s is not numbered any more: you name its %(nouns)s yourself.": "%(type)s不再自动编号：它的%(nouns)s由你自己命名。",
   "Already in the lab:": "实验室里已有：",
   "Its reverse complement is in the lab, binding the same site on the other strand:": "实验室里已有它的反向互补序列，在另一条链上结合同一位置：",
-  "The same sequence as %(row)s, earlier in this file.": "与本文件前面的 %(row)s 序列相同。"
+  "The same sequence as %(row)s, earlier in this file.": "与本文件前面的 %(row)s 序列相同。",
+  "What the strain itself resists. A glycerol stock’s Resistance fills with its plasmid’s and its strain’s.": "菌株本身的抗性。甘油菌的抗性会填入其质粒和菌株的抗性。",
+  "A %(noun)s’s Resistance fills with its plasmid’s and its %(label)s’s, when either is picked and Resistance is empty or was filled this way.": "选择质粒或%(label)s时，如果%(noun)s的抗性为空，或者是之前这样自动填入的，就会填入质粒和%(label)s的抗性。"
 }
