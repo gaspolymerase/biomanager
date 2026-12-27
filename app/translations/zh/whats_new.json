@@ -349,5 +349,7 @@
   "Backups keep each upload once, so a lab's PDFs no longer take space for every night kept.": "备份里的每个上传文件只保存一份，实验室的 PDF 不再为保留的每一晚各占一份空间。",
   "A calendar subscription reads calendars on the internet only. Admins of a lab server: change the server's keys after updating (see the release notes).": "日历订阅只读取互联网上的日历。实验室服务器的管理员：更新后请更换服务器的密钥（见更新说明）。",
   "A new password, an admin's reset or disabling an account ends that person's apps and API tokens too.": "修改密码、管理员重置密码或停用账号，也会让此人的应用和 API 令牌失效。",
-  "A guest's phone calendar link ends with the pass, and the desktop app answers only its own window.": "访客的手机日历链接会随通行码一起失效；桌面应用只响应它自己的窗口。"
+  "A guest's phone calendar link ends with the pass, and the desktop app answers only its own window.": "访客的手机日历链接会随通行码一起失效；桌面应用只响应它自己的窗口。",
+  "One freezer box for several databases: a box's **Also holds** lets antibodies, chemicals and others go in it too, and its **Box grid** shows them all.": "多个数据库共用一个冻存盒：冻存盒的 **同时存放** 让抗体、化学品等也能放进来，**冻存盒视图** 会显示全部条目。",
+  "A glycerol stock's **Resistance** fills in from its plasmid and its strain; **Configure** sets what each strain resists.": "甘油菌的 **抗性** 会根据质粒和菌株自动填入；每个菌株的抗性在 **配置** 里设置。"
 }
