@@ -257,6 +257,12 @@ PRESETS: dict[str, dict] = {
         "features": ["storage", "sharing"],
         "category_label": "Strain",
         "categories": ["DH5α", "Stbl3", "TOP10", "DH10B", "XL1-Blue", "NEB Stable", "ccdB Survival", "BL21(DE3)", "other"],
+        # What each strain itself resists (rpsL: streptomycin; Tn10 on the
+        # F': tetracycline), added to the plasmid's when a stock's Resistance
+        # fills in (inventory_service.derive_resistance). The lab changes
+        # them in Configure; a strain not here resists nothing of its own.
+        "resistances": {"Stbl3": "Str", "TOP10": "Str", "DH10B": "Str", "XL1-Blue": "Tet",
+                        "NEB Stable": "Tet; Str", "ccdB Survival": "Str"},
         "statuses": ["in stock", "low", "used up", "discarded"],
         "fields": [
             {"key": "plasmid", "label": "Plasmid", "type": "plasmid", "icon": "plasmid", "width": 128},
@@ -325,6 +331,11 @@ def clean_prefix(raw) -> str:
     return "".join(str(raw or "").split())[:PREFIX_MAX]
 
 
+def clean_resistance(raw) -> str:
+    """A strain's resistance as kept: one line, at most 80 characters."""
+    return " ".join(str(raw or "").split())[:80]
+
+
 def prefix_problems(prefixes: dict[str, str]) -> list[str]:
     """Why these {type: prefix} can't number the types apart, in words:
     a prefix ending in a digit (B1 then 2 reads as B12), or two types
@@ -360,12 +371,17 @@ def normalise_settings(raw) -> dict:
         })
     categories = [str(c) for c in s.get("categories") or []]
     prefixes = s.get("prefixes") if isinstance(s.get("prefixes"), dict) else {}
+    resistances = s.get("resistances")
     return {
         "features": [x for x in (s.get("features") or []) if x in FEATURES],
         "category_label": str(s.get("category_label") or "Category"),
         "categories": categories,
         # Only a type still on the list keeps its prefix.
         "prefixes": {c: clean_prefix(prefixes[c]) for c in categories if clean_prefix(prefixes.get(c))},
+        # {type: what it resists}. None: never set, so the preset's apply
+        # (ModuleView.resistances), as a database made before they existed.
+        "resistances": ({c: clean_resistance(resistances[c]) for c in categories
+                         if clean_resistance(resistances.get(c))} if isinstance(resistances, dict) else None),
         "statuses": [str(c) for c in s.get("statuses") or []],
         "fields": fields,
         # None: never chosen, so the preset's list applies (ModuleView.required).
@@ -377,8 +393,8 @@ def normalise_settings(raw) -> dict:
 def preset_settings(key: str) -> dict:
     preset = PRESETS.get(key) or PRESETS["custom"]
     return normalise_settings({k: preset.get(k) for k in
-                               ("features", "category_label", "categories", "prefixes", "statuses", "fields",
-                                "required")})
+                               ("features", "category_label", "categories", "prefixes", "resistances", "statuses",
+                                "fields", "required")})
 
 
 # Built-in columns that can be made required: (form name, feature it needs, label).

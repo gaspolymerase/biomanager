@@ -574,7 +574,7 @@ change:
 | 🔬 **Antibodies** | host, clonality, clone, conjugate, reactivity, applications, dilution, RRID and where each vial is stored |
 | 🦠 **Viruses** | AAV, lentivirus, rabies and other vectors: serotype, promoter, payload, titer, biosafety level, the date made, and the plasmid each was made from — which opens that plasmid, or its sequence and map to read, and whose page lists every virus made from it |
 | 🧬 **Primers & oligos** | sequence, direction, target and pair, with length, GC % and Tm worked out from the sequence; **Add primer pair** makes the forward and reverse at once, linked and side by side in a box; a primer drawn on a plasmid's map lands here with the plasmid named, **Find saved primers** on a plasmid lists the ones here that already bind it, a sequence typed, pasted or imported that the lab already has (or its reverse complement) is named under it as *Already in the lab*, with its owner, state and box, and **Copy for ordering** / **Export for ordering** hand the ticked ones to your supplier |
-| 🧪 **Glycerol stocks** | bacteria carrying each plasmid: the plasmid, strain, colony, resistance, how it was checked and the date frozen, and its place in a −80 °C box; the plasmid's page lists its stocks and where each is |
+| 🧪 **Glycerol stocks** | bacteria carrying each plasmid: the plasmid, strain, colony, resistance (filled in from the plasmid's and the strain's), how it was checked and the date frozen, and its place in a −80 °C box; the plasmid's page lists its stocks and where each is |
 | 🧫 **Cell lines** | frozen vials of each line and clone: species, parent, passage, freeze date, cells per vial, mycoplasma result and date, and where each vial sits in the LN₂ boxes |
 | 📝 **Custom** | whatever you define |
 
@@ -669,6 +669,11 @@ database has a name of its own (one another database has is refused), so
   search lists what is in it, so the solvents in the explosion-proof
   cabinet are one search away. A place typed once is offered in every
   inventory.
+- **One box for several databases** — a box's **Also holds** lets other
+  inventories (antibodies, chemicals…) put their entries in it too: their
+  **Box** menu offers it, and the **Box grid** shows every tube in it, each
+  of another database marked with its name and opening there. A tube of a
+  database you don't see shows only as taken.
 - **From the box to the shelf** — when an order is marked received,
   BioManager asks **Add it to stock?**: a new reagent, chemical, antibody
   or virus, or an item in a list of the lab's own (a Consumables list made

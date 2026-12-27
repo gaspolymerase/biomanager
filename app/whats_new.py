@@ -30,6 +30,12 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.6.4": {
+        "new": [
+            "One freezer box for several databases: a box's **Also holds** lets antibodies, chemicals and others go in it too, and its **Box grid** shows them all.",
+            "A glycerol stock's **Resistance** fills in from its plasmid and its strain; **Configure** sets what each strain resists.",
+        ],
+    },
     "3.6.3": {
         "changed": [
             "A new password, an admin's reset or disabling an account ends that person's apps and API tokens too.",

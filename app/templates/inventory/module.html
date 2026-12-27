@@ -58,6 +58,8 @@
           {% if rack.id in manageable_racks %}
             <button type="button" class="btn btn-sm" data-record-edit="inv-rack-dialog"
                     data-record-payload="{{ rack_edits[rack.id] }}">{{ icon('sliders') }} {{ box_labels[rack.id] }}</button>
+          {% elif rack.id in lent_racks %}
+            <span class="btn btn-sm is-static" title="{{ _('A box of %(database)s, which shares it with this one: change it there.', database=lent_racks[rack.id]) }}">{{ icon('box') }} {{ box_labels[rack.id] }}</span>
           {% else %}
             <span class="btn btn-sm is-static" title="{{ _('Only %(who)s or an admin can change this %(kind)s', who=rack.created_by, kind=rack.kind|tr('inventory')) }}">{{ icon('lock') }} {{ box_labels[rack.id] }}</span>
           {% endif %}
@@ -688,6 +690,18 @@
         </select>
         <span class="text-[12px] text-muted">{{ _('What goes in this box takes it as its %(field)s.', field=stored_at_field.label|tr('inventory')) }}</span>
       </label>
+    {% endif %}
+    {% if box_holders %}
+      <fieldset class="col-span-full">
+        <legend>{{ _('Also holds') }}</legend>
+        <input type="hidden" name="also_holds_sent" value="1">
+        <div class="flex flex-wrap gap-x-4 gap-y-1">
+          {% for other in box_holders %}
+            <label class="flex items-center gap-2"><input type="checkbox" name="also_holds" value="{{ other.id }}" data-multi> {{ other.label }}</label>
+          {% endfor %}
+        </div>
+        <span class="text-[12px] text-muted">{{ _('One box for several databases: their entries can go in it too, and its grid shows them all.') }}</span>
+      </fieldset>
     {% endif %}
   {% endcall %}
 {% endif %}

@@ -1916,6 +1916,10 @@ class InventoryRack(Base):
     # "Explosion-proof cabinet"), shown before its name wherever an item's
     # place is (inventory_service.box_label). Empty: not said.
     place: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    # The other inventories whose entries may go in it too ("[4, 9]"), so
+    # one physical box holds reagents, antibodies and chemicals together
+    # (inventory_service.rack_holders, revision 0065). Empty: only its own.
+    also_holds: Mapped[str] = mapped_column(Text, default="", server_default="")
     created_by: Mapped[str] = mapped_column(String(80), default="")   # may resize or delete it (and admins)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 

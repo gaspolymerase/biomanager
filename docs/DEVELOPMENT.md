@@ -1940,6 +1940,25 @@ pages are in `app/lab_routes.py`.
   dialog's datalist from every inventory the person sees and the plasmid
   boxes' freezers. Import from Excel finds a box by its name or by the
   label the sheet exports.
+- **Also holds (one box, several databases):** `inventory_racks.also_holds`
+  (revision 0065, Text, empty by default) is a JSON list of the other
+  inventories whose entries may go in the box (`docs/adr/0015`). Every
+  path that places an entry asks `inventory_service.may_hold(rack,
+  module_id)`; every path that lists or names an inventory's boxes asks
+  `racks_for()` (its own, then those lent to it) or `rack_named()` — the
+  dialog's Box menu, Add many, Move to box, the grid, the API and AI's
+  box by name, import, and `lookup`. `_chosen` gives the grid the lent
+  boxes too, and `_neighbours()` the other databases' entries in shared
+  boxes, sent as locked tiles (`_neighbour_tile`): with the item's name and
+  an `href` to it in its own database if the person sees that database
+  (`lab.can_see`), else only `taken`. A box is edited (and shared) only
+  from the database it belongs to: `save_rack` 404s another's, and the
+  page shows a lent box as a static chip (`lent_racks`). `_share_box`
+  offers the databases with storage the person sees, keeps any they
+  don't, and refuses to drop one that still has entries in the box.
+  Deleting a database (`forget_boxes_of`) unplaces other databases'
+  entries in its boxes before deleting them, and takes it off every
+  other box's list.
 - **Primers:** the same listener fills a primer's `length`, `gc` and `tm`
   (`PRIMER_DERIVED`) from `attrs.sequence` in a `primers` inventory
   (`primer_numbers()`: SantaLucia 1998 nearest-neighbour stacks, 50 mM Na⁺
@@ -2532,7 +2551,15 @@ crossing the origin keeps `start > end`.
   says which plasmid the bacteria carry. `made_from_plasmid(kinds=…)`
   finds them for the Storage tab's Glycerol stocks card (with the box,
   `rack_label`), and `NOT_MADE_FROM` keeps them, like primers, out of Made
-  from this plasmid and Used to make.
+  from this plasmid and Used to make. Its *Resistance* fills from the
+  plasmid's `resistance` and the strain's (`settings["resistances"]`,
+  {strain: text}, set in Configure's Strain rows; `None` until a lab saves
+  them, so `ModuleView.resistances` gives the preset's): the
+  `before_flush` listener calls `derive_resistance` when the plasmid or
+  the strain changes, and writes `joined_resistance(plasmid, strain)` if
+  the column is empty or still holds what the old pair gave, so one typed
+  by hand stays. Any inventory with a plasmid column and a `resistance`
+  column does the same (`fills_resistance`).
 - **Out:** `to_genbank` / `to_fasta` (`sequence_parser.py`) write what
   `parse_genbank` reads back the same: features and primers (as
   `primer_bind`) with every qualifier, a wrap across the origin as a join.

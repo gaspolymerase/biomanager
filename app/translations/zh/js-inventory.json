@@ -43,5 +43,6 @@
   "Left unnamed, they are named %(first)s–%(last)s.": "不填名称时，依次命名为 %(first)s–%(last)s。",
   "Left unnamed, it is named %(code)s.": "不填名称时，命名为 %(code)s。",
   "named by hand": "自己命名",
-  "Prefix": "前缀"
+  "Prefix": "前缀",
+  "Resistance": "抗性"
 }

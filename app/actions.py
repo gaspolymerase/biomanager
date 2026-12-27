@@ -2872,9 +2872,8 @@ def _inventory_quantity_used(s, item, v):
 
 def _inventory_box(s, module, name) -> str:
     from .i18n import translate_value
-    from .models import InventoryRack
-    rack = s.scalar(select(InventoryRack).where(InventoryRack.module_id_fk == module.id,
-                                                func.lower(InventoryRack.name) == str(name).strip().lower()))
+    from . import inventory_service as svc
+    rack = svc.rack_named(s, module.id, name)
     if rack is None:
         raise ActionError(gettext("%(database)s has no box “%(box)s”.", database=translate_value(module.label),
                                   box=name))

@@ -198,6 +198,9 @@
           <b>Export for ordering</b> for the supplier. To order, ordered, in stock, low, used up, discarded.</td></tr>
         <tr><th>Glycerol stocks</th><td>Bacteria carrying a plasmid, frozen in glycerol: the plasmid (<b>Plasmid</b>), strain, colony,
           resistance, how it was checked (digest, colony PCR, Sanger, whole plasmid), the date frozen, and its place in a −80 °C box.
+          Pick the plasmid and the strain and <b>Resistance</b> fills in with both: the plasmid's own, and the strain's
+          (Stbl3, TOP10 and DH10B resist streptomycin, XL1-Blue tetracycline). <b>Configure</b> sets what each strain resists.
+          Resistance you type yourself is kept.
           The plasmid's <b>Storage</b> tab lists its glycerol stocks and the box each is in. In stock, low, used up, discarded.</td></tr>
         <tr><th>Cell lines</th><td>A frozen vial of each line or clone: species, parent, passage, freeze date, cells per vial, medium,
           selection, mycoplasma result and date, and its place in the LN₂ boxes. In stock, thawed, used up, discarded.</td></tr>
@@ -325,6 +328,11 @@
           <i>Fridge 2 › Box A · B3</i>, and the <b>Box grid</b> picks the fridge or cabinet first, then the box. Type a cabinet's
           name in the sheet's search to list everything in it, such as the solvents in the explosion-proof cabinet. A place typed
           once is offered again in every inventory.</li>
+        <li><b>Also holds</b>, in a box's dialog, lets other databases use the box too: one box for reagents, antibodies and
+          chemicals together. Their entries pick it in <b>Box</b> like one of their own, and the <b>Box grid</b> shows every tube
+          in it, those of another database marked with its name; tap one to open it there. A tube of a database you don't see
+          shows only as <i>Taken</i>. The box is changed and deleted in the database it was made in, and lets go of a database
+          only once that database's tubes are out of it.</li>
         <li><b>Used in notebook pages</b>, at the bottom of a record's dialog, lists the pages that link it
           (<code>@antibodies 5</code>; see <a href="notebook.html">Notebook</a>).</li>
         <li><b>Renumber</b>, under <b>•••</b> (its creator, or an admin): each record's <b>#</b> is given when it is made, so after
