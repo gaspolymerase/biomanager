@@ -67,6 +67,39 @@ class EveryDialog(unittest.TestCase):
         self.assertEqual(found, [], "a <dialog> needs a class (record-dialog) and aria-labelledby or aria-label")
 
 
+class Motion(unittest.TestCase):
+    """What a click opens settles without overshooting (tailwind.css
+    --ease-settle): a bounce is for something thrown, and nothing in the
+    interface is. The loading animations (loader.css) are drawings that
+    play, not the interface answering, and keep their bounce."""
+
+    CURVE = re.compile(r"cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)")
+
+    def test_no_curve_overshoots(self):
+        found = []
+        for path in STYLES:
+            if path.name == "loader.css":
+                continue
+            text = _read(path)
+            for m in self.CURVE.finditer(text):
+                y1, y2 = float(m.group(2)), float(m.group(4))
+                if not (0 <= y1 <= 1 and 0 <= y2 <= 1):
+                    found.append(_where(path, text, m.start()))
+            if "--ease-spring" in text:
+                found.append(f"{path.relative_to(ROOT)}: --ease-spring (use --ease-settle)")
+        self.assertEqual(found, [], "an interface curve overshoots: use var(--ease-settle)")
+
+    def test_reduce_motion_keeps_a_fade(self):
+        """Reduce Motion takes the movement away, not the feedback: what
+        comes and goes still fades in and out."""
+        text = _read(ROOT / "frontend" / "src" / "tailwind.css")
+        block = text[text.index("/* Reduce Motion: nothing slides"):]
+        block = block[:block.index("@keyframes fade-in")]
+        for piece in ("dialog[open]", "::backdrop", ".menu", ".toast", "animation-name: fade-in"):
+            self.assertIn(piece, block)
+        self.assertIn("reduced()", _read(APP / "static" / "dialogs.js"), "a dialog fades out under Reduce Motion")
+
+
 class TextSizes(unittest.TestCase):
     TAILWIND = re.compile(r"text-\[(\d+(?:\.\d+)?)px\]")
     CSS = re.compile(r"font-size:\s*(\d+(?:\.\d+)?)px")

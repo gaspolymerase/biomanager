@@ -146,8 +146,21 @@ Motion is what makes it feel liquid. The selection in the tab strip and in
 each segmented control (`.seg`) is one drop (`.wtab-drop`, `.seg-drop`)
 that slides to the item picked, and on into the next page, which starts it
 where the last page left it (`initDrops`, sessionStorage). Glass buttons
-swell a little when pressed, and menus grow out of their button. Reduce
-Motion turns all of it off.
+swell a little when pressed, and menus grow out of their button.
+
+What a click opens or moves settles without overshooting: `--ease-settle`
+is a critically damped spring, drawn with `linear()` where the browser has
+it and as the nearest `cubic-bezier` where it doesn't (the WebKit of macOS
+11 and 12). A bounce belongs only to something thrown, and a click throws
+nothing; `tests/test_design.py` (`Motion`) fails an interface curve that
+overshoots. A dialog leaves the way it came, a sheet back down or back to
+the right, the dimming lightening with it (`static/dialogs.js`): every
+`dialog.close()`, `<form method="dialog">` and Esc waits for the leaving,
+the dialog's `close` event comes once it has gone (its `returnValue` is set
+at once), and opening it again on the way out turns it round from where it
+is (`tests/js/dialog-leaving.check.mjs`). Reduce Motion takes the movement
+away, not the feedback: dialogs, menus and toasts still fade in and out,
+briefly.
 
 Corners are concentric (cards 12px, controls inside them 8px, menus 14px
 with 9px items), and anything floating in a bar is a capsule. Small controls

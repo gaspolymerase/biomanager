@@ -1,0 +1,134 @@
+// Run by tests/test_page_scripts.py: a dialog leaves the way it came (app/static/dialogs.js).
+// jsdom has no showModal and no animations, so both are stood in for: showModal marks the
+// dialog open, close() shuts it and sends "close", and animate() hands back an animation
+// the check finishes when it chooses. What is checked is the order of things: every way a
+// dialog closes waits for its leaving, its "close" comes after it, and opening it again on
+// the way out turns the leaving round instead.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { JSDOM } = require('jsdom');
+const SOURCE = readFileSync(new URL('../../app/static/dialogs.js', import.meta.url), 'utf8');
+
+const dom = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only', pretendToBeVisual: true });
+const w = dom.window;
+const P = w.HTMLDialogElement.prototype;
+P.showModal = function () { this.setAttribute('open', ''); this.modal = true; };
+P.show = function () { this.setAttribute('open', ''); this.modal = false; };
+P.close = function () {
+  if (!this.hasAttribute('open')) return;
+  this.removeAttribute('open');
+  this.modal = false;
+  this.dispatchEvent(new w.Event('close'));
+};
+// jsdom knows :modal but never matches it.
+const matches = w.Element.prototype.matches;
+w.Element.prototype.matches = function (selector) {
+  return selector === ':modal' ? Boolean(this.modal) : matches.call(this, selector);
+};
+if (!('returnValue' in P)) Object.defineProperty(P, 'returnValue', { value: '', writable: true });
+const played = [];
+w.Element.prototype.animate = function (frames, timing) {
+  let finish;
+  const anim = {
+    frames, timing, reversed: false, cancelled: false,
+    finished: new Promise((resolve) => { finish = resolve; }),
+    reverse() { this.reversed = true; },
+    cancel() { this.cancelled = true; },
+    end() { finish(this); },
+  };
+  played.push(anim);
+  return anim;
+};
+w.t = (text) => text;
+w.eval(SOURCE);
+
+const doc = w.document;
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+function dialog(html = '') {
+  const d = doc.createElement('dialog');
+  d.innerHTML = html;
+  doc.body.appendChild(d);
+  d.closes = 0;
+  d.addEventListener('close', () => { d.closes += 1; });
+  d.showModal();
+  played.length = 0;
+  return d;
+}
+const leaving = () => played.find((a) => !a.timing.pseudoElement);
+
+// close(): it stays open while it leaves, its returnValue already set; "close" once it has gone.
+let d = dialog();
+d.close('done');
+assert.equal(d.open, true, 'still on screen while it leaves');
+assert.equal(d.returnValue, 'done', 'the returnValue is set at once');
+assert.ok(d.hasAttribute('data-leaving'));
+assert.equal(d.closes, 0, 'no "close" before it has gone');
+d.close();
+assert.equal(played.filter((a) => !a.timing.pseudoElement).length, 1, 'a second close() while leaving plays nothing more');
+leaving().end();
+await tick();
+assert.equal(d.open, false);
+assert.equal(d.closes, 1);
+assert.ok(!d.hasAttribute('data-leaving'));
+assert.ok(played.every((a) => a.cancelled), 'its animations are let go once it has closed');
+
+// Opened again on the way out: the leaving plays backwards, and it never closes.
+d = dialog();
+d.close();
+const first = leaving();
+d.showModal();
+assert.ok(first.reversed, 'it turns round from where it is');
+assert.ok(!d.hasAttribute('data-leaving'));
+first.end();
+await tick();
+assert.equal(d.open, true, 'still open: it was opened again');
+assert.equal(d.closes, 0);
+
+// <form method="dialog">: the button's value is the returnValue, after the leaving.
+d = dialog('<form method="dialog"><button value="yes">OK</button></form>');
+d.querySelector('button').click();
+assert.equal(d.open, true);
+assert.equal(d.returnValue, 'yes');
+leaving().end();
+await tick();
+assert.equal(d.open, false);
+assert.equal(d.closes, 1);
+
+// A page that sends the form itself keeps it: nothing leaves.
+d = dialog('<form method="dialog"><button>OK</button></form>');
+d.querySelector('form').addEventListener('submit', (e) => e.preventDefault());
+d.querySelector('button').click();
+assert.equal(played.length, 0, 'a submit the page took over is left to the page');
+assert.equal(d.open, true);
+
+// Esc ("cancel"): leaves, unless a page script keeps the dialog open.
+d = dialog();
+const esc = new w.Event('cancel', { cancelable: true });
+d.dispatchEvent(esc);
+assert.ok(esc.defaultPrevented, 'the browser is kept from shutting it at once');
+assert.ok(d.hasAttribute('data-leaving'));
+leaving().end();
+await tick();
+assert.equal(d.closes, 1);
+d = dialog();
+d.addEventListener('cancel', (e) => e.preventDefault());
+d.dispatchEvent(new w.Event('cancel', { cancelable: true }));
+assert.equal(played.length, 0, 'kept open by the page: it stays');
+
+// BioDialog: answered once the dialog has gone, and only then taken out of the page.
+const answer = w.BioDialog.confirm('Delete reagent #7?', { danger: true });
+await tick();   // questions wait their turn in a queue
+const asked = doc.querySelector('dialog.bio-dialog');
+played.length = 0;
+assert.ok(asked);
+asked.querySelector('button[type="submit"]').click();
+assert.ok(asked.isConnected, 'still in the page while it leaves');
+leaving().end();
+assert.equal(await answer, true);
+await tick();
+assert.ok(!asked.isConnected, 'taken out once it has gone');
+
+console.log('dialog leaving: ok');

@@ -239,8 +239,13 @@
   --glass-shadow: 0 2px 5px rgb(0 0 0 / 0.06), 0 10px 26px rgb(0 0 0 / 0.11);
   /* The faint top highlight on a solid button in the page. */
   --control-hi:   rgba(255, 255, 255, 0.5);
-  /* A press swells a control, overshooting a little, like a drop. */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* A spring that settles without overshooting (critically damped, as
+     Apple's interface springs are by default): what opens, slides or swells
+     because it was clicked. A bounce belongs only to something thrown, and
+     a click throws nothing. The curve is the spring itself where the
+     browser draws linear() (below); this is the nearest curve elsewhere
+     (the WebKit of macOS 11 and 12). */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   /* Nearly opaque: a menu opening from the top bar can't blur what is
      behind it (a blur inside a blurred bar isn't drawn), so it must hide it. */
   --material-popover: rgba(252, 252, 254, 0.97);
@@ -363,6 +368,15 @@
   --dur-fast: 120ms;
   --dur-med: 200ms;
   --dur-slow: 320ms;
+}
+/* The critically damped spring, sampled: 1 − (1 + kt)·e^(−kt), k = 7.4, so
+   it has settled to within half a percent at the animation's end. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-settle: linear(0, 0.0362 4%, 0.1199 8%, 0.2243 12%, 0.3333 16%, 0.4377 20%, 0.5327 24%,
+                         0.6163 28%, 0.6881 32%, 0.7486 36%, 0.7989 40%, 0.8884 50%, 0.9407 60%,
+                         0.9702 70%, 0.9865 80%, 0.9953 90%, 1);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -751,7 +765,7 @@
     width: 10px;
     height: 10px;
     transform: scale(0);
-    transition: transform var(--dur-fast) var(--ease-spring);
+    transition: transform var(--dur-fast) var(--ease-settle);
     background-color: #fff;
   }
   input[type="checkbox"]::before {
@@ -807,7 +821,7 @@
          rounded-full border border-hairline bg-surface px-3 text-[13px]
          font-medium text-ink select-none;
   box-shadow: inset 0 1px 0 var(--control-hi), 0 1px 1.5px rgb(0 0 0 / 0.06);
-  transition: background-color 0.1s, box-shadow 0.1s, transform 0.25s var(--ease-spring);
+  transition: background-color 0.1s, box-shadow 0.1s, transform 0.25s var(--ease-settle);
   & .icon { @apply size-[14px]; }
   &:hover { @apply bg-sand-50; }
   &:active { @apply bg-sand-200; box-shadow: none; transform: scale(0.97); }
@@ -1564,12 +1578,12 @@
     }
     .phone-tabs-bar {
       @apply glass flex h-[58px] min-w-0 flex-1 items-center rounded-full p-1;
-      transition: height 0.3s var(--ease-spring);
+      transition: height 0.3s var(--ease-settle);
     }
     .phone-tab {
       @apply flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5
              rounded-full border-0 bg-transparent text-[10px] font-semibold text-ink-soft no-underline;
-      transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-spring);
+      transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-settle);
     }
     .phone-tab:hover { @apply no-underline; }
     .phone-tab:active { transform: scale(0.94); }
@@ -1579,7 +1593,7 @@
     .phone-tab.is-on svg { @apply text-brand-600; }
     .phone-search {
       @apply glass grid size-[58px] shrink-0 cursor-pointer place-items-center rounded-full border-0 text-ink;
-      transition: width 0.3s var(--ease-spring), height 0.3s var(--ease-spring);
+      transition: width 0.3s var(--ease-settle), height 0.3s var(--ease-settle);
     }
     .phone-search svg { @apply size-5; }
     .phone-tabs.is-small .phone-tabs-bar { @apply h-11; }
@@ -1601,10 +1615,9 @@
       max-height: 82vh;
       border-radius: 22px 22px 0 0;
       padding-bottom: env(safe-area-inset-bottom);
-      animation: sheet-up 0.38s var(--ease-spring);
+      animation: sheet-up 0.38s var(--ease-settle);
     }
     @media (prefers-reduced-motion: reduce) {
-      dialog.phone-sheet { animation: none; }
       .phone-tabs-bar, .phone-search, .phone-tab { transition: none; }
     }
   }
@@ -1669,9 +1682,10 @@
   to   { opacity: 1; transform: none; }
 }
 
-/* A menu grows out of the button that opened it. */
+/* A menu grows out of the button that opened it: from nearly its own size,
+   as nothing real grows from a dot. */
 @keyframes menu-grow {
-  from { opacity: 0; transform: scale(0.86); }
+  from { opacity: 0; transform: scale(0.95); }
   60%  { opacity: 1; }
   to   { opacity: 1; transform: none; }
 }
@@ -1681,15 +1695,15 @@
    and in a segmented control is one drop that slides to the item you pick,
    and on to the next page (static/shell.js, initDrops); controls swell a
    little when pressed; a sheen follows the pointer across glass
-   (--glass-x/--glass-y). Reduce Motion turns it all off.
+   (--glass-x/--glass-y). Reduce Motion keeps only fades.
    =========================================================================== */
 @layer components {
   .wtabs, .seg { position: relative; }
   .wtab, .seg-item { position: relative; z-index: 1; }
   .wtab-drop, .seg-drop {
     @apply pointer-events-none absolute left-0 top-0 z-0;
-    /* A slide that settles, with only a hint of overshoot. */
-    transition: transform 0.4s cubic-bezier(0.3, 1.18, 0.5, 1), width 0.4s cubic-bezier(0.3, 1.18, 0.5, 1), height 0.3s ease;
+    /* A slide that settles where it is going, without overshooting it. */
+    transition: transform 0.4s var(--ease-settle), width 0.4s var(--ease-settle), height 0.3s var(--ease-settle);
   }
   .wtab-drop {
     @apply rounded-full;
@@ -1781,7 +1795,7 @@
     @apply absolute top-9 left-0 z-60 w-[min(340px,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-snug text-ink-soft;
     background: var(--material-popover);
     box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-lg);
-    animation: menu-grow 0.22s var(--ease-spring);
+    animation: menu-grow 0.22s var(--ease-settle);
     transform-origin: top left;
   }
   .info-tip-pop strong { @apply font-semibold text-ink; }
@@ -1818,13 +1832,13 @@
   .dt-more-menu > :is(.dt-toolbar-btn, a, button):hover svg { @apply text-white; }
 
   .toolbar-actions :is(.btn, .btn-ghost), .omnibox, .wtab-add, .bell-btn, .account-btn, .seg-item {
-    transition: transform 0.32s var(--ease-spring), background-color 0.1s, color 0.1s, box-shadow 0.15s;
+    transition: transform 0.32s var(--ease-settle), background-color 0.1s, color 0.1s, box-shadow 0.15s;
   }
   .toolbar-actions :is(.btn, .btn-ghost):active, .omnibox:active, .wtab-add:active,
   .bell-btn:active, .account-btn:active { transform: scale(1.06); }
   .seg-item:active { transform: scale(0.96); }
 
-  .menu { transform-origin: top right; animation: menu-grow 0.26s var(--ease-spring); }
+  .menu { transform-origin: top right; animation: menu-grow 0.26s var(--ease-settle); }
   .menu.rail-pop { transform-origin: left center; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2361,7 +2375,7 @@
   .dt-menu {
     @apply pop-surface fixed z-100 flex min-w-[200px] max-w-[280px] flex-col overflow-y-auto p-[5px];
     transform-origin: top center;
-    animation: menu-grow 0.24s var(--ease-spring);
+    animation: menu-grow 0.24s var(--ease-settle);
   }
   .dt-menu-title {
     @apply px-2.5 pb-1 pt-1.5 text-[12px] font-semibold
@@ -2748,9 +2762,6 @@
     }
   }
   @keyframes sheet-in-right { from { transform: translateX(104%); } to { transform: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    dialog.record-dialog:has(.record-group:not([hidden]) ~ .record-group:not([hidden])) { animation: none !important; }
-  }
 
   /* A short choice as buttons in a row (a select[data-segmented], drawn by
      dialogs.js; the select stays the field and is what is saved). */
@@ -2954,7 +2965,7 @@
     @apply relative flex max-h-[86vh] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl
            bg-surface;
     box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-pop);
-    animation: dialog-rise 0.32s var(--ease-spring);
+    animation: dialog-rise 0.32s var(--ease-settle);
   }
   :is(.csv-modal-head, .notebook-modal-head) { @apply flex items-start justify-between gap-4 px-6 pb-3 pt-5; }
   :is(.csv-modal-head, .notebook-modal-head) h3 { @apply text-[17px] font-semibold tracking-[-0.015em] text-ink; }
@@ -3665,7 +3676,7 @@
   .notebook-modal-card {
     @apply relative flex max-h-[86vh] w-full max-w-[560px] flex-col overflow-hidden rounded-3xl bg-surface;
     box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-pop);
-    animation: dialog-rise 0.32s var(--ease-spring);
+    animation: dialog-rise 0.32s var(--ease-settle);
   }
   .notebook-modal-body { @apply flex flex-col gap-3 overflow-y-auto px-6 pb-5 pt-2; }
 
@@ -3896,7 +3907,7 @@
     box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), inset 0 0 0 1px var(--glass-ring),
                 0 30px 80px rgb(0 0 0 / 0.3);
     transform-origin: top center;
-    animation: menu-grow 0.28s var(--ease-spring);
+    animation: menu-grow 0.28s var(--ease-settle);
   }
 
   .cmdk-input-row {
@@ -3996,8 +4007,10 @@
     -webkit-backdrop-filter: blur(var(--scrim-blur));
     backdrop-filter: blur(var(--scrim-blur));
   }
-  dialog[open] { animation: dialog-rise 0.32s var(--ease-spring); }
-  @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
+  /* The window dims as the dialog arrives, and lightens as it goes
+     (static/dialogs.js plays the leaving). */
+  dialog[open]::backdrop { animation: fade-in 0.2s ease-out; }
+  dialog[open] { animation: dialog-rise 0.32s var(--ease-settle); }
 
   /* On a phone every dialog is a sheet: it rises from the bottom edge, full
      width, its buttons above the home indicator and easy to reach. */
@@ -4017,9 +4030,6 @@
     .record-dialog-foot .btn { @apply h-10 flex-1 text-[15px]; }
     .record-dialog-foot .record-dialog-hint { @apply w-full flex-none; }
     .record-dialog-foot .record-dialog-another { @apply w-full; }
-  }
-  @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
-    dialog:not(.phone-sheet):not(.cmdk-dialog) { animation: none; }
   }
 
   .modal-body { @apply max-h-[62vh] overflow-y-auto px-5 py-3; }
@@ -4045,7 +4055,10 @@
            items-center gap-2 rounded-[20px] px-4 py-2.5 text-[13px] font-medium text-ink
            opacity-0;
     background: var(--glass-strong);
-    transition: opacity 0.2s, transform 0.4s var(--ease-spring);
+    /* translate and scale, not transform: the Tailwind classes above move
+       the toast with those properties, and a transition on transform let
+       it jump into place with only its fade. */
+    transition: opacity 0.2s, translate 0.4s var(--ease-settle), scale 0.4s var(--ease-settle);
   }
   .toast::before { content: ""; @apply size-2 shrink-0 rounded-full bg-sand-500; }
   .toast.is-in { @apply translate-y-0 scale-100 opacity-100; }
@@ -4568,7 +4581,7 @@
     backdrop-filter: blur(30px) saturate(200%);
     box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), inset 0 0 0 1px var(--glass-ring),
                 0 18px 44px rgb(0 0 0 / 0.24);
-    animation: selbar-in 0.22s var(--ease-spring);
+    animation: selbar-in 0.22s var(--ease-settle);
   }
   .selbar[hidden] { display: none; }
 
@@ -4598,7 +4611,7 @@
     background: var(--material-popover);
     box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-lg);
     @apply fixed z-[70] flex w-max max-w-[min(560px,calc(100vw-32px))] flex-col gap-2 rounded-[22px] p-3 whitespace-normal;
-    animation: menu-grow 0.18s var(--ease-spring);
+    animation: menu-grow 0.18s var(--ease-settle);
     transform-origin: bottom center;
   }
   .selbar-pop[hidden] { display: none; }
@@ -5507,6 +5520,25 @@
   :is(.home-day-dots i, .home-pill)[data-tone="todo"] { --tone: var(--color-pink-600); --tone-bg: var(--color-pink-100); }
   :is(.home-day-dots i, .home-pill)[data-tone="overdue"] { --tone: var(--color-danger-700); --tone-bg: var(--color-danger-50); }
   .home-day-dots i[data-tone] { background: var(--tone, var(--color-sand-400)); }
+  /* Dark: the light tints above would be pale paper on black, their words
+     hard to read on them. A wash of the colour and its light shade instead,
+     as the status pills have it. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) :is(.home-day-dots i, .home-pill)[data-tone]:not([data-tone="overdue"]) { --tone-bg: color-mix(in srgb, var(--tone) 16%, transparent); }
+    :root:not([data-theme="light"]) :is(.home-day-dots i, .home-pill)[data-tone="event"] { --tone: var(--color-sky-300); }
+    :root:not([data-theme="light"]) :is(.home-day-dots i, .home-pill)[data-tone="colony"] { --tone: var(--color-teal-300); }
+    :root:not([data-theme="light"]) :is(.home-day-dots i, .home-pill)[data-tone="fish"] { --tone: var(--color-blue-300); }
+    :root:not([data-theme="light"]) :is(.home-day-dots i, .home-pill)[data-tone="stock"] { --tone: var(--color-violet-300); }
+    :root:not([data-theme="light"]) :is(.home-day-dots i, .home-pill)[data-tone="supply"] { --tone: var(--color-amber-300); }
+    :root:not([data-theme="light"]) :is(.home-day-dots i, .home-pill)[data-tone="todo"] { --tone: var(--color-pink-300); }
+  }
+  :root[data-theme="dark"] :is(.home-day-dots i, .home-pill)[data-tone]:not([data-tone="overdue"]) { --tone-bg: color-mix(in srgb, var(--tone) 16%, transparent); }
+  :root[data-theme="dark"] :is(.home-day-dots i, .home-pill)[data-tone="event"] { --tone: var(--color-sky-300); }
+  :root[data-theme="dark"] :is(.home-day-dots i, .home-pill)[data-tone="colony"] { --tone: var(--color-teal-300); }
+  :root[data-theme="dark"] :is(.home-day-dots i, .home-pill)[data-tone="fish"] { --tone: var(--color-blue-300); }
+  :root[data-theme="dark"] :is(.home-day-dots i, .home-pill)[data-tone="stock"] { --tone: var(--color-violet-300); }
+  :root[data-theme="dark"] :is(.home-day-dots i, .home-pill)[data-tone="supply"] { --tone: var(--color-amber-300); }
+  :root[data-theme="dark"] :is(.home-day-dots i, .home-pill)[data-tone="todo"] { --tone: var(--color-pink-300); }
   .home-today-row, .home-look-row, .home-page-row {
     @apply flex min-w-0 items-center gap-3 border-t border-hairline px-1 py-[9px] text-ink no-underline;
   }
@@ -6153,7 +6185,7 @@ tr.is-scanned > td:first-child {
   .set-switch::after {
     content: ""; @apply absolute top-[2px] left-[2px] h-[18px] w-[18px] rounded-full bg-white;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 0 0 0.5px rgb(0 0 0 / 0.04);
-    transition: transform 0.3s var(--ease-spring), width 0.2s var(--ease-out-soft);
+    transition: transform 0.3s var(--ease-settle), width 0.2s var(--ease-out-soft);
   }
   .set-switch, .set-switch:hover:not(:checked, :disabled) { border: 0; }
   .set-switch::before { content: none; }
@@ -6260,7 +6292,10 @@ tr.is-scanned > td:first-child {
 }
 
 /* Reduce Motion: nothing slides, swells or rises anywhere, whichever
-   stylesheet animates it (a popup, a toast, a sheet, a drop). */
+   stylesheet animates it (a popup, a toast, a sheet, a drop). What comes
+   and goes still fades, briefly: with no change at all, a dialog or a menu
+   would blink into being and the eye loses where it came from. Only the
+   movement goes. A dialog fades out the same way (static/dialogs.js). */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -6268,7 +6303,19 @@ tr.is-scanned > td:first-child {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  dialog[open], dialog[open]::backdrop, .menu, .pop-surface {
+    animation-name: fade-in !important;
+    animation-duration: 0.18s !important;
+    animation-timing-function: ease-out !important;
+  }
+  .toast {
+    translate: none !important;
+    scale: none !important;
+    transition-property: opacity !important;
+    transition-duration: 0.18s !important;
+  }
 }
+@keyframes fade-in { from { opacity: 0; } }
 
 @layer components {
   .gs-progress { @apply flex items-center gap-2.5; }

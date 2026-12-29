@@ -255,8 +255,12 @@
       function finish(answer) {
         if (done) return;
         done = true;
-        if (dialog.open) dialog.close();
-        dialog.remove();
+        // Taken out of the page once it has gone, not before: it leaves the
+        // way it came (below), which takes a moment.
+        if (dialog.open) {
+          dialog.addEventListener("close", function () { dialog.remove(); }, { once: true });
+          dialog.close();
+        } else dialog.remove();
         if (before && typeof before.focus === "function" && document.contains(before)) {
           try { before.focus({ preventScroll: true }); } catch (_) {}
         }
@@ -310,4 +314,122 @@
         /删除|移除|吊销|处死|立即结束|丢弃|停用|清空|清除|取消这/.test(text || "");
     },
   };
+
+  // ------------------------------------------------------------- leaving
+  // A dialog leaves the way it came: one that rose fades down, a sheet from
+  // the bottom edge goes back down, one from the right goes back right, and
+  // the dimmed window lightens with it. The stylesheet plays the arrival
+  // (dialog-rise, sheet-up, sheet-in-right in frontend/src/tailwind.css);
+  // the leaving is played here, because a closed dialog is display: none at
+  // once and CSS can't animate it out in WebKit.
+  //
+  // Every way a dialog closes comes through here: dialog.close() from any
+  // page script, a <form method="dialog">, and Esc. Opened again while it
+  // is still leaving, it turns round from where it is rather than finishing
+  // first. Its "close" event, and so whatever waits for it, comes once it
+  // has gone; its returnValue is set at once.
+  (function () {
+    var D = window.HTMLDialogElement;
+    if (!D || !D.prototype.showModal || typeof Element.prototype.animate !== "function") return;
+    var proto = D.prototype;
+    var nativeClose = proto.close;
+    var nativeShowModal = proto.showModal;
+    var nativeShow = proto.show;
+    var EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+    var LEAVE = {
+      "dialog-rise": { to: { opacity: 0, transform: "translateY(6px) scale(0.97)" }, ms: 180 },
+      "sheet-up": { to: { transform: "translateY(100%)" }, ms: 260 },
+      "sheet-in-right": { to: { transform: "translateX(104%)" }, ms: 260 },
+    };
+    var FADE = { to: { opacity: 0 }, ms: 150 };
+    var leaving = new WeakMap();
+
+    function reduced() {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+    function modal(d) {
+      try { return d.matches(":modal"); } catch (_) { return d.open; }
+    }
+
+    function leave(d) {
+      if (leaving.has(d)) return;
+      if (!d.open || !d.isConnected || !modal(d) || document.hidden) { nativeClose.call(d); return; }
+      var style = getComputedStyle(d);
+      var came = (style.animationName || "").split(",")[0].trim();
+      var how = reduced() ? FADE : LEAVE[came] || FADE;
+      // From where it is now, so a dialog closed while still arriving
+      // doesn't jump back to its resting place first.
+      var from = { opacity: style.opacity };
+      if (how.to.transform) from.transform = style.transform;
+      var state = { parts: [d.animate([from, how.to], { duration: how.ms, easing: EASE, fill: "forwards" })] };
+      try {
+        state.parts.push(d.animate([{ opacity: 1 }, { opacity: 0 }],
+          { duration: how.ms, easing: "ease-out", fill: "forwards", pseudoElement: "::backdrop" }));
+      } catch (_) { /* no pseudo-element animations: the dimming goes at the end */ }
+      leaving.set(d, state);
+      d.setAttribute("data-leaving", "");
+      state.parts[0].finished.then(function () {
+        if (leaving.get(d) !== state) return;   // opened again on the way out
+        leaving.delete(d);
+        d.removeAttribute("data-leaving");
+        nativeClose.call(d);
+        state.parts.forEach(function (a) { a.cancel(); });
+      }, function () {});
+    }
+
+    // Opened while leaving: play the leaving backwards, from where it is.
+    function stay(d) {
+      var state = leaving.get(d);
+      if (!state) return false;
+      leaving.delete(d);
+      d.removeAttribute("data-leaving");
+      state.parts.forEach(function (a) {
+        a.reverse();
+        a.finished.then(function () { a.cancel(); }, function () {});
+      });
+      return true;
+    }
+
+    proto.close = function (value) {
+      if (arguments.length && value !== undefined) this.returnValue = String(value);
+      leave(this);
+    };
+    proto.showModal = function () {
+      if (stay(this)) return undefined;
+      return nativeShowModal.apply(this, arguments);
+    };
+    proto.show = function () {
+      if (stay(this)) return undefined;
+      return nativeShow.apply(this, arguments);
+    };
+
+    // Esc: the browser closes the dialog after its "cancel" unless a page
+    // script kept it open. Asked last, on the dialog itself, so a script's
+    // own "keep it open" is seen first.
+    document.addEventListener("cancel", function (event) {
+      var d = event.target;
+      if (!(d instanceof D)) return;
+      d.addEventListener("cancel", function (e) {
+        if (e.defaultPrevented || !d.open || !modal(d)) return;
+        e.preventDefault();
+        leave(d);
+      }, { once: true });
+    }, true);
+
+    // <form method="dialog">: last in line (window, bubbling), so a page's
+    // own submit handler, and data-confirm (static/shell.js), go first. The
+    // button's value becomes the returnValue, as the browser would set it.
+    window.addEventListener("submit", function (event) {
+      if (event.defaultPrevented) return;
+      var form = event.target;
+      var button = event.submitter;
+      var method = (button && button.getAttribute("formmethod")) || form.getAttribute("method") || "";
+      if (method.toLowerCase() !== "dialog") return;
+      var d = form.closest("dialog");
+      if (!d || !d.open || !modal(d)) return;
+      event.preventDefault();
+      if (button && button.hasAttribute("value")) d.returnValue = button.value;
+      leave(d);
+    });
+  })();
 })();
