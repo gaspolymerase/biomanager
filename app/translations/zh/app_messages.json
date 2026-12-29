@@ -77,7 +77,7 @@
   "The dates of birth mix day-first and month-first; check them.": "出生日期中既有日在前的，也有月在前的，请检查。",
   "Nothing to preview — set a count or choose a file.": "没有可预览的内容：请设置数量或选择文件。",
   "Nothing to create.": "没有可创建的内容。",
-  "Created %(count)s mice — #%(first)s to #%(last)s. %(undo)s": "已创建 %(count)s 只小鼠：#%(first)s 至 #%(last)s。%(undo)s",
+  "Created %(count)s mice — #%(first)s to #%(last)s.": "已创建 %(count)s 只小鼠：#%(first)s 至 #%(last)s。",
   "Make between 1 and %(max)s cages at a time (asked for “%(asked)s”).": "每次可创建 1 至 %(max)s 个笼（你填的是「%(asked)s」）。",
   "Rows and columns must be whole numbers.": "行数和列数必须是整数。",
   "Saved rack %(rack)s.": "已保存 %(rack)s。",

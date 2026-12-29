@@ -249,6 +249,16 @@ reads the source for the rules marked *(tested)*.
   seconds longer. It waits while the mouse is on it or focus is in it, and
   a sideways swipe (finger or mouse) throws it away at the swipe's speed or
   springs it back (`swipeable` in `static/shell.js`, with `BioMotion`).
+- **Undo where it was done.** A bulk change offers its own Undo on the page
+  it lands on, so a reversible one (Retire, a mating tank Returned) asks
+  nothing first. `audit.batch()` notes the new batch in `g.undo_offer`; a
+  POST that redirects carries it in the session (`_keep_undo_offer` in
+  `records_routes.py`); `base.html` takes it once (`take_undo_offer`: the
+  same person's, not undone, under ten minutes old, with changes in it) and
+  turns that page's success messages into one toast whose **Undo** posts
+  to `/batches/<id>/undo` with `next` set to the page (a local path only).
+  An undo offers no undo of itself. Confirmations stay where they say what
+  else a change does (a litter's new date moving its pups' ages).
 - **Pressed** shows on the press, not the release: rows are washed, chips
   and icon buttons give a little, cards a little less, a menu row deepens.
   Taps don't wait for a double-tap zoom (`touch-action: manipulation`), and

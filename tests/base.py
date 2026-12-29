@@ -232,14 +232,19 @@ def client_for(username: str):
 
 # ---------------------------------------------------------------- responses
 
+_UNDO_OFFER = re.compile(r'data-undo-offer[^>]*><span data-undo-message>(.*?)</span></div>', re.S)
 _FLASH = re.compile(r'flash-message flash-(\w+)"[^>]*>(.*?)</div>', re.S)
 
 
 def flashes(response_or_html) -> list[tuple[str, str]]:
     """[(category, text)] of the flash messages on a rendered page."""
     text = response_or_html if isinstance(response_or_html, str) else response_or_html.get_data(as_text=True)
-    return [(kind, re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", body))).strip())
-            for kind, body in _FLASH.findall(text)]
+    found = [(kind, re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", body))).strip())
+             for kind, body in _FLASH.findall(text)]
+    # A batch's success comes as a toast with Undo (base.html, data-undo-offer).
+    found += [("success", re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", m))).strip())
+              for m in _UNDO_OFFER.findall(text)]
+    return found
 
 
 def flash_text(response) -> str:

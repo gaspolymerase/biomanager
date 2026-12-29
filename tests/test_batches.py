@@ -3,6 +3,7 @@ Batch history can undo, and the undo rules themselves."""
 from tests.base import *  # noqa: F401,F403
 from tests.base import AppTestCase, batch_of, client_for, last_batch, make_user, one, uniq
 
+import re
 import unittest
 
 
@@ -215,3 +216,54 @@ class UndoRules(AppTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UndoOfferedWhereItWasDone(AppTestCase):
+    """A form that changed records as one batch comes back to its page with
+    Undo beside its message (base.html data-undo-offer, shown as a toast by
+    static/shell.js), once; the Undo comes back to that page."""
+
+    OFFER = re.compile(r'data-undo-offer data-url="([^"]+)"><span data-undo-message>(.*?)</span></div>', re.S)
+
+    def retire_purpose(self, cages, value="Breeding"):
+        return self.post(self.a, "/colony/cages/bulk",
+                         {"action": "purpose", "value": value, "selected_ids": cages})
+
+    def test_the_page_after_a_batch_offers_its_undo_once(self):
+        cages = [self.make_cage(self.a, purpose="Holding") for _ in range(2)]
+        page = self.retire_purpose(cages).get_data(as_text=True)
+        offer = self.OFFER.search(page)
+        self.assertIsNotNone(offer, "no Undo offered after a batch")
+        self.assertEqual(offer.group(1), f"/batches/{last_batch()[0]}/undo")
+        self.assertIn("2", offer.group(2), "the batch's own message goes with its Undo")
+        self.assertNotIn('flash-message flash-success', page, "not said twice, as a banner too")
+        self.assertIsNone(self.OFFER.search(self.get_ok(self.a, "/colony")), "offered once")
+
+    def test_undo_reverses_the_batch_and_comes_back_to_the_page(self):
+        cages = [self.make_cage(self.a, purpose="Holding") for _ in range(2)]
+        url = self.OFFER.search(self.retire_purpose(cages).get_data(as_text=True)).group(1)
+        r = self.a.post(url, data={"next": "/colony?view=cages"})
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["Location"].endswith("/colony?view=cages"))
+        self.assertEqual({one("select purpose from mouse_cages where id=?", c) for c in cages}, {"Holding"})
+        page = self.get_ok(self.a, "/colony?view=cages")
+        self.assertIsNone(self.OFFER.search(page), "an undo isn't offered for undoing")
+        self.assertIn("Undid", page)
+
+    def test_next_must_be_a_page_of_this_lab(self):
+        cages = [self.make_cage(self.a, purpose="Holding")]
+        url = self.OFFER.search(self.retire_purpose(cages).get_data(as_text=True)).group(1)
+        r = self.a.post(url, data={"next": "//elsewhere.example/x"})
+        self.assertFalse(r.headers["Location"].startswith("//elsewhere"))
+        self.assertTrue(r.headers["Location"].endswith("/batches"))
+
+    def test_nothing_changed_offers_nothing(self):
+        page = self.post(self.a, "/colony/cages/bulk", {"action": "purpose", "value": "Breeding"}).get_data(as_text=True)
+        self.assertIsNone(self.OFFER.search(page))
+        self.assertIn("flash-message flash-error", page)
+
+    def test_only_whoever_ran_it_is_offered_it(self):
+        cages = [self.make_cage(self.a, purpose="Holding")]
+        self.a.post("/colony/cages/bulk", data={"action": "purpose", "value": "Breeding", "selected_ids": cages})
+        self.assertIsNone(self.OFFER.search(self.get_ok(self.m, "/colony")))
+        self.assertIsNotNone(self.OFFER.search(self.get_ok(self.a, "/colony")))

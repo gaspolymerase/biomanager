@@ -161,6 +161,33 @@
     });
   }
 
+  // The page a form came back to, having changed records as one batch:
+  // its message as a toast with Undo, which reverses the batch and comes
+  // back here (base.html, records_routes.take_undo_offer).
+  function initUndoOffer() {
+    const offer = document.querySelector('[data-undo-offer]');
+    if (!offer) return;
+    // The server's own message, escaped there: it may hold a link.
+    toast(offer.querySelector('[data-undo-message]').innerHTML, 'ok', {
+      html: true,
+      action: {
+        label: t('Undo'),
+        run() {
+          const form = document.createElement('form');
+          form.method = 'post';
+          form.action = offer.dataset.url;
+          const back = document.createElement('input');
+          back.type = 'hidden';
+          back.name = 'next';
+          back.value = location.pathname + location.search;
+          form.appendChild(back);
+          document.body.appendChild(form);
+          form.submit();
+        },
+      },
+    });
+  }
+
   /* ------------------------------------------------------------------ rail */
 
   function setRail(state) {
@@ -606,6 +633,7 @@
       el.addEventListener('click', toggleRail);
     });
     initDrawerSwipe();
+    initUndoOffer();
     document.querySelectorAll('[data-drawer-toggle]').forEach((el) => {
       el.addEventListener('click', () => setDrawer(document.body.dataset.drawer !== 'open'));
     });

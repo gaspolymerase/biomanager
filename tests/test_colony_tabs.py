@@ -1133,6 +1133,8 @@ class BatchMiceTests(AppTestCase):
         r = self.post(self.m, "/colony/mice/batch/create",
                       self.grid([{**spec, "gender": "F"}, {**spec, "gender": "F"}, {**spec, "gender": "M"}]))
         self.assertFlash(r, "Created 3 mice", "success")
+        # It comes with Undo, beside the page it lands on.
+        self.assertRegex(r.get_data(as_text=True), r"<span data-undo-message>[^<]*Created 3 mice")
         made = rows("select mouse_id, cage_id_fk, gender, transgene_1 from mice where id>? and transgene_1=? order by id",
                     mice_before, spec["transgene_1"])
         self.assertEqual([m[2] for m in made], ["F", "F", "M"])

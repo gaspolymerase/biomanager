@@ -16,7 +16,6 @@ from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
 from flask import Response, flash, g, has_request_context, jsonify, redirect, render_template, request, url_for
-from markupsafe import Markup
 from werkzeug.datastructures import ImmutableMultiDict
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
@@ -2188,9 +2187,8 @@ def batch_mice_create():
         db_session.commit()
         first, last = (ids[0], ids[-1]) if ids else (0, 0)
 
-    undo = Markup('<a href="{}">{}</a>').format(url_for("batches_view"), gettext("Undo"))
-    flash(Markup(gettext("Created %(count)s mice — #%(first)s to #%(last)s. %(undo)s", count=created, first=first,
-                         last=last, undo=undo)), "success")
+    # Its Undo comes with the message (base.html, take_undo_offer).
+    flash(gettext("Created %(count)s mice — #%(first)s to #%(last)s.", count=created, first=first, last=last), "success")
     return redirect(url_for("colony", view="mice"))
 
 

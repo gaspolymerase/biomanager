@@ -576,8 +576,7 @@
                 </select>
                 <button type="submit" class="btn btn-sm">{{ _('Set') }}</button>
               </form>
-              <form method="post" action="{{ url_for('bulk_cages') }}" class="selbar-group" data-selection-form
-                    data-confirm="{{ _('Retire {n} cage(s)? Each is taken out of its rack and loses its purpose and sharing. Cages that still hold living mice are kept. Undo from Batch history.') }}">
+              <form method="post" action="{{ url_for('bulk_cages') }}" class="selbar-group" data-selection-form>
                 <input type="hidden" name="action" value="retire">
                 <input type="hidden" name="scope" value="{{ scope }}">
                 <button type="submit" class="btn btn-sm btn-danger">{{ icon('archive') }} {{ _('Retire') }}</button>

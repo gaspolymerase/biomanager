@@ -382,8 +382,7 @@
         <select name="value" aria-label="{{ _('Genotyping') }}"><option value="1">{{ _('Queue for genotyping') }}</option><option value="0">{{ _('Clear genotyping flag') }}</option></select>
         <button type="submit" class="btn btn-sm">{{ icon('microscope') }} {{ _('Set') }}</button>
       </form>
-      <form method="post" action="{{ url_for('zebrafish_bulk_tanks') }}" class="selbar-group" data-selection-form
-            data-confirm="{{ _('Mark {n} mating tank(s) returned? Their fish go back to the tanks they came from and the mating tanks are retired. A tank with a group whose home isn’t recorded is skipped and named. Undo from Batch history.') }}">
+      <form method="post" action="{{ url_for('zebrafish_bulk_tanks') }}" class="selbar-group" data-selection-form>
         <input type="hidden" name="action" value="return">
         <button type="submit" class="btn btn-sm">{{ icon('back') }} {{ _('Returned') }}</button>
       </form>

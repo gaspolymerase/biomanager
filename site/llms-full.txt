@@ -395,13 +395,15 @@ Undo a whole batch of changes from Settings → History, and see in the Audit lo
 
 **Settings → History** lists the latest, and **See all** opens Batch history: every bulk change — an Add many, a move, a status change on fifty rows, an import — with **Undo**. If someone has edited those records since, BioManager says so and offers **Undo anyway** rather than silently overwriting their work. Everyone sees their own batches; admins see the lab's. Changes an AI assistant proposed and you approved are here too, as one batch each ([AI assistants](https://biomanager.org/guide/ai-assistants)).
 
+Right after a bulk change, the message that says it is done has its own **Undo**: it takes the change back and leaves you on the same page, so selecting a few cages and pressing **Retire** no longer asks first. Hover over the message, or press on it, to keep it there while you decide.
+
 The **Audit log** (admins; **Open the audit log** under **Every change** in **Settings → History**) records every create, edit and delete: when, who, which record, and exactly what changed — `genotype: DBH-Cre → ∅`.
 
 ### Troubleshooting
 
 #### I made a mistake with a bulk change
 
-**Settings → History** → **Undo**.
+**Undo** in the message that says it is done, while it shows; afterwards **Settings → History** → **Undo**.
 
 Source: https://biomanager.org/guide/undo-and-history
 
