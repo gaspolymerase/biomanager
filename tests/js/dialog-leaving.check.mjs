@@ -131,4 +131,23 @@ assert.equal(await answer, true);
 await tick();
 assert.ok(!asked.isConnected, 'taken out once it has gone');
 
+// A sheet let go mid-drag (the gesture itself needs a touch screen; its numbers don't).
+const M = w.BioMotion;
+// Apple's projection: a flick of 1000 px/s comes to rest about 499 px on.
+assert.ok(Math.abs(M.projected(1000) - 499) < 0.01);
+assert.equal(M.projected(0), 0);
+// Pulled past its place, it gives less and less, and never as much as the pull.
+assert.ok(M.rubberband(100, 500) < 100);
+assert.ok(M.rubberband(400, 500) - M.rubberband(300, 500) < M.rubberband(100, 500));
+// A spring with damping 1 gets there without passing it, ending exactly there...
+const settle = M.spring(120, 0, 0, 0.3, 1);
+assert.equal(settle[settle.length - 1], 0);
+assert.ok(settle.every((y) => y >= -0.5), 'no overshoot at damping 1');
+assert.ok(settle.length < 60, 'settled within a second');
+// ...and set going at the finger's speed it carries on that way first.
+const thrown = M.spring(100, 500, 3000, 0.3, 1);
+assert.ok(thrown[1] - thrown[0] > 3000 / 60 * 0.8, 'the first frame moves at about the release speed');
+// With less damping, a spring passes its target and comes back.
+assert.ok(M.spring(100, 0, 0, 0.3, 0.5).some((y) => y < -1));
+
 console.log('dialog leaving: ok');

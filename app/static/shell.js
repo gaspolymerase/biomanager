@@ -16,8 +16,16 @@
   let toastHost = null;
 
   // kind: 'ok' or 'danger' colours its dot; opts.html sets a message that
-  // was built as (escaped) HTML, such as one with a link in it.
+  // was built as (escaped) HTML, such as one with a link in it;
+  // opts.action, { label, run }, puts a button on it (Undo) and keeps it up
+  // a little longer.
+  //
+  // It waits while the pointer is on it or a key is in it, so a message
+  // being read, or its button about to be pressed, doesn't go. A finger (or
+  // the mouse) swipes it away sideways: it follows 1:1, and let go it flies
+  // off at that speed if it was heading off, or springs back and waits on.
   function toast(message, kind, opts) {
+    opts = opts || {};
     if (!toastHost) {
       toastHost = document.createElement('div');
       toastHost.className = 'toast-host';
@@ -33,17 +41,124 @@
     }
     const el = document.createElement('div');
     el.className = 'toast' + (kind ? ' toast-' + kind : '');
-    if (opts && opts.html) el.innerHTML = message;
-    else el.textContent = message;
+    const text = document.createElement('span');
+    text.className = 'toast-text';
+    if (opts.html) text.innerHTML = message;
+    else text.textContent = message;
+    el.appendChild(text);
+    if (opts.action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'toast-action';
+      button.textContent = opts.action.label;
+      button.addEventListener('click', () => {
+        dismiss(0);
+        opts.action.run();
+      });
+      el.appendChild(button);
+    }
     toastHost.appendChild(el);
     // Let the element land in the DOM before animating it in.
     requestAnimationFrame(() => el.classList.add('is-in'));
+
     // Long enough to read: longer messages stay longer.
-    const shown = Math.min(8000, Math.max(3200, el.textContent.length * 60));
-    setTimeout(() => {
+    let left = Math.min(8000, Math.max(3200, text.textContent.length * 60)) + (opts.action ? 3000 : 0);
+    let timer = null;
+    let since = 0;
+    let held = false;
+    let gone = false;
+    function wait() {
+      if (timer || gone || held) return;
+      since = Date.now();
+      timer = setTimeout(() => dismiss(0), left);
+    }
+    function pause() {
+      if (!timer) return;
+      clearTimeout(timer);
+      timer = null;
+      // Back on its way, it gives a moment more to finish reading.
+      left = Math.max(1500, left - (Date.now() - since));
+    }
+    // `after`: a toast swiped away is taken out once it has flown off.
+    function dismiss(after) {
+      if (gone) return;
+      gone = true;
+      clearTimeout(timer);
       el.classList.remove('is-in');
-      setTimeout(() => el.remove(), 220);
-    }, shown);
+      setTimeout(() => el.remove(), Math.max(220, after || 0));
+    }
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; pause(); } });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { held = false; wait(); } });
+    el.addEventListener('focusin', () => { held = true; pause(); });
+    el.addEventListener('focusout', () => { held = false; wait(); });
+    swipeable(el, { pause, wait, dismiss });
+    wait();
+  }
+
+  function swipeable(el, at) {
+    const M = window.BioMotion;
+    el.addEventListener('pointerdown', (down) => {
+      if (down.button !== 0 || down.target.closest('button, a') || !M) return;
+      const id = down.pointerId;
+      const x0 = down.clientX;
+      const y0 = down.clientY;
+      let on = false;
+      let dx = 0;
+      const trail = [];
+      function move(e) {
+        if (e.pointerId !== id) return;
+        const mx = e.clientX - x0;
+        if (!on) {
+          // Sideways is the toast's; up or down is the page's.
+          if (Math.abs(mx) < 6 && Math.abs(e.clientY - y0) < 6) return;
+          if (Math.abs(mx) < Math.abs(e.clientY - y0)) { stop(); return; }
+          on = true;
+          try { el.setPointerCapture(id); } catch (_) {}
+          el.getAnimations().forEach((a) => a.cancel());
+          el.classList.add('is-held');
+          at.pause();
+        }
+        dx = mx;
+        el.style.transform = 'translateX(' + dx + 'px)';
+        el.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / el.offsetWidth));
+        const now = performance.now();
+        trail.push([now, dx]);
+        while (trail.length > 2 && now - trail[0][0] > 100) trail.shift();
+      }
+      function up(e) {
+        if (e.pointerId !== id) return;
+        stop();
+        if (!on) return;
+        el.classList.remove('is-held');
+        // The click that ends a swipe isn't a click on the toast's link.
+        el.addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true });
+        let v = 0;
+        if (trail.length > 1) {
+          const a = trail[0];
+          const b = trail[trail.length - 1];
+          if (performance.now() - b[0] < 80 && b[0] - a[0] >= 10) v = (b[1] - a[1]) / (b[0] - a[0]) * 1000;
+        }
+        const width = el.offsetWidth;
+        const off = Math.abs(dx + M.projected(v)) > width / 2;
+        const to = off ? Math.sign(dx + M.projected(v)) * (width + 40) : 0;
+        const values = M.reduced() ? [dx, to] : M.spring(dx, to, v, 0.3, 1);
+        const frames = values.map((x) => ({ transform: 'translateX(' + x + 'px)', opacity: off ? Math.max(0, 1 - Math.abs(x) / width) : 1 }));
+        el.style.transform = off ? 'translateX(' + to + 'px)' : '';
+        el.style.opacity = off ? '0' : '';
+        const ms = Math.max(1, values.length - 1) * 1000 / 60;
+        el.animate(frames, { duration: ms, easing: 'linear' });
+        if (off) at.dismiss(ms);
+        else at.wait();
+      }
+      function stop() {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+      }
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
   }
 
   /* ------------------------------------------------------------------ rail */
@@ -62,6 +177,73 @@
   function setDrawer(open) {
     if (open) document.body.dataset.drawer = 'open';
     else delete document.body.dataset.drawer;
+  }
+
+  // The open drawer (a phone's sidebar) is pushed back off to the left by
+  // the finger, on it or on the dimmed page beside it: it follows 1:1,
+  // resists being pulled further out, and let go it closes at the finger's
+  // speed if it was heading away, or springs back open. Opening stays with
+  // ☰: a swipe in from the left edge is the phone's own Back.
+  function initDrawerSwipe() {
+    const rail = document.querySelector('.rail');
+    const scrim = document.querySelector('.rail-scrim');
+    const M = window.BioMotion;
+    if (!rail || !M) return;
+    let g = null;
+    // Where the stylesheet keeps it shut: translateX(calc(-100% - 2 * var(--rail-gap))).
+    function hidden() { return -(rail.offsetWidth + 2 * (parseFloat(getComputedStyle(rail).getPropertyValue('--rail-gap')) || 0)); }
+    document.addEventListener('touchstart', (e) => {
+      g = null;
+      if (document.body.dataset.drawer !== 'open' || e.touches.length !== 1) return;
+      if (!(rail.contains(e.target) || e.target === scrim)) return;
+      g = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, on: false, trail: [] };
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!g) return;
+      const t = e.touches[0];
+      const dx = t.clientX - g.x0;
+      if (!g.on) {
+        const dy = t.clientY - g.y0;
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dx) < Math.abs(dy) || dx > 0) { g = null; return; }   // a scroll of its list
+        g.on = true;
+        g.width = rail.offsetWidth;
+        rail.style.transition = 'none';
+        if (scrim) scrim.style.transition = 'none';
+      }
+      g.x = dx <= 0 ? dx : M.rubberband(dx, g.width);
+      rail.style.transform = 'translateX(' + g.x + 'px)';
+      if (scrim) scrim.style.opacity = String(Math.max(0, 1 + g.x / g.width));
+      const now = performance.now();
+      g.trail.push([now, g.x]);
+      while (g.trail.length > 2 && now - g.trail[0][0] > 100) g.trail.shift();
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    function letGo() {
+      const d = g;
+      g = null;
+      if (!d || !d.on) return;
+      let v = 0;
+      const a = d.trail[0];
+      const b = d.trail[d.trail.length - 1];
+      if (d.trail.length > 1 && performance.now() - b[0] < 80 && b[0] - a[0] >= 10) v = (b[1] - a[1]) / (b[0] - a[0]) * 1000;
+      const close = d.x + M.projected(v) < -d.width / 2;
+      const to = close ? hidden() : 0;
+      const values = M.reduced() ? [d.x, to] : M.spring(d.x, to, v, 0.3, 1);
+      const ms = Math.max(1, values.length - 1) * 1000 / 60;
+      const slide = rail.animate(values.map((x) => ({ transform: 'translateX(' + x + 'px)' })), { duration: ms, easing: 'linear' });
+      if (scrim) scrim.animate([{ opacity: scrim.style.opacity || 1 }, { opacity: close ? 0 : 1 }], { duration: ms, easing: 'ease-out' });
+      if (close) setDrawer(false);
+      // The stylesheet's own place (open or shut) is where the spring ends.
+      rail.style.transform = '';
+      if (scrim) scrim.style.opacity = '';
+      slide.finished.then(() => {
+        rail.style.transition = '';
+        if (scrim) scrim.style.transition = '';
+      }, () => {});
+    }
+    document.addEventListener('touchend', letGo);
+    document.addEventListener('touchcancel', letGo);
   }
 
   /* ---------------------------------------------------------- account menu */
@@ -423,6 +605,7 @@
     document.querySelectorAll('[data-rail-toggle]').forEach((el) => {
       el.addEventListener('click', toggleRail);
     });
+    initDrawerSwipe();
     document.querySelectorAll('[data-drawer-toggle]').forEach((el) => {
       el.addEventListener('click', () => setDrawer(document.body.dataset.drawer !== 'open'));
     });

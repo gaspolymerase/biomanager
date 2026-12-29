@@ -649,6 +649,14 @@
     -moz-osx-font-smoothing: grayscale;
     color-scheme: light dark;
   }
+  /* A tap: no double-tap zoom to wait for, so it answers at once; and on a
+     touch screen the app's own pressed look instead of the browser's grey
+     box, with a plain link dimming while held. */
+  :where(a, button, summary, label, select, input, textarea, [role="button"]) { touch-action: manipulation; }
+  @media (hover: none) {
+    html { -webkit-tap-highlight-color: transparent; }
+    :where(a:not([class*="btn"]), summary):active { opacity: 0.7; }
+  }
   /* A theme chosen in the app wins over the system's, light-dark() too. */
   html[data-theme="light"] { color-scheme: light; }
   html[data-theme="dark"] { color-scheme: dark; }
@@ -1539,6 +1547,9 @@
       transition-timing-function: var(--ease-out-soft);
     }
     body[data-drawer="open"] .rail { transform: none; }
+    /* Its list scrolls up and down; sideways, the finger pushes it shut
+       (static/shell.js, initDrawerSwipe). */
+    .rail { touch-action: pan-y; }
     .rail-item, body[data-rail="closed"] .rail-item { @apply h-9 w-auto justify-start rounded-full px-2.5 text-[15px]; }
     .rail-label, .rail-brand-word, body[data-rail="closed"] :is(.rail-label, .rail-brand-word) { @apply not-sr-only block; }
     body[data-rail="closed"] .rail-group-label { @apply block; }
@@ -1621,7 +1632,11 @@
       .phone-tabs-bar, .phone-search, .phone-tab { transition: none; }
     }
   }
-  .phone-sheet-head { @apply flex items-center justify-between px-5 pb-1 pt-4; }
+  .phone-sheet-head { @apply flex items-center justify-between px-5 pb-1 pt-4; touch-action: none; }
+  /* Its grabber, as every sheet's: it pulls down to close (static/dialogs.js). */
+  .phone-sheet-head::before {
+    content: ""; @apply absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-sand-300;
+  }
   .phone-sheet-head h3 { @apply text-[17px] font-bold; }
   .phone-sheet-list { @apply flex flex-col gap-0.5 overflow-y-auto px-3 pb-4 pt-1; }
   .phone-sheet-item {
@@ -1837,6 +1852,15 @@
   .toolbar-actions :is(.btn, .btn-ghost):active, .omnibox:active, .wtab-add:active,
   .bell-btn:active, .account-btn:active { transform: scale(1.06); }
   .seg-item:active { transform: scale(0.96); }
+  /* Pressed shows the moment the finger or the mouse goes down, never only
+     once it lifts: a row is washed, a small control gives a little, a card
+     a little less, a menu row deepens. */
+  :is(.rail-item, .home-today-row, .home-look-row, .home-page-row, .gs-step):active {
+    background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  }
+  :is(.dt-chip, .row-icon-btn, .strip-btn, .dt-toolbar-btn):active { transform: scale(0.96); }
+  :is(.db-card, .choice-card):active { transform: scale(0.985); }
+  .menu-item:active { @apply bg-brand-700 text-white; }
 
   .menu { transform-origin: top right; animation: menu-grow 0.26s var(--ease-settle); }
   .menu.rail-pop { transform-origin: left center; }
@@ -1845,7 +1869,8 @@
     .wtab-drop, .seg-drop { transition: none; }
     .toolbar-actions :is(.btn, .btn-ghost), .omnibox, .wtab-add, .bell-btn, .account-btn, .seg-item { transition: none; }
     .toolbar-actions :is(.btn, .btn-ghost):active, .omnibox:active, .wtab-add:active,
-    .bell-btn:active, .account-btn:active, .seg-item:active { transform: none; }
+    .bell-btn:active, .account-btn:active, .seg-item:active,
+    :is(.dt-chip, .row-icon-btn, .strip-btn, .dt-toolbar-btn, .db-card, .choice-card):active { transform: none; }
     .menu { animation: none; }
   }
 }
@@ -4010,6 +4035,9 @@
   /* The window dims as the dialog arrives, and lightens as it goes
      (static/dialogs.js plays the leaving). */
   dialog[open]::backdrop { animation: fade-in 0.2s ease-out; }
+  /* A sheet pulled down lightens the window as it goes (--sheet-drag, 0 to 1,
+     set by static/dialogs.js; a ::backdrop inherits it from its dialog). */
+  dialog[data-sheet-held]::backdrop { opacity: calc(1 - var(--sheet-drag, 0)); }
   dialog[open] { animation: dialog-rise 0.32s var(--ease-settle); }
 
   /* On a phone every dialog is a sheet: it rises from the bottom edge, full
@@ -4021,7 +4049,9 @@
       animation: sheet-up 0.34s var(--ease-out-soft);
     }
     .record-dialog > form, .record-dialog > div { max-height: 92dvh; }
-    .record-dialog-head { @apply px-5 pt-4; }
+    /* The head is what the sheet is pulled down by (static/dialogs.js):
+       the browser mustn't take the finger for a scroll of the page. */
+    .record-dialog-head { @apply px-5 pt-4; touch-action: none; }
     .record-dialog-head::before {
       content: ""; @apply absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-sand-300;
     }
@@ -4061,6 +4091,19 @@
     transition: opacity 0.2s, translate 0.4s var(--ease-settle), scale 0.4s var(--ease-settle);
   }
   .toast::before { content: ""; @apply size-2 shrink-0 rounded-full bg-sand-500; }
+  /* Swiped sideways (static/shell.js): the page keeps up and down. Held, it
+     follows the finger with no transition behind it. */
+  .toast { touch-action: pan-y; }
+  .toast.is-held { transition: none; }
+  .toast-text { @apply min-w-0; }
+  /* Its one action (Undo): words in the accent, a capsule on hover. */
+  .toast-action {
+    @apply -my-1 -mr-2 ml-1 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-2.5 py-1
+           text-[13px] font-semibold text-brand-700;
+    transition: background-color var(--dur-fast);
+  }
+  .toast-action:hover { @apply bg-brand-50; }
+  .toast-action:active { @apply bg-brand-100; }
   .toast.is-in { @apply translate-y-0 scale-100 opacity-100; }
   .toast-ok::before     { @apply bg-ok-600; }
   .toast-danger::before { @apply bg-danger-600; }

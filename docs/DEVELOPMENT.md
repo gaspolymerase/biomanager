@@ -243,8 +243,16 @@ reads the source for the rules marked *(tested)*.
   `shadow-pop`); a row's hover is the brand fill with white text, in every
   menu. A `<details data-popover>` closes on a click outside, on Esc and
   when another opens (`initPopovers`).
-- **Toasts**: one, `BiomanagerShell.toast(message, kind, {html})`, in the top
-  layer, announced to screen readers, above a phone's tab bar.
+- **Toasts**: one, `BiomanagerShell.toast(message, kind, {html, action})`, in
+  the top layer, announced to screen readers, above a phone's tab bar.
+  `action: {label, run}` puts one button on it (Undo) and keeps it up three
+  seconds longer. It waits while the mouse is on it or focus is in it, and
+  a sideways swipe (finger or mouse) throws it away at the swipe's speed or
+  springs it back (`swipeable` in `static/shell.js`, with `BioMotion`).
+- **Pressed** shows on the press, not the release: rows are washed, chips
+  and icon buttons give a little, cards a little less, a menu row deepens.
+  Taps don't wait for a double-tap zoom (`touch-action: manipulation`), and
+  a touch screen shows these instead of the browser's grey tap box.
 - **Loading.** A page or form that takes a while shows one of ten small
   animations over the content, picked at random (`static/loader.js`,
   `static/loader.css`). Each kind of load (`GET /colony/cage/:n`) remembers
@@ -291,7 +299,20 @@ opens a card of this lab) or the Android app's `BioManagerApp.scan()`
 each page the bar tells the apps it has a Scan of its own
 (`"page-has-scan"`, `BioManagerApp.pageHasScan()`), so they hide their
 floating button for that page; a server from before this keeps it.
-**☰** at the top left still brings in the whole sidebar.
+**☰** at the top left still brings in the whole sidebar, and the finger
+pushes it back shut (`initDrawerSwipe`; no swipe in from the edge, which is
+the phone's own Back).
+
+A dialog on a phone is a sheet with a grabber, and pulls down to close
+(`static/dialogs.js`, "dragging"): by its head, or by its content once that
+is scrolled to the top, decided by the finger's first movement. It tracks
+the finger 1:1 from where it was touched, rubber-bands upward, and on
+release projects where the flick was heading (Apple's
+`v/1000 · 0.998/(1 − 0.998)`) to leave at the finger's speed or spring back;
+caught on its way out, it follows the finger again. One typed in since it
+opened asks first. The springs are Apple's response and damping, sampled a
+frame at a time for `element.animate()` (`BioMotion.spring`, checked in
+`tests/js/dialog-leaving.check.mjs`).
 
 ### Type
 

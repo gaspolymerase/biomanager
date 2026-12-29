@@ -343,6 +343,7 @@
     };
     var FADE = { to: { opacity: 0 }, ms: 150 };
     var leaving = new WeakMap();
+    var typed = new WeakSet();   // dialogs typed in since they opened
 
     function reduced() {
       return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -351,25 +352,32 @@
       try { return d.matches(":modal"); } catch (_) { return d.open; }
     }
 
-    function leave(d) {
+    // `how` is given by a sheet let go mid-drag (below): its own frames,
+    // from where the finger left it, and how dim the window still is.
+    function leave(d, how) {
       if (leaving.has(d)) return;
       if (!d.open || !d.isConnected || !modal(d) || document.hidden) { nativeClose.call(d); return; }
-      var style = getComputedStyle(d);
-      var came = (style.animationName || "").split(",")[0].trim();
-      var how = reduced() ? FADE : LEAVE[came] || FADE;
-      // From where it is now, so a dialog closed while still arriving
-      // doesn't jump back to its resting place first.
-      var from = { opacity: style.opacity };
-      if (how.to.transform) from.transform = style.transform;
-      var state = { parts: [d.animate([from, how.to], { duration: how.ms, easing: EASE, fill: "forwards" })] };
+      var state = { parts: [], byDrag: !!how };
+      if (how) {
+        state.parts.push(d.animate(how.frames, { duration: how.ms, easing: "linear", fill: "forwards" }));
+      } else {
+        var style = getComputedStyle(d);
+        var came = (style.animationName || "").split(",")[0].trim();
+        how = reduced() ? FADE : LEAVE[came] || FADE;
+        // From where it is now, so a dialog closed while still arriving
+        // doesn't jump back to its resting place first.
+        var from = { opacity: style.opacity };
+        if (how.to.transform) from.transform = style.transform;
+        state.parts.push(d.animate([from, how.to], { duration: how.ms, easing: EASE, fill: "forwards" }));
+      }
       try {
-        state.parts.push(d.animate([{ opacity: 1 }, { opacity: 0 }],
+        state.parts.push(d.animate([{ opacity: how.scrim == null ? 1 : how.scrim }, { opacity: 0 }],
           { duration: how.ms, easing: "ease-out", fill: "forwards", pseudoElement: "::backdrop" }));
       } catch (_) { /* no pseudo-element animations: the dimming goes at the end */ }
       leaving.set(d, state);
       d.setAttribute("data-leaving", "");
       state.parts[0].finished.then(function () {
-        if (leaving.get(d) !== state) return;   // opened again on the way out
+        if (leaving.get(d) !== state) return;   // opened again, or caught, on the way out
         leaving.delete(d);
         d.removeAttribute("data-leaving");
         nativeClose.call(d);
@@ -396,12 +404,250 @@
     };
     proto.showModal = function () {
       if (stay(this)) return undefined;
+      typed.delete(this);
       return nativeShowModal.apply(this, arguments);
     };
     proto.show = function () {
       if (stay(this)) return undefined;
       return nativeShow.apply(this, arguments);
     };
+
+    // ------------------------------------------------------------ dragging
+    // On a phone a dialog is a sheet from the bottom edge, with a grabber at
+    // its top, and the Databases sheet is one too: it follows the finger
+    // down, 1:1 from where it was taken hold of, and resists being pulled
+    // up past its place. Let go, it goes on to where the finger was heading
+    // (Apple's projection of a flick) and either leaves, at the finger's
+    // speed, or springs back. Caught again on its way out, it follows the
+    // finger once more. Its form typed in since it opened, it asks first:
+    // a pull at the top of a list closes a sheet as easily as a scroll.
+    // A drag starts on the sheet's head, or on its content when that is
+    // scrolled to the top and the finger moves down; on a field, never.
+
+    // A spring as Apple describes one: response (seconds to get there) and
+    // damping (1: no overshoot), set going at `velocity` (px/s). One value
+    // per frame at 60 frames a second, ending on `to`.
+    function spring(from, to, velocity, response, damping) {
+      var w = 2 * Math.PI / response;
+      var x = from - to;
+      var v = velocity;
+      var out = [from];
+      for (var f = 0; f < 90; f += 1) {
+        for (var i = 0; i < 10; i += 1) {
+          v += (-w * w * x - 2 * damping * w * v) / 600;
+          x += v / 600;
+        }
+        out.push(to + x);
+        if (Math.abs(x) < 0.5 && Math.abs(v) < 20) break;
+      }
+      out[out.length - 1] = to;
+      return out;
+    }
+    // Where a flick would come to rest (Apple's, scroll's deceleration).
+    function projected(velocity) {
+      return (velocity / 1000) * 0.998 / (1 - 0.998);
+    }
+    // Past its edge, less and less of the pull moves it.
+    function rubberband(over, size) {
+      return (over * size * 0.55) / (size + 0.55 * over);
+    }
+    function frames(values) {
+      return values.map(function (y) { return { transform: "translateY(" + y + "px)" }; });
+    }
+    function scrimFrames(from) {
+      return [{ opacity: from }, { opacity: 1 }];
+    }
+
+    var FIELD = "input, textarea, select, [contenteditable=''], [contenteditable='true'], [data-no-sheet-drag]";
+    var HEAD = ".record-dialog-head, .phone-sheet-head";
+    var drag = null;
+
+    function asSheet(d) {
+      if (!d || !d.open || !modal(d)) return false;
+      var state = leaving.get(d);
+      if (state && !state.byDrag) return false;
+      var r = d.getBoundingClientRect();
+      return r.top > 0 && r.bottom >= window.innerHeight - 2 && r.width >= window.innerWidth - 2;
+    }
+    function scrollerOf(node, d) {
+      for (var n = node; n && n !== d; n = n.parentElement) {
+        var oy = getComputedStyle(n).overflowY;
+        if ((oy === "auto" || oy === "scroll") && n.scrollHeight > n.clientHeight + 1) return n;
+      }
+      return null;
+    }
+    function shownY(d) {
+      var t = getComputedStyle(d).transform;
+      if (!t || t === "none") return 0;
+      try { return new DOMMatrixReadOnly(t).m42; } catch (_) { return 0; }
+    }
+
+    function press(d, target, x, y) {
+      if (!asSheet(d) || (target.closest && target.closest(FIELD))) return;
+      drag = { d: d, x0: x, y0: y, on: false, head: !!target.closest(HEAD), scroller: scrollerOf(target, d) };
+    }
+    // The first movement decides: down (or anywhere on the head) is the
+    // sheet's; up, sideways, or down a list not at its top is a scroll's.
+    function decide(x, y) {
+      var dx = x - drag.x0, dy = y - drag.y0;
+      if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return null;
+      if (Math.abs(dx) > Math.abs(dy)) return false;
+      if (drag.head) return true;
+      if (drag.scroller && drag.scroller.scrollTop > 0) return false;
+      return dy > 0;
+    }
+    // From where the finger first touched, not where it was once the drag
+    // was decided: what was under the finger stays under it.
+    function begin(y) {
+      var d = drag.d;
+      var at = shownY(d);
+      var state = leaving.get(d);
+      if (state) {   // caught on its way out
+        leaving.delete(d);
+        d.removeAttribute("data-leaving");
+        state.parts.forEach(function (a) { a.cancel(); });
+      }
+      // A spring back still under way, with its dimming: stopped where it is.
+      d.getAnimations({ subtree: true }).forEach(function (a) { if (a.playState === "running") a.cancel(); });
+      // The arrival can't fight the finger; the stylesheet's own returns
+      // when the dialog closes.
+      d.style.animation = "none";
+      if (!d.hasAttribute("data-sheet-held")) {
+        d.setAttribute("data-sheet-held", "");
+        d.addEventListener("close", function () {
+          d.removeAttribute("data-sheet-held");
+          d.style.animation = "";
+          d.style.transform = "";
+          d.style.removeProperty("--sheet-drag");
+        }, { once: true });
+      }
+      drag.on = true;
+      drag.start = at;
+      drag.size = d.getBoundingClientRect().height;
+      drag.trail = [];
+      move(y);
+    }
+    function move(y) {
+      var offset = drag.start + (y - drag.y0);
+      var shown = offset >= 0 ? offset : -rubberband(-offset, drag.size);
+      drag.shown = shown;
+      drag.d.style.transform = "translateY(" + shown + "px)";
+      drag.d.style.setProperty("--sheet-drag", String(Math.max(0, Math.min(1, shown / drag.size))));
+      var now = performance.now();
+      drag.trail.push([now, shown]);
+      while (drag.trail.length > 2 && now - drag.trail[0][0] > 100) drag.trail.shift();
+    }
+    function speed(g) {
+      var t = g.trail;
+      if (t.length < 2) return 0;
+      var a = t[0], b = t[t.length - 1];
+      if (performance.now() - b[0] > 80 || b[0] - a[0] < 10) return 0;   // held still before letting go
+      return (b[1] - a[1]) / (b[0] - a[0]) * 1000;
+    }
+    function goBack(d, from, velocity, size) {
+      var values = spring(from, 0, velocity, 0.3, 1);
+      var ms = (values.length - 1) * 1000 / 60;
+      d.style.transform = "";
+      d.style.setProperty("--sheet-drag", "0");
+      var parts = [d.animate(frames(values), { duration: ms, easing: "linear" })];
+      try {
+        parts.push(d.animate(scrimFrames(1 - from / size), { duration: ms, easing: "ease-out", pseudoElement: "::backdrop" }));
+      } catch (_) {}
+      return parts;
+    }
+    function goAway(d, from, velocity, size) {
+      var values = spring(from, size, Math.max(velocity, 0), 0.3, 1);
+      // Gone once it is off the screen: no need to watch it settle there.
+      var end = values.findIndex(function (y) { return y >= size - 0.5; });
+      if (end > 0) values = values.slice(0, end + 1);
+      values[values.length - 1] = size;
+      leave(d, { frames: frames(values), ms: Math.max(1, values.length - 1) * 1000 / 60, scrim: 1 - from / size });
+    }
+    function letGo() {
+      var g = drag;
+      drag = null;
+      if (!g || !g.on) return;
+      var v = speed(g);
+      var away = g.shown + projected(v) > g.size / 2;
+      if (away && typed.has(g.d) && window.BioDialog) {
+        var back = goBack(g.d, g.shown, v, g.size);
+        window.BioDialog.confirm(t("Close without saving what you typed?"), { danger: true, okLabel: t("Close") })
+          .then(function (ok) {
+            if (!ok || !g.d.open) return;
+            back.forEach(function (a) { a.cancel(); });
+            goAway(g.d, 0, 0, g.size);
+          });
+        return;
+      }
+      if (away) goAway(g.d, g.shown, v, g.size);
+      else goBack(g.d, g.shown, v, g.size);
+    }
+
+    document.addEventListener("input", function (event) {
+      var d = event.target.closest && event.target.closest("dialog");
+      if (d) typed.add(d);
+    }, true);
+
+    document.addEventListener("touchstart", function (event) {
+      if (event.touches.length !== 1) { drag = null; return; }
+      var target = event.target;
+      var d = target.closest && target.closest("dialog");
+      if (!d) return;
+      var touch = event.touches[0];
+      press(d, target, touch.clientX, touch.clientY);
+    }, { passive: true });
+    // Not passive: once the sheet has the finger, the page must not scroll.
+    document.addEventListener("touchmove", function (event) {
+      if (!drag) return;
+      var touch = event.touches[0];
+      if (!drag.on) {
+        var mine = decide(touch.clientX, touch.clientY);
+        if (mine === null) return;
+        if (!mine) { drag = null; return; }
+        begin(touch.clientY);
+      } else move(touch.clientY);
+      if (event.cancelable) event.preventDefault();
+    }, { passive: false });
+    document.addEventListener("touchend", function () { if (drag) letGo(); });
+    document.addEventListener("touchcancel", function () { if (drag) letGo(); });
+
+    // With a mouse (a narrow window), by the head only, as a title bar.
+    document.addEventListener("pointerdown", function (event) {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      var target = event.target;
+      if (!target.closest || !target.closest(HEAD) || target.closest("button, a")) return;
+      var d = target.closest("dialog");
+      press(d, target, event.clientX, event.clientY);
+      if (!drag) return;
+      var id = event.pointerId;
+      try { target.setPointerCapture(id); } catch (_) {}
+      function onMove(e) {
+        if (e.pointerId !== id || !drag) return;
+        if (!drag.on) {
+          var mine = decide(e.clientX, e.clientY);
+          if (mine === null) return;
+          if (!mine) { stop(); drag = null; return; }
+          begin(e.clientY);
+        } else move(e.clientY);
+      }
+      function onUp(e) {
+        if (e.pointerId !== id) return;
+        stop();
+        if (drag) letGo();
+      }
+      function stop() {
+        target.removeEventListener("pointermove", onMove);
+        target.removeEventListener("pointerup", onUp);
+        target.removeEventListener("pointercancel", onUp);
+      }
+      target.addEventListener("pointermove", onMove);
+      target.addEventListener("pointerup", onUp);
+      target.addEventListener("pointercancel", onUp);
+    });
+
+    // The same physics for anything else let go by a finger (a toast swiped
+    // away, static/shell.js), and for the check (tests/js/dialog-leaving.check.mjs).
+    window.BioMotion = { spring: spring, projected: projected, rubberband: rubberband, reduced: reduced };
 
     // Esc: the browser closes the dialog after its "cancel" unless a page
     // script kept it open. Asked last, on the dialog itself, so a script's
