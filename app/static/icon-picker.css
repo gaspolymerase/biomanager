@@ -22,7 +22,7 @@
   background: var(--color-surface);
   color: var(--color-ink-soft);
   cursor: pointer;
-  transition: background-color 100ms, color 100ms;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
 }
 .icon-picker-choice:hover { background: var(--color-recess); color: var(--color-ink); }
 .icon-picker-choice input {

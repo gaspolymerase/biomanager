@@ -89,6 +89,37 @@ class Motion(unittest.TestCase):
                 found.append(f"{path.relative_to(ROOT)}: --ease-spring (use --ease-settle)")
         self.assertEqual(found, [], "an interface curve overshoots: use var(--ease-settle)")
 
+    DURATION = re.compile(r"(?<![\w.-])(\d*\.?\d+)(m?s)\b")
+
+    def test_durations_are_the_motion_tokens(self):
+        """Like things move alike, and Slow motion (/design) can slow them
+        all: a transition or animation takes a --dur-* token (tailwind.css),
+        a script's animation BioMotion.ms or .lasts. A loop that plays (a
+        spinner, a loader) and a highlight that lingers a second or more
+        keep their own time; Reduce Motion's !important "none" too."""
+        found = []
+        for path in STYLES:
+            if path.name == "loader.css":
+                continue
+            text = _read(path)
+            at = 0
+            for line in text.split("\n"):
+                code = line.split("/*")[0]
+                if (("transition" in code or "animation" in code) and "infinite" not in code
+                        and "!important" not in code and not code.strip().startswith("--")):
+                    for m in self.DURATION.finditer(code):
+                        seconds = float(m.group(1)) / (1000 if m.group(2) == "ms" else 1)
+                        if seconds < 1:
+                            found.append(f"{_where(path, text, at + m.start())} {m.group(0)}")
+                    if re.search(r"\bduration-\d", code):
+                        found.append(f"{_where(path, text, at)} a Tailwind duration-<n>: use duration-(--dur-…)")
+                at += len(line) + 1
+        for path in SCRIPTS:
+            text = _read(path)
+            for m in re.finditer(r"\bduration:\s*\d", text):
+                found.append(f"{_where(path, text, m.start())} a script's own duration: use BioMotion.ms")
+        self.assertEqual(found, [], "a duration is a --dur-* token (frontend/src/tailwind.css, Motion)")
+
     def test_reduce_motion_keeps_a_fade(self):
         """Reduce Motion takes the movement away, not the feedback: what
         comes and goes still fades in and out."""

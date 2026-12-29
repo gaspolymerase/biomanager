@@ -348,6 +348,15 @@
     function reduced() {
       return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     }
+    // The stylesheet's --motion-scale: 1, or more with Slow motion on the
+    // /design page, which slows what scripts animate as it slows the CSS.
+    function scale() {
+      var s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--motion-scale"));
+      return s > 0 ? s : 1;
+    }
+    function ms(n) { return n * scale(); }
+    // How long a spring's frames (one per sixtieth of a second) take.
+    function lasts(values) { return ms(Math.max(1, values.length - 1) * 1000 / 60); }
     function modal(d) {
       try { return d.matches(":modal"); } catch (_) { return d.open; }
     }
@@ -368,11 +377,11 @@
         // doesn't jump back to its resting place first.
         var from = { opacity: style.opacity };
         if (how.to.transform) from.transform = style.transform;
-        state.parts.push(d.animate([from, how.to], { duration: how.ms, easing: EASE, fill: "forwards" }));
+        state.parts.push(d.animate([from, how.to], { duration: ms(how.ms), easing: EASE, fill: "forwards" }));
       }
       try {
         state.parts.push(d.animate([{ opacity: how.scrim == null ? 1 : how.scrim }, { opacity: 0 }],
-          { duration: how.ms, easing: "ease-out", fill: "forwards", pseudoElement: "::backdrop" }));
+          { duration: how.frames ? how.ms : ms(how.ms), easing: "ease-out", fill: "forwards", pseudoElement: "::backdrop" }));
       } catch (_) { /* no pseudo-element animations: the dimming goes at the end */ }
       leaving.set(d, state);
       d.setAttribute("data-leaving", "");
@@ -546,12 +555,12 @@
     }
     function goBack(d, from, velocity, size) {
       var values = spring(from, 0, velocity, 0.3, 1);
-      var ms = (values.length - 1) * 1000 / 60;
+      var length = lasts(values);
       d.style.transform = "";
       d.style.setProperty("--sheet-drag", "0");
-      var parts = [d.animate(frames(values), { duration: ms, easing: "linear" })];
+      var parts = [d.animate(frames(values), { duration: length, easing: "linear" })];
       try {
-        parts.push(d.animate(scrimFrames(1 - from / size), { duration: ms, easing: "ease-out", pseudoElement: "::backdrop" }));
+        parts.push(d.animate(scrimFrames(1 - from / size), { duration: length, easing: "ease-out", pseudoElement: "::backdrop" }));
       } catch (_) {}
       return parts;
     }
@@ -561,7 +570,7 @@
       var end = values.findIndex(function (y) { return y >= size - 0.5; });
       if (end > 0) values = values.slice(0, end + 1);
       values[values.length - 1] = size;
-      leave(d, { frames: frames(values), ms: Math.max(1, values.length - 1) * 1000 / 60, scrim: 1 - from / size });
+      leave(d, { frames: frames(values), ms: lasts(values), scrim: 1 - from / size });
     }
     function letGo() {
       var g = drag;
@@ -647,7 +656,23 @@
 
     // The same physics for anything else let go by a finger (a toast swiped
     // away, static/shell.js), and for the check (tests/js/dialog-leaving.check.mjs).
-    window.BioMotion = { spring: spring, projected: projected, rubberband: rubberband, reduced: reduced };
+    // Slow motion, from the /design page: every duration five times as
+    // long, CSS and script alike, in this tab until it is turned off.
+    var slowNow = false;
+    try { slowNow = sessionStorage.getItem("bm-slow-motion") === "1"; } catch (_) { /* no storage: this page only */ }
+    function slow(on) {
+      if (arguments.length) {
+        slowNow = !!on;
+        try { if (on) sessionStorage.setItem("bm-slow-motion", "1"); else sessionStorage.removeItem("bm-slow-motion"); } catch (_) {}
+      }
+      if (slowNow) document.documentElement.style.setProperty("--motion-scale", "5");
+      else document.documentElement.style.removeProperty("--motion-scale");
+      return slowNow;
+    }
+    slow();
+
+    window.BioMotion = { spring: spring, projected: projected, rubberband: rubberband, reduced: reduced,
+                         ms: ms, lasts: lasts, slow: slow };
 
     // Esc: the browser closes the dialog after its "cancel" unless a page
     // script kept it open. Asked last, on the dialog itself, so a script's

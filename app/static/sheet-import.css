@@ -47,7 +47,7 @@
   color: var(--color-muted);
   text-align: center;
   cursor: pointer;
-  transition: border-color 120ms, background-color 120ms;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
 }
 .si-drop:hover, .si-drop.is-over { border-color: var(--color-brand-600); background: color-mix(in srgb, var(--color-brand-600) 6%, var(--color-surface)); }
 .si-drop-title { font-size: 15px; font-weight: 600; color: var(--color-ink); }

@@ -174,7 +174,7 @@
   border: 1.5px solid var(--tone);
   border-radius: 5px;
   color: #fff;
-  transition: background-color 120ms;
+  transition: background-color var(--dur-fast);
 }
 .cal-layer-box .icon { width: 11px; height: 11px; opacity: 0; }
 .cal-layer input:checked + .cal-layer-box { background: var(--tone); }
@@ -262,7 +262,7 @@
 .cal-meeting-item:hover { background: var(--color-recess); }
 .cal-meeting-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal-meeting-item small { color: var(--color-muted); font-size: 11px; }
-:is(.cal-side, .cal-dayside) .cal-section.is-lit { box-shadow: 0 0 0 2px var(--color-brand-600); transition: box-shadow 0.3s; }
+:is(.cal-side, .cal-dayside) .cal-section.is-lit { box-shadow: 0 0 0 2px var(--color-brand-600); transition: box-shadow var(--dur-slow); }
 .cal-meeting-dialog { width: min(520px, calc(100vw - 2rem)); }
 .cal-meeting-body { display: flex; flex-direction: column; gap: 12px; }
 .cal-meeting-body label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-muted); }
@@ -367,7 +367,7 @@ body.cal-is-board .cal-main { overflow: visible; background: transparent; box-sh
   border-radius: var(--radius-2xl);
   overflow: hidden;
   box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-pop) !important;
-  animation: menu-grow 0.24s var(--ease-settle);
+  animation: menu-grow var(--dur-pop) var(--ease-settle);
 }
 .cal-tui .toastui-calendar-see-more {
   border: 0 !important;
@@ -454,7 +454,7 @@ body.cal-is-board .cal-main { overflow: visible; background: transparent; box-sh
   backdrop-filter: blur(30px) saturate(200%);
   box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 0.5px var(--glass-rim), 0 18px 44px rgb(0 0 0 / 0.22);
   font-size: 13px; color: var(--color-ink);
-  animation: menu-grow 0.2s var(--ease-settle);
+  animation: menu-grow var(--dur-pop) var(--ease-settle);
 }
 .cal-peek[hidden] { display: none; }
 .cal-peek-head { display: flex; align-items: flex-start; gap: 8px; }
@@ -727,7 +727,7 @@ body.cal-is-board .cal { grid-template-columns: minmax(0, 1fr); }
   position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border-radius: 14px;
   background: var(--color-surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent), 0 1px 2px rgb(0 0 0 / 0.06);
   border-left: 3px solid var(--card-tint, transparent);
-  transition: box-shadow 0.15s, transform 0.15s;
+  transition: box-shadow var(--dur-fast), transform var(--dur-fast);
 }
 .todo-card:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent), 0 6px 16px rgb(0 0 0 / 0.1); }
 .todo-card[draggable="true"] { cursor: grab; }

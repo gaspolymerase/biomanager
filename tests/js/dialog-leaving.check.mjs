@@ -150,4 +150,14 @@ assert.ok(thrown[1] - thrown[0] > 3000 / 60 * 0.8, 'the first frame moves at abo
 // With less damping, a spring passes its target and comes back.
 assert.ok(M.spring(100, 0, 0, 0.3, 0.5).some((y) => y < -1));
 
+// Slow motion (/design): every scripted duration five times as long, in
+// this tab, until it is turned off.
+assert.equal(M.ms(100), 100);
+assert.equal(M.lasts([0, 1, 2, 3, 4, 5, 6]), 100);
+assert.equal(M.slow(true), true);
+assert.equal(w.document.documentElement.style.getPropertyValue('--motion-scale'), '5');
+assert.equal(M.ms(100), 500);
+assert.equal(M.slow(false), false);
+assert.equal(M.ms(100), 100);
+
 console.log('dialog leaving: ok');

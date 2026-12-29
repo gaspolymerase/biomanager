@@ -246,6 +246,8 @@
      browser draws linear() (below); this is the nearest curve elsewhere
      (the WebKit of macOS 11 and 12). */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Tailwind's transition-colors and the like, with no duration given. */
+  --default-transition-duration: var(--dur-fast);
   /* Nearly opaque: a menu opening from the top bar can't blur what is
      behind it (a blur inside a blurred bar isn't drawn), so it must hide it. */
   --material-popover: rgba(252, 252, 254, 0.97);
@@ -364,10 +366,19 @@
   --z-popover: 60;
   --z-dialog: 80;
   --z-toast: 100;
-  /* Motion. */
-  --dur-fast: 120ms;
-  --dur-med: 200ms;
-  --dur-slow: 320ms;
+  /* Motion. Every duration is one of these (tests/test_design.py), by
+     what is moving rather than by taste, so like things move alike. Each
+     is multiplied by --motion-scale: 1, or 5 with Slow motion on the
+     /design page, to watch a curve frame by frame; what scripts animate is
+     slowed the same way (BioMotion.ms in static/dialogs.js). */
+  --motion-scale: 1;
+  --dur-press: calc(80ms * var(--motion-scale));    /* a hover or a press: the colour answers at once */
+  --dur-fast: calc(120ms * var(--motion-scale));    /* a colour easing, a small turn, a quick fade */
+  --dur-med: calc(200ms * var(--motion-scale));     /* a fade; a backdrop dimming */
+  --dur-pop: calc(240ms * var(--motion-scale));     /* a menu or bar growing from what opened it */
+  --dur-slow: calc(320ms * var(--motion-scale));    /* a dialog, a panel, a layout opening up */
+  --dur-move: calc(400ms * var(--motion-scale));    /* travelling: a sheet from the edge, the drop */
+  --dur-linger: calc(1200ms * var(--motion-scale)); /* a highlight on something new, fading */
 }
 /* The critically damped spring, sampled: 1 − (1 + kt)·e^(−kt), k = 7.4, so
    it has settled to within half a percent at the animation's end. */
@@ -829,7 +840,7 @@
          rounded-full border border-hairline bg-surface px-3 text-[13px]
          font-medium text-ink select-none;
   box-shadow: inset 0 1px 0 var(--control-hi), 0 1px 1.5px rgb(0 0 0 / 0.06);
-  transition: background-color 0.1s, box-shadow 0.1s, transform 0.25s var(--ease-settle);
+  transition: background-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-pop) var(--ease-settle);
   & .icon { @apply size-[14px]; }
   &:hover { @apply bg-sand-50; }
   &:active { @apply bg-sand-200; box-shadow: none; transform: scale(0.97); }
@@ -873,7 +884,7 @@
 /* A text field without its placeholder's colour: for a rule that cannot
    carry a ::placeholder of its own (the workbench's bare fields). */
 @utility field-box {
-  @apply w-full rounded-md border px-2.5 text-[13px] text-ink transition-[border-color,box-shadow] duration-100;
+  @apply w-full rounded-md border px-2.5 text-[13px] text-ink transition-[border-color,box-shadow] duration-(--dur-press);
   height: var(--field-h);
   background-color: var(--field-bg);
   border-color: var(--field-border);
@@ -958,7 +969,7 @@
 }
 
 @utility stat {
-  @apply flex min-w-0 flex-col gap-0.5 rounded-xl px-3.5 py-3 no-underline transition-colors duration-100;
+  @apply flex min-w-0 flex-col gap-0.5 rounded-xl px-3.5 py-3 no-underline transition-colors duration-(--dur-press);
   background: var(--glass-regular);
   box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--glass-lift);
   &:hover { background: var(--glass-thick); }
@@ -966,7 +977,7 @@
 
 @utility row-line {
   @apply flex items-center gap-3 border-b border-hairline px-4 py-2 text-[13px]
-         no-underline transition-colors duration-75;
+         no-underline transition-colors duration-(--dur-press);
   &:last-child { @apply border-b-0; }
   &:hover { @apply bg-sand-100; }
 }
@@ -1165,7 +1176,7 @@
     @apply grid h-screen w-full overflow-hidden;
     background: var(--wall), var(--color-canvas);
     grid-template-columns: var(--rail-w) minmax(0, 1fr);
-    transition: grid-template-columns 0.25s var(--ease-out-soft);
+    transition: grid-template-columns var(--dur-pop) var(--ease-out-soft);
   }
   body[data-rail="open"] .shell { grid-template-columns: var(--rail-w-open) minmax(0, 1fr); }
 
@@ -1211,7 +1222,7 @@
   .rail-item {
     @apply relative flex h-8 shrink-0 cursor-pointer items-center gap-2.5 rounded-full
            border-0 bg-transparent px-2 text-[13px] font-normal text-ink no-underline
-           transition-colors duration-75 select-none;
+           transition-colors duration-(--dur-press) select-none;
   }
   .rail-item .icon { @apply size-4 shrink-0 text-ink-soft transition-colors; --icon-stroke: 2; }
   .rail-item:hover { @apply bg-sand-300/40 no-underline; }
@@ -1260,10 +1271,10 @@
   body[data-rail="closed"] .rail-top { @apply flex-col gap-1; }
   .rail-toggle {
     @apply flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full
-           text-muted transition-colors duration-75;
+           text-muted transition-colors duration-(--dur-press);
   }
   .rail-toggle:hover { @apply bg-sand-300/45 text-ink; }
-  .rail-toggle .icon { @apply size-[13px] transition-transform duration-200; }
+  .rail-toggle .icon { @apply size-[13px] transition-transform duration-(--dur-med); }
   body[data-rail="open"] .rail-toggle .icon { @apply rotate-180; }
 
   /* A Mac window has no title bar. Its top row holds the traffic lights
@@ -1285,7 +1296,7 @@
   }
   .wtool {
     @apply flex size-7 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent
-           text-muted transition-colors duration-75;
+           text-muted transition-colors duration-(--dur-press);
   }
   .wtool:hover:not(:disabled) { @apply bg-sand-300/45 text-ink; }
   .wtool:disabled { @apply cursor-default opacity-35; }
@@ -1392,7 +1403,7 @@
   .wtab {
     @apply relative flex h-7 min-w-0 max-w-[220px] shrink-0 cursor-pointer items-center gap-1.5
            rounded-full pl-2.5 pr-1.5 text-[13px] font-normal text-muted
-           transition-[background-color,color,box-shadow] duration-100 select-none;
+           transition-[background-color,color,box-shadow] duration-(--dur-press) select-none;
   }
   .wtab:hover { @apply bg-sand-300/35 text-ink; }
   .wtab.is-active {
@@ -1412,7 +1423,7 @@
 
   .wtab-close {
     @apply grid size-[17px] shrink-0 cursor-pointer place-items-center rounded-full
-           text-sand-500 opacity-0 transition-opacity duration-75;
+           text-sand-500 opacity-0 transition-opacity duration-(--dur-press);
   }
   .wtab-close .icon, .wtab-close-icon { @apply size-[9px]; }
   .wtab-close:hover { @apply bg-sand-300/80 text-ink; }
@@ -1421,7 +1432,7 @@
 
   .wtab-add {
     @apply grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-sand-500
-           transition-colors duration-75;
+           transition-colors duration-(--dur-press);
   }
   .wtab-add:hover { @apply bg-sand-300/35 text-ink; }
   .wtab-add .icon { @apply size-3; }
@@ -1457,7 +1468,7 @@
      a frosted patch of its own that fades out to the right and below. Both
      come up once the page has scrolled. */
   .chrome-edge {
-    @apply pointer-events-none absolute inset-x-0 top-0 z-[34] opacity-0 transition-opacity duration-200;
+    @apply pointer-events-none absolute inset-x-0 top-0 z-[34] opacity-0 transition-opacity duration-(--dur-med);
     height: calc(var(--tabbar-h) + var(--toolbar-h));
     background: linear-gradient(color-mix(in srgb, var(--color-canvas) 62%, transparent),
                                 color-mix(in srgb, var(--color-canvas) 45%, transparent));
@@ -1470,7 +1481,7 @@
   .toolbar > .min-w-0 { @apply relative; }
   .toolbar > .min-w-0::before {
     content: "";
-    @apply pointer-events-none absolute -z-10 opacity-0 transition-opacity duration-200;
+    @apply pointer-events-none absolute -z-10 opacity-0 transition-opacity duration-(--dur-med);
     inset: -10px -56px -12px -18px;
     background: color-mix(in srgb, var(--color-canvas) 84%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
@@ -1488,14 +1499,14 @@
 
   .omnibox {
     @apply glass flex h-[34px] w-[200px] cursor-pointer items-center gap-1.5 rounded-full
-           border-0 px-3 text-[13px] text-sand-500 transition-colors duration-100 xl:w-[240px];
+           border-0 px-3 text-[13px] text-sand-500 transition-colors duration-(--dur-press) xl:w-[240px];
   }
   .omnibox .icon { @apply size-[13px] shrink-0; }
   .omnibox-label { @apply flex-1 truncate text-left; }
 
   .strip-btn {
     @apply grid size-7 shrink-0 cursor-pointer place-items-center rounded-full
-           text-muted transition-colors duration-75;
+           text-muted transition-colors duration-(--dur-press);
   }
   .strip-btn:hover { @apply bg-sand-300/50 text-ink; }
   .strip-btn .icon { @apply size-[15px]; }
@@ -1505,7 +1516,7 @@
   .account { @apply relative shrink-0; }
   .account-btn {
     @apply flex h-7 cursor-pointer items-center gap-1 rounded-full px-1
-           transition-colors duration-75;
+           transition-colors duration-(--dur-press);
   }
   .account-btn:hover { @apply bg-sand-300/50; }
   .account-btn .icon { @apply size-3 text-sand-500; }
@@ -1514,7 +1525,7 @@
      glass bar can't blur what the bar already blurred. */
   .menu {
     @apply pop-surface absolute right-0 top-[calc(100%+6px)] z-50 w-60 p-[5px];
-    animation: pop-in 0.12s var(--ease-out-soft);
+    animation: pop-in var(--dur-fast) var(--ease-out-soft);
   }
   .menu[hidden] { display: none; }
   .menu-head { @apply flex flex-col gap-0.5 px-2.5 py-2; }
@@ -1523,7 +1534,7 @@
   .menu-rule { @apply mx-2 my-1 h-px bg-hairline; }
   .menu-item {
     @apply flex h-7 w-full cursor-pointer items-center gap-2 rounded-[9px] px-2.5
-           text-[13px] text-ink no-underline transition-colors duration-75;
+           text-[13px] text-ink no-underline transition-colors duration-(--dur-press);
   }
   .menu-item:hover { @apply bg-brand-600 text-white no-underline; }
   .menu-item .icon { @apply size-[14px] shrink-0 text-muted; }
@@ -1533,7 +1544,7 @@
   /* --- Mobile: the sidebar becomes a sheet ------------------------------ */
 
   .rail-scrim {
-    @apply fixed inset-0 z-40 bg-black/25 opacity-0 transition-opacity duration-200;
+    @apply fixed inset-0 z-40 bg-black/25 opacity-0 transition-opacity duration-(--dur-med);
   }
 
   @media (max-width: 767px) {
@@ -1543,7 +1554,7 @@
       height: auto;
       transform: translateX(calc(-100% - 2 * var(--rail-gap)));
       background: var(--glass-thick);
-      transition-duration: 0.28s;
+      transition-duration: var(--dur-slow);
       transition-timing-function: var(--ease-out-soft);
     }
     body[data-drawer="open"] .rail { transform: none; }
@@ -1589,12 +1600,12 @@
     }
     .phone-tabs-bar {
       @apply glass flex h-[58px] min-w-0 flex-1 items-center rounded-full p-1;
-      transition: height 0.3s var(--ease-settle);
+      transition: height var(--dur-slow) var(--ease-settle);
     }
     .phone-tab {
       @apply flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5
              rounded-full border-0 bg-transparent text-[10px] font-semibold text-ink-soft no-underline;
-      transition: background-color 0.15s, color 0.15s, transform 0.3s var(--ease-settle);
+      transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-slow) var(--ease-settle);
     }
     .phone-tab:hover { @apply no-underline; }
     .phone-tab:active { transform: scale(0.94); }
@@ -1604,7 +1615,7 @@
     .phone-tab.is-on svg { @apply text-brand-600; }
     .phone-search {
       @apply glass grid size-[58px] shrink-0 cursor-pointer place-items-center rounded-full border-0 text-ink;
-      transition: width 0.3s var(--ease-settle), height 0.3s var(--ease-settle);
+      transition: width var(--dur-slow) var(--ease-settle), height var(--dur-slow) var(--ease-settle);
     }
     .phone-search svg { @apply size-5; }
     .phone-tabs.is-small .phone-tabs-bar { @apply h-11; }
@@ -1626,7 +1637,7 @@
       max-height: 82vh;
       border-radius: 22px 22px 0 0;
       padding-bottom: env(safe-area-inset-bottom);
-      animation: sheet-up 0.38s var(--ease-settle);
+      animation: sheet-up var(--dur-move) var(--ease-settle);
     }
     @media (prefers-reduced-motion: reduce) {
       .phone-tabs-bar, .phone-search, .phone-tab { transition: none; }
@@ -1718,7 +1729,7 @@
   .wtab-drop, .seg-drop {
     @apply pointer-events-none absolute left-0 top-0 z-0;
     /* A slide that settles where it is going, without overshooting it. */
-    transition: transform 0.4s var(--ease-settle), width 0.4s var(--ease-settle), height 0.3s var(--ease-settle);
+    transition: transform var(--dur-move) var(--ease-settle), width var(--dur-move) var(--ease-settle), height var(--dur-slow) var(--ease-settle);
   }
   .wtab-drop {
     @apply rounded-full;
@@ -1810,7 +1821,7 @@
     @apply absolute top-9 left-0 z-60 w-[min(340px,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-snug text-ink-soft;
     background: var(--material-popover);
     box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-lg);
-    animation: menu-grow 0.22s var(--ease-settle);
+    animation: menu-grow var(--dur-pop) var(--ease-settle);
     transform-origin: top left;
   }
   .info-tip-pop strong { @apply font-semibold text-ink; }
@@ -1847,7 +1858,7 @@
   .dt-more-menu > :is(.dt-toolbar-btn, a, button):hover svg { @apply text-white; }
 
   .toolbar-actions :is(.btn, .btn-ghost), .omnibox, .wtab-add, .bell-btn, .account-btn, .seg-item {
-    transition: transform 0.32s var(--ease-settle), background-color 0.1s, color 0.1s, box-shadow 0.15s;
+    transition: transform var(--dur-slow) var(--ease-settle), background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
   }
   .toolbar-actions :is(.btn, .btn-ghost):active, .omnibox:active, .wtab-add:active,
   .bell-btn:active, .account-btn:active { transform: scale(1.06); }
@@ -1862,7 +1873,7 @@
   :is(.db-card, .choice-card):active { transform: scale(0.985); }
   .menu-item:active { @apply bg-brand-700 text-white; }
 
-  .menu { transform-origin: top right; animation: menu-grow 0.26s var(--ease-settle); }
+  .menu { transform-origin: top right; animation: menu-grow var(--dur-pop) var(--ease-settle); }
   .menu.rail-pop { transform-origin: left center; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1958,7 +1969,7 @@
      when the class came. */
   .data-table-card.dt-held .dt > tbody > tr:nth-child(n+101) { display: none; }
   /* A page of a sheet the server pages, on its way (data-table.js). */
-  .data-table-card.dt-loading .dt > tbody { opacity: 0.55; transition: opacity 0.15s 0.15s; }
+  .data-table-card.dt-loading .dt > tbody { opacity: 0.55; transition: opacity var(--dur-fast) var(--dur-fast); }
   .data-table-card.dt-loading { cursor: progress; }
 
   .dt { @apply w-full border-collapse text-[12px]; }
@@ -1987,7 +1998,7 @@
   :where(tr) { --row-rule: 1px; }
   :where(tbody > tr:last-child) { --row-rule: 0px; }
 
-  .dt tbody tr { @apply transition-colors duration-100; }
+  .dt tbody tr { @apply transition-colors duration-(--dur-press); }
   .dt tbody td {
     @apply border-b px-2 py-1 align-middle text-ink-soft;
     border-color: var(--sheet-rule);
@@ -2141,7 +2152,7 @@
   /* The New button leads the bottom bar, at its left. */
   .dt-quick-add { @apply m-0 flex; }
   /* A row just added with it, briefly. */
-  .sheet-table tbody tr.is-fresh td { @apply bg-brand-50; transition: background-color 1.2s; }
+  .sheet-table tbody tr.is-fresh td { @apply bg-brand-50; transition: background-color var(--dur-linger); }
 
   .dt-pagination { @apply flex items-center gap-1; }
   .dt-pagination button { @apply btn btn-ghost btn-icon size-7; }
@@ -2400,7 +2411,7 @@
   .dt-menu {
     @apply pop-surface fixed z-100 flex min-w-[200px] max-w-[280px] flex-col overflow-y-auto p-[5px];
     transform-origin: top center;
-    animation: menu-grow 0.24s var(--ease-settle);
+    animation: menu-grow var(--dur-pop) var(--ease-settle);
   }
   .dt-menu-title {
     @apply px-2.5 pb-1 pt-1.5 text-[12px] font-semibold
@@ -2502,7 +2513,7 @@
   .sheet-table td > select,
   .sheet-table .owner-cell-wrap > input {
     @apply h-6.5 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2
-           text-[12px] text-ink-soft shadow-none transition-colors duration-100;
+           text-[12px] text-ink-soft shadow-none transition-colors duration-(--dur-press);
   }
   .sheet-table td > input:not([type="checkbox"]):not(:disabled):hover,
   .sheet-table td > select:not(:disabled):hover {
@@ -2536,7 +2547,7 @@
      looking as its field does. */
   .sheet-table .cell-text {
     @apply block h-6.5 w-full min-w-0 cursor-text truncate rounded-md border border-transparent pr-5 pl-2
-           text-[12px] leading-6 text-ink-soft transition-colors duration-100;
+           text-[12px] leading-6 text-ink-soft transition-colors duration-(--dur-press);
   }
   .sheet-table .cell-text:hover { @apply border-hairline bg-surface; }
   .sheet-table .cell-text:focus { @apply border-brand-400 bg-surface text-ink outline-none; }
@@ -2777,7 +2788,7 @@
       width: min(600px, calc(100vw - 1rem));
       height: calc(100dvh - 1rem);
       max-height: calc(100dvh - 1rem);
-      animation: sheet-in-right 0.32s var(--ease-out-soft);
+      animation: sheet-in-right var(--dur-slow) var(--ease-out-soft);
     }
     dialog.record-dialog:not(.record-dialog-wide):not(.record-dialog-narrow):has(.record-group:not([hidden]) ~ .record-group:not([hidden])) > form {
       @apply h-full max-h-none;
@@ -2848,7 +2859,7 @@
   /* A short list of ways to do one thing (export as…): a row each. */
   .choice-list { @apply -mx-2 flex flex-col gap-0.5; }
   .choice-row {
-    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink no-underline transition-colors duration-100;
+    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink no-underline transition-colors duration-(--dur-press);
   }
   .choice-row:hover { @apply bg-sand-100 no-underline; }
   .choice-row > .icon:first-child {
@@ -2916,7 +2927,7 @@
     @apply absolute bottom-3 right-3 grid size-9 place-items-center rounded-full border-0 text-white;
     background: rgb(17 24 39 / 0.62);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    transition: opacity .2s, transform .2s;
+    transition: opacity var(--dur-med), transform var(--dur-med);
   }
   .wn-play span { width: 0; height: 0; margin-left: 3px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
   .wn-playing .wn-play { opacity: 0; }
@@ -2928,7 +2939,7 @@
   .wn-chapters li { @apply min-w-0 flex-1; }
   .wn-chapters button {
     @apply flex w-full flex-col gap-1.5 rounded-lg border-0 bg-transparent px-1 py-1 text-left text-[12px] font-medium text-muted;
-    transition: color .15s;
+    transition: color var(--dur-fast);
   }
   .wn-chapters button:hover, .wn-chapters button.is-on { @apply text-ink; }
   .wn-chapters span { @apply truncate; }
@@ -2990,7 +3001,7 @@
     @apply relative flex max-h-[86vh] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl
            bg-surface;
     box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-pop);
-    animation: dialog-rise 0.32s var(--ease-settle);
+    animation: dialog-rise var(--dur-slow) var(--ease-settle);
   }
   :is(.csv-modal-head, .notebook-modal-head) { @apply flex items-start justify-between gap-4 px-6 pb-3 pt-5; }
   :is(.csv-modal-head, .notebook-modal-head) h3 { @apply text-[17px] font-semibold tracking-[-0.015em] text-ink; }
@@ -3008,7 +3019,7 @@
     :is(.csv-modal-card, .notebook-modal-card) {
       @apply w-screen max-w-none rounded-t-[22px] rounded-b-none;
       max-height: 92dvh;
-      animation: sheet-up 0.34s var(--ease-out-soft);
+      animation: sheet-up var(--dur-move) var(--ease-out-soft);
     }
     .csv-modal-foot { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
   }
@@ -3633,7 +3644,7 @@
   }
   .notebook-tab > summary::-webkit-details-marker { display: none; }
   .notebook-tab > summary:hover { @apply bg-sand-200/60; }
-  .notebook-tab-caret { @apply size-3 shrink-0 text-sand-400 transition-transform duration-150; }
+  .notebook-tab-caret { @apply size-3 shrink-0 text-sand-400 transition-transform duration-(--dur-fast); }
   .notebook-tab[open] > summary .notebook-tab-caret { @apply rotate-90; }
   .tab-title { @apply min-w-0 flex-1 truncate; }
   .tab-actions { @apply flex items-center gap-px opacity-0 transition-opacity; }
@@ -3701,7 +3712,7 @@
   .notebook-modal-card {
     @apply relative flex max-h-[86vh] w-full max-w-[560px] flex-col overflow-hidden rounded-3xl bg-surface;
     box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-pop);
-    animation: dialog-rise 0.32s var(--ease-settle);
+    animation: dialog-rise var(--dur-slow) var(--ease-settle);
   }
   .notebook-modal-body { @apply flex flex-col gap-3 overflow-y-auto px-6 pb-5 pt-2; }
 
@@ -3932,7 +3943,7 @@
     box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), inset 0 0 0 1px var(--glass-ring),
                 0 30px 80px rgb(0 0 0 / 0.3);
     transform-origin: top center;
-    animation: menu-grow 0.28s var(--ease-settle);
+    animation: menu-grow var(--dur-pop) var(--ease-settle);
   }
 
   .cmdk-input-row {
@@ -3958,7 +3969,7 @@
   .cmdk-group-label:first-child { @apply pt-1.5; }
 
   .cmdk-row {
-    @apply flex items-center gap-2.5 px-2.5 py-2 text-ink no-underline transition-colors duration-100;
+    @apply flex items-center gap-2.5 px-2.5 py-2 text-ink no-underline transition-colors duration-(--dur-press);
     border-radius: 14px;
   }
   .cmdk-row.is-active { background: var(--palette-row); }
@@ -4034,11 +4045,11 @@
   }
   /* The window dims as the dialog arrives, and lightens as it goes
      (static/dialogs.js plays the leaving). */
-  dialog[open]::backdrop { animation: fade-in 0.2s ease-out; }
+  dialog[open]::backdrop { animation: fade-in var(--dur-med) ease-out; }
   /* A sheet pulled down lightens the window as it goes (--sheet-drag, 0 to 1,
      set by static/dialogs.js; a ::backdrop inherits it from its dialog). */
   dialog[data-sheet-held]::backdrop { opacity: calc(1 - var(--sheet-drag, 0)); }
-  dialog[open] { animation: dialog-rise 0.32s var(--ease-settle); }
+  dialog[open] { animation: dialog-rise var(--dur-slow) var(--ease-settle); }
 
   /* On a phone every dialog is a sheet: it rises from the bottom edge, full
      width, its buttons above the home indicator and easy to reach. */
@@ -4046,7 +4057,7 @@
     dialog:not(.phone-sheet):not(.cmdk-dialog) {
       @apply mb-0 w-screen max-w-none rounded-t-[22px] rounded-b-none;
       max-height: 92dvh;
-      animation: sheet-up 0.34s var(--ease-out-soft);
+      animation: sheet-up var(--dur-move) var(--ease-out-soft);
     }
     .record-dialog > form, .record-dialog > div { max-height: 92dvh; }
     /* The head is what the sheet is pulled down by (static/dialogs.js):
@@ -4088,7 +4099,7 @@
     /* translate and scale, not transform: the Tailwind classes above move
        the toast with those properties, and a transition on transform let
        it jump into place with only its fade. */
-    transition: opacity 0.2s, translate 0.4s var(--ease-settle), scale 0.4s var(--ease-settle);
+    transition: opacity var(--dur-med), translate var(--dur-move) var(--ease-settle), scale var(--dur-move) var(--ease-settle);
   }
   .toast::before { content: ""; @apply size-2 shrink-0 rounded-full bg-sand-500; }
   /* Swiped sideways (static/shell.js): the page keeps up and down. Held, it
@@ -4174,7 +4185,7 @@
   }
   .dense-table td { @apply border-b border-sand-100 px-1 py-px align-middle; }
   .dense-table tbody td { border-bottom-width: var(--row-rule); }   /* none under the last row */
-  .dense-table tbody tr { @apply transition-colors duration-100; }
+  .dense-table tbody tr { @apply transition-colors duration-(--dur-press); }
   .dense-table tbody tr:hover { @apply bg-sand-50/70; }
   .fit-table th, .fit-table td { @apply px-1.5 py-1; }
   .dense-table.zfish-table { @apply min-w-[1040px]; }
@@ -4204,7 +4215,7 @@
   .dense-table textarea {
     @apply h-auto min-w-0 w-full rounded-md border border-transparent bg-transparent
            px-1 py-1 text-[12px] leading-tight text-ink-soft shadow-none
-           transition-all duration-100;
+           transition-all duration-(--dur-press);
   }
   .dense-table input:hover:not([readonly]):not([type="checkbox"]),
   .dense-table select:hover, .dense-table textarea:hover {
@@ -4292,7 +4303,7 @@
   /* --- Breeder cards (Breeders tab) ------------------------------------- */
 
   .cage-stack { @apply grid gap-3; }
-  .cage-card { @apply card p-2.5 transition-shadow duration-150; }
+  .cage-card { @apply card p-2.5 transition-shadow duration-(--dur-fast); }
   .cage-card:hover { @apply shadow-sm; }
   /* Mice of a litter, on the Litters sheet. */
   .litter-mouse {
@@ -4446,7 +4457,7 @@
 
   .pj-card {
     @apply relative flex min-w-0 flex-col gap-1.5 rounded-2xl border border-hairline bg-surface px-4 py-3.5
-           text-ink no-underline shadow-xs transition-all duration-150;
+           text-ink no-underline shadow-xs transition-all duration-(--dur-fast);
     transition-timing-function: var(--ease-out-soft);
   }
   .pj-card:hover { @apply border-brand-300 text-ink shadow-sm; }
@@ -4547,7 +4558,7 @@
 
   .experiment-card {
     @apply flex flex-col gap-1.5 rounded-2xl border border-hairline bg-surface px-4 py-3.5
-           text-ink no-underline shadow-xs transition-all duration-150;
+           text-ink no-underline shadow-xs transition-all duration-(--dur-fast);
     transition-timing-function: var(--ease-out-soft);
   }
   .experiment-card:hover { @apply border-brand-300 text-ink shadow-sm; }
@@ -4624,7 +4635,7 @@
     backdrop-filter: blur(30px) saturate(200%);
     box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), inset 0 0 0 1px var(--glass-ring),
                 0 18px 44px rgb(0 0 0 / 0.24);
-    animation: selbar-in 0.22s var(--ease-settle);
+    animation: selbar-in var(--dur-pop) var(--ease-settle);
   }
   .selbar[hidden] { display: none; }
 
@@ -4654,7 +4665,7 @@
     background: var(--material-popover);
     box-shadow: 0 0 0 0.5px var(--glass-rim), var(--shadow-lg);
     @apply fixed z-[70] flex w-max max-w-[min(560px,calc(100vw-32px))] flex-col gap-2 rounded-[22px] p-3 whitespace-normal;
-    animation: menu-grow 0.18s var(--ease-settle);
+    animation: menu-grow var(--dur-pop) var(--ease-settle);
     transform-origin: bottom center;
   }
   .selbar-pop[hidden] { display: none; }
@@ -5166,7 +5177,7 @@
      dash, not a field. A date left from when it was one still shows. */
   .cage-born-cell > input {
     @apply h-6.5 w-full max-w-[7.75rem] min-w-0 shrink rounded-md border border-transparent bg-transparent px-2
-           text-[12px] text-ink-soft shadow-none transition-colors duration-100;
+           text-[12px] text-ink-soft shadow-none transition-colors duration-(--dur-press);
   }
   .cage-born-cell > input:not(:disabled):hover { @apply border-hairline bg-surface; }
   .cage-born-cell > input:focus { @apply border-brand-400 bg-surface text-ink; }
@@ -5190,7 +5201,7 @@
   /* The number reads as the row's ID and is typed over to renumber it. */
   .cage-id-cell input.cage-number {
     @apply h-6.5 w-[3.75rem] min-w-0 rounded-md border border-transparent bg-transparent px-1 text-[12px]
-           font-semibold text-ink shadow-none transition-colors duration-100;
+           font-semibold text-ink shadow-none transition-colors duration-(--dur-press);
   }
   .cage-id-cell input.cage-number:not(:disabled):hover { @apply border-hairline bg-surface; }
   .cage-id-cell input.cage-number:focus { @apply border-brand-400 bg-surface; }
@@ -5199,7 +5210,7 @@
     @apply mr-0 inline-flex size-5 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent
            p-0 align-middle text-ink-soft hover:bg-sand-100 hover:text-ink;
   }
-  .cage-expand svg { @apply size-4 transition-transform duration-150; }
+  .cage-expand svg { @apply size-4 transition-transform duration-(--dur-fast); }
   .cage-expand[aria-expanded="true"] svg { @apply rotate-90 text-brand-600; }
   .cage-mice-count[data-cage-open] { @apply cursor-pointer; }
   .cage-mice-count[data-cage-open]:hover strong { @apply text-brand-700 underline; }
@@ -5451,7 +5462,7 @@
   .choice-grid { @apply grid grid-cols-1 gap-2 sm:grid-cols-2; }
   .choice-card {
     @apply relative flex cursor-pointer items-start gap-3 rounded-xl border border-hairline
-           bg-sand-50 px-3.5 py-3 transition-colors duration-100;
+           bg-sand-50 px-3.5 py-3 transition-colors duration-(--dur-press);
   }
   .choice-card:hover { @apply border-sand-300; }
   .choice-card input { @apply absolute size-0 opacity-0; }
@@ -5647,7 +5658,7 @@
   .db-section-title span { @apply font-medium tabular-nums; }
   .db-grid { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
   .db-card {
-    @apply relative h-[168px] rounded-xl transition-[box-shadow,transform] duration-150;
+    @apply relative h-[168px] rounded-xl transition-[box-shadow,transform] duration-(--dur-fast);
     background: var(--glass-regular);
     box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--glass-lift);
   }
@@ -5709,7 +5720,7 @@
   .newdb-grid[hidden] { display: none; }
   .newdb-tpl {
     @apply relative flex min-h-[132px] cursor-pointer flex-col items-start gap-1 rounded-xl border-0 px-4 pb-4 pt-4
-           text-left text-ink transition-[box-shadow,transform] duration-150;
+           text-left text-ink transition-[box-shadow,transform] duration-(--dur-fast);
     font: inherit;
     background: var(--glass-regular);
     box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-ring), var(--glass-lift);
@@ -5747,7 +5758,7 @@
   .newdb-chips { @apply flex flex-wrap gap-1.5; }
   .newdb-chip {
     @apply inline-flex h-7 cursor-pointer select-none items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-soft
-           transition-colors duration-100;
+           transition-colors duration-(--dur-press);
     border: 1px dashed var(--color-sand-300);
   }
   .newdb-chip:hover { border-color: var(--color-sand-500); @apply text-ink; }
@@ -5845,7 +5856,7 @@
   .bell { @apply relative shrink-0; }
   .bell-btn {
     @apply relative flex size-7 cursor-pointer items-center justify-center rounded-md text-muted
-           transition-colors duration-75;
+           transition-colors duration-(--dur-press);
   }
   .bell-btn:hover { @apply bg-sand-300/50 text-ink; }
   .bell-btn .icon { @apply size-[15px]; }
@@ -5860,7 +5871,7 @@
   .notif-scroll { @apply max-h-[60vh] overflow-y-auto; }
   .notif-item {
     @apply flex items-start gap-2.5 border-b border-hairline/70 px-3 py-2.5 text-ink no-underline
-           transition-colors duration-75;
+           transition-colors duration-(--dur-press);
   }
   .notif-item:hover { @apply bg-sand-100 no-underline; }
   .notif-dot { @apply mt-1.5 size-2 shrink-0 rounded-full bg-transparent; }
@@ -6228,7 +6239,7 @@ tr.is-scanned > td:first-child {
   .set-switch::after {
     content: ""; @apply absolute top-[2px] left-[2px] h-[18px] w-[18px] rounded-full bg-white;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 0 0 0.5px rgb(0 0 0 / 0.04);
-    transition: transform 0.3s var(--ease-settle), width 0.2s var(--ease-out-soft);
+    transition: transform var(--dur-slow) var(--ease-settle), width var(--dur-med) var(--ease-out-soft);
   }
   .set-switch, .set-switch:hover:not(:checked, :disabled) { border: 0; }
   .set-switch::before { content: none; }
@@ -6320,7 +6331,7 @@ tr.is-scanned > td:first-child {
   .set-menu > summary::-webkit-details-marker { @apply hidden; }
   .set-menu-pop {
     @apply pop-surface absolute right-0 top-[calc(100%+6px)] z-50 flex w-[300px] flex-col gap-2 p-3;
-    animation: pop-in 0.12s var(--ease-out-soft);
+    animation: pop-in var(--dur-fast) var(--ease-out-soft);
   }
   .set-menu-row { @apply flex items-center gap-1.5; }
   .set-menu-row > input, .set-menu-row > select { @apply field h-7 min-w-0 flex-1 text-[12px]; }
@@ -6348,14 +6359,14 @@ tr.is-scanned > td:first-child {
   }
   dialog[open], dialog[open]::backdrop, .menu, .pop-surface {
     animation-name: fade-in !important;
-    animation-duration: 0.18s !important;
+    animation-duration: var(--dur-med) !important;
     animation-timing-function: ease-out !important;
   }
   .toast {
     translate: none !important;
     scale: none !important;
     transition-property: opacity !important;
-    transition-duration: 0.18s !important;
+    transition-duration: var(--dur-med) !important;
   }
 }
 @keyframes fade-in { from { opacity: 0; } }
@@ -6391,6 +6402,14 @@ tr.is-scanned > td:first-child {
   .gallery-section { @apply mb-8 scroll-mt-28; }
   .gallery-h { @apply mb-1 text-[17px] font-semibold text-ink; }
   .gallery-note { @apply mb-3 max-w-[80ch] text-[13px] leading-relaxed text-muted; }
+  .gallery-motion { @apply flex flex-col gap-2; }
+  .gallery-motion-row { @apply grid items-center gap-3; grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 14rem); }
+  .gallery-motion-row .gallery-type-px { @apply whitespace-nowrap; }
+  .gallery-motion-track { @apply relative h-3 rounded-full bg-recess; }
+  .gallery-motion-track i { @apply absolute top-0 left-0 size-3 rounded-full bg-brand-600; transition-property: left;
+                            transition-timing-function: var(--ease-settle); }
+  .gallery-motion.is-there .gallery-motion-track i { left: calc(100% - 0.75rem); }
+  .gallery-motion-use { @apply text-[12px] text-muted; }
   .gallery-row { @apply flex flex-wrap items-center gap-2.5; }
   .gallery-type-row { @apply flex items-baseline gap-4; }
   .gallery-type-px { @apply w-12 shrink-0 text-right text-[11px] font-semibold text-muted tabular-nums; }

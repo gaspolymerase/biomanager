@@ -219,7 +219,7 @@
   display: block; width: 100%; padding: 0; overflow: hidden; text-align: left;
   border: 1.5px solid var(--color-hairline); border-radius: 14px;
   background: var(--color-surface); color: var(--color-ink); cursor: pointer;
-  transition: border-color 100ms;
+  transition: border-color var(--dur-fast);
 }
 .theme-card:hover { border-color: var(--color-brand-300); }
 .theme-card.is-current { border-color: var(--color-brand-600); }

@@ -191,7 +191,7 @@
   text-decoration: none;
   vertical-align: baseline;
   line-height: 1.4;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 /* The record's name after its number (MentionDecoration.js); shown, not typed. */
@@ -471,7 +471,7 @@
   color: var(--color-ink);
   pointer-events: auto;
   font-family: var(--font-sans);
-  animation: entity-popover-fade-in 0.12s ease;
+  animation: entity-popover-fade-in var(--dur-fast) ease;
 }
 
 @keyframes entity-popover-fade-in {
@@ -533,7 +533,7 @@
   color: var(--color-muted);
   text-decoration: none;
   font-size: 15px;
-  transition: background 0.12s, color 0.12s;
+  transition: background var(--dur-fast), color var(--dur-fast);
 }
 
 .entity-popover-open:hover {
@@ -616,7 +616,7 @@
   border-radius: 6px;
   text-decoration: none;
   color: var(--color-ink);
-  transition: background 0.12s;
+  transition: background var(--dur-fast);
 }
 
 .entity-popover-backlink-row:hover {
@@ -708,7 +708,7 @@
   min-width: 30px;
   height: 32px;
   font: inherit;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .editor-toolbar-btn:hover:not(:disabled) {
@@ -784,7 +784,7 @@
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: background 0.1s;
+  transition: background var(--dur-fast);
 }
 
 .insert-menu-item:hover {
@@ -869,7 +869,7 @@
   cursor: pointer;
   font-family: inherit;
   color: var(--color-ink);
-  transition: background 0.1s, border-color 0.1s;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 
 .insert-symbol-btn:hover {
@@ -1088,7 +1088,7 @@ body.biocal-autofill-active * { user-select: none !important; }
 .nb-toggle-caret::before {
   content: ""; display: block; margin: auto; width: 0; height: 0;
   border-left: 7px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent;
-  transition: transform 0.12s ease;
+  transition: transform var(--dur-fast) ease;
 }
 .nb-toggle.is-open > .nb-toggle-caret::before { transform: rotate(90deg); }
 .nb-toggle-caret:hover { background: var(--color-sand-100); color: var(--color-ink); }
@@ -1185,7 +1185,7 @@ body.biocal-autofill-active * { user-select: none !important; }
   border: 1px solid var(--color-hairline); border-radius: 12px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16); padding: 12px;
   font-size: 0.82rem; display: flex; flex-direction: column; gap: 6px;
-  animation: entity-popover-fade-in 0.12s ease;
+  animation: entity-popover-fade-in var(--dur-fast) ease;
 }
 .person-card[hidden] { display: none; }
 .person-card-head { display: flex; align-items: center; gap: 10px; }

@@ -607,7 +607,7 @@ body:has(.home-page) .toolbar-sub {
   -webkit-user-select: none;
 }
 .home-map-card .home-map-name { font-weight: 500; }
-.home-map-card.is-new { animation: home-map-new 0.9s ease-out; }
+.home-map-card.is-new { animation: home-map-new var(--dur-linger) ease-out; }
 @keyframes home-map-new {
   from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-600) 45%, transparent); }
   to { box-shadow: 0 0 0 3px transparent; }

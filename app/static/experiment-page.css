@@ -169,7 +169,7 @@
 .xb-later summary { margin: 6px 0 10px; font-size: 13px; color: var(--color-muted); cursor: pointer; }
 .xb-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .xb-bar { flex: 1; height: 6px; border-radius: 999px; background: var(--color-recess); overflow: hidden; }
-.xb-bar i { display: block; height: 100%; background: var(--color-brand-600); transition: width 160ms; }
+.xb-bar i { display: block; height: 100%; background: var(--color-brand-600); transition: width var(--dur-fast); }
 .xb-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 16px; background: var(--color-surface); box-shadow: var(--shadow-sm); }
 .xb-who { display: flex; flex-direction: column; gap: 2px; }
 .xb-label { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
@@ -229,7 +229,7 @@
 .xp-plan-note .icon { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--color-info-600); }
 .xp-deviations > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
 .xp-deviations > summary::-webkit-details-marker { display: none; }
-.xp-deviations > summary::before { content: "›"; display: inline-block; width: 12px; font-size: 16px; color: var(--color-muted); transition: transform 120ms; }
+.xp-deviations > summary::before { content: "›"; display: inline-block; width: 12px; font-size: 16px; color: var(--color-muted); transition: transform var(--dur-fast); }
 .xp-deviations[open] > summary::before { transform: rotate(90deg); }
 .xp-deviations > summary h2 { display: flex; align-items: baseline; gap: 6px; margin: 0; }
 .xp-deviation-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; padding: 0; list-style: none; }

@@ -162,6 +162,21 @@ is (`tests/js/dialog-leaving.check.mjs`). Reduce Motion takes the movement
 away, not the feedback: dialogs, menus and toasts still fade in and out,
 briefly.
 
+Every duration is one of seven tokens on `:root`, by what moves rather
+than by taste: `--dur-press` (80 ms, a hover or a press), `--dur-fast`
+(120, a colour easing, a small turn), `--dur-med` (200, a fade, a
+backdrop), `--dur-pop` (240, a menu growing), `--dur-slow` (320, a dialog,
+a panel), `--dur-move` (400, a sheet from the edge) and `--dur-linger`
+(1.2 s, a highlight fading). A Tailwind duration is `duration-(--dur-…)`,
+and `transition-colors` with none takes `--dur-fast`. Scripts animate
+through `BioMotion.ms(n)` and, for a spring's frames, `BioMotion.lasts`.
+`tests/test_design.py` fails any other duration under a second outside a
+loop (a spinner) and Reduce Motion's. Each token is multiplied by
+`--motion-scale`, which **Slow motion** in the design gallery's Motion
+section sets to 5 for that browser tab (`BioMotion.slow`, kept in
+`sessionStorage`), to watch a curve, or catch a dialog half-way, frame
+by frame.
+
 Corners are concentric (cards 12px, controls inside them 8px, menus 14px
 with 9px items), and anything floating in a bar is a capsule. Small controls
 in the page keep rounded-rectangle corners, as on a Mac.
@@ -292,7 +307,8 @@ reads the source for the rules marked *(tested)*.
 **The design gallery**, `/design` (admins, by its address), draws
 every piece above on one page as the app does (`templates/design_gallery.html`,
 in English only, as a maintainer's tool): check a change there in light,
-dark and at a phone's width before looking page by page.
+dark and at a phone's width before looking page by page; its Motion
+section plays the duration tokens side by side and turns Slow motion on.
 
 ### On a phone
 

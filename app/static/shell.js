@@ -145,7 +145,7 @@
         const frames = values.map((x) => ({ transform: 'translateX(' + x + 'px)', opacity: off ? Math.max(0, 1 - Math.abs(x) / width) : 1 }));
         el.style.transform = off ? 'translateX(' + to + 'px)' : '';
         el.style.opacity = off ? '0' : '';
-        const ms = Math.max(1, values.length - 1) * 1000 / 60;
+        const ms = M.lasts(values);
         el.animate(frames, { duration: ms, easing: 'linear' });
         if (off) at.dismiss(ms);
         else at.wait();
@@ -257,7 +257,7 @@
       const close = d.x + M.projected(v) < -d.width / 2;
       const to = close ? hidden() : 0;
       const values = M.reduced() ? [d.x, to] : M.spring(d.x, to, v, 0.3, 1);
-      const ms = Math.max(1, values.length - 1) * 1000 / 60;
+      const ms = M.lasts(values);
       const slide = rail.animate(values.map((x) => ({ transform: 'translateX(' + x + 'px)' })), { duration: ms, easing: 'linear' });
       if (scrim) scrim.animate([{ opacity: scrim.style.opacity || 1 }, { opacity: close ? 0 : 1 }], { duration: ms, easing: 'ease-out' });
       if (close) setDrawer(false);

@@ -50,6 +50,11 @@
   /* Move cards with `change`, and let every card that ends up somewhere
      else slide there from where it was. */
   function reflow(change) {
+    // The page's own settle and pop (frontend/src/tailwind.css), slowed
+    // with the rest by Slow motion.
+    const root = getComputedStyle(document.documentElement);
+    const slide = { ms: window.BioMotion ? window.BioMotion.ms(240) : 240,
+                    ease: root.getPropertyValue("--ease-settle").trim() || "ease-out" };
     const before = new Map(cards().map((c) => [c, c.getBoundingClientRect()]));
     change();
     settle();
@@ -59,7 +64,7 @@
       const dx = was.left - now.left, dy = was.top - now.top;
       if ((!dx && !dy) || card.classList.contains("is-dragging")) continue;
       card.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }],
-        { duration: 160, easing: "cubic-bezier(.2,.7,.3,1)" });
+        { duration: slide.ms, easing: slide.ease });
     }
   }
 
