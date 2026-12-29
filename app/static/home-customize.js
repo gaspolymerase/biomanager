@@ -84,6 +84,7 @@
   dialog.addEventListener("close", () => {
     if (saving) return;
     drop();
+    if (landing) landing.finish();
     asHomeIs.grid.forEach((c) => grid.appendChild(c));
     asHomeIs.tray.forEach((c) => tray.appendChild(c));
     cards().forEach((c) => c.classList.toggle("is-wide", asHomeIs.wide.has(c)));
@@ -132,10 +133,12 @@
      will fill, and moves there as the pointer passes over the others; a
      copy of it follows the pointer. */
   let drag = null;
+  let landing = null;   // the copy let go, on its way into the gap
 
   form.addEventListener("pointerdown", (e) => {
     const card = e.target.closest(".home-map-card");
     if (!card || e.button !== 0 || drag) return;
+    if (landing) landing.finish();
     const grip = e.target.closest("[data-map-grip]");
     if (!grip && (e.target.closest("button") || e.pointerType !== "mouse")) return;
     drag = { card, pointer: e.pointerId, x: e.clientX, y: e.clientY, ghost: null, rested: 0 };
@@ -149,7 +152,7 @@
     ghost.style.width = box.width + "px";
     ghost.style.height = box.height + "px";
     dialog.appendChild(ghost);
-    Object.assign(drag, { ghost, frame, dx: e.clientX - box.left, dy: e.clientY - box.top });
+    Object.assign(drag, { ghost, frame, dx: e.clientX - box.left, dy: e.clientY - box.top, trail: [] });
     card.classList.add("is-dragging");
     dialog.classList.add("is-arranging");
     try { card.setPointerCapture(drag.pointer); } catch (err) { /* the pointer is gone */ }
@@ -157,8 +160,43 @@
 
   function follow(e) {
     const g = drag.ghost, f = drag.frame;
-    g.style.transform = "translate(" + (e.clientX - drag.dx - f.left - dialog.clientLeft) + "px,"
-      + (e.clientY - drag.dy - f.top - dialog.clientTop) + "px)";
+    drag.gx = e.clientX - drag.dx - f.left - dialog.clientLeft;
+    drag.gy = e.clientY - drag.dy - f.top - dialog.clientTop;
+    g.style.transform = "translate(" + drag.gx + "px," + drag.gy + "px)";
+    drag.trail.push([performance.now(), e.clientX, e.clientY]);
+    if (drag.trail.length > 5) drag.trail.shift();
+  }
+
+  // The pointer's speed as it let go (px/s), none if it had stopped.
+  function speed(trail) {
+    if (trail.length < 2) return [0, 0];
+    const a = trail[0], b = trail[trail.length - 1];
+    if (performance.now() - b[0] > 80 || b[0] - a[0] < 10) return [0, 0];
+    const dt = (b[0] - a[0]) / 1000;
+    return [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt];
+  }
+
+  /* Let go, the copy springs from where it is into the gap, carrying the
+     pointer's speed, and the card shows again once it is there. */
+  function land(card, ghost, d) {
+    const M = window.BioMotion;
+    const done = () => {
+      ghost.remove();
+      card.classList.remove("is-dragging");
+      if (landing && landing.card === card) landing = null;
+    };
+    if (!M || M.reduced() || d.gx == null) { done(); return; }
+    const box = card.getBoundingClientRect();
+    const tx = box.left - d.frame.left - dialog.clientLeft, ty = box.top - d.frame.top - dialog.clientTop;
+    const [vx, vy] = speed(d.trail);
+    const xs = M.spring(d.gx, tx, vx, 0.3, 1), ys = M.spring(d.gy, ty, vy, 0.3, 1);
+    const n = Math.max(xs.length, ys.length);
+    const at = (list, i) => list[Math.min(i, list.length - 1)];
+    const steps = Array.from({ length: n }, (_, i) => ({ transform: "translate(" + at(xs, i) + "px," + at(ys, i) + "px)" }));
+    ghost.style.transform = steps[n - 1].transform;
+    const move = ghost.animate(steps, { duration: M.lasts(steps), easing: "linear" });
+    landing = { card, finish() { move.cancel(); done(); } };
+    move.finished.then(done, () => {});
   }
 
   function place(e) {
@@ -190,13 +228,13 @@
 
   function drop() {
     if (!drag) return;
-    const { card, ghost, pointer } = drag;
+    const d = drag;
+    const { card, ghost, pointer } = d;
     clearTimeout(drag.again);
     drag = null;
     if (!ghost) return;
-    ghost.remove();
-    card.classList.remove("is-dragging");
     dialog.classList.remove("is-arranging");
+    land(card, ghost, d);
     try { card.releasePointerCapture(pointer); } catch (err) { /* already released */ }
   }
 

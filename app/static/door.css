@@ -58,11 +58,11 @@ body.door { margin: 0; min-height: 100vh; background: var(--color-surface); colo
 .door-map-link.is-you { stroke: var(--door-lab-accent); stroke-width: 2; stroke-dasharray: none; }
 .door-map-node { fill: var(--door-lab); stroke: var(--door-lab-muted); stroke-width: 1.5; }
 .door-map-node.is-you { stroke: var(--door-lab-accent); stroke-width: 2; }
-.door-map-label { fill: var(--door-lab-muted); font-size: 11px; font-weight: 500; }
+.door-map-label { fill: var(--door-lab-muted); font-size: 11px; letter-spacing: 0.006em; font-weight: 500; }
 .door-map-label.is-you { fill: var(--door-lab-ink); font-weight: 650; }
 .door-map-db { fill: var(--door-lab-ink); }
 .door-map-dbt { fill: var(--door-lab); font-size: 13px; font-weight: 650; }
-.door-map-dbs { fill: var(--door-lab); font-size: 11px; opacity: 0.75; }
+.door-map-dbs { fill: var(--door-lab); font-size: 11px; letter-spacing: 0.006em; opacity: 0.75; }
 .door-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
 
 /* The Mac app's window has no title bar (desktop_mac.py): the close,

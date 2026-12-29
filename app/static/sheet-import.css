@@ -19,7 +19,7 @@
   height: 20px;
   border-radius: 50%;
   border: 1.5px solid var(--color-sand-300);
-  font-size: 11px;
+  font-size: 11px; letter-spacing: 0.006em;
   font-weight: 650;
 }
 .si-steps li.is-current { background: var(--color-surface); color: var(--color-ink); font-weight: 600; box-shadow: var(--shadow-xs); }
@@ -111,7 +111,7 @@ tr[data-state="skip"] .si-samples { opacity: 0.45; }
 .si-down { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12px; color: var(--color-ink-soft); }
 tr.is-clash select[data-si-map] { border-color: var(--color-danger-600); }
 .si-why { font-size: 12px; color: var(--color-ink-soft); }
-.si-strength::before { content: "●"; margin-right: 5px; font-size: 10px; vertical-align: 1px; }
+.si-strength::before { content: "●"; margin-right: 5px; font-size: 10px; letter-spacing: 0.012em; vertical-align: 1px; }
 .si-strength[data-strength="sure"]::before { color: var(--color-ok-700); }
 .si-strength[data-strength="likely"]::before { color: var(--color-warn-700); }
 

@@ -160,4 +160,37 @@ assert.equal(M.ms(100), 500);
 assert.equal(M.slow(false), false);
 assert.equal(M.ms(100), 100);
 
+// A menu in a <details> goes back into its button however it is closed,
+// its "toggle" coming once it has gone, and turns round if clicked open again.
+const box = doc.createElement('details');
+box.innerHTML = '<summary>More</summary><div style="animation-name: menu-grow">…</div>';
+doc.body.appendChild(box);
+let toggles = 0;
+box.addEventListener('toggle', () => { toggles += 1; });
+box.open = true;
+await new Promise((resolve) => setTimeout(resolve, 20));
+toggles = 0;
+played.length = 0;
+box.open = false;
+assert.ok(box.open && box.hasAttribute('data-leaving'), 'still there while it leaves');
+assert.equal(played.length, 1);
+played[0].end();
+await new Promise((resolve) => setTimeout(resolve, 20));   // jsdom sends "toggle" a little later
+assert.ok(!box.open && !box.hasAttribute('data-leaving'), 'shut once it has gone');
+assert.equal(toggles, 1);
+box.open = true;
+await tick();
+played.length = 0;
+box.querySelector('summary').click();
+assert.ok(box.hasAttribute('data-leaving'), 'its own button sends it back the same way');
+box.querySelector('summary').click();
+assert.ok(box.open && !box.hasAttribute('data-leaving') && played[0].reversed, 'clicked again, it turns round');
+// A <details> with nothing that grew in shuts at once, as before.
+const plain = doc.createElement('details');
+plain.innerHTML = '<summary>Notes</summary><p>Text</p>';
+doc.body.appendChild(plain);
+plain.open = true;
+plain.open = false;
+assert.ok(!plain.open);
+
 console.log('dialog leaving: ok');

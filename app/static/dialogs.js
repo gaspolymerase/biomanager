@@ -703,4 +703,78 @@
       leave(d);
     });
   })();
+
+  // ------------------------------------------------------------ menus leaving
+  // A menu in a <details> (a toolbar's ⋯, a column's menu, a popover) grew
+  // out of its button; it goes back into it the same way, quicker, however
+  // it is closed: its button again, a click outside, Esc, or a script's
+  // `open = false`. Clicked open again on the way out, it turns round from
+  // where it is. Its "toggle" comes once it has gone.
+  (function () {
+    var Details = window.HTMLDetailsElement;
+    var desc = Details && Object.getOwnPropertyDescriptor(Details.prototype, "open");
+    if (!desc || !desc.set || typeof Element.prototype.animate !== "function") return;
+    var going = new WeakMap();
+
+    // The surface that grew in (frontend/src/tailwind.css: menu-grow, pop-in).
+    function surface(d) {
+      for (var el = d.firstElementChild; el; el = el.nextElementSibling) {
+        if (el.tagName !== "SUMMARY" && /menu-grow|pop-in/.test(getComputedStyle(el).animationName || "")) return el;
+      }
+      return null;
+    }
+    function shut(d) {
+      if (going.has(d)) return;
+      var s = d.open && d.isConnected && !document.hidden ? surface(d) : null;
+      if (!s) { desc.set.call(d, false); return; }
+      var style = getComputedStyle(s);
+      var M = window.BioMotion;
+      var still = M && M.reduced();
+      var to = still ? { opacity: 0 }
+        : /pop-in/.test(style.animationName) ? { opacity: 0, transform: "translateY(-4px) scale(0.98)" }
+        : { opacity: 0, transform: "scale(0.95)" };
+      // From where it is now, so one closed while still growing doesn't jump.
+      var from = { opacity: style.opacity || "1" };
+      if (to.transform) from.transform = style.transform || "none";
+      var a = s.animate([from, to], { duration: M ? M.ms(140) : 140, easing: "ease-in", fill: "forwards" });
+      going.set(d, a);
+      d.setAttribute("data-leaving", "");
+      a.finished.then(function () {
+        if (going.get(d) !== a) return;   // opened again on the way out
+        going.delete(d);
+        d.removeAttribute("data-leaving");
+        desc.set.call(d, false);
+        a.cancel();
+      }, function () {});
+    }
+    function stay(d) {
+      var a = going.get(d);
+      if (!a) return false;
+      going.delete(d);
+      d.removeAttribute("data-leaving");
+      a.reverse();
+      a.finished.then(function () { a.cancel(); }, function () {});
+      return true;
+    }
+
+    Object.defineProperty(Details.prototype, "open", {
+      configurable: true,
+      enumerable: desc.enumerable,
+      get: desc.get,
+      set: function (value) {
+        if (value) { if (!stay(this)) desc.set.call(this, true); }
+        else shut(this);
+      },
+    });
+
+    // Its own button: the browser would shut it at once, or, on the way
+    // out, open it as it goes.
+    document.addEventListener("click", function (event) {
+      var summary = event.target.closest && event.target.closest("summary");
+      var d = summary && summary.parentElement;
+      if (!d || d.tagName !== "DETAILS" || summary !== d.querySelector(":scope > summary") || event.defaultPrevented) return;
+      if (going.has(d)) { event.preventDefault(); stay(d); }
+      else if (d.open && surface(d)) { event.preventDefault(); shut(d); }
+    }, true);
+  })();
 })();

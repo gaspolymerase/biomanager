@@ -927,7 +927,7 @@
 
 @utility kbd-chip {
   @apply inline-flex h-[17px] min-w-[17px] items-center justify-center rounded
-         bg-sand-200/80 px-1 font-sans text-[11px] font-medium leading-none text-muted;
+         bg-sand-200/80 px-1 font-sans text-[11px] tracking-[0.006em] font-medium leading-none text-muted;
 }
 
 /* --- Grouped box -------------------------------------------------------- */
@@ -1059,7 +1059,7 @@
     box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.12);
   }
   .seg-item:has(> input:focus-visible) { box-shadow: var(--focus-ring); }
-  .seg-count { @apply ml-0.5 text-[11px] font-semibold text-muted; }
+  .seg-count { @apply ml-0.5 text-[11px] tracking-[0.006em] font-semibold text-muted; }
   .seg-item.is-active .seg-count { @apply text-brand-600/70; }
 
   /* --- Flash messages --------------------------------------------------- */
@@ -1215,7 +1215,7 @@
 
   /* macOS sidebar headers: small, semibold, secondary — not uppercase. */
   .rail-group-label {
-    @apply truncate px-2 pb-1 pt-3.5 text-[11px] font-semibold text-muted;
+    @apply truncate px-2 pb-1 pt-3.5 text-[11px] tracking-[0.006em] font-semibold text-muted;
   }
 
   /* The current place is a soft tint of the accent, not a solid block. */
@@ -1337,7 +1337,7 @@
   }
   .rail-peek-tab:hover { @apply bg-brand-600/15 text-brand-800 no-underline; }
   .rail-peek-section { @apply flex flex-col border-t border-hairline pt-2; }
-  .rail-peek-label { @apply pb-1 text-[11px] font-semibold text-muted; }
+  .rail-peek-label { @apply pb-1 text-[11px] tracking-[0.006em] font-semibold text-muted; }
   .rail-peek-empty { @apply text-[12px] text-muted; }
   .rail-peek-row {
     @apply -mx-1.5 flex items-baseline gap-2 rounded-md px-1.5 py-[3px] text-ink no-underline;
@@ -1346,7 +1346,7 @@
   .rail-peek-row-title { @apply min-w-0 flex-1 truncate; }
   .rail-peek-row-title.ident { @apply flex-none; }
   .rail-peek-row-detail { @apply min-w-0 flex-1 truncate text-[12px] text-muted; }
-  .rail-peek-when { @apply shrink-0 text-[11px] text-muted; }
+  .rail-peek-when { @apply shrink-0 text-[11px] tracking-[0.006em] text-muted; }
   .rail-peek-when.is-overdue { @apply font-semibold text-danger-600; }
 
   /* More and Help: a button that opens its menu beside the sidebar
@@ -1355,7 +1355,7 @@
   .rail-item .rail-chev { @apply ml-auto size-[10px] text-muted; }
   body[data-rail="closed"] .rail-item .rail-chev { @apply hidden; }
   .menu.rail-pop { @apply fixed right-auto top-auto w-56; }
-  .rail-pop-head { @apply px-2.5 pb-0.5 pt-1 text-[11px] font-semibold text-muted; }
+  .rail-pop-head { @apply px-2.5 pb-0.5 pt-1 text-[11px] tracking-[0.006em] font-semibold text-muted; }
   .menu-item.is-current { @apply font-semibold; }
 
   /* A device's name in the device list: plain text until it is edited. */
@@ -1530,7 +1530,7 @@
   .menu[hidden] { display: none; }
   .menu-head { @apply flex flex-col gap-0.5 px-2.5 py-2; }
   .menu-head-name { @apply truncate text-[13px] font-semibold text-ink; }
-  .menu-head-meta { @apply truncate text-[11px] text-muted; }
+  .menu-head-meta { @apply truncate text-[11px] tracking-[0.006em] text-muted; }
   .menu-rule { @apply mx-2 my-1 h-px bg-hairline; }
   .menu-item {
     @apply flex h-7 w-full cursor-pointer items-center gap-2 rounded-[9px] px-2.5
@@ -1604,7 +1604,7 @@
     }
     .phone-tab {
       @apply flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5
-             rounded-full border-0 bg-transparent text-[10px] font-semibold text-ink-soft no-underline;
+             rounded-full border-0 bg-transparent text-[10px] tracking-[0.012em] font-semibold text-ink-soft no-underline;
       transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-slow) var(--ease-settle);
     }
     .phone-tab:hover { @apply no-underline; }
@@ -1691,7 +1691,7 @@
   }
   /* A short name of three to five letters (THX) is a pill: a circle holds two. */
   .owner-badge:is([data-len="3"], [data-len="4"], [data-len="5"]) { @apply w-auto min-w-[22px] px-[5px] tracking-normal; }
-  .owner-badge-lg { @apply size-7 text-[11px]; }
+  .owner-badge-lg { @apply size-7 text-[11px] tracking-[0.006em]; }
   .owner-badge-lg:is([data-len="3"], [data-len="4"], [data-len="5"]) { @apply w-auto min-w-7 px-1.5; }
   .owner-cell { @apply inline-flex min-w-0 items-center gap-1.5; }
   .owner-cell-name { @apply truncate text-[12px] text-ink-soft; }
@@ -1773,7 +1773,7 @@
     margin-top: 34px;
     box-shadow: none;
   }
-  .page-tabs .seg-count { @apply rounded-full bg-sand-200/70 px-1.5 text-[11px] text-muted; }
+  .page-tabs .seg-count { @apply rounded-full bg-sand-200/70 px-1.5 text-[11px] tracking-[0.006em] text-muted; }
   .page-tabs .seg-count.is-alert { @apply bg-danger-50 text-danger-700; }
 
   /* The tabs with what filters every tab (whose records) at their right,
@@ -2028,9 +2028,9 @@
     @apply font-serif text-[10px] font-semibold tracking-[-0.02em] text-sand-500;
   }
   .dt-col-type.is-text::before { content: "Aa"; }
-  .dt-col-type.is-number { @apply text-[11px] font-semibold text-sand-500; }
+  .dt-col-type.is-number { @apply text-[11px] tracking-[0.006em] font-semibold text-sand-500; }
   .dt-col-type.is-number::before { content: "#"; }
-  .dt-col-type.is-id { @apply text-[10px] font-bold text-sand-500; }
+  .dt-col-type.is-id { @apply text-[10px] tracking-[0.012em] font-bold text-sand-500; }
   .dt-col-type.is-id::before { content: "ID"; }
 
   /* Row glyph in the primary-name column (also an injected inline SVG). */
@@ -2064,7 +2064,7 @@
 
   .dt-status {
     @apply inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-2 py-px
-           text-[11px] font-medium leading-5 text-ink-soft;
+           text-[11px] tracking-[0.006em] font-medium leading-5 text-ink-soft;
   }
   .dt-status::before { content: ""; @apply size-[5px] shrink-0 rounded-full bg-sand-400; }
 
@@ -2191,7 +2191,7 @@
     @apply bg-surface font-semibold text-ink;
     box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.12);
   }
-  .dt-chip-count { @apply text-[11px] font-semibold tabular-nums text-muted; }
+  .dt-chip-count { @apply text-[11px] tracking-[0.006em] font-semibold tabular-nums text-muted; }
   .dt-chip[aria-pressed="true"] .dt-chip-count { @apply text-brand-700; }
 
   /* --- Saved views, filter chips, who is here (static/sheet-views.js) -- */
@@ -2216,7 +2216,7 @@
   .dt-here:empty { @apply hidden; }
   .dt-here-faces { @apply flex; }
   .dt-here-face {
-    @apply -ml-1.5 grid size-6 place-items-center rounded-full text-[10px] font-bold first:ml-0;
+    @apply -ml-1.5 grid size-6 place-items-center rounded-full text-[10px] tracking-[0.012em] font-bold first:ml-0;
     box-shadow: 0 0 0 2px var(--color-surface);
   }
   .dt-here-face[data-tone="sky"]    { @apply bg-sky-100 text-sky-800; }
@@ -2314,9 +2314,9 @@
     @apply fixed right-auto top-auto z-100 max-h-[min(420px,70vh)] w-64 overflow-y-auto;
     transform-origin: top left;
   }
-  .dt-pop .menu-label { @apply px-2.5 pb-1 pt-1.5 text-[11px] font-semibold text-muted; }
+  .dt-pop .menu-label { @apply px-2.5 pb-1 pt-1.5 text-[11px] tracking-[0.006em] font-semibold text-muted; }
   .dt-pop-label { @apply min-w-0 flex-1 truncate text-left; }
-  .dt-pop-count { @apply shrink-0 text-[11px] tabular-nums text-muted; }
+  .dt-pop-count { @apply shrink-0 text-[11px] tracking-[0.006em] tabular-nums text-muted; }
   .dt-pop .menu-item:hover .dt-pop-count { @apply text-white/80; }
   .dt-pop-back { @apply font-semibold; }
 
@@ -2378,13 +2378,13 @@
   .dt-inspector-muted { @apply text-[12px] text-muted; }
   .dt-inspector-label { @apply m-0 pb-2 text-[12px] font-semibold text-muted; }
   .dt-inspector :is(.dt-inspector-fields, .dt-inspector-chips) :is(.status-pill, .sex-pill, .scope-pill) {
-    @apply inline-block rounded-full px-2 text-[11px] font-semibold capitalize leading-5;
+    @apply inline-block rounded-full px-2 text-[11px] tracking-[0.006em] font-semibold capitalize leading-5;
   }
   .dt-history { @apply m-0 flex list-none flex-col p-0; }
   .dt-history > li { @apply border-b py-2 first:pt-0 last:border-b-0 last:pb-0; border-color: var(--sheet-rule); }
   .dt-history-what { @apply text-[13px] font-semibold text-ink; }
   .dt-history-change { @apply break-words text-[12px] text-ink-soft; }
-  .dt-history-when { @apply mt-0.5 text-[11px] text-muted; }
+  .dt-history-when { @apply mt-0.5 text-[11px] tracking-[0.006em] text-muted; }
   .dt-rack-mini { @apply grid gap-1; }
   .dt-rack-cell {
     @apply grid aspect-[4/3] min-w-0 place-items-center truncate rounded-md bg-sand-300/25 font-mono text-[10px]
@@ -2503,7 +2503,7 @@
   /* "Mouse · 12" — where a sample came from. */
   .source-chip { @apply inline-flex max-w-full items-center gap-1.5 truncate; }
   .source-chip-kind {
-    @apply shrink-0 rounded-md bg-sand-100 px-1.5 py-px text-[11px] font-medium text-muted;
+    @apply shrink-0 rounded-md bg-sand-100 px-1.5 py-px text-[11px] tracking-[0.006em] font-medium text-muted;
   }
 
   .sheet-table input[type="checkbox"] { @apply size-3.5 cursor-pointer accent-brand-600; }
@@ -2561,10 +2561,10 @@
   .sheet-table .cell-text.is-empty.is-placeholder:not(.from-colony) { @apply text-muted; }
   .sheet-table .cell-text.is-date { @apply tabular-nums; }
   .sheet-table .cell-text.status-pill {
-    @apply inline-block h-5.5 w-auto max-w-full rounded-full px-2 pr-5 align-middle text-[11px] font-semibold capitalize leading-5;
+    @apply inline-block h-5.5 w-auto max-w-full rounded-full px-2 pr-5 align-middle text-[11px] tracking-[0.006em] font-semibold capitalize leading-5;
   }
   .sheet-table .cell-text.sex-pill {
-    @apply inline-block h-5.5 w-9 rounded-full px-0 text-center align-middle text-[11px] font-semibold leading-5;
+    @apply inline-block h-5.5 w-9 rounded-full px-0 text-center align-middle text-[11px] tracking-[0.006em] font-semibold leading-5;
   }
   .sheet-table .cell-text.sex-pill.is-empty { @apply bg-transparent; }
   .sheet-table .cell-text.scope-pill {
@@ -2610,7 +2610,7 @@
   .sheet-lock svg { @apply size-3; }
 
   .sheet-num { @apply px-2 text-right font-medium tabular-nums text-ink-soft; }
-  .sheet-unit { @apply ml-0.5 text-[11px] font-normal text-muted; }
+  .sheet-unit { @apply ml-0.5 text-[11px] tracking-[0.006em] font-normal text-muted; }
   .sheet-empty { @apply text-sand-300; }
 
   /* Pill dropdowns. appearance:none drops the native arrow; a quiet
@@ -2618,7 +2618,7 @@
   .sheet-table select.sex-pill,
   .sheet-table select.status-pill {
     @apply h-5.5 cursor-pointer rounded-full border-transparent px-2
-           text-[11px] font-semibold;
+           text-[11px] tracking-[0.006em] font-semibold;
     background-image: none;
     background-repeat: no-repeat;
     background-position: right 4px center;
@@ -2945,7 +2945,7 @@
   .wn-chapters span { @apply truncate; }
   .wn-chapters i { @apply block h-[3px] overflow-hidden rounded-full; background: color-mix(in oklab, var(--color-ink) 12%, transparent); }
   .wn-chapters b { @apply block h-full rounded-full bg-brand-600; width: calc(var(--wn-part, 0) * 100%); }
-  .wn-caption { @apply mt-1 mb-0 text-[11px] text-muted; }
+  .wn-caption { @apply mt-1 mb-0 text-[11px] tracking-[0.006em] text-muted; }
 
   /* The two pages of words, centred on the same stage. */
   .wn-sheet { @apply my-auto grid gap-5 py-2; }
@@ -3118,7 +3118,7 @@
   .util-tile:hover { box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 1px var(--color-brand-600), var(--glass-lift); }
   .util-tile b { @apply flex items-center gap-1.5 text-[13px] font-semibold; }
   .util-tile span { @apply text-[13px] leading-snug text-ink-soft; }
-  .util-tile small { @apply mt-auto pt-1 text-[11px] text-muted; }
+  .util-tile small { @apply mt-auto pt-1 text-[11px] tracking-[0.006em] text-muted; }
   .util-tile.is-new { @apply text-brand-700; background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand-600) 45%, transparent); }
   .util-tile.is-new b .icon { @apply size-3.5; }
   /* A tool's own recent sums, under it: click one to have it back. */
@@ -3197,7 +3197,7 @@
   .util-lab-head, .util-lab-row { @apply grid items-center gap-1.5; }
   .util-lab-head.is-input, .util-lab-row.is-input { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 0.8fr) minmax(0, 0.9fr) 1.75rem; }
   .util-lab-head.is-output, .util-lab-row.is-output { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 1fr) 1.75rem; }
-  .util-lab-head small { @apply text-[11px] font-normal text-muted; }
+  .util-lab-head small { @apply text-[11px] tracking-[0.006em] font-normal text-muted; }
   .util-lab-row { @apply mb-1.5; }
   .util-lab-row input { @apply field h-7.5 min-w-0 text-[13px]; }
   .util-lab-problem { @apply col-span-full text-[12px] text-danger-700 empty:hidden; }
@@ -3326,7 +3326,7 @@
   .zfish-rack-grid { @apply grid gap-1 overflow-x-auto rounded-xl bg-sand-100 p-2; }
   .zfish-rack-corner { @apply size-full; }
   .zfish-rack-col-label, .zfish-rack-row-label {
-    @apply grid place-items-center text-[11px] font-semibold text-muted;
+    @apply grid place-items-center text-[11px] tracking-[0.006em] font-semibold text-muted;
   }
   .zfish-rack-cell {
     @apply flex min-h-[52px] flex-col gap-1 rounded-lg border border-dashed border-sand-300
@@ -3345,7 +3345,7 @@
   }
   .zfish-tube.is-dragging { @apply opacity-40; }
   .zfish-tube-id { @apply font-mono text-[11px] font-semibold text-ink; }
-  .zfish-tube-line { @apply truncate text-[10px] text-muted; }
+  .zfish-tube-line { @apply truncate text-[10px] tracking-[0.012em] text-muted; }
   .zfish-tube-stock { @apply border-ok-200 bg-ok-50; }
   .zfish-tube-breeding, .zfish-tube-mating { @apply border-brand-200 bg-brand-50; }
   .zfish-tube-experiment { @apply border-info-200 bg-info-50; }
@@ -3390,7 +3390,7 @@
   .plasmid-id-cell { @apply flex items-center gap-1.5; }
   .plasmid-seq-btn {
     @apply inline-flex h-5.5 shrink-0 items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-1.5
-           text-[11px] font-semibold text-brand-700 no-underline hover:border-brand-400 hover:bg-brand-100 hover:no-underline;
+           text-[11px] tracking-[0.006em] font-semibold text-brand-700 no-underline hover:border-brand-400 hover:bg-brand-100 hover:no-underline;
   }
   .plasmid-seq-btn svg { @apply size-3; }
   .plasmid-seq-btn.is-empty { @apply border-dashed border-sand-300 bg-transparent font-medium text-muted hover:text-ink-soft; }
@@ -3492,7 +3492,7 @@
   .biocal-list { @apply p-3; }
   .biocal-list-group + .biocal-list-group { @apply mt-3; }
   .biocal-list-day {
-    @apply rounded-t-xl border border-b-0 border-hairline bg-sand-50 px-3 py-1.5 text-[11px]
+    @apply rounded-t-xl border border-b-0 border-hairline bg-sand-50 px-3 py-1.5 text-[11px] tracking-[0.006em]
            font-semibold text-muted;
   }
   .biocal-list-rows { @apply m-0 list-none overflow-hidden rounded-b-xl border border-hairline p-0; }
@@ -3764,7 +3764,7 @@
   }
   .rack-corner { @apply size-full; }
   .rack-col-label, .rack-row-label {
-    @apply grid place-items-center text-[11px] font-semibold text-muted tabular-nums;
+    @apply grid place-items-center text-[11px] tracking-[0.006em] font-semibold text-muted tabular-nums;
   }
   .rack-col-label { @apply h-5; }
   .rack-cell {
@@ -3815,11 +3815,11 @@
   }
   .rack-tile-flag { @apply size-1.5 shrink-0 rounded-full bg-warn-600; }
   .rack-tile-badge {
-    @apply ml-auto shrink-0 rounded-full bg-sand-100 px-1.5 text-[10px] font-semibold leading-4
+    @apply ml-auto shrink-0 rounded-full bg-sand-100 px-1.5 text-[10px] tracking-[0.012em] font-semibold leading-4
            text-muted tabular-nums;
   }
   .rack-tile-foot { @apply flex min-w-0 items-baseline gap-1; }
-  .rack-tile-sub { @apply min-w-0 truncate text-[11px] text-muted; }
+  .rack-tile-sub { @apply min-w-0 truncate text-[11px] tracking-[0.006em] text-muted; }
   .rack-tile-pos { @apply ml-auto shrink-0 font-mono text-[10px] font-medium text-muted tabular-nums; }
 
   /* Tone by purpose — the same palette as the status pills. */
@@ -3838,7 +3838,7 @@
      rack-grid.js) holds them all. */
   .rack-stack-toggle {
     @apply absolute -top-1.5 -left-1.5 z-10 grid size-4.5 cursor-pointer place-items-center rounded-full border-0
-           bg-warn-600 text-[11px] leading-none font-bold text-white shadow-xs;
+           bg-warn-600 text-[11px] tracking-[0.006em] leading-none font-bold text-white shadow-xs;
   }
   .rack-stack-toggle:hover, .rack-stack-toggle:focus-visible { @apply ring-2 ring-warn-200; }
   .rack-stack-toggle.is-match { @apply ring-2 ring-brand-500; }
@@ -3975,7 +3975,7 @@
   .cmdk-row.is-active { background: var(--palette-row); }
   .cmdk-row-type {
     @apply w-[62px] shrink-0 rounded-full bg-sand-100 px-1.5 py-0.5 text-center
-           text-[11px] font-semibold text-muted;
+           text-[11px] tracking-[0.006em] font-semibold text-muted;
   }
   /* An action: its icon in a soft round well, where a record has its kind. */
   .cmdk-row-icon {
@@ -4181,7 +4181,7 @@
 
   .dense-table th {
     @apply relative border-b border-hairline bg-sand-50 px-1.5 py-1.5 text-left
-           align-bottom text-[11px] font-semibold leading-tight text-muted;
+           align-bottom text-[11px] tracking-[0.006em] font-semibold leading-tight text-muted;
   }
   .dense-table td { @apply border-b border-sand-100 px-1 py-px align-middle; }
   .dense-table tbody td { border-bottom-width: var(--row-rule); }   /* none under the last row */
@@ -4206,7 +4206,7 @@
   .table-wrap::-webkit-scrollbar-thumb:hover, .dt-scroll::-webkit-scrollbar-thumb:hover {
     @apply bg-sand-400;
   }
-  .nested-table { @apply min-w-0 text-[11px]; }
+  .nested-table { @apply min-w-0 text-[11px] tracking-[0.006em]; }
 
   /* Editable cells: borderless until touched, so a wide table reads as a
      grid of values rather than a wall of input boxes. */
@@ -4317,7 +4317,7 @@
   .litter-form-grid { @apply grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] items-end gap-2.5; }
   .litter-form-grid label { @apply flex min-w-0 flex-col gap-px; }
   .litter-form-grid span {
-    @apply truncate text-[11px] font-semibold text-muted;
+    @apply truncate text-[11px] tracking-[0.006em] font-semibold text-muted;
   }
   .strain-table th:nth-child(5), .strain-table td:nth-child(5) { width: 28%; }
 
@@ -4361,7 +4361,7 @@
   }
   .breeder-head-grid > div { @apply flex min-w-0 flex-col gap-px; }
   .breeder-head-grid span {
-    @apply text-[11px] font-semibold text-sand-500;
+    @apply text-[11px] tracking-[0.006em] font-semibold text-sand-500;
   }
   .breeder-head-grid strong { @apply break-words text-[12px] font-semibold text-ink; }
 
@@ -4386,7 +4386,7 @@
   .notice-item:hover { @apply border-sand-300; }
   .notice-item strong { @apply text-[13px] font-semibold text-ink; }
   .notice-item p { @apply my-1 text-[13px] leading-snug text-ink-soft; }
-  .notice-item small { @apply text-[11px] text-muted; }
+  .notice-item small { @apply text-[11px] tracking-[0.006em] text-muted; }
   .notice-item.unread { @apply border-brand-200 bg-brand-50/60; }
 
   /* --- Dialog helpers used by the module templates ---------------------- */
@@ -4571,7 +4571,7 @@
   .experiment-card-meta svg { @apply size-[13px] text-sand-400; }
 
   .experiment-status-pill {
-    @apply inline-block rounded-md bg-sand-100 px-2 py-0.5 text-[11px] font-bold
+    @apply inline-block rounded-md bg-sand-100 px-2 py-0.5 text-[11px] tracking-[0.006em] font-bold
            text-muted;
   }
   .experiment-status-pill[data-status="active"]    { @apply bg-ok-50 text-ok-700; }
@@ -4681,7 +4681,7 @@
   .selbar-weigh { @apply flex items-center gap-1.5 rounded-full bg-sand-300/25 py-0.5 pl-3 pr-1; }
   .selbar-weigh-id { @apply min-w-0 flex-1 truncate font-mono text-[12px] font-medium; }
   .selbar-form .selbar-weigh input { @apply h-7 w-[72px] min-w-0 text-right font-mono; }
-  .selbar-weigh-unit { @apply pr-1.5 text-[11px] text-muted; }
+  .selbar-weigh-unit { @apply pr-1.5 text-[11px] tracking-[0.006em] text-muted; }
   .menu.selbar-more-menu { @apply fixed top-auto z-[70] flex w-56 flex-col; transform-origin: bottom right; }
   .menu.selbar-more-menu[hidden] { display: none; }
   .selbar-more-menu .selbar-act { @apply h-8 w-full justify-start rounded-[9px] px-2.5; }
@@ -4794,7 +4794,7 @@
            transition-shadow hover:shadow-sm;
   }
   .board-card.is-dragging { @apply cursor-grabbing opacity-50; }
-  .board-card-top { @apply flex items-center justify-between gap-2 text-[11px]; }
+  .board-card-top { @apply flex items-center justify-between gap-2 text-[11px] tracking-[0.006em]; }
   .board-card-name { @apply mt-0.5 truncate text-[13px] font-semibold text-ink; }
   .board-card-meta { @apply truncate text-[12px] text-muted; }
 
@@ -4832,7 +4832,7 @@
   .spend-figure-label { @apply truncate text-[12px] text-muted; }
   .spend-figure strong { @apply text-[22px] font-semibold tracking-[-0.02em] text-ink; line-height: 1.2; }
   .spend-figure.is-hero strong { @apply text-[28px]; }
-  .spend-figure-note { @apply text-[11px] text-muted; }
+  .spend-figure-note { @apply text-[11px] tracking-[0.006em] text-muted; }
   .spend-cards { @apply grid gap-4; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); }
   .spend-cards:has(.spend-card-limits[hidden]) { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 900px) { .spend-cards { grid-template-columns: minmax(0, 1fr); } }
@@ -4852,7 +4852,7 @@
   .spend-svg { @apply block; }
   .spend-grid { stroke: var(--color-hairline); stroke-width: 1; opacity: 0.6; }
   .spend-base { stroke: var(--color-hairline); stroke-width: 1; }
-  .spend-tick { fill: var(--color-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .spend-tick { fill: var(--color-muted); font-size: 11px; letter-spacing: 0.006em; font-variant-numeric: tabular-nums; }
   .spend-hit { fill: transparent; }
   .spend-col { outline: none; cursor: default; }
   .spend-col.is-hover .spend-hit, .spend-col:focus-visible .spend-hit { fill: color-mix(in srgb, var(--color-ink) 5%, transparent); }
@@ -4893,7 +4893,7 @@
   .spend-limit-list { @apply flex flex-col gap-3; }
   .spend-limit-head { @apply flex items-baseline gap-2 text-[13px]; }
   .spend-limit-name { @apply truncate font-semibold text-ink; }
-  .spend-limit-kind { @apply text-[11px] text-muted; }
+  .spend-limit-kind { @apply text-[11px] tracking-[0.006em] text-muted; }
   .spend-limit-figure { @apply ml-auto whitespace-nowrap text-ink-soft tabular-nums; }
   .spend-meter { @apply mt-1 h-2 overflow-hidden rounded-full; background: var(--spend-track); }
   .spend-meter span { @apply block h-full rounded-full; background: var(--spend-bar); }
@@ -5286,7 +5286,7 @@
 
   .cage-mice-table { @apply w-max border-separate border-spacing-0 rounded-lg border border-hairline bg-surface; }
   .cage-mice-table thead th {
-    @apply h-7 border-b border-hairline bg-sand-50 px-2 text-left text-[11px] font-semibold text-muted;
+    @apply h-7 border-b border-hairline bg-sand-50 px-2 text-left text-[11px] tracking-[0.006em] font-semibold text-muted;
   }
   /* The cage's own small table sits inside a sheet row: its header is not
      the sheet's, so it must not stick under the sheet's toolbar (where it
@@ -5364,7 +5364,7 @@
   input.choice-name:focus { @apply outline-none; border-color: var(--focus-border); box-shadow: var(--focus-ring); background: var(--color-surface); }
   .choice-name.is-fixed { @apply flex items-center gap-1.5; }
   .choice-name.is-fixed .icon { @apply size-3.5 text-sand-400; }
-  .choice-name.is-fixed small { @apply rounded-full px-1.5 text-[11px] font-normal text-muted; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+  .choice-name.is-fixed small { @apply rounded-full px-1.5 text-[11px] tracking-[0.006em] font-normal text-muted; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
   .choice.is-built-in { background: color-mix(in srgb, var(--glass-solid) 60%, transparent); }
   .choice-uses { @apply shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] text-ink-soft; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
   .choice-uses.is-none { @apply bg-transparent text-muted; }
@@ -5516,7 +5516,7 @@
   }
   .home-brief-mark .icon { @apply size-[18px]; }
   .home-brief-text { @apply min-w-0 flex-1 basis-[320px]; }
-  .home-brief-label { @apply text-[11px] font-semibold text-brand-700; }
+  .home-brief-label { @apply text-[11px] tracking-[0.006em] font-semibold text-brand-700; }
   .home-brief-text p { @apply m-0 mt-0.5 text-[15px] leading-relaxed text-ink; }
   .home-brief-text a { @apply text-ink no-underline; }
   .home-brief-text a:hover { @apply text-brand-700 underline; }
@@ -5561,7 +5561,7 @@
     color: var(--color-on-brand, #fff);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 4px 14px color-mix(in srgb, var(--color-brand-600) 35%, transparent);
   }
-  .home-day-dow { @apply text-[11px] opacity-80; }
+  .home-day-dow { @apply text-[11px] tracking-[0.006em] opacity-80; }
   .home-day-n { @apply text-[17px] font-semibold tabular-nums; }
   .home-day-dots { @apply mt-[3px] flex h-1.5 justify-center gap-[3px]; }
   .home-day-dots i { @apply size-[5px] rounded-full bg-sand-400; }
@@ -5754,7 +5754,7 @@
   .newdb-sec-head h3 { @apply m-0 text-[13px] font-semibold text-ink; }
   .newdb-sec-head small { @apply text-[12px] text-muted tabular-nums; }
   .newdb-chips-group { @apply flex flex-col gap-1.5; }
-  .newdb-chips-group h4 { @apply m-0 text-[11px] font-semibold text-muted; }
+  .newdb-chips-group h4 { @apply m-0 text-[11px] tracking-[0.006em] font-semibold text-muted; }
   .newdb-chips { @apply flex flex-wrap gap-1.5; }
   .newdb-chip {
     @apply inline-flex h-7 cursor-pointer select-none items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-soft
@@ -5862,7 +5862,7 @@
   .bell-btn .icon { @apply size-[15px]; }
   .bell-badge {
     @apply absolute -right-1 -top-1 min-w-[16px] rounded-full bg-danger-600 px-1 text-center
-           text-[10px] font-bold leading-4 text-white;
+           text-[10px] tracking-[0.012em] font-bold leading-4 text-white;
   }
   .bell-badge[hidden] { display: none; }
   .notif-menu { @apply w-[340px] max-w-[calc(100vw-16px)] p-0; }
@@ -5880,7 +5880,7 @@
   .notif-text { @apply text-[13px] leading-snug text-ink; }
   .notif-item.is-unread .notif-text { @apply font-semibold; }
   .notif-sub { @apply text-[12px] leading-snug text-muted; }
-  .notif-meta { @apply text-[11px] text-sand-500; }
+  .notif-meta { @apply text-[11px] tracking-[0.006em] text-sand-500; }
   .notif-empty, .notif-loading { @apply px-4 py-6 text-center text-[13px] leading-snug text-muted; }
   .notif-all { @apply block px-3 py-2 text-center text-[13px] font-medium text-brand-700 no-underline; }
   .notif-all:hover { @apply bg-sand-100 no-underline; }
@@ -6124,12 +6124,12 @@ tr.is-scanned > td:first-child {
   }
   .set-link-text { @apply flex min-w-0 flex-col; }
   /* What a pane is set to now, under its name. */
-  .set-link-sub { @apply truncate text-[11px] font-normal text-muted; }
+  .set-link-sub { @apply truncate text-[11px] tracking-[0.006em] font-normal text-muted; }
   .set-link:hover { @apply bg-sand-100; }
   /* The open pane: a soft tint of the accent, as in the sidebar. */
   .set-link.is-on { @apply bg-brand-600/14 font-semibold text-brand-800; }
   .set-link-label { @apply min-w-0 truncate; }
-  .set-link-badge { @apply ml-auto shrink-0 rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold leading-[17px] text-white; }
+  .set-link-badge { @apply ml-auto shrink-0 rounded-full bg-brand-600 px-1.5 text-[11px] tracking-[0.006em] font-semibold leading-[17px] text-white; }
   .set-search-none { @apply px-2 py-2 text-[13px] text-muted; }
 
   .set-ico { @apply grid size-[22px] shrink-0 place-items-center rounded-md; }
@@ -6412,7 +6412,7 @@ tr.is-scanned > td:first-child {
   .gallery-motion-use { @apply text-[12px] text-muted; }
   .gallery-row { @apply flex flex-wrap items-center gap-2.5; }
   .gallery-type-row { @apply flex items-baseline gap-4; }
-  .gallery-type-px { @apply w-12 shrink-0 text-right text-[11px] font-semibold text-muted tabular-nums; }
+  .gallery-type-px { @apply w-12 shrink-0 text-right text-[11px] tracking-[0.006em] font-semibold text-muted tabular-nums; }
   .gallery-type-sample { @apply min-w-0 truncate text-ink; }
   .gallery-swatches { @apply grid gap-2; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .gallery-swatch { @apply flex items-center gap-2 rounded-xl border border-hairline bg-surface p-2 text-[12px] text-ink-soft; }

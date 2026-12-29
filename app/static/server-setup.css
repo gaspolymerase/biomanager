@@ -27,7 +27,7 @@
   height: 22px;
   border-radius: 50%;
   border: 1.5px solid var(--color-sand-300);
-  font-size: 11px;
+  font-size: 11px; letter-spacing: 0.006em;
   font-weight: 650;
 }
 .ss-steps li.is-current { background: var(--color-surface); color: var(--color-ink); font-weight: 600; box-shadow: var(--shadow-xs); }
@@ -128,10 +128,10 @@
   border-radius: 50%;
   box-sizing: border-box;
 }
-.ss-progress li[data-state="done"]::before { content: "✓"; display: inline-grid; place-items: center; background: var(--color-brand-600); color: #fff; font-size: 11px; font-weight: 700; }
+.ss-progress li[data-state="done"]::before { content: "✓"; display: inline-grid; place-items: center; background: var(--color-brand-600); color: #fff; font-size: 11px; letter-spacing: 0.006em; font-weight: 700; }
 .ss-progress li[data-state="now"] { font-weight: 600; }
 .ss-progress li[data-state="now"]::before { border: 2px solid var(--color-brand-200); border-top-color: var(--color-brand-600); animation: ss-spin 0.9s linear infinite; }
-.ss-progress li[data-state="failed"]::before { content: "✕"; display: inline-grid; place-items: center; background: var(--color-danger-600); color: #fff; font-size: 11px; font-weight: 700; }
+.ss-progress li[data-state="failed"]::before { content: "✕"; display: inline-grid; place-items: center; background: var(--color-danger-600); color: #fff; font-size: 11px; letter-spacing: 0.006em; font-weight: 700; }
 @keyframes ss-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ss-progress li[data-state="now"]::before { animation: none; } }
 

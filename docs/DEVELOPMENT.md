@@ -158,7 +158,14 @@ the right, the dimming lightening with it (`static/dialogs.js`): every
 `dialog.close()`, `<form method="dialog">` and Esc waits for the leaving,
 the dialog's `close` event comes once it has gone (its `returnValue` is set
 at once), and opening it again on the way out turns it round from where it
-is (`tests/js/dialog-leaving.check.mjs`). Reduce Motion takes the movement
+is (`tests/js/dialog-leaving.check.mjs`). A menu in a `<details>` (one
+whose surface grows in with `menu-grow` or `pop-in`) goes back into its
+button the same way, whether by its button, a click outside, Esc or a
+script's `open = false` (`HTMLDetailsElement`'s `open` setter, patched in
+the same file), and its `toggle` comes once it has gone. Something
+dragged and let go doesn't jump into place: a home card's copy springs
+from where it was let go into its gap, at the pointer's speed
+(`land` in `static/home-customize.js`). Reduce Motion takes the movement
 away, not the feedback: dialogs, menus and toasts still fade in and out,
 briefly.
 
@@ -342,18 +349,23 @@ frame at a time for `element.animate()` (`BioMotion.spring`, checked in
 
 ### Type
 
-Inter for the interface and JetBrains Mono for sequences and IDs, both
-bundled in `app/static/fonts` (copied from `@fontsource-variable` by `npm run
-build:fonts`, with their OFL licences), so the packaged app needs no
-network. There is a file per script (Latin, Greek, Cyrillic…), and the
-browser fetches only those a page uses. In cells, fields and IDs, Inter
-tells l from I from 1 (`cv05`, `cv08`).
+Geist for the interface and Geist Mono for sequences, IDs and numbers
+(`--font-sans`, `--font-mono`). Inter and JetBrains Mono are bundled too:
+Inter for whoever picks it under **Font** (below), and both fill in the
+Greek that Geist lacks. All are in `app/static/fonts` (copied from
+`@fontsource-variable` by `npm run build:fonts`, with their OFL licences),
+so the packaged app needs no network. There is a file per script (Latin,
+Greek, Cyrillic…), and the browser fetches only those a page uses. Geist
+tells l from I from 1 as it is; with Inter, cells, fields and IDs turn on
+its alternates that do (`cv05`, `cv08`). Text at 10 and 11 px is spaced a
+little wider (0.012em and 0.006em, as Apple's tracking table has it), since
+small letters set at their body spacing run together.
 
 Chinese comes from each system's own font (`--font-cjk`: PingFang SC,
 Microsoft YaHei UI, Noto Sans CJK SC); a Chinese font is 8–15 MB a weight.
-When the page is in Chinese (`:lang(zh)`), the stack starts with "Inter
-Text CJK", the same Inter without the quotes, ellipsis, em dash and middle
-dot. Those then come from the Chinese font, full width. Chinese is set half
+When the page is in Chinese (`:lang(zh)`), the stack starts with "Geist
+BM CJK" (or "Inter Text CJK"), the same font without the quotes, ellipsis,
+em dash and middle dot. Those then come from the Chinese font, full width. Chinese is set half
 a point larger with more line height.
 
 Settings → Appearance & language → **Font** lets a person pick the

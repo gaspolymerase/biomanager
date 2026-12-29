@@ -230,7 +230,7 @@
 /* A sketch of the app in the theme: the sidebar with the icon, and a sheet. */
 .theme-mini {
   display: flex; gap: 6px; height: 104px; padding: 10px;
-  background: var(--m-canvas); color: var(--m-ink); font-size: 11px;
+  background: var(--m-canvas); color: var(--m-ink); font-size: 11px; letter-spacing: 0.006em;
 }
 .theme-mini > * { border: 1px solid var(--m-line); border-radius: 8px; background: var(--m-pane); overflow: hidden; }
 .theme-mini-rail { flex: none; display: grid; align-content: start; gap: 6px; width: 40px; padding: 6px; }
@@ -241,7 +241,7 @@
 .theme-mini-rail, .theme-mini-rail i { box-sizing: border-box; }
 .theme-mini-sheet > .r { display: flex; align-items: center; height: var(--m-row); padding: 0 8px; gap: 10px; white-space: nowrap; }
 .theme-mini-sheet > .r:first-child { justify-content: space-between; font-weight: 600; height: 24px; }
-.theme-mini-sheet > .r:first-child > span { padding: 1px 7px; border-radius: 5px; background: var(--m-accent); color: #fff; font-size: 10px; }
+.theme-mini-sheet > .r:first-child > span { padding: 1px 7px; border-radius: 5px; background: var(--m-accent); color: #fff; font-size: 10px; letter-spacing: 0.012em; }
 .theme-mini-sheet[data-rows="lines"] > .r + .r, .theme-mini-sheet[data-rows="both"] > .r + .r { border-top: 1px solid var(--m-line); }
 .theme-mini-sheet:is([data-rows="stripes"], [data-rows="both"]) > .r:nth-child(odd):not(:first-child) { background: var(--m-stripe); }
 .theme-mini-sheet em { font-style: normal; opacity: 0.7; }

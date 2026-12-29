@@ -15,7 +15,7 @@
   padding: 10px 14px; border-top: 1px solid var(--color-hairline); }
 .assembly-tray > .assembly-row:first-child { border-top: 0; }
 .assembly-num { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
-  background: var(--color-recess); font-size: 11px; font-weight: 600; color: var(--color-ink-soft); }
+  background: var(--color-recess); font-size: 11px; letter-spacing: 0.006em; font-weight: 600; color: var(--color-ink-soft); }
 .assembly-name { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .assembly-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--color-muted); }
 .assembly-meta .ident { font-family: var(--font-mono, ui-monospace, monospace); }
@@ -23,7 +23,7 @@
 .assembly-acts button { padding: 3px 5px; border: 0; border-radius: 6px; background: none; color: var(--color-ink-soft); cursor: pointer; }
 .assembly-acts button:hover { background: var(--color-recess); color: var(--color-ink); }
 .assembly-acts .icon { width: 13px; height: 13px; display: block; }
-.assembly-role { font-size: 11px; color: var(--color-muted); }
+.assembly-role { font-size: 11px; letter-spacing: 0.006em; color: var(--color-muted); }
 .assembly-row[data-flipped="1"] .assembly-name::after { content: " ↺"; color: var(--color-muted); }
 
 /* --- a junction, between two rows --- */
@@ -44,7 +44,7 @@
 .assembly-map .part { fill: none; stroke-width: 7; stroke-linecap: butt; }
 .assembly-map .mark { fill: none; stroke: var(--color-ink-soft); stroke-width: 3; }
 .assembly-map .bp { font-size: 13px; font-weight: 600; fill: var(--color-ink); text-anchor: middle; }
-.assembly-map .bp-sub { font-size: 10px; fill: var(--color-muted); text-anchor: middle; }
+.assembly-map .bp-sub { font-size: 10px; letter-spacing: 0.012em; fill: var(--color-muted); text-anchor: middle; }
 .assembly-fields { display: grid; gap: 10px; padding: 4px 16px 16px; }
 .assembly-fields input, .assembly-fields textarea, .assembly-fields select {
   width: 100%; box-sizing: border-box; padding: 6px 9px; border: 1px solid var(--field-border);
@@ -73,7 +73,7 @@
 .assembly-piece-map .piece { fill: none; stroke: var(--color-brand-600); stroke-width: 7; }
 .assembly-piece-map .cut { fill: none; stroke: var(--color-danger-700); stroke-width: 6; }
 .assembly-piece-map .bp { font-size: 12px; font-weight: 600; fill: var(--color-ink); text-anchor: middle; }
-.assembly-piece-map .bp-sub { font-size: 10px; fill: var(--color-muted); text-anchor: middle; }
+.assembly-piece-map .bp-sub { font-size: 10px; letter-spacing: 0.012em; fill: var(--color-muted); text-anchor: middle; }
 @media (max-width: 560px) { .assembly-pieces { grid-template-columns: minmax(0, 1fr); } }
 
 .assembly-region { display: flex; align-items: flex-end; gap: 10px; }
@@ -84,7 +84,7 @@
   border-radius: var(--radius-md, 8px); }
 .assembly-enzyme { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; }
 .assembly-enzyme span { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; }
-.assembly-enzyme i { margin-left: auto; font-style: normal; font-size: 11px; color: var(--color-muted); }
+.assembly-enzyme i { margin-left: auto; font-style: normal; font-size: 11px; letter-spacing: 0.006em; color: var(--color-muted); }
 .assembly-problem { margin: 0; font-size: 13px; color: var(--color-danger-700); }
 
 /* The two list boxes in the picker (features, and the pieces of a digest):
