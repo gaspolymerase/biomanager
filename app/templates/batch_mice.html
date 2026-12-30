@@ -97,23 +97,20 @@
           </label>
         </div>
 
-        <h4>{{ _('How many?') }}</h4>
-        <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+        <h4 class="mt-6 mb-2.5 text-[13px] font-semibold text-ink">{{ _('How many?') }}</h4>
+        {# On the same three columns as the fields above. #}
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           <label class="field-label">{{ _('Count') }}
             <input type="number" name="count" min="1" max="{{ max_batch }}" value="6">
           </label>
-          <div class="sm:col-span-3 flex items-end">
-            <p class="text-[12px] leading-snug text-muted">
-              {{ _('Or split by sex below — that wins over the plain count.') }}
-            </p>
-          </div>
           <label class="field-label">{{ _('Females') }}
             <input type="number" name="count_female" min="0" max="{{ max_batch }}" placeholder="0">
           </label>
           <label class="field-label">{{ _('Males') }}
             <input type="number" name="count_male" min="0" max="{{ max_batch }}" placeholder="0">
           </label>
-          <label class="inline-check sm:col-span-2 self-end text-[13px]" title="{{ _('With Cage set to new, females and males otherwise go into two new cages') }}">
+          <p class="field-hint col-span-full -mt-1.5">{{ _('Females and Males, when given, are used instead of Count.') }}</p>
+          <label class="inline-check col-span-full text-[13px]" title="{{ _('With Cage set to new, females and males otherwise go into two new cages') }}">
             <input type="checkbox" name="one_new_cage" value="1">
             {{ _('Keep both sexes in one new cage (to breed)') }}
           </label>

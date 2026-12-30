@@ -349,11 +349,17 @@
   --field-h-lg: 36px;     /* phones, main actions */
   --field-disabled-bg: var(--color-recess);
   --field-disabled-ink: var(--color-muted);
+  /* A text field is a filled well, not a box: Apple's tertiary fill, no
+     border until it has focus (field-box). --field-edge draws one back
+     where contrast is asked for. */
+  --field-fill: rgb(118 118 128 / 0.11);
+  --field-fill-hover: rgb(118 118 128 / 0.16);
+  --field-edge: transparent;
   --placeholder-ink: color-mix(in srgb, var(--color-ink) 38%, transparent);
   /* An empty sheet's icon (an empty tray), per theme like the chevron. */
   --empty-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A9AA0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E");
   /* The chevron every dropdown draws (its colour per theme below). */
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236E6E73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 6.5 3 3 3-3'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236E6E73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 6.25 2.5-2.5 2.5 2.5M5.5 9.75l2.5 2.5 2.5-2.5'/%3E%3C/svg%3E");
   /* Keyboard focus: one ring for every control. */
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-brand-500) 30%, transparent);
   --focus-border: var(--color-brand-500);
@@ -504,8 +510,10 @@
     --field-border-hover: rgb(255 255 255 / 0.24);
     --field-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
     --field-disabled-bg: #252527;
+    --field-fill: rgb(118 118 128 / 0.24);
+    --field-fill-hover: rgb(118 118 128 / 0.3);
     --placeholder-ink: rgb(255 255 255 / 0.36);
-    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23A1A1A6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 6.5 3 3 3-3'/%3E%3C/svg%3E");
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23A1A1A6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 6.25 2.5-2.5 2.5 2.5M5.5 9.75l2.5 2.5 2.5-2.5'/%3E%3C/svg%3E");
     --scrim: rgb(0 0 0 / 0.55);
 
     --shadow-xs:  0 0 0 0.5px rgb(255 255 255 / 0.06), 0 1px 1px rgb(0 0 0 / 0.3);
@@ -646,6 +654,9 @@
     --sheet-pin: var(--color-surface);
     --glass-rim: var(--color-sand-500);
     --color-hairline: var(--color-sand-500);
+    --field-fill: var(--color-surface);
+    --field-fill-hover: var(--color-surface);
+    --field-edge: var(--color-sand-500);
   }
 }
 
@@ -884,13 +895,12 @@
 /* A text field without its placeholder's colour: for a rule that cannot
    carry a ::placeholder of its own (the workbench's bare fields). */
 @utility field-box {
-  @apply w-full rounded-md border px-2.5 text-[13px] text-ink transition-[border-color,box-shadow] duration-(--dur-press);
+  @apply w-full rounded-lg border px-2.5 text-[13px] text-ink transition-[background-color,border-color,box-shadow] duration-(--dur-press);
   height: var(--field-h);
-  background-color: var(--field-bg);
-  border-color: var(--field-border);
-  box-shadow: var(--field-shadow);
-  &:hover { border-color: var(--field-border-hover); }
-  &:focus { border-color: var(--focus-border); box-shadow: var(--focus-ring); }
+  background-color: var(--field-fill);
+  border-color: var(--field-edge);
+  &:hover { background-color: var(--field-fill-hover); }
+  &:focus { background-color: var(--field-bg); border-color: var(--focus-border); box-shadow: var(--focus-ring); }
   &:disabled { @apply cursor-default; background-color: var(--field-disabled-bg); color: var(--field-disabled-ink); }
 }
 
@@ -2780,6 +2790,10 @@
   }
   /* ⌘↵ / Ctrl+↵ saves (dialogs.js puts the key on the main button). */
   .record-dialog-foot .dt-kbd { @apply ml-1; color: inherit; }
+  /* A key on a button stays out of sight until Ctrl or ⌘ is held
+     (:root.keys-shown, record-forms.js): a Mac names keys in its menus,
+     not on its buttons. */
+  :root:not(.keys-shown) .dt-kbd { display: none; }
   @media (max-width: 640px), (pointer: coarse) { .record-dialog-foot .dt-kbd { display: none; } }
 
   /* A long form (two groups of fields or more in view: a dialog's tabs hide
@@ -2805,32 +2819,107 @@
 
   /* A short choice as buttons in a row (a select[data-segmented], drawn by
      dialogs.js; the select stays the field and is what is saved). */
-  .seg-field { @apply flex flex-wrap gap-1.5; }
+  .seg-field { @apply flex gap-0.5 rounded-[9px] p-0.5; background: var(--field-fill); }
   .seg-field-item {
-    @apply inline-flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border
-           px-3 text-[13px] font-medium text-ink-soft transition-colors;
-    border-color: var(--field-border);
-    background: var(--field-bg);
+    @apply inline-flex h-7 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[7px] border-0
+           bg-transparent px-3 text-[13px] font-medium text-ink-soft transition-[background-color,box-shadow,color] duration-(--dur-fast);
   }
-  .seg-field-item:hover { border-color: var(--field-border-hover); @apply text-ink; }
+  .seg-field-item:hover { @apply text-ink; }
   .seg-field-item[aria-checked="true"] {
     @apply font-semibold text-ink;
-    border-color: var(--color-brand-600);
-    background: color-mix(in srgb, var(--color-brand-600) 9%, var(--field-bg));
-    box-shadow: inset 0 0 0 1px var(--color-brand-600);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.12);
   }
   .seg-field-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
   select.is-segmented { @apply sr-only; }
 
-  /* Fields shown one more at a time (fieldset[data-reveal], dialogs.js):
-     Transgene 1, and + Add a transgene for the next. */
-  .reveal-more {
-    @apply col-span-full inline-flex h-8 cursor-pointer items-center gap-1.5 justify-self-start rounded-full border border-dashed
-           bg-transparent px-3 text-[13px] font-medium text-brand-700;
-    border-color: color-mix(in srgb, var(--color-brand-600) 45%, transparent);
+  /* A date as a grey pill, read as people write it; the input lies over it
+     unseen and opens the system's calendar (static/controls.js). */
+  .date-pill {
+    @apply relative inline-flex max-w-full items-center gap-1 justify-self-start rounded-lg pl-3 pr-2 text-[13px] text-ink
+           transition-[background-color,box-shadow] duration-(--dur-press);
+    height: var(--field-h);
+    background: var(--field-fill);
+    font-variant-numeric: tabular-nums;
   }
-  .reveal-more:hover { background: color-mix(in srgb, var(--color-brand-600) 8%, transparent); }
-  .reveal-more .icon { @apply size-3.5; }
+  .date-pill:hover { background: var(--field-fill-hover); }
+  .date-pill:focus-within { box-shadow: var(--focus-ring); }
+  .date-pill.is-empty .date-pill-text { color: var(--placeholder-ink); }
+  .date-pill.is-disabled { @apply cursor-default; color: var(--field-disabled-ink); background: var(--field-disabled-bg); }
+  .date-pill > input {
+    @apply absolute inset-0 m-0 size-full cursor-pointer border-0 p-0 opacity-0;
+    -webkit-appearance: none;
+  }
+  .date-pill > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+  .date-pill-text { @apply truncate pr-1 pointer-events-none; }
+  /* Clear: over the input, so it is the one clicked. */
+  .date-pill-clear {
+    @apply relative z-1 grid size-4 shrink-0 cursor-pointer place-items-center rounded-full border-0 p-0 text-[11px] leading-none text-white;
+    background: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  }
+  .date-pill.is-empty .date-pill-clear, .date-pill.is-disabled .date-pill-clear { display: none; }
+  /* Out of the way until the pill is reached for. */
+  @media (hover: hover) {
+    .date-pill-clear { opacity: 0; transition: opacity var(--dur-fast); }
+    .date-pill:is(:hover, :focus-within) .date-pill-clear { opacity: 1; }
+  }
+  /* A day and a time: two pills, the clear button after them. */
+  .date-pill.is-split { @apply gap-1.5 p-0; background: transparent; box-shadow: none; }
+  .date-pill.is-split > .date-pill-text {
+    @apply inline-flex h-full items-center rounded-lg px-3 transition-colors duration-(--dur-press);
+    background: var(--field-fill);
+  }
+  .date-pill.is-split:hover > .date-pill-text { background: var(--field-fill-hover); }
+  .date-pill.is-split:focus-within > .date-pill-text { box-shadow: var(--focus-ring); }
+  .date-pill.is-split.is-disabled { background: transparent; }
+  .date-pill.is-split.is-disabled > .date-pill-text { background: var(--field-disabled-bg); }
+  /* A label's pill sits at its own width under the label's words. */
+  label:has(> .date-pill), .field-label:has(> .date-pill) { align-items: flex-start; }
+
+  /* A whole number with − and + beside it (static/controls.js). */
+  .stepper { @apply inline-flex max-w-full items-center gap-1.5 justify-self-start; }
+  .stepper > input { width: 4.5rem !important; flex: none; text-align: center; font-variant-numeric: tabular-nums; }
+  .stepper-btns {
+    @apply inline-flex shrink-0 overflow-hidden rounded-lg;
+    height: var(--field-h);
+    background: var(--field-fill);
+  }
+  .stepper-btn {
+    @apply grid w-8 cursor-pointer place-items-center border-0 bg-transparent p-0 text-[15px] font-medium leading-none text-ink
+           transition-colors duration-(--dur-press) select-none;
+    touch-action: manipulation;
+  }
+  .stepper-btn + .stepper-btn { box-shadow: inset 0.5px 0 0 color-mix(in srgb, var(--color-ink) 18%, transparent); }
+  .stepper-btn:hover:not(:disabled) { background: var(--field-fill-hover); }
+  .stepper-btn:active:not(:disabled) { background: color-mix(in srgb, var(--color-ink) 14%, transparent); }
+  .stepper-btn:disabled { @apply cursor-default; color: var(--field-disabled-ink); opacity: 0.5; }
+  label:has(> .stepper), .field-label:has(> .stepper) { align-items: flex-start; }
+
+  /* Fields shown one more at a time (fieldset[data-reveal], record-forms.js):
+     the rows of one box, as a Mac draws a list, with + and − along its foot. */
+  .rf-list {
+    @apply col-span-full flex flex-col overflow-hidden rounded-lg sm:col-span-1;
+    background: var(--field-fill);
+    box-shadow: inset 0 0 0 1px var(--field-edge);
+  }
+  .rf-list > label { @apply relative block; }
+  .rf-list > label + label { box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--color-ink) 12%, transparent); }
+  .rf-list.rf-list > label > :is(input, select) { @apply rounded-none bg-transparent; border-color: transparent; }
+  .rf-list.rf-list > label > :is(input, select):hover { background-color: var(--field-fill-hover); }
+  .rf-list.rf-list > label > :is(input, select):focus { background-color: var(--field-bg); border-color: transparent; box-shadow: inset 0 0 0 2px var(--focus-border); }
+  .rf-list.rf-list > label.is-picked > :is(input, select):not(:focus) { background-color: color-mix(in srgb, var(--color-brand-600) 12%, transparent); }
+  .rf-list-bar {
+    @apply flex h-7;
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--color-ink) 16%, transparent);
+  }
+  .rf-list-btn {
+    @apply grid w-8 cursor-pointer place-items-center border-0 bg-transparent p-0 text-[15px] leading-none text-ink-soft
+           transition-colors duration-(--dur-press);
+    box-shadow: inset -0.5px 0 0 color-mix(in srgb, var(--color-ink) 16%, transparent);
+  }
+  .rf-list-btn:hover:not(:disabled) { @apply text-ink; background: var(--field-fill-hover); }
+  .rf-list-btn:active:not(:disabled) { background: color-mix(in srgb, var(--color-ink) 14%, transparent); }
+  .rf-list-btn:disabled { @apply cursor-default; opacity: 0.35; }
 
   /* Pick a place in a rack by clicking it (rack-grid.js, [data-place-picker]). */
   .place-picker { @apply col-span-full flex flex-col gap-1.5; }

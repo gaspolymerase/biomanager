@@ -100,7 +100,7 @@
   "Date of birth": "出生日期",
   "How many?": "数量",
   "Count": "数量",
-  "Or split by sex below — that wins over the plain count.": "或在下方按性别分别填写，这会覆盖上面的数量。",
+  "Females and Males, when given, are used instead of Count.": "填了“雌”和“雄”时，按它们来，不看“数量”。",
   "Females": "雌",
   "Males": "雄",
   "With Cage set to new, females and males otherwise go into two new cages": "笼填 new 时，否则雌鼠和雄鼠会分别放进两个新笼",

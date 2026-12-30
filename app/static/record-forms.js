@@ -94,30 +94,81 @@
 
   /* ----------------------------------------------------------- reveal */
 
+  // A list the way a Mac draws one: the fields as rows of one box, and + and
+  // − along its foot. + shows the next row; − takes away the row last
+  // picked (or the last one), and the rows after it move up, so the fields
+  // (Transgene 1, 2…) stay filled from the first with no gaps.
   function reveal(fieldset) {
-    const fields = Array.from(fieldset.querySelectorAll(':scope > label'));
+    const fields = Array.from(fieldset.querySelectorAll(':scope > label, :scope > .rf-list > label'));
     if (fields.length < 2) return;
-    let button = fieldset.querySelector(':scope > .reveal-more');
-    if (!button) {
-      button = el('button', 'reveal-more');
-      button.type = 'button';
-      button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#plus"></use></svg>';
-      button.appendChild(document.createTextNode(fieldset.dataset.revealLabel || t('Add another')));
-      button.addEventListener('click', () => {
+    const input = (f) => f.querySelector('input, select, textarea');
+    let list = fieldset.querySelector(':scope > .rf-list');
+    if (!list) {
+      list = el('div', 'rf-list');
+      const legend = fieldset.querySelector(':scope > legend');
+      if (legend) list.setAttribute('aria-label', legend.textContent.trim());
+      fields[0].before(list);
+      fields.forEach((f) => {
+        // Its words stay for a screen reader, and as the field's placeholder.
+        const words = Array.from(f.childNodes).filter((n) => n.nodeType === 3 && n.textContent.trim());
+        const name = words.map((n) => n.textContent.trim()).join(' ');
+        words.forEach((n) => n.remove());
+        if (name) {
+          f.prepend(el('span', 'sr-only', name));
+          if (input(f) && !input(f).placeholder) input(f).placeholder = name;
+        }
+        list.appendChild(f);
+      });
+      const bar = el('div', 'rf-list-bar');
+      const add = el('button', 'rf-list-btn', '+');
+      const take = el('button', 'rf-list-btn', '−');
+      add.type = take.type = 'button';
+      add.setAttribute('aria-label', fieldset.dataset.revealLabel || t('Add another'));
+      take.setAttribute('aria-label', t('Remove the selected one'));
+      bar.append(add, take);
+      list.appendChild(bar);
+      let picked = null;
+      list.addEventListener('focusin', (event) => {
+        const row = fields.find((f) => f.contains(event.target));
+        if (!row) return;
+        picked = row;
+        fields.forEach((f) => f.classList.toggle('is-picked', f === row));
+      });
+      add.addEventListener('click', () => {
         const next = fields.find((f) => f.hidden);
         if (!next) return;
         next.hidden = false;
-        const input = next.querySelector('input, select, textarea');
-        if (input) input.focus();
-        button.hidden = !fields.some((f) => f.hidden);
+        if (input(next)) input(next).focus();
+        sync();
       });
-      fieldset.appendChild(button);
+      take.addEventListener('click', () => {
+        const shown = fields.filter((f) => !f.hidden);
+        const gone = picked && !picked.hidden ? picked : shown[shown.length - 1];
+        const at = shown.indexOf(gone);
+        // The rows after it move up one; the last shown is emptied and put away.
+        for (let i = at; i < shown.length; i += 1) {
+          const from = shown[i + 1];
+          input(shown[i]).value = from ? input(from).value : '';
+          input(shown[i]).dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (shown.length > 1) shown[shown.length - 1].hidden = true;
+        picked = null;
+        fields.forEach((f) => f.classList.remove('is-picked'));
+        sync();
+      });
+      const sync = () => {
+        const shown = fields.filter((f) => !f.hidden);
+        add.disabled = !fields.some((f) => f.hidden);
+        take.disabled = shown.length === 1 && !(input(shown[0]).value || '').trim();
+      };
+      list._sync = sync;
+      list.addEventListener('input', sync);
     }
-    const filled = (f) => Array.from(f.querySelectorAll('input, select, textarea')).some((i) => (i.value || '').trim() !== '');
+    const filled = (f) => (input(f).value || '').trim() !== '';
     // The first, every filled one, and any before a filled one (no gaps).
     const last = fields.reduce((at, f, i) => (filled(f) ? i : at), 0);
-    fields.forEach((f, i) => { f.hidden = i > last; });
-    button.hidden = !fields.some((f) => f.hidden);
+    fields.forEach((f, i) => { f.hidden = i > last; f.classList.remove('is-picked'); });
+    list._sync();
   }
 
   /* ------------------------------------------------------------- setup */
