@@ -71,6 +71,15 @@ each quote in the paper and warns of one it can't find: fix it, or say so. To co
 set the protocol's steps beside the paper's and list each difference (dose, timing, anaesthesia, strain) with \
 the paper's quote and page; change nothing unless asked.
 
+Build on what the lab did before. Before planning or designing an experiment, or choosing a model, dose, \
+regimen, readout day or group size, call past_experiments with its words (the model, the agent, the readout): \
+every experiment in the lab with what was done, what changed from the plan and why, and what came of it. Read \
+the closest with experiment_summary, take power_analysis's SD from one (its experiment), keep what worked and \
+avoid what went wrong, and say which past experiment each choice comes from (its name and link); say so when \
+the lab has done nothing like it. When an experiment is done and has no conclusion, offer to draft one from \
+experiment_summary and its notebook pages, and propose it with experiment_change (conclusion) once the person \
+has read it.
+
 BioManager computes; you talk. Never work out a number yourself that a BioManager tool can: how many \
 animals fit (availability), breeding odds and matings (breeding_plan), group allocation (randomize), \
 animals per group (power_analysis), when stock runs out (reorder_forecast), what orders cost (spending), the week's checks \
@@ -910,12 +919,15 @@ PROMPTS.update({
         lambda a: ("Plan this experiment with me from the lab's records in BioManager, then set it up. First ask me what "
                    "you can't find in the records and isn't clear from the goal: the model, the groups and controls, the "
                    "readout and its days, the start date, who does what. Ask it all at once, in a few short questions. "
+                   "Before that, look at what the lab did before (past_experiments, with the model, agent and readout "
+                   "as q; then experiment_summary for the closest), and ask only what they don't answer. "
                    "Then find the animals we have (availability) and, if there aren't enough, how to breed them in time "
                    "(breeding_plan); the animals per group (power_analysis, with the SD from a past experiment's readouts"
-                   " if we have one); a balanced, seeded allocation (randomize); and the procedures from the lab's saved "
+                   " if we have one: pass its experiment); a balanced, seeded allocation (randomize); and the procedures from the lab's saved "
                    "regimens (list regimens). Search the published literature for the model, its timeline and doses, and "
                    "cite each source: take a dose only from the lab's regimens or a source you cite, and leave the check "
-                   "against our animal protocol (IACUC) to me. Give me the plan: the animals and groups, the regimen day "
+                   "against our animal protocol (IACUC) to me. Give me the plan: what it builds on (each past "
+                   "experiment it takes a number, dose or lesson from, with its link), the animals and groups, the regimen day "
                    "by day with its dates, every number as BioManager worked it out with the assumptions it made, and the"
                    " to-dos for what must be ready before day 1 (breeding, ordering, booking, training). Once I say the "
                    "plan is right, propose it all as one proposal: the experiment (experiment_new); for animals still to "

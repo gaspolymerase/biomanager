@@ -397,9 +397,10 @@ def export_my_data():
                 select(Experiment).where(Experiment.owner_username == username).order_by(Experiment.id)
             ).all()
             zf.writestr("experiments.csv", csv_text([
-                ["name", "status", "start", "end", "database", "description", "treatment_plan", "readout"],
+                ["name", "status", "start", "end", "database", "description", "treatment_plan", "readout",
+                 "conclusion"],
                 *([e.name, e.status, iso(e.start_date), iso(e.end_date), e.db, e.description, e.treatment_plan,
-                   e.readout] for e in experiments)]))
+                   e.readout, e.conclusion] for e in experiments)]))
 
             plasmids = db_session.scalars(
                 select(PlasmidRecord).where(PlasmidRecord.owner == username).order_by(PlasmidRecord.plasmid_id)

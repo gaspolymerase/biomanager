@@ -8,7 +8,7 @@ import re
 from datetime import date, datetime, timedelta
 
 # tests.base first: it points the app at a throwaway database before app is imported.
-from tests.base import AppTestCase, SessionLocal, app, execute, location, uniq
+from tests.base import AppTestCase, SessionLocal, app, execute, location, one, uniq
 from app.models import NotebookPage, NotebookPageInfo, NotebookTab  # noqa: E402
 
 TODAY = date.today()
@@ -97,3 +97,27 @@ class Archive(AppTestCase):
         from app import assistant_tools, mcp_http
         self.assertIn("past_experiments", assistant_tools.TOOLS)
         self.assertIn("past_experiments", mcp_http.COMPUTE_TITLES)
+
+
+class Conclusion(Archive):
+    def test_written_on_the_page_once_it_is_started(self):
+        exp = self.new(uniq("Exp "))
+        page = self.get_ok(self.m, f"/colony/experiments/{exp}")
+        self.assertIn('name="conclusion"', page)
+        r = self.m.post(f"/experiments/{exp}/update", data={"conclusion": "Worked at 75 mg/kg."},
+                        headers={"X-Autosave": "1"})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True)[:300])
+        self.assertIn("Worked at 75 mg/kg.", self.get_ok(self.m, f"/colony/experiments/{exp}"))
+        self.assertEqual(self.archive(q="75 mg/kg")["experiments"][0]["id"], exp)
+
+    def test_the_ai_proposes_it_and_the_person_sees_it_before_it_is_saved(self):
+        from app import actions
+        exp = self.new(uniq("Exp "))
+        out = actions.run(app, self.member, [{"action": "experiment_change", "target": {"kind": "experiment", "id": exp},
+                                             "fields": {"status": "done", "conclusion": "Group B lost weight."}}])
+        self.assertFalse(out.changes[0].errors, out.changes[0].errors)
+        self.assertIn("conclusion → Group B lost weight.", out.changes[0].summary)
+        self.assertEqual(one("select conclusion from experiments where id=?", exp), "")   # a preview until applied
+        actions.run(app, self.member, [{"action": "experiment_change", "target": {"kind": "experiment", "id": exp},
+                                        "fields": {"conclusion": "Group B lost weight."}}], apply=True)
+        self.assertEqual(one("select conclusion from experiments where id=?", exp), "Group B lost weight.")

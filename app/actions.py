@@ -1744,9 +1744,9 @@ def _added_what(s, v) -> str:
 
 
 @action(name="experiment_change", area="experiments", title="Change an experiment",
-        help="Its status, dates or name, its main readout's day or the test planned; what is left out stays. A "
-             "planned experiment's status can't be changed here: only a person starts it, with Start on its page. "
-             "To add to its description, use note_add.",
+        help="Its status, dates or name, its main readout's day or the test planned, or its conclusion; what is "
+             "left out stays. A planned experiment's status can't be changed here: only a person starts it, with "
+             "Start on its page. To add to its description, use note_add.",
         target="experiment",
         fields=(Field("status", "text", "active, paused, done or cancelled",
                       choices=("active", "paused", "done", "cancelled")),
@@ -1757,6 +1757,11 @@ def _added_what(s, v) -> str:
                 Field("planned_test", "text", "The statistical test planned: welch (Welch's t-test, two groups), "
                       "anova (one-way ANOVA, more groups), chi2 (χ² test, survival or another count)",
                       choices=("welch", "anova", "chi2")),
+                Field("conclusion", "text", "What came of it, once it is done, in a few sentences for whoever "
+                      "plans the next one: what worked and what didn't, the numbers that matter (effect, SD, "
+                      "survival), what was changed from the plan and what to do differently. It replaces the "
+                      "conclusion there is; draft it from experiment_summary and its notebook pages, and show the "
+                      "person before proposing it"),
                 Field("reason", "text", "Why: needed to change the readout day or the test once it was started "
                       "with a plan")),
         describe=lambda s, e, v: gettext("Experiment “%(name)s”: %(fields)s", name=e.name,

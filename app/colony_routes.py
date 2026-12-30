@@ -1155,6 +1155,8 @@ def update_experiment(experiment_id: int):
             exp.description = form.get("description", exp.description)
         if "treatment_plan" in form:
             exp.treatment_plan = form.get("treatment_plan", exp.treatment_plan)
+        if "conclusion" in form:
+            exp.conclusion = form.get("conclusion", exp.conclusion)
         exp.status = status or "active"
         exp.start_date, exp.end_date = start, end
         exp.updated_at = datetime.utcnow()

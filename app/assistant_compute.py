@@ -1566,7 +1566,7 @@ def experiment_summary(session, experiment_id: int) -> dict:
                            "database": place.label, "start_date": start.isoformat() if start else None,
                            "end_date": exp.end_date.isoformat() if exp.end_date else None,
                            "description": exp.description or "", "treatment_plan": exp.treatment_plan or "",
-                           "url": _base() + xp.page_url(exp)},
+                           "conclusion": exp.conclusion or "", "url": _base() + xp.page_url(exp)},
             **{k: v for k, v in facts.items() if k != "text"}, "arrive": arrive(facts),
             "note": "Only what the records say. Anything under missing is for the person to supply; never fill it in."}
 

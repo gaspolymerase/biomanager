@@ -32,6 +32,7 @@
 .xp-wide { grid-column: 1 / -1; }
 .xp-plan-text summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
 .xp-plan-text textarea { width: 100%; margin-top: 6px; box-sizing: border-box; }
+.xp-conclusion .btn { margin-top: 6px; }
 
 /* 2 · the sheet */
 .xp-sheet { margin-bottom: 14px; }
