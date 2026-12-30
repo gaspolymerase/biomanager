@@ -1837,8 +1837,8 @@ def delete_measure(experiment_id: int, measure_id: int):
             exp.updated_at = datetime.utcnow()
         s.commit()
         s.refresh(exp)
-        return jsonify({"ok": True, "message": ngettext("Deleted %(measure)s and its %(num)s reading. Batch history can undo it.",
-                                                        "Deleted %(measure)s and its %(num)s readings. Batch history can undo it.",
+        return jsonify({"ok": True, "message": ngettext("Deleted %(measure)s and its %(num)s reading.",
+                                                        "Deleted %(measure)s and its %(num)s readings.",
                                                         len(rows), measure=m["label"]),
                         **payload(s, exp, place)})
 

@@ -588,7 +588,8 @@ def rack_update(name: str):
             s.rollback()
             abort(400, error)
         s.commit()
-        return jsonify({**rack_json(s, r), "warnings": [rack_layout.outcome(change).strip()] if change else []})
+        return jsonify({**rack_json(s, r), "warnings": [rack_layout.outcome(change).strip() + " "
+                                                   + gettext("Undo from Batch history if that was a mistake.")] if change else []})
 
 
 def litter_json(lt: LitterRecord) -> dict:

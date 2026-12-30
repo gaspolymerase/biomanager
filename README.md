@@ -146,7 +146,8 @@ never what you may edit.
   each one ("Wean Cage 101 (born Sep 29)"), and **Genotyping** and
   **Wean** ask which litter, the oldest first. A litter made by mistake
   is deleted on the **Litters** tab (its row's bin, or tick several and
-  **Delete**) once it has no mice; **Batch history** undoes it.
+  **Delete**) once it has no mice; the message's **Undo** puts it back,
+  and **Batch history** can later.
 - **Breeders** — the Breeder cages, the lab's breeding stock, at a glance,
   with the breeders counted by genotype and those past 30 weeks flagged;
   **Pick** takes a breeder as yours to set up a mating, and its owner is
@@ -1153,7 +1154,9 @@ database has a name of its own (one another database has is refused), so
       away from the message that says it is done, or later from
       <b>Settings → History</b>. If someone has edited those records since,
       BioManager says so first and offers <b>Undo anyway</b>, so their work
-      is never lost without you knowing. Deleting a notebook comment, a page
+      is never lost without you knowing. So deleting the ticked rows (or
+      a plasmid box, or an experiment's measure) doesn't ask first: its
+      message has <b>Undo</b>. Deleting a notebook comment, a page
       template, a library folder or recipe, a meeting series, a card or list
       on the calendar's Board, a protocol, an instrument, a subscribed
       calendar or a plasmid's clone doesn't ask first either: the

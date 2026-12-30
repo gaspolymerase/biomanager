@@ -220,21 +220,18 @@
     });
   }
 
-  // The page a form came back to, having changed records as one batch:
-  // its message as a toast with Undo, which reverses the batch and comes
-  // back here (base.html, records_routes.take_undo_offer).
-  function initUndoOffer() {
-    const offer = document.querySelector('[data-undo-offer]');
-    if (!offer) return;
-    // The server's own message, escaped there: it may hold a link.
-    toast(offer.querySelector('[data-undo-message]').innerHTML, 'ok', {
-      html: true,
+  // A message with Undo beside it, for a batch the server offered back
+  // (records_routes: the page after a form, or a JSON answer's X-Undo-Url).
+  // Undo reverses the batch and comes back to this page.
+  function offerUndo(message, url, opts) {
+    if (!url) { toast(message, 'ok', opts); return; }
+    toast(message, 'ok', Object.assign({}, opts, {
       action: {
         label: t('Undo'),
         run() {
           const form = document.createElement('form');
           form.method = 'post';
-          form.action = offer.dataset.url;
+          form.action = url;
           const back = document.createElement('input');
           back.type = 'hidden';
           back.name = 'next';
@@ -244,7 +241,16 @@
           form.submit();
         },
       },
-    });
+    }));
+  }
+
+  // The page a form came back to, having changed records as one batch
+  // (base.html, records_routes.take_undo_offer).
+  function initUndoOffer() {
+    const offer = document.querySelector('[data-undo-offer]');
+    if (!offer) return;
+    // The server's own message, escaped there: it may hold a link.
+    offerUndo(offer.querySelector('[data-undo-message]').innerHTML, offer.dataset.url, { html: true });
   }
 
   /* ------------------------------------------------------------------ rail */
@@ -1133,7 +1139,7 @@
     init();
   }
 
-  window.BiomanagerShell = { toast, removeLater, toggleRail, setRail, setDrawer, desktopCall, whenDesktop, fillChoices, syncDockIcon };
+  window.BiomanagerShell = { toast, offerUndo, removeLater, toggleRail, setRail, setDrawer, desktopCall, whenDesktop, fillChoices, syncDockIcon };
 })();
 
 /* Confirm before a destructive submit: <form data-confirm="Delete V12?">,

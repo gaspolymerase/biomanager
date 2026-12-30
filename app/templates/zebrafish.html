@@ -386,8 +386,7 @@
         <input type="hidden" name="action" value="return">
         <button type="submit" class="btn btn-sm">{{ icon('back') }} {{ _('Returned') }}</button>
       </form>
-      <form method="post" action="{{ url_for('zebrafish_bulk_tanks') }}" class="selbar-group" data-selection-form
-            data-confirm="{{ _('Delete {n} tank(s)? Tanks that still hold fish are kept. Clutches and sac-log entries naming them lose the link. Undo from Batch history.') }}">
+      <form method="post" action="{{ url_for('zebrafish_bulk_tanks') }}" class="selbar-group" data-selection-form>
         <input type="hidden" name="action" value="delete">
         <button type="submit" class="btn btn-sm btn-danger">{{ _('Delete') }}</button>
       </form>
@@ -895,8 +894,7 @@
         <input name="value" placeholder="{{ _('owner') }}" list="sheet-owners" aria-label="{{ _('Owner') }}">
         <button type="submit" class="btn btn-sm">{{ _('Set owner') }}</button>
       </form>
-      <form method="post" action="{{ url_for('zebrafish_bulk_clutches') }}" class="selbar-group" data-selection-form
-            data-confirm="{{ _('Delete {n} clutch(es)? Fish raised from them keep their rows but lose the link. Undo from Batch history.') }}">
+      <form method="post" action="{{ url_for('zebrafish_bulk_clutches') }}" class="selbar-group" data-selection-form>
         <input type="hidden" name="action" value="delete">
         <button type="submit" class="btn btn-sm btn-danger">{{ _('Delete') }}</button>
       </form>
@@ -1044,8 +1042,7 @@
         <input name="value" placeholder="{{ _('owner') }}" list="sheet-owners" aria-label="{{ _('Owner') }}">
         <button type="submit" class="btn btn-sm">{{ _('Set owner') }}</button>
       </form>
-      <form method="post" action="{{ url_for('zebrafish_bulk_lines') }}" class="selbar-group" data-selection-form
-            data-confirm="{{ _('Delete {n} line(s)? Lines still used by tanks, fish, clutches or child lines are kept. Undo from Batch history.') }}">
+      <form method="post" action="{{ url_for('zebrafish_bulk_lines') }}" class="selbar-group" data-selection-form>
         <input type="hidden" name="action" value="delete">
         <button type="submit" class="btn btn-sm btn-danger">{{ _('Delete') }}</button>
       </form>

@@ -591,7 +591,7 @@ def _create_plasmid():
         elif made["box"]:
             where = gettext(" in %(box)s", box=made["box"])
         seq = gettext(" with a %(format)s sequence", format=parsed["format"].upper()) if parsed else ""
-        flash(gettext("Added %(count)s plasmids, #%(first)s–#%(last)s%(seq)s%(where)s. Undo it from Batch history.",
+        flash(gettext("Added %(count)s plasmids, #%(first)s–#%(last)s%(seq)s%(where)s.",
                       count=count, first=first, last=last, seq=seq, where=where), "success")
     for note in made["notes"]:
         flash(note, "warning")
@@ -932,7 +932,7 @@ def delete_plasmid(row_id: int):
         with audit.batch(db_session, "delete", f"delete plasmid {label}", "plasmids"):
             db_session.delete(p)
         db_session.commit()
-    flash(gettext("Deleted plasmid %(plasmid)s. Undo it from Batch history.", plasmid=label), "success")
+    flash(gettext("Deleted plasmid %(plasmid)s.", plasmid=label), "success")
     return redirect(url_for("plasmids"))
 
 
@@ -1079,8 +1079,8 @@ def bulk_plasmids():
                 for p in editable:
                     db_session.delete(p)
                     done += 1
-                message = ngettext("Deleted %(num)s plasmid. Undo it from Batch history.",
-                                   "Deleted %(num)s plasmids. Undo it from Batch history.", done)
+                message = ngettext("Deleted %(num)s plasmid.",
+                                   "Deleted %(num)s plasmids.", done)
         db_session.commit()
     if skipped:
         message += " " + gettext("%(n)s belong to someone else and were left alone.", n=skipped)
@@ -1184,11 +1184,11 @@ def delete_plasmid_box(box_id: int):
         db_session.commit()
     n = len(members)
     if n:
-        flash(ngettext("Deleted box %(box)s. Its %(num)s plasmid is no longer in a box. Undo it from Batch history.",
-                       "Deleted box %(box)s. Its %(num)s plasmids are no longer in a box. Undo it from Batch history.",
+        flash(ngettext("Deleted box %(box)s. Its %(num)s plasmid is no longer in a box.",
+                       "Deleted box %(box)s. Its %(num)s plasmids are no longer in a box.",
                        n, box=name), "success")
     else:
-        flash(gettext("Deleted box %(box)s. Undo it from Batch history.", box=name), "success")
+        flash(gettext("Deleted box %(box)s.", box=name), "success")
     return _plasmids_page()
 
 

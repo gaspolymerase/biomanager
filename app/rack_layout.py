@@ -260,7 +260,8 @@ def describe(p: dict) -> str:
 
 
 def outcome(p: dict | None) -> str:
-    """After the save, what happened, to follow "Saved rack B." in its flash."""
+    """After the save, what happened, to follow "Saved rack B." in its flash
+    (whose toast has Undo beside it: records_routes)."""
     if not p:
         return ""
     off = p["off"][p["choice"]]
@@ -268,7 +269,7 @@ def outcome(p: dict | None) -> str:
     if off:
         text += " " + ngettext("%(num)s is now in the rack with no position (Unplaced).",
                                "%(num)s are now in the rack with no position (Unplaced).", off)
-    return text + " " + gettext("Undo from Batch history if that was a mistake.")
+    return text
 
 
 def public(p: dict) -> dict:

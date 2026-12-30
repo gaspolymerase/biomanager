@@ -50,7 +50,6 @@
   "Set field": "设置字段",
   "Set status": "设置状态",
   "Only for %(nouns)s you own (admins: any)": "只适用于你负责的%(nouns)s（管理员：全部）",
-  "Delete {n} %(nouns)s? Batch history can undo it.": "删除 {n} 条%(nouns)s？可以在批量操作记录中撤销。",
   "Labels with a QR code for the ticked %(nouns)s": "为勾选的%(nouns)s打印带二维码的标签",
   "Labels": "标签",
   "No boxes yet. Use New box to add a freezer box or shelf.": "还没有冻存盒。点「新建冻存盒」添加一个冻存盒或架子。",

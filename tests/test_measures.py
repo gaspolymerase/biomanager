@@ -97,6 +97,9 @@ class DeletingAMeasure(MeasureBase):
         self.assertEqual(r.status_code, 200, r.get_json())
         out = r.get_json()
         self.assertIn("3 readings", out["message"])
+        # Asked nothing first: the page shows the message with Undo.
+        self.assertNotIn("Batch history", out["message"])
+        self.assertRegex(r.headers.get("X-Undo-Url") or "", r"^/batches/\d+/undo$")
         self.assertEqual(out["measures"], [])
         self.assertEqual(count("experiment_readings", "experiment_id_fk=? and readout_key='measure:1'", exp), 0)
         self.assertEqual(count("experiment_readings", "experiment_id_fk=? and readout_key='tumour_volume'", exp), 1)

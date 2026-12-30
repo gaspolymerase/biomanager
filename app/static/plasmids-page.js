@@ -102,13 +102,9 @@ document.addEventListener('change', (e) => {
     const locked = !isNew && data._locked;
     if (del) {
       del.hidden = isNew || locked;
-      const n = data._count || 0;
-      del.setAttribute('data-confirm', n
-        ? t(n === 1
-          ? 'Delete the box “%(name)s”? Its %(n)s plasmid will no longer be in a box (nothing else is deleted). You can undo it from Batch history.'
-          : 'Delete the box “%(name)s”? Its %(n)s plasmids will no longer be in a box (nothing else is deleted). You can undo it from Batch history.',
-          { name: data.name, n })
-        : t('Delete the empty box “%(name)s”?', { name: data.name }));
+      // No question: deleting a box deletes no plasmid, and its message
+      // has Undo beside it (the page after the form, records_routes).
+      del.removeAttribute('data-confirm');
     }
     if (note) {
       note.hidden = !locked;

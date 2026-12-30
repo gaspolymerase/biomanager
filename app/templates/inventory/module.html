@@ -374,8 +374,7 @@
             <button type="submit" class="btn btn-sm">{{ _('Set') }}</button>
           </form>
         {% endif %}
-        <form method="post" action="{{ url_for('inventory.bulk', key=key) }}" class="selbar-group" data-selection-form data-selection-inplace
-              data-confirm="{{ _('Delete {n} %(nouns)s? Batch history can undo it.', nouns=nouns) }}">
+        <form method="post" action="{{ url_for('inventory.bulk', key=key) }}" class="selbar-group" data-selection-form data-selection-inplace>
           <input type="hidden" name="action" value="delete">
           <button type="submit" class="btn btn-sm btn-danger">{{ _('Delete') }}</button>
         </form>

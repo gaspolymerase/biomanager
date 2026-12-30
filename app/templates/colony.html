@@ -722,8 +722,7 @@
         {# Batch actions on the ticked litters (static/selection-bar.js). #}
         <div class="selbar" data-selection-bar hidden>
           <span class="selbar-count" data-selection-count></span>
-          <form method="post" action="{{ url_for('bulk_litters') }}" class="selbar-group" data-selection-form
-                data-confirm="{{ _('Delete {n} litter(s)? A litter that still has mice is kept. Undo from Batch history.') }}">
+          <form method="post" action="{{ url_for('bulk_litters') }}" class="selbar-group" data-selection-form>
             <input type="hidden" name="action" value="delete">
             <input type="hidden" name="scope" value="{{ scope }}">
             <button type="submit" class="btn btn-sm btn-danger">{{ icon('trash') }} {{ _('Delete') }}</button>

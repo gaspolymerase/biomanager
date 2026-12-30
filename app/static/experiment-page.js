@@ -81,6 +81,8 @@
       throw error;
     }
     say('saved', t('All changes saved'));
+    // A batch's Undo, when the app offers one (records_routes, X-Undo-Url).
+    Object.defineProperty(data, 'undo', { value: r.headers.get('X-Undo-Url'), enumerable: false });
     return data;
   }
 
@@ -1076,10 +1078,7 @@
     const m = measureNow();
     const dialog = $('#xp-measure');
     if (!m) return;
-    const question = m.count
-      ? t(m.count === 1 ? 'Delete %(measure)s and its %(n)s reading? Batch history can undo it.' : 'Delete %(measure)s and its %(n)s readings? Batch history can undo it.', { measure: m.label, n: m.count })
-      : t('Delete %(measure)s? It holds no readings.', { measure: m.label });
-    if (!(await confirmAsk(question, true))) return;
+    // No question first: the message that follows has Undo beside it.
     try {
       const data = await send(`${XP}/measures/${m.id}/delete`, {});
       if (dialog && dialog.open) dialog.close();
@@ -1088,6 +1087,7 @@
       scale = null;
       apply(data);
       if (data.message) say('saved', data.message);
+      if (data.undo && window.BiomanagerShell) window.BiomanagerShell.offerUndo(data.message, data.undo);
     } catch (error) { if (dialog) showError(dialog, error.message); }
   }
 

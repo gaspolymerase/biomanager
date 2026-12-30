@@ -632,34 +632,48 @@ def _undo_back() -> str:
 # rows picked) comes back to its page with its message and an Undo beside it
 # (static/shell.js shows them as one toast), rather than only on Batch
 # history. Kept in the session across the redirect, and offered once, while
-# it is fresh, by whoever ran it and while nothing has undone it.
+# it is fresh, by whoever ran it and while nothing has undone it. A page that
+# asked for JSON (a sheet's in-place Delete, a measure's Delete) has its
+# answer carry the batch's Undo in an X-Undo-Url header instead, for the page
+# to show beside its own message (BiomanagerShell.offerUndo).
 
 UNDO_OFFER_MINUTES = 10
+
+
+def _offerable(db_session, batch_id) -> bool:
+    """A batch its own runner may still be offered to undo: fresh, not
+    undone, and one that changed something."""
+    from datetime import datetime, timedelta
+    row = db_session.get(BatchRecord, batch_id)
+    if (row is None or row.is_undone or not getattr(g, "user", None) or row.actor != g.user.username
+            or row.created_at < datetime.utcnow() - timedelta(minutes=UNDO_OFFER_MINUTES)):
+        return False
+    return bool(db_session.scalar(select(func.count()).select_from(AuditEntry).where(AuditEntry.batch_id_fk == row.id)))
 
 
 @app.after_request
 def _keep_undo_offer(response):
     batch_id = g.get("undo_offer")
-    if batch_id and request.method == "POST" and 300 <= response.status_code < 400:
+    if not batch_id or request.method != "POST":
+        return response
+    if 300 <= response.status_code < 400:
         from flask import session
         session["undo_offer"] = batch_id
+    elif response.status_code == 200 and response.is_json and (response.get_json(silent=True) or {}).get("ok", True):
+        with SessionLocal() as db_session:
+            if _offerable(db_session, batch_id):
+                response.headers["X-Undo-Url"] = url_for("undo_batch", batch_id=batch_id)
     return response
 
 
 def take_undo_offer() -> dict | None:
     """The batch the last form ran, for base.html, once: {id, url}."""
-    from datetime import datetime, timedelta
     from flask import session
     batch_id = session.pop("undo_offer", None) if "undo_offer" in session else None
     if not batch_id or not getattr(g, "user", None):
         return None
     with SessionLocal() as db_session:
-        row = db_session.get(BatchRecord, batch_id)
-        if (row is None or row.is_undone or row.actor != g.user.username
-                or row.created_at < datetime.utcnow() - timedelta(minutes=UNDO_OFFER_MINUTES)):
-            return None
-        changed = db_session.scalar(select(func.count()).select_from(AuditEntry).where(AuditEntry.batch_id_fk == row.id))
-        if not changed:
+        if not _offerable(db_session, batch_id):
             return None
     return {"id": batch_id, "url": url_for("undo_batch", batch_id=batch_id)}
 

@@ -45,8 +45,7 @@
                                 data-target-label="{{ litter.litter_id }}">{{ icon('plus') }}</button>
                         {# The same route as the selection bar's Delete (bulk_litters), told what in its
                            address: a named input in the row would read as one of its cells (data-table.js). #}
-                        <form method="post" action="{{ url_for('bulk_litters', action='delete', selected_ids=litter.id, scope=scope or None) }}"
-                              data-confirm="{{ _('Delete litter %(id)s? A litter that still has mice is kept. Undo from Batch history.', id=litter.litter_id) }}">
+                        <form method="post" action="{{ url_for('bulk_litters', action='delete', selected_ids=litter.id, scope=scope or None) }}">
                           <button type="submit" class="row-icon-btn danger-button"
                                   title="{{ _('Delete litter %(id)s', id=litter.litter_id) }}">{{ icon('trash') }}</button>
                         </form>

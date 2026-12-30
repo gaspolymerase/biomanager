@@ -158,9 +158,9 @@ def assign():
         if len(rows) > 4:
             names = gettext("%(names)s and %(n)s more", names=names, n=len(rows) - 4)
         if creator:
-            flash(gettext("%(names)s: now looked after by %(who)s. Undo from Batch history if that was a mistake.",
+            flash(gettext("%(names)s: now looked after by %(who)s.",
                           names=names, who=creator), "success")
         else:
-            flash(gettext("%(names)s: now admin-only. Undo from Batch history if that was a mistake.", names=names),
+            flash(gettext("%(names)s: now admin-only.", names=names),
                   "success")
     return _back()

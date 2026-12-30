@@ -285,8 +285,16 @@ reads the source for the rules marked *(tested)*.
   same person's, not undone, under ten minutes old, with changes in it) and
   turns that page's success messages into one toast whose **Undo** posts
   to `/batches/<id>/undo` with `next` set to the page (a local path only).
-  An undo offers no undo of itself. Confirmations stay where they say what
-  else a change does (a litter's new date moving its pups' ages).
+  A POST answered with JSON (`ok` not false) gets the same check, and the
+  Undo address in an `X-Undo-Url` header instead: a sheet's in-place batch
+  action (`postInPlace` in `static/selection-bar.js`) and a measure's
+  Delete (`static/experiment-page.js`) show it with
+  `BiomanagerShell.offerUndo(message, url)`. So deleting litters,
+  plasmids, a plasmid box, tanks, clutches, lines, inventory rows or a
+  measure asks nothing first either, and its message doesn't send anyone
+  to Batch history. An undo offers no undo of itself. Confirmations stay
+  where they say what else a change does (a litter's new date moving its
+  pups' ages), and where there is no batch to undo (one mouse's Delete).
 - **Deleted, with Undo.** What the server can't bring back (it isn't in
   the audit log's tables: a notebook comment, a page template, a library
   folder or recipe, a meeting series, a to-do, a Board list, a protocol,

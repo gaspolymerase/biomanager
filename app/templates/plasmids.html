@@ -233,8 +233,7 @@
                   <form method="post" action="{{ url_for('duplicate_plasmid', row_id=p.id) }}">
                     <button type="submit" class="row-icon-btn" title="{{ _('Duplicate plasmid #%(id)s (sequence included)', id=p.plasmid_id) }}">{{ icon('copy') }}</button>
                   </form>
-                  <form method="post" action="{{ url_for('delete_plasmid', row_id=p.id) }}"
-                        data-confirm="{{ _('Delete plasmid #%(id)s? You can undo it from Batch history.', id=p.plasmid_id) }}">
+                  <form method="post" action="{{ url_for('delete_plasmid', row_id=p.id) }}">
                     <button type="submit" class="row-icon-btn danger-button"
                             title="{{ _('Delete plasmid #%(id)s', id=p.plasmid_id) if r.manageable else _('Only %(owner)s or an admin can delete it', owner=p.owner or _('its owner')) }}"
                             {% if not r.manageable %}disabled{% endif %}>{{ icon('trash') }}</button>
@@ -333,8 +332,7 @@
       <select name="box_id" aria-label="{{ _('Box to move to') }}">{{ box_options('', _('Out of any box')) }}</select>
       <button type="submit" class="btn btn-sm">{{ icon('box') }} {{ _('Move to box') }}</button>
     </form>
-    <form method="post" action="{{ url_for('bulk_plasmids') }}" class="selbar-group" data-selection-form
-          data-confirm="{{ _('Delete {n} plasmid(s)? You can undo it from Batch history.') }}">
+    <form method="post" action="{{ url_for('bulk_plasmids') }}" class="selbar-group" data-selection-form>
       <input type="hidden" name="action" value="delete">
       <button type="submit" class="btn btn-sm btn-danger">{{ _('Delete') }}</button>
     </form>
