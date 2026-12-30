@@ -1027,6 +1027,9 @@
       },
       copy: function (text) {
         if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(function () {}); }
+      },
+      remember: function (text) {
+        return api('POST', '/ai/memories', { text: text, conversation: state.conv ? state.conv.id : null });
       }
     };
   }

@@ -835,8 +835,31 @@ TOOLS.update({
 # panel's token): what it draws for the person. Other assistants aren't offered it.
 from . import ai_blocks  # noqa: E402
 
-PANEL_ONLY = {"show"}
+PANEL_ONLY = {"show", "remember"}
 TOOLS["show"] = (ai_blocks.SHOW_DESCRIPTION, ai_blocks.SHOW_SCHEMA, lambda api, a: ai_blocks.show(a.get("blocks")))
+
+
+def remember(_api, a) -> dict:
+    """Nothing is kept here: the panel asks the person (app/ai_memory.py)."""
+    from . import ai_memory
+    text = ai_memory.clean(a.get("text"))
+    if not text:
+        return {"error": "text: say in one line what to remember."}
+    return {"asked": text, "note": "The person sees this under your step with Remember and Only now; it is kept "
+                                   "for their later conversations only if they press Remember. Don't ask again "
+                                   "in words, and carry on."}
+
+
+TOOLS["remember"] = (
+    "Offer to remember something for the person's later conversations: a preference or a fact about how they "
+    "work that they told you or corrected, worth knowing next time (\"I inject tamoxifen at 75 mg/kg\", \"write "
+    "my notebook pages in Chinese\", \"rack C is mine\", \"I use Welch's t-test\"). The panel asks them, "
+    "Remember this?, and keeps it only if they say so. One short line, about them, in their language. Not for "
+    "the lab's records (those are proposed as changes) or what a tool can look up, nothing about other people, "
+    "no passwords or keys, and not what is already in your instructions under What the person asked you to "
+    "remember. At most once or twice in a conversation.",
+    _obj({"text": {"type": "string", "description": "What to remember, in one line"}}, ["text"]),
+    remember)
 
 
 def propose_description(api: Api) -> str:

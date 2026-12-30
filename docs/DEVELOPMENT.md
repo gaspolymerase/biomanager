@@ -3843,6 +3843,20 @@ export adds a "Plan and deviations" sheet, and `GET /api/v1/experiments/<id>`
 has `plan`, `planned_test`, `readout_day` and `deviations`. An experiment
 with no `plan_json` (all from before) never asks.
 
+**Conclusion and the archive** (revision `0067`, ADR 0016):
+`experiments.conclusion` is a text saved by the page's autosave (both
+update routes) and by the `experiment_change` action's `conclusion` field;
+the page shows it once started, open when done, with **Draft with AI**
+(`data-ai-ask`). `assistant_compute.experiment_archive`
+(`GET /api/v1/experiments/archive`, the AI's `past_experiments`) lists every
+experiment newest first in a few fields (groups and counts, strains, steps,
+readout, test, deviations, conclusion, and the readable notebook pages about
+it with what they say under a Results / Conclusion / 结果 heading,
+`_results_of`), then the notebook's experiment-kind pages not linked to one;
+`q` must match every word, with `owner`, `status`, `since`, `limit`,
+`offset`. `assistant_tools.INSTRUCTIONS` and the `design_experiment` prompt
+tell the AI to call it first. `tests/test_experiment_archive.py`.
+
 **Signed pages** (`app/signatures.py`, table `record_signatures`): sign,
 witness and amend events, each with the SHA-256 of the title and text at
 that moment and (for a sign) the version it made. A page is locked while
@@ -4862,6 +4876,19 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   `summary`); a CLI keeps its own context and writes none. The feed's
   `context` event (`long`, `summarising`) shows the panel's notice with
   **New conversation**. `tests/test_ai_context.py`.
+- **Memories** (`ai_memory.py`, table `ai_memories`, revision `0068`, ADR
+  0016): the panel-only `remember` tool saves nothing; its answer makes a
+  `memory` block (`ai_blocks`), drawn by `ai-blocks.js` as **Remember
+  this?**, whose **Remember** posts `/ai/memories` (the same words again
+  only move it up; at most `MOST`). `ai_agent.prompt` adds
+  `ai_memory.for_prompt` to the system prompt: all while under
+  `SEND_CHARS`, else those sharing the most words (pairs of characters for
+  Chinese) with the person's last message and the page's title. Settings →
+  AI panel → What the AI knows about you (`ai-settings.js`) edits
+  (`POST /ai/memories/<id>`, empty forgets), forgets (`/delete`, Undo posts
+  it again) and forgets all (`/forget`); `/ai/memories` stays open while the
+  lab has the panel off. In `lab_copy.NEVER_COPIED` and left out of
+  `backup.sh`. `tests/test_ai_memory.py`.
 - **History** (`ai_history.py`, the panel's clock button): the person's
   conversations with at least one message, newest first
   (`GET /ai/conversations`), opened again (`GET /ai/conversations/<id>`),

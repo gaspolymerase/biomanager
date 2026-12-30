@@ -21,6 +21,7 @@ panel knows reads in Chinese too.
     plate      title, rows, cols, wells {A1: number}, unit
     family     title, groups [{label, items [{label, note, ref}]}]
     timeline   title, items [{when, text, who}]
+    memory     text: the remember tool's Remember this? (not one show may send)
 """
 from __future__ import annotations
 
@@ -438,7 +439,9 @@ BUILDERS = {"get": _get, "list": _list, "search": _search, "resolve": _resolve, 
             "lab_checks": _lab_checks, "availability": _availability, "breeding_plan": _breeding_plan,
             "randomize": _randomize, "power_analysis": _power, "reorder_forecast": _reorder,
             "spending": _spending, "lineage": _lineage, "history": _history, "plate_readout": _plate,
-            "show": lambda args, r: checked(args.get("blocks"))[0]}
+            "show": lambda args, r: checked(args.get("blocks"))[0],
+            # Remember this? with Remember / Only now (app/ai_memory.py); only the remember tool makes one.
+            "remember": lambda args, r: [{"type": "memory", "text": _s(r.get("asked"), 400)}] if r.get("asked") else []}
 
 
 # ---------------------------------------------------------------- the show tool

@@ -1327,6 +1327,14 @@ From then on, four changes ask for a one-line reason, because each can change wh
 
 - **Analysis** is there once a report sent back from [BioAnalyst](https://biomanager.org/bioanalyst) is approved: it opens the newest such page, which links each animal to its row in the colony. **BioAnalyst** beside it opens the analysis itself in BioAnalyst, on the computer that made it; on another computer that has BioAnalyst, it opens the experiment there.
 
+### Conclusion
+
+- Under the description, once the experiment is started, **Conclusion** holds what came of it: what worked and what didn't, the numbers that matter, and what to do differently. It opens by itself when the experiment is done.
+
+- **Draft with AI** asks the [AI panel](https://biomanager.org/guide/ai-panel) to write it from the experiment's records and its notebook pages. It shows you the draft, and proposes it; nothing is saved until you approve the card.
+
+- Whoever plans the next experiment, and the AI when it helps them, reads it beside the experiment's records: the AI looks through every past experiment before it suggests a design ([Ask](https://biomanager.org/guide/ai-panel#ask)).
+
 ### Projects and folders
 
 A grant or a paper is many experiments, often on different animals and run by different people. **Projects**, in the sidebar under Workspace, keeps them by the work they are for: a project holds folders you name as you like (*Aim 1*, *Pilot*, *Reviewer requests*, a figure), and folders can hold folders.
@@ -2189,7 +2197,19 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - It reads your papers: **Ask this paper** beside a paper note's PDF asks about that one, and **Papers about this** on a protocol or an experiment finds the papers in your Reading about it. **Draft a protocol** turns a paper's Methods into a protocol to approve, and **Compare with a paper** sets a protocol beside the paper it cites. Each number it takes from a paper comes with its quote and page ([Your papers](https://biomanager.org/guide/ai-assistants#papers)).
 
+- It builds on what the lab did before. Asked to plan or design an experiment, or to choose a dose or a group size, it first looks through every experiment in the lab you may read: its animals and groups, what was done to them, what changed from the plan and why, its **Conclusion**, and what its notebook pages say under Results, as well as the notebook's own experiment pages. It takes the spread for a group size from the closest one and names the past experiment each choice comes from ([Conclusion](https://biomanager.org/guide/experiments#conclusion)).
+
 - **+** at the top of the panel starts a new conversation.
+
+### What it remembers about you
+
+- Each conversation starts fresh, but when you tell it how you work (*I inject tamoxifen at 75 mg/kg*, *write my notebook pages in Chinese*, *rack C is mine*), it may ask **Remember this?** under its step. **Remember** keeps it for your later conversations; **Only now** leaves it in this one. Nothing is kept unless you press **Remember**.
+
+- **Settings → AI panel → What the AI knows about you** lists what it remembers: change the words in place, × forgets one (with **Undo**), and **Forget everything** forgets them all.
+
+- Only you see them. Like conversations, they are kept on the lab's server only, and no copy of the lab or server backup holds them.
+
+- What the lab did is not kept here: it is in the records, which the AI reads each time, so it is never out of date.
 
 ### Photos and files
 

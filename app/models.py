@@ -2436,6 +2436,22 @@ class AiEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
+class AiMemory(Base):
+    """Something a person asked the AI panel to remember (app/ai_memory.py):
+    a preference or a fact about how they work, in a line, sent to the model
+    in their later conversations. Their own: Settings → AI lists, edits and
+    forgets them, and no copy or backup holds them (ADR 0016)."""
+    __tablename__ = "ai_memories"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_username: Mapped[str] = mapped_column(String(80), index=True)
+    text: Mapped[str] = mapped_column(Text, default="")
+    # The conversation it came from; conversations expire, so no foreign key.
+    conversation_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
 class AiKey(Base):
     """A person's own API key for a model provider (app/ai_settings.py), one
     per provider. Encrypted at rest and blanked in every lab copy

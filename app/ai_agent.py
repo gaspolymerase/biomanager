@@ -22,7 +22,7 @@ from sqlalchemy import delete, select
 from . import assistant_tools as tools
 from .db import SessionLocal
 from .models import AiConversation, AiMessage, ApiToken
-from . import ai_blocks, ai_cli, ai_context, ai_feed as feed, ai_providers as providers, ai_settings
+from . import ai_blocks, ai_cli, ai_context, ai_feed as feed, ai_memory, ai_providers as providers, ai_settings
 
 MAX_STEPS = 12               # model calls in one turn
 TOOL_TEXT_MAX = 12000        # characters of a tool's answer the model is sent
@@ -118,9 +118,14 @@ def prompt(session, conversation_id: int, context: dict | None, limit: int) -> t
     panel is told when the conversation is long."""
     conv = session.get(AiConversation, conversation_id)
     system = system_prompt(context)
+    rows = _rows(session, conversation_id, conv.summary_upto or 0)
+    asking = next((m["content"] for _id, m in reversed(rows) if m["role"] == "user"), "")
+    remembered = ai_memory.for_prompt(session, conv.owner_username,
+                                      " ".join([str(asking), (context or {}).get("title") or ""]))
+    if remembered:
+        system += "\n\n" + remembered
     if conv.summary:
         system += "\n\n" + SUMMARY_HEAD + conv.summary
-    rows = _rows(session, conversation_id, conv.summary_upto or 0)
     messages = [{"role": "system", "content": system}, *(m for _id, m in rows)]
     due = None
     if ai_context.is_long(messages, limit):

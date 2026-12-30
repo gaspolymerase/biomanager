@@ -433,7 +433,8 @@ a.ai-send { display: inline-flex; align-items: center; }
 
 /* Photos and files with the next message: the + button, what is attached
    (a photo as a picture), the panel taking a drop, and a photo shown large. */
-.ai-add {
+/* .ai-panel: Settings → AI has an .ai-add of its own (Add a model). */
+.ai-panel .ai-add {
   flex: none;
   display: grid;
   place-items: center;
@@ -446,8 +447,8 @@ a.ai-send { display: inline-flex; align-items: center; }
   background: var(--color-surface);
   cursor: pointer;
 }
-.ai-add:hover { color: var(--color-ink); border-color: var(--color-brand-400); }
-.ai-add .icon { width: 15px; height: 15px; }
+.ai-panel .ai-add:hover { color: var(--color-ink); border-color: var(--color-brand-400); }
+.ai-panel .ai-add .icon { width: 15px; height: 15px; }
 .ai-attach { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 8px; }
 .ai-attach[hidden] { display: none; }
 .ai-attach-item {
@@ -771,6 +772,16 @@ tr.ai-will-change > td {
   background: var(--color-surface); border: 1.5px solid var(--color-brand-500); }
 .ai-when { color: var(--color-muted); font-size: 11px; letter-spacing: 0.006em; font-variant-numeric: tabular-nums; }
 
+/* Remember this? (ai-blocks.js memory) */
+.ai-memory { padding: 10px 12px; }
+.ai-memory p { margin: 0; }
+.ai-memory-ask { font-size: 12px; font-weight: 600; color: var(--color-muted); }
+.ai-memory-text { margin: 4px 0 8px !important; }
+.ai-memory-bar { display: flex; gap: 6px; }
+.ai-memory-bar[hidden] { display: none; }
+.ai-memory-said { font-size: 12px; color: var(--color-muted); }
+.ai-memory-said:empty { display: none; }
+
 /* ------------------------------------------------------------------ Settings → AI panel: the setup (static/ai-settings.js) */
 /* Content, not glass: opaque cards with a hairline and a soft shadow, read from the tokens (every look, both modes). */
 #ai { --ai-card-r: 18px; --ai-tint-mix: 15%; }
@@ -960,3 +971,11 @@ tr.ai-will-change > td {
 .ai-pick-list small { color: var(--color-muted); font-weight: 400; white-space: nowrap; }
 .ai-took-over { margin: 6px 0; font-size: 12px; color: var(--color-muted); }
 .ai-user:not(:has(.ai-user-text)) { padding: 0; background: none; }
+
+/* Settings → AI: What the AI knows about you (ai-settings.js) */
+.ai-memories-hint small, .ai-memories-none small { color: var(--color-muted); }
+.ai-memory-list { list-style: none; margin: 0; padding: 0; }
+.ai-memory-row { display: flex; align-items: center; gap: 8px; }
+.ai-memory-input { flex: 1; min-width: 0; text-align: left !important; }
+.ai-memory-when { color: var(--color-muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ai-memories-foot { justify-content: flex-end; }

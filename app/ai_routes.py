@@ -39,9 +39,15 @@ The AI panel is these modules (the plan: docs/plans/ai-inside.md):
     POST /ai/lab/cloud                      admins: one person's cloud providers (username, regions;
                                             none declines a request or takes an approval back)
     POST /ai/lab/remove-keys                admins: remove everyone's keys
+    GET  /ai/memories                       what the person asked the AI to remember (app/ai_memory.py)
+    POST /ai/memories                       keep one (text, conversation): Remember on its card
+    POST /ai/memories/<id>                  change its words (text; empty forgets it)
+    POST /ai/memories/<id>/delete           forget it
+    POST /ai/memories/forget                forget them all
 
 Everything but /ai/lab is the signed-in person's own, and only while the lab
-has the panel on (Lab setup). No route ever returns a key: only its last four.
+has the panel on (Lab setup), but for /ai/memories: one's memories can be
+read and forgotten whatever the lab chose. No route ever returns a key: only its last four.
 """
 from __future__ import annotations
 
@@ -56,6 +62,7 @@ from .models import AiConversation, AiMessage, Proposal
 from .i18n import gettext
 from . import devices
 from . import ai_agent as agent, ai_blocks, ai_cli, ai_feed as feed, ai_history, ai_providers as providers, ai_settings
+from . import ai_memory
 from . import ai_relay
 from . import proposal_preview, proposals
 
@@ -76,6 +83,8 @@ def _gate():
         return _error(401, "Sign in first.")
     if request.path.startswith("/ai/lab"):
         return None if g.user.role == "admin" else _error(403, gettext("Only an admin changes this for the lab."))
+    if request.path.startswith("/ai/memories"):
+        return None
     with SessionLocal() as s:
         if not ai_settings.panel_allowed(s, g.user):
             return _error(403, "The AI panel is off for this lab (Settings → People & access).")
@@ -719,3 +728,62 @@ def panel_shown() -> bool:
         with SessionLocal() as s:
             g.ai_panel_shown = ai_settings.panel_allowed(s, user)
     return g.ai_panel_shown
+
+
+# ---------------------------------------------------------------- memories (app/ai_memory.py)
+
+@bp.get("/memories")
+def memories():
+    with SessionLocal() as s:
+        return jsonify({"memories": ai_memory.listing(s, g.user.username)})
+
+
+@bp.post("/memories")
+def remember():
+    body = request.get_json(silent=True) or {}
+    with SessionLocal() as s:
+        cid = body.get("conversation")
+        conv = s.get(AiConversation, int(cid)) if str(cid or "").isdigit() else None
+        mem = ai_memory.add(s, g.user.username, body.get("text"),
+                            conv.id if conv is not None and conv.owner_username == g.user.username else None)
+        if mem is None:
+            if not ai_memory.clean(body.get("text")):
+                return _error(400, gettext("Say what to remember."))
+            return _error(409, gettext("You keep %(num)s memories already: forget some in Settings → AI first.",
+                                       num=ai_memory.MOST))
+        s.commit()
+        return jsonify({"memory": {"id": mem.id, "text": mem.text}, "memories": ai_memory.listing(s, g.user.username)})
+
+
+@bp.post("/memories/<int:memory_id>")
+def change_memory(memory_id: int):
+    body = request.get_json(silent=True) or {}
+    with SessionLocal() as s:
+        mem = ai_memory.own(s, g.user.username, memory_id)
+        if mem is None:
+            return _error(404, gettext("That memory is no longer kept."))
+        text = ai_memory.clean(body.get("text"))
+        if text:
+            mem.text, mem.updated_at = text, datetime.utcnow()
+        else:
+            s.delete(mem)
+        s.commit()
+        return jsonify({"memories": ai_memory.listing(s, g.user.username)})
+
+
+@bp.post("/memories/<int:memory_id>/delete")
+def forget_memory(memory_id: int):
+    with SessionLocal() as s:
+        mem = ai_memory.own(s, g.user.username, memory_id)
+        if mem is not None:
+            s.delete(mem)
+            s.commit()
+        return jsonify({"memories": ai_memory.listing(s, g.user.username)})
+
+
+@bp.post("/memories/forget")
+def forget_memories():
+    with SessionLocal() as s:
+        n = ai_memory.forget_all(s, g.user.username)
+        s.commit()
+        return jsonify({"forgotten": n, "memories": []})

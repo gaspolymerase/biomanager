@@ -624,6 +624,19 @@
       <script type="application/json" id="ai-settings-data">{{ {'providers': ai.providers, 'keys': {} if ai.desktop else ai.key_hints, 'clis': ai.clis}|tojson }}</script>
       {% endif %}
 
+      {# What the person asked the AI to remember (app/ai_memory.py), drawn by ai-settings.js; shown while
+         the panel is off too, so they can still forget them. #}
+      <div class="set-title">{{ _('What the AI knows about you') }}</div>
+      <div class="set-group ai-card ai-memories" data-ai-memories>
+        <p class="set-row ai-memories-hint"><small>{{ _('What you asked the AI panel to remember, with Remember on its card. Your later conversations are sent these; only you see them, and no copy or backup of the lab holds them. Change the words, or forget one or all.') }}</small></p>
+        <ol class="ai-memory-list" data-ai-memory-list></ol>
+        <p class="set-row ai-memories-none" data-ai-memory-none hidden><small>{{ _('Nothing yet. When you tell the AI how you like to work, it offers to remember it.') }}</small></p>
+        <div class="set-row ai-memories-foot" data-ai-memory-foot hidden>
+          <span class="set-label"></span>
+          <button type="button" class="btn btn-sm" data-ai-forget-all>{{ _('Forget everything') }}</button>
+        </div>
+      </div>
+
       {% if ai.admin %}
         <div class="set-title">{{ _('Whole lab · admins only') }}</div>
         <div class="set-group ai-card" data-ai-lab id="ai-lab">

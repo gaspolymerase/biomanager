@@ -302,5 +302,15 @@
   "%(name)s is over %(mb)s MB.": "%(name)s 超过 %(mb)s MB。",
   "Remove %(name)s": "移除 %(name)s",
   "Photo": "照片",
-  "Close": "关闭"
+  "Close": "关闭",
+  "Remember this?": "记住这一条吗？",
+  "Remember": "记住",
+  "Only now": "只这一次",
+  "Remembered. Settings → AI lists what the AI knows about you.": "记住了。在 设置 → AI 里可以看到 AI 记得你的哪些事。",
+  "Only for this conversation.": "只用于这段对话。",
+  "What the AI remembers": "AI 记得的内容",
+  "Forget": "忘掉",
+  "Forgotten.": "已忘掉。",
+  "Forget everything the AI remembers about you? Your later conversations start without it.": "忘掉 AI 记得的关于你的全部内容吗？之后的对话就不再带着它们。",
+  "Forget everything": "全部忘掉"
 }

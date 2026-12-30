@@ -259,10 +259,11 @@ def write_snapshot(path: Path, user: UserAccount | None = None) -> dict[str, int
     return counts
 
 
-# What no copy holds, an admin's either: conversations in the AI panel are
-# their person's own, and kept on the lab's server only (deploy/backup/backup.sh
-# leaves them out of its backups too). A copy has the tables, empty.
-NEVER_COPIED = ("ai_conversations", "ai_messages", "ai_events")
+# What no copy holds, an admin's either: conversations in the AI panel, and
+# what a person asked it to remember, are their person's own, and kept on the
+# lab's server only (deploy/backup/backup.sh leaves them out of its backups
+# too). A copy has the tables, empty.
+NEVER_COPIED = ("ai_conversations", "ai_messages", "ai_events", "ai_memories")
 
 # What a member's copy leaves out (write_snapshot). Everything else is the
 # lab's shared records, which every member sees in the app anyway.
@@ -274,7 +275,7 @@ ADMIN_ONLY = ("api_tokens", "lab_copy_keys", "guest_passes", "user_identities", 
               "lab_devices", "device_pairings", "sync_ops", "held_changes", "lab_keys",
               # Conversations in the AI panel (app/ai_*.py): each person's own, and not
               # needed in a copy kept as a backup.
-              "ai_conversations", "ai_messages", "ai_events",
+              "ai_conversations", "ai_messages", "ai_events", "ai_memories",
               # Each person's own API keys for the AI panel (blanked in every copy too: EncryptedText).
               "ai_keys",
               # The words of every paper's PDF (app/paper_files.py), some on notes a

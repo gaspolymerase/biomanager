@@ -737,4 +737,68 @@
       });
     });
   }
+
+  // ------------------------------------------------------------------ what the AI knows about you
+  // The person's memories (app/ai_memory.py): each line's words are saved
+  // when it is left; × forgets it, with Undo; Forget everything asks first.
+  var mem = document.querySelector('[data-ai-memories]');
+  if (mem) {
+    var list = mem.querySelector('[data-ai-memory-list]');
+    var none = mem.querySelector('[data-ai-memory-none]');
+    var foot = mem.querySelector('[data-ai-memory-foot]');
+    var toast = function (text, kind) { if (window.BiomanagerShell) { window.BiomanagerShell.toast(text, kind); } };
+    var draw = function (rows) {
+      list.innerHTML = '';
+      rows.forEach(function (m) {
+        var li = document.createElement('li');
+        li.className = 'set-row ai-memory-row';
+        li.dataset.id = m.id;
+        li.innerHTML = '<input class="ai-memory-input" maxlength="400" aria-label="' + esc(t('What the AI remembers')) +
+          '" value="' + esc(m.text) + '"><small class="ai-memory-when">' + esc(m.updated) + '</small>' +
+          '<button type="button" class="btn btn-sm btn-ghost" data-ai-memory-forget aria-label="' + esc(t('Forget')) +
+          '" title="' + esc(t('Forget')) + '">×</button>';
+        li.querySelector('input').dataset.was = m.text;
+        list.appendChild(li);
+      });
+      none.hidden = rows.length > 0;
+      foot.hidden = rows.length === 0;
+    };
+    var load = function () {
+      return fetch('/ai/memories', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : { memories: [] }; })
+        .then(function (data) { draw(data.memories || []); });
+    };
+    load();
+    list.addEventListener('change', function (e) {
+      var input = e.target.closest('.ai-memory-input');
+      if (!input) { return; }
+      var id = input.closest('[data-id]').dataset.id;
+      api('/ai/memories/' + id, { text: input.value }).then(function (res) {
+        draw(res.memories || []);
+        toast(t('Saved.'));
+      }).catch(function (err) { input.value = input.dataset.was; toast(err.message, 'danger'); });
+    });
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ai-memory-forget]');
+      if (!b) { return; }
+      var row = b.closest('[data-id]');
+      var text = row.querySelector('input').dataset.was;
+      api('/ai/memories/' + row.dataset.id + '/delete').then(function (res) {
+        draw(res.memories || []);
+        if (window.BiomanagerShell) {
+          window.BiomanagerShell.toast(t('Forgotten.'), 'ok', { action: { label: t('Undo'), run: function () {
+            api('/ai/memories', { text: text }).then(function (back) { draw(back.memories || []); })
+              .catch(function (err) { toast(err.message, 'danger'); });
+          } } });
+        }
+      }).catch(function (err) { toast(err.message, 'danger'); });
+    });
+    mem.querySelector('[data-ai-forget-all]').addEventListener('click', function () {
+      window.BioDialog.confirm(t('Forget everything the AI remembers about you? Your later conversations start without it.'), { danger: true, okLabel: t('Forget everything') }).then(function (ok) {
+        if (!ok) { return; }
+        api('/ai/memories/forget').then(function () { draw([]); toast(t('Forgotten.')); })
+          .catch(function (err) { toast(err.message, 'danger'); });
+      });
+    });
+  }
 })();

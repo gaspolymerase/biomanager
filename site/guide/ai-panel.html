@@ -220,7 +220,26 @@
           this</b> on a protocol or an experiment finds the papers in your Reading about it. <b>Draft a protocol</b> turns a
           paper's Methods into a protocol to approve, and <b>Compare with a paper</b> sets a protocol beside the paper it cites.
           Each number it takes from a paper comes with its quote and page (<a href="ai-assistants.html#papers">Your papers</a>).</li>
+        <li>It builds on what the lab did before. Asked to plan or design an experiment, or to choose a dose or a group size,
+          it first looks through every experiment in the lab you may read: its animals and groups, what was done to them,
+          what changed from the plan and why, its <b>Conclusion</b>, and what its notebook pages say under Results, as well
+          as the notebook's own experiment pages. It takes the spread for a group size from the closest one and names the
+          past experiment each choice comes from (<a href="experiments.html#conclusion">Conclusion</a>).</li>
         <li><b>+</b> at the top of the panel starts a new conversation.</li>
+      </ul>
+
+      <h2 id="memory">What it remembers about you</h2>
+      <ul>
+        <li>Each conversation starts fresh, but when you tell it how you work (<i>I inject tamoxifen at 75 mg/kg</i>,
+          <i>write my notebook pages in Chinese</i>, <i>rack C is mine</i>), it may ask <b>Remember this?</b> under its
+          step. <b>Remember</b> keeps it for your later conversations; <b>Only now</b> leaves it in this one. Nothing is
+          kept unless you press <b>Remember</b>.</li>
+        <li><b>Settings → AI panel → What the AI knows about you</b> lists what it remembers: change the words in place, ×
+          forgets one (with <b>Undo</b>), and <b>Forget everything</b> forgets them all.</li>
+        <li>Only you see them. Like conversations, they are kept on the lab's server only, and no copy of the lab or server
+          backup holds them.</li>
+        <li>What the lab did is not kept here: it is in the records, which the AI reads each time, so it is never out of
+          date.</li>
       </ul>
 
       <h2 id="attach">Photos and files</h2>
@@ -342,11 +361,12 @@
       </div>
   </main>
   <nav class="docs-rail" aria-label="On this page">
-      <p>On this page · 13 min read</p>
+      <p>On this page · 14 min read</p>
       <ol>
         <li class="lvl2"><a href="#open">Open it</a></li>
         <li class="lvl2"><a href="#model">Choose your model</a></li>
         <li class="lvl2"><a href="#ask">Ask, or say what you did</a></li>
+        <li class="lvl2"><a href="#memory">What it remembers about you</a></li>
         <li class="lvl2"><a href="#attach">Photos and files</a></li>
         <li class="lvl2"><a href="#panel-proposals">Proposals in the panel</a></li>
         <li class="lvl2"><a href="#panel-history">Past conversations</a></li>

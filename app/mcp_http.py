@@ -22,12 +22,12 @@ from . import assistant_tools as tools
 # The newest first: an unknown version asked for gets the newest we speak.
 PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 READ_ONLY = {"lab_overview", "resolve", "get", "list", "whats_due", "list_actions", "proposal_status",
-             "list_captures", "get_capture", "show"}
+             "list_captures", "get_capture", "show", "remember"}
 TITLES = {"lab_overview": "Lab overview", "resolve": "Find records", "get": "Read a record",
           "list": "List records", "whats_due": "What's due", "list_actions": "What can be proposed",
           "propose_changes": "Propose changes", "proposal_status": "A proposal's status",
           "discard_proposal": "Withdraw a proposal", "list_captures": "Captures from the bench",
-          "get_capture": "Read a capture", "show": "Show"}
+          "get_capture": "Read a capture", "show": "Show", "remember": "Remember this?"}
 # The tools that look things up and work things out (app/assistant_compute.py): all read-only.
 COMPUTE_TITLES = {"search": "Search", "history": "A record's history", "lineage": "Family tree",
                   "availability": "Animals available", "breeding_plan": "Breeding plan",

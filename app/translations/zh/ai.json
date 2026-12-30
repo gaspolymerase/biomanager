@@ -141,5 +141,11 @@
   "%(num)s person": "%(num)s 人",
   "%(num)s people": "%(num)s 人",
   "Choose a file first.": "请先选择文件。",
-  "Attach at most %(n)s files to one message.": "一条消息最多附 %(n)s 个文件。"
+  "Attach at most %(n)s files to one message.": "一条消息最多附 %(n)s 个文件。",
+  "What the AI knows about you": "AI 记得你的哪些事",
+  "What you asked the AI panel to remember, with Remember on its card. Your later conversations are sent these; only you see them, and no copy or backup of the lab holds them. Change the words, or forget one or all.": "你在 AI 面板的卡片上按 记住 让它记下的内容。之后的对话都会带上它们；只有你看得到，实验室的任何副本或备份里都没有。可以改写措辞，也可以忘掉一条或全部。",
+  "Nothing yet. When you tell the AI how you like to work, it offers to remember it.": "还没有。你告诉 AI 你习惯怎么做时，它会问要不要记住。",
+  "Say what to remember.": "请说明要记住什么。",
+  "You keep %(num)s memories already: forget some in Settings → AI first.": "你已经存了 %(num)s 条记忆：请先在 设置 → AI 里忘掉一些。",
+  "That memory is no longer kept.": "这条记忆已经不在了。"
 }

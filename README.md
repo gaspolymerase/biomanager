@@ -242,6 +242,10 @@ never what you may edit.
     groups, the test, or leaving an animal out (**Leave out…**) asks for a
     one-line reason; **Changes from the plan** lists each, beside
     **Planned → done**, and the export gets a sheet of them.
+  - **Conclusion**: what came of it, written once it is done (**Draft
+    with AI** has the AI panel write it from the records and notebook
+    pages, for you to approve). The AI reads every past experiment and its
+    conclusion before it suggests the next.
   - **Bench mode**, on a phone (scan its QR code): one animal at a time,
     with big numbers: weigh or count each (or type what you measured, a
     tumour's length and width, and see the volume), record another
@@ -1243,7 +1247,10 @@ database has a name of its own (one another database has is refused), so
       as proposals, approved in the panel. Send it a photo of your notebook
       page, a spreadsheet or a file with your words (the + button, a drop
       or a paste; an iPhone's HEIC becomes a JPEG on the way) and it reads
-      them into records. On in every lab, with models in the
+      them into records. Before it suggests an experiment it reads every
+      past one the lab ran, with its **Conclusion**, and names the one each
+      choice comes from; it asks **Remember this?** when you tell it how you
+      work, and Settings → AI panel lists what it remembers. On in every lab, with models in the
       lab only until an admin allows others; an admin can turn it off.
     </td>
     <td valign="top">
