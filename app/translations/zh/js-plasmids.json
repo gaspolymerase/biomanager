@@ -83,8 +83,6 @@
   "Q %(q)s": "Q %(q)s",
   "Read through": "读通",
   "Reads": "读段",
-  "Remove %(clone)s? Its reads stay in the plasmid’s files.": "移除%(clone)s？它的读段仍在质粒的文件里。",
-  "Remove a clone": "移除克隆",
   "That could not be checked.": "这个没检查成。",
   "The read was text, so there is no trace to show.": "读段是文本，没有峰图可显示。",
   "These reads": "这些读段",
@@ -227,5 +225,6 @@
   "Make it linear": "改为线性",
   "Saved at once. Features after the change move with it, and one it runs through grows or shrinks. ⌘Z undoes.": "立即保存。改动之后的特征会跟着移动，被改动穿过的特征会变长或变短。⌘Z 可以撤销。",
   "“%(q)s” on the map of %(n)s plasmids:": "图谱上有“%(q)s”的质粒共 %(n)s 个：",
-  "and %(n)s more": "还有 %(n)s 项"
+  "and %(n)s more": "还有 %(n)s 项",
+  "Removed %(clone)s. Its reads stay in the plasmid’s files.": "已移除 %(clone)s，其测序读段仍保留在质粒的文件中。"
 }

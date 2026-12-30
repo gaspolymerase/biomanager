@@ -397,7 +397,7 @@ Undo a whole batch of changes from Settings → History, and see in the Audit lo
 
 Right after a bulk change, the message that says it is done has its own **Undo**: it takes the change back and leaves you on the same page, so selecting a few cages and pressing **Retire** no longer asks first. Hover over the message, or press on it, to keep it there while you decide.
 
-Deleting a comment on a notebook page, a page template, a folder or a recipe in the notebook's Protocols and Recipes, a meeting series, or a card or a list on the calendar's Board doesn't ask first either: it goes at once, and the message has **Undo** to put it back. It is deleted for good once the message goes, or when you leave the page; these are not in Batch history.
+Deleting a comment on a notebook page, a page template, a folder or a recipe in the notebook's Protocols and Recipes, a meeting series, a card or a list on the calendar's Board, a protocol, an instrument or a subscribed calendar, or a clone on a plasmid's **Verify** tab doesn't ask first either: it goes at once, and the message has **Undo** to put it back. It is deleted for good once the message goes, or when you leave the page; these are not in Batch history.
 
 The **Audit log** (admins; **Open the audit log** under **Every change** in **Settings → History**) records every create, edit and delete: when, who, which record, and exactly what changed — `genotype: DBH-Cre → ∅`.
 
@@ -1013,7 +1013,7 @@ What you stop doing: keeping maps in one folder and primers in another spreadshe
 
 - The clones are listed on the left with what their reads showed; open one to see where its reads fall, each difference in turn (**Previous difference**, **Next difference**) with a wide stretch of trace, the map's base under the read's, and what it does to the protein — *In EGFP, codon 61: CTC → CTT, L → L (silent)* — and on the right what the clone comes to: identity, how much the reads cover, which coding sequences they read through and how often, and the changes.
 
-- **Accept** marks the plasmid verified with that clone: *Verified · Clone 3 · Oct 12* shows at the top of the page, on Overview and in the list. **Remove** takes a clone off the list; its reads stay under **Files**. The reads are kept with the plasmid when you check them; someone who may only view the plasmid can still check reads, and nothing is kept.
+- **Accept** marks the plasmid verified with that clone: *Verified · Clone 3 · Oct 12* shows at the top of the page, on Overview and in the list. **Remove** takes a clone off the list (**Undo** in the message puts it back); its reads stay under **Files**. The reads are kept with the plasmid when you check them; someone who may only view the plasmid can still check reads, and nothing is kept.
 
 - An AI assistant can do the same: upload the `.ab1` as a capture (or give it the read as text) and ask it to check the clone against the plasmid (see [AI assistants](https://biomanager.org/guide/ai-assistants)).
 

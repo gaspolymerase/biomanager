@@ -24,6 +24,7 @@
   // being read, or its button about to be pressed, doesn't go. A finger (or
   // the mouse) swipes it away sideways: it follows 1:1, and let go it flies
   // off at that speed if it was heading off, or springs back and waits on.
+  const toastHomes = new WeakSet();   // dialogs the toasts were moved into
   function toast(message, kind, opts) {
     opts = opts || {};
     if (!toastHost) {
@@ -35,6 +36,25 @@
       // front of it rather than behind its backdrop.
       if ('popover' in toastHost) toastHost.popover = 'manual';
       document.body.appendChild(toastHost);
+    }
+    // Inside the open modal dialog, if there is one: everything outside it
+    // is inert, so a toast's Undo there couldn't be pressed. Back in the
+    // page once that dialog has closed.
+    const modal = Array.from(document.querySelectorAll('dialog[open]')).filter((d) => {
+      try { return d.matches(':modal'); } catch (e) { return false; }
+    }).pop();
+    const home = modal || document.body;
+    if (toastHost.parentNode !== home) home.appendChild(toastHost);
+    if (modal && !toastHomes.has(modal)) {
+      toastHomes.add(modal);
+      modal.addEventListener('close', () => {
+        toastHomes.delete(modal);
+        if (toastHost.parentNode !== modal) return;
+        document.body.appendChild(toastHost);
+        if (toastHost.popover && toastHost.children.length) {
+          try { toastHost.showPopover(); } catch (e) { /* shown already */ }
+        }
+      }, { once: true });
     }
     if (toastHost.popover) {
       try { toastHost.hidePopover(); toastHost.showPopover(); } catch (e) { /* not in the page yet */ }
