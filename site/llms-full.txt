@@ -397,7 +397,7 @@ Undo a whole batch of changes from Settings → History, and see in the Audit lo
 
 Right after a bulk change, the message that says it is done has its own **Undo**: it takes the change back and leaves you on the same page, so selecting a few cages and pressing **Retire** no longer asks first. Hover over the message, or press on it, to keep it there while you decide.
 
-Deleting a comment on a notebook page, or a card or a list on the calendar's Board, doesn't ask first either: it goes at once, and the message has **Undo** to put it back. It is deleted for good once the message goes, or when you leave the page; these are not in Batch history.
+Deleting a comment on a notebook page, a page template, a folder or a recipe in the notebook's Protocols and Recipes, a meeting series, or a card or a list on the calendar's Board doesn't ask first either: it goes at once, and the message has **Undo** to put it back. It is deleted for good once the message goes, or when you leave the page; these are not in Batch history.
 
 The **Audit log** (admins; **Open the audit log** under **Every change** in **Settings → History**) records every create, edit and delete: when, who, which record, and exactly what changed — `genotype: DBH-Cre → ∅`.
 

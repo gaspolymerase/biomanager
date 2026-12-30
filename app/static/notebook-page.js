@@ -207,8 +207,14 @@
     $$('[data-only-kind]', newForm).forEach(function (el) { el.hidden = el.dataset.onlyKind !== kind; });
     $$('[data-not-kind]', newForm).forEach(function (el) { el.hidden = el.dataset.notKind === kind; });
   }
+  // Templates deleted here but not yet in the lab, while their toast offers
+  // Undo (BiomanagerShell.removeLater).
+  var goingTemplates = {};
   function loadTemplates() {
-    return api('/notebook/templates').then(function (d) { templates = d.templates || []; drawStarts(); })
+    return api('/notebook/templates').then(function (d) {
+      templates = (d.templates || []).filter(function (r) { return !goingTemplates[r.id]; });
+      drawStarts();
+    })
       .catch(function () { templates = []; drawStarts(); });
   }
   function openNewPage(opts) {
@@ -288,8 +294,17 @@
       var del = e.target.closest('[data-del-template]');
       if (!del) return;
       e.preventDefault();
-      BioDialog.confirm(t('Delete this template?'), { danger: true }).then(function (ok) {
-        if (ok) fetch('/notebook/templates/' + del.dataset.delTemplate + '/delete', { method: 'POST' }).then(loadTemplates);
+      var id = del.dataset.delTemplate;
+      var was = templates.filter(function (r) { return String(r.id) === id; })[0];
+      window.BiomanagerShell.removeLater(t('Deleted the template %(name)s.', { name: was ? was.title : '' }), {
+        hide: function () { goingTemplates[id] = true; templates = templates.filter(function (r) { return String(r.id) !== id; }); drawStarts(); },
+        show: function () { delete goingTemplates[id]; loadTemplates(); },
+        send: function (leaving) {
+          return fetch('/notebook/templates/' + id + '/delete', { method: 'POST', keepalive: Boolean(leaving) }).then(function (r) {
+            if (!r.ok) throw new Error(t("Couldn't delete that."));
+            delete goingTemplates[id];
+          });
+        },
       });
     });
     newForm.addEventListener('submit', function (e) {

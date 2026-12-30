@@ -282,13 +282,16 @@ reads the source for the rules marked *(tested)*.
   An undo offers no undo of itself. Confirmations stay where they say what
   else a change does (a litter's new date moving its pups' ages).
 - **Deleted, with Undo.** What the server can't bring back (it isn't in
-  the audit log's tables: a notebook comment, a to-do, a Board list) is
+  the audit log's tables: a notebook comment, a page template, a library
+  folder or recipe, a meeting series, a to-do, a Board list) is
   taken off the page at once and deleted only when its toast goes, or the
   page does (a `keepalive` request on `pagehide`):
   `BiomanagerShell.removeLater(message, {hide, show, send})`. Undo puts it
   back and nothing is sent; a deletion the server refuses comes back with
   its reason. Each page keeps the ones on their way (`going` in
-  `static/calendar-board.js`, `goingComments` in `static/notebook-page.js`)
+  `static/calendar-board.js` and `static/calendar-meetings.js`, `going` and
+  `trimmed` in `static/notebook-library.js`, `goingComments` and
+  `goingTemplates` in `static/notebook-page.js`)
   so a reload in the meantime doesn't show them again
   (`tests/js/remove-later.check.mjs`).
 - **Pressed** shows on the press, not the release: rows are washed, chips

@@ -188,5 +188,6 @@
   "Keep the words as written": "按原文保留，不当作日期",
   "%(day)s · on the calendar": "%(day)s · 会出现在日历上",
   "Deleted the list %(name)s. Its cards are in Inbox.": "已删除列表 %(name)s，其中的卡片已在收件箱。",
-  "Deleted “%(title)s”.": "已删除“%(title)s”。"
+  "Deleted “%(title)s”.": "已删除“%(title)s”。",
+  "Deleted %(name)s. Its notes stay.": "已删除 %(name)s，会议记录会保留。"
 }

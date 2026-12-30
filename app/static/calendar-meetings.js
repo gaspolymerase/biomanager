@@ -20,9 +20,10 @@
   const toast = (text, bad) => window.BiomanagerShell && window.BiomanagerShell.toast(text, bad ? 'danger' : '');
   const day = (iso, opts) => (iso ? new Date(iso + 'T12:00').toLocaleDateString(LOCALE, opts || { weekday: 'short', day: 'numeric', month: 'short' }) : '');
 
-  function api(url, body) {
+  // `leaving`: sent as the page goes, so it must outlive it.
+  function api(url, body, leaving) {
     return fetch(url, body === undefined ? { headers: { Accept: 'application/json' } } : {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body),
+      method: 'POST', keepalive: Boolean(leaving), headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body),
     }).then((r) => r.json().catch(() => ({})).then((j) => {
       if (!r.ok || j.ok === false) throw new Error(j.error || t('That could not be saved.'));
       return j;
@@ -37,8 +38,11 @@
   document.body.appendChild(dialog);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
+  // Series deleted here but not yet in the lab, while their toast offers
+  // Undo (BiomanagerShell.removeLater).
+  const going = new Set();
   function load() {
-    return api(API).then((d) => { data = d; drawList(); return d; })
+    return api(API).then((d) => { data = { ...d, series: d.series.filter((s) => !going.has(s.id)) }; drawList(); return d; })
       .catch(() => { if (list) list.innerHTML = `<li class="cal-muted">${t('Meetings could not be loaded.')}</li>`; });
   }
 
@@ -171,8 +175,11 @@
         if (b.hasAttribute('data-close')) dialog.close();
         if (b.hasAttribute('data-cancel')) { if (s) show(s.id); else dialog.close(); }
         if (b.hasAttribute('data-delete')) {
-          window.BioDialog.confirm(t('Delete %(name)s? Its notes stay.', { name: s.name }), { danger: true }).then((ok) => {
-            if (ok) api(`${API}/${s.id}/delete`, {}).then(() => { dialog.close(); load(); });
+          dialog.close();
+          window.BiomanagerShell.removeLater(t('Deleted %(name)s. Its notes stay.', { name: s.name }), {
+            hide: () => { going.add(s.id); data.series = data.series.filter((x) => x.id !== s.id); drawList(); },
+            show: () => { going.delete(s.id); load(); },
+            send: (leaving) => api(`${API}/${s.id}/delete`, {}, leaving).then(() => { going.delete(s.id); }),
           });
         }
       };

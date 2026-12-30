@@ -150,9 +150,26 @@
       return api('/notebook/api/folders/' + folder.id, { body: { name: answer.value.trim(), icon: answer.icon } });
     });
   }
+  // Deleted here but not yet in the lab, while their toast offers Undo
+  // (BiomanagerShell.removeLater): a folder is left out, so what was in it
+  // shows in no folder, as deleting it leaves it; a recipe is left out.
+  var going = { folders: {}, recipes: {} };
+  function trimmed(d) {
+    d.folders = (d.folders || []).filter(function (f) { return !going.folders[f.id]; });
+    if (d.recipes) d.recipes = d.recipes.filter(function (r) { return !going.recipes[r.id]; });
+    [d.protocols, d.recipes].forEach(function (items) {
+      (items || []).forEach(function (x) { if (going.folders[x.folder_id]) x.folder_id = null; });
+    });
+    return d;
+  }
   function deleteFolder(folder) {
-    return BioDialog.confirm(t('Delete the folder %(name)s? What is in it stays, in no folder.', { name: folder.name }), { danger: true }).then(function (ok) {
-      return ok ? api('/notebook/api/folders/' + folder.id + '/delete', { body: {} }) : null;
+    window.BiomanagerShell.removeLater(t('Deleted the folder %(name)s. What was in it is in no folder.', { name: folder.name }), {
+      hide: function () { going.folders[folder.id] = true; nav({}); },
+      show: function () { delete going.folders[folder.id]; nav({ folder: folder.id }); },
+      send: function (leaving) {
+        return api('/notebook/api/folders/' + folder.id + '/delete', { body: {}, keepalive: leaving })
+          .then(function () { delete going.folders[folder.id]; });
+      },
     });
   }
   function fileItem(kind, id, folderId, folders) {
@@ -224,7 +241,7 @@
   function protocols() {
     var here = place();
     if (here.preset) return presetProtocol(here.preset);
-    api('/notebook/api/protocols').then(function (d) {
+    api('/notebook/api/protocols').then(trimmed).then(function (d) {
       var folder = here.folder ? d.folders.filter(function (f) { return f.id === here.folder; })[0] : null;
       if (here.folder && !folder) { nav({}); return; }
       view = {
@@ -334,7 +351,7 @@
         } else if (b.hasAttribute('data-edit-folder')) {
           editFolder(folder, d.folder_icons).then(function (r) { if (r) draw(); }).catch(function (err) { toast(esc(err.message), true); });
         } else if (b.hasAttribute('data-delete-folder')) {
-          deleteFolder(folder).then(function (r) { if (r) nav({}); }).catch(function (err) { toast(esc(err.message), true); });
+          deleteFolder(folder);
         } else if (b.hasAttribute('data-new-protocol')) {
           BioDialog.prompt(t('New protocol'), '', { placeholder: t('e.g. Western blot'), okLabel: t('Create') }).then(function (title) {
             if (title === null) return;
@@ -441,7 +458,7 @@
 
   function recipes() {
     var here = place();
-    api('/notebook/api/recipes').then(function (d) {
+    api('/notebook/api/recipes').then(trimmed).then(function (d) {
       if (here.recipe) return recipe(d, here.recipe);
       var folder = here.folder ? d.folders.filter(function (f) { return f.id === here.folder; })[0] : null;
       if (here.folder && !folder) { nav({}); return; }
@@ -523,7 +540,7 @@
         } else if (b.hasAttribute('data-edit-folder')) {
           editFolder(folder, d.folder_icons).then(function (r) { if (r) draw(); }).catch(function (err) { toast(esc(err.message), true); });
         } else if (b.hasAttribute('data-delete-folder')) {
-          deleteFolder(folder).then(function (r) { if (r) nav({}); }).catch(function (err) { toast(esc(err.message), true); });
+          deleteFolder(folder);
         } else if (b.hasAttribute('data-new-recipe')) {
           BioDialog.prompt(t('New recipe'), '', {
             placeholder: t('e.g. 10× PBS, or PET'), okLabel: t('Create'),
@@ -609,12 +626,14 @@
           .then(function (x) { nav({ recipe: String(x.id) }); toast(t('Saved as your own. Change it here.')); })
           .catch(function (err) { b.disabled = false; toast(esc(err.message), true); });
       } else if (b.hasAttribute('data-delete-recipe')) {
-        BioDialog.confirm(t('Delete this recipe from the library?'), { danger: true }).then(function (ok) {
-          if (!ok) return;
-          deleted = true;     // a change still waiting to be saved is not
-          api('/notebook/api/recipes/' + r.id + '/delete', { body: {} })
-            .then(function () { nav(folder ? { folder: folder.id } : {}); })
-            .catch(function (err) { toast(esc(err.message), true); });
+        window.BiomanagerShell.removeLater(t('Deleted the recipe %(name)s.', { name: r.name }), {
+          // A change still waiting to be saved is not; Undo opens it afresh.
+          hide: function () { deleted = true; going.recipes[r.id] = true; nav(folder ? { folder: folder.id } : {}); },
+          show: function () { delete going.recipes[r.id]; nav({ recipe: String(r.id) }); },
+          send: function (leaving) {
+            return api('/notebook/api/recipes/' + r.id + '/delete', { body: {}, keepalive: leaving })
+              .then(function () { delete going.recipes[r.id]; });
+          },
         });
       }
     };
