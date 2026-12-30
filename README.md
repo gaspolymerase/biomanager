@@ -1149,10 +1149,13 @@ database has a name of its own (one another database has is refused), so
       experiment, sac, retire or delete them. Records you may not change
       are skipped and counted. After any of these the page comes back
       where you were: the same page of the sheet, scrolled as it was.
-      Every bulk action, an import included, can be <b>undone</b> from
+      Every bulk action, an import included, can be <b>undone</b>: right
+      away from the message that says it is done, or later from
       <b>Settings → History</b>. If someone has edited those records since,
       BioManager says so first and offers <b>Undo anyway</b>, so their work
-      is never lost without you knowing.
+      is never lost without you knowing. Deleting a notebook comment or a
+      card or list on the calendar's Board doesn't ask first either: the
+      message's <b>Undo</b> puts it back.
     </td>
   </tr>
   <tr>

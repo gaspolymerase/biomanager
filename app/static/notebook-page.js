@@ -74,6 +74,7 @@
   function api(url, opts) {
     opts = opts || {};
     var init = { method: opts.method || (opts.body || opts.form ? 'POST' : 'GET'), headers: { Accept: 'application/json' } };
+    if (opts.keepalive) init.keepalive = true;   // sent as the page goes
     if (opts.form) init.body = opts.form;
     else if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     return fetch(url, init).then(function (r) {
@@ -516,9 +517,14 @@
     if (!badge && open && tool) { badge = document.createElement('b'); badge.className = 'nb-badge'; badge.id = 'nb-comment-count'; tool.appendChild(badge); }
     if (badge) { badge.textContent = open; badge.hidden = !open; }
   }
+  // Comments deleted here but not yet in the lab, while their toast offers
+  // Undo (BiomanagerShell.removeLater): left out, with a thread's replies.
+  var goingComments = {};
   function loadComments() {
     return api('/notebook/api/pages/' + page.id + '/comments').then(function (d) {
-      commentThreads = d.threads;
+      commentThreads = d.threads.filter(function (th) { return !goingComments[th.id]; }).map(function (th) {
+        return Object.assign({}, th, { replies: th.replies.filter(function (r) { return !goingComments[r.id]; }) });
+      });
       refreshHighlights();
       return d;
     });
@@ -578,9 +584,19 @@
           var del = e.target.closest('[data-comment-delete]');
           if (q && nb) nb.scrollToQuote(Number(q.dataset.quote));
           if (r) api('/notebook/api/comments/' + r.dataset.resolve + '/resolve', { body: { resolved: r.dataset.to === '1' } }).then(function () { PANELS.comments.render(box, {}); });
-          if (del) BioDialog.confirm(t('Delete this comment?'), { danger: true }).then(function (ok) {
-            if (ok) api('/notebook/api/comments/' + del.dataset.commentDelete + '/delete', { body: {} }).then(function () { PANELS.comments.render(box, {}); });
-          });
+          if (del) {
+            var id = del.dataset.commentDelete;
+            var again = function () { PANELS.comments.render(box, {}); };
+            window.BiomanagerShell.removeLater(t('Deleted the comment.'), {
+              hide: function () { goingComments[id] = true; again(); },
+              show: function () { delete goingComments[id]; again(); },
+              send: function (leaving) {
+                return api('/notebook/api/comments/' + id + '/delete', { body: {}, keepalive: leaving })
+                  .finally(function () { delete goingComments[id]; })
+                  .then(function () { if (!leaving) again(); });
+              },
+            });
+          }
         };
       }).catch(function (e) { box.innerHTML = '<p class="nb-warn">' + esc(e.message) + '</p>'; });
 

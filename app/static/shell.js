@@ -52,6 +52,7 @@
       button.className = 'toast-action';
       button.textContent = opts.action.label;
       button.addEventListener('click', () => {
+        acted = true;
         dismiss(0);
         opts.action.run();
       });
@@ -67,6 +68,7 @@
     let since = 0;
     let held = false;
     let gone = false;
+    let acted = false;
     function wait() {
       if (timer || gone || held) return;
       since = Date.now();
@@ -84,6 +86,8 @@
       if (gone) return;
       gone = true;
       clearTimeout(timer);
+      // `gone`: it went without its button pressed (it timed out, or was swiped away).
+      if (!acted && opts.gone) opts.gone();
       el.classList.remove('is-in');
       setTimeout(() => el.remove(), Math.max(220, after || 0));
     }
@@ -93,6 +97,41 @@
     el.addEventListener('focusout', () => { held = false; wait(); });
     swipeable(el, { pause, wait, dismiss });
     wait();
+  }
+
+  // Something deleted at once on the page, and in the lab only once its
+  // toast goes (or the page is left): Undo there puts it back, and the
+  // server never hears of it. For what the server can't bring back itself
+  // (a comment, a to-do, a board list), so it needn't ask first.
+  // `hide` takes it off the page, `show` puts it back, and `send(leaving)`
+  // makes the deletion, as a request that outlives the page when leaving,
+  // returning a promise; if that fails, it comes back with the reason.
+  function removeLater(message, { hide, show, send }) {
+    let settled = false;
+    const go = (leaving) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('pagehide', leave);
+      Promise.resolve().then(() => send(leaving)).catch((err) => {
+        show();
+        toast((err && err.message) || t("Couldn't delete that."), 'danger');
+      });
+    };
+    const leave = () => go(true);
+    hide();
+    window.addEventListener('pagehide', leave);
+    toast(message, 'ok', {
+      gone: () => go(false),
+      action: {
+        label: t('Undo'),
+        run() {
+          if (settled) return;
+          settled = true;
+          window.removeEventListener('pagehide', leave);
+          show();
+        },
+      },
+    });
   }
 
   function swipeable(el, at) {
@@ -1074,7 +1113,7 @@
     init();
   }
 
-  window.BiomanagerShell = { toast, toggleRail, setRail, setDrawer, desktopCall, whenDesktop, fillChoices, syncDockIcon };
+  window.BiomanagerShell = { toast, removeLater, toggleRail, setRail, setDrawer, desktopCall, whenDesktop, fillChoices, syncDockIcon };
 })();
 
 /* Confirm before a destructive submit: <form data-confirm="Delete V12?">,
