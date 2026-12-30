@@ -204,7 +204,7 @@ class LookTests(AppTestCase):
         me = client_for(make_user(uniq("solid")))
         html = self.get_ok(me, "/settings")
         self.assertNotIn('data-look="solid"', html)
-        self.assertIn('<option value="glass" selected>', html)
+        self.assertRegex(html, r'name="ui_look" value="glass"[^>]*checked')
         self.look(me, "solid")
         self.assertIn('data-look="solid"', self.get_ok(me, "/home"))
         self.assertNotIn('data-look="solid"', self.get_ok(client_for(make_user(uniq("other"))), "/home"))
@@ -217,7 +217,7 @@ class LookTests(AppTestCase):
         me = client_for(make_user(uniq("mono")))
         self.look(me, "mono")
         self.assertIn('data-look="mono"', self.get_ok(me, "/home"))
-        self.assertIn('<option value="mono" selected>', self.get_ok(me, "/settings"))
+        self.assertRegex(self.get_ok(me, "/settings"), r'name="ui_look" value="mono"[^>]*checked')
 
 
 class ChoiceRowTests(AppTestCase):
@@ -254,50 +254,41 @@ class ChoiceRowTests(AppTestCase):
             self.assertNotIn(attr, tag)
 
 
-class ThemeTests(AppTestCase):
-    """A theme sets the icon and every choice at once."""
+class AppearancePictureTests(AppTestCase):
+    """Settings → Appearance: Automatic, Light and Dark, then the style, each
+    a picture of the app drawn in the person's colour. There are no presets."""
 
-    def test_a_theme_sets_everything(self):
-        me = client_for(make_user(uniq("night")))
-        body = self.autosave(me, "/settings", {"action": "theme", "theme": "paper"}).get_json()
-        self.assertEqual(body, {"ok": True, "text_size": "default"})
+    def test_mode_and_style_are_pictures_to_pick(self):
+        page = self.get_ok(client_for(make_user(uniq("pics"))), "/settings")
+        pane = page[page.index('id="appearance"'):page.index('id="notifications"')]
+        for value in ("auto", "light", "dark"):
+            self.assertIn(f'name="ui_mode" value="{value}"', pane)
+        for value in ("glass", "solid", "mono"):
+            self.assertIn(f'name="ui_look" value="{value}"', pane)
+        self.assertRegex(pane, r'name="ui_mode" value="auto"[^>]*checked')
+        # Automatic shows light and dark side by side: two pictures.
+        auto = pane[pane.index('value="auto"'):pane.index('value="light"')]
+        self.assertEqual(auto.count('class="theme-mini"'), 2)
+        self.assertNotIn("theme-card", page)
+
+    def test_the_pictures_are_in_your_colour(self):
+        me = client_for(make_user(uniq("coral")))
+        self.autosave(me, "/settings", {"action": "appearance", "glyph": "helix", "color": "coral", "ground": "color"})
         page = self.get_ok(me, "/settings")
-        tag = page[page.index("<html"):page.index(">", page.index("<html"))]
-        self.assertIn('data-theme="light"', tag)
-        self.assertIn('data-look="solid"', tag)
-        self.assertIn('data-font="inter"', tag)
-        self.assertIn('data-density="regular"', tag)
-        self.assertIn('data-rows="stripes"', tag)
-        self.assertIn('href="/app-icon/helix/ocean/light.svg?v=', page)
-        self.assertRegex(page, r'class="theme-card is-current"\s+data-theme-name="paper"')
+        self.assertIn(f"--m-accent:{appearance.PALETTES['coral'].accent}", page)
 
-    def test_mono_is_black_and_white(self):
-        me = client_for(make_user(uniq("mono")))
-        self.autosave(me, "/settings", {"action": "theme", "theme": "mono"})
+    def test_a_picture_saves_like_any_choice(self):
+        me = client_for(make_user(uniq("dark")))
+        self.autosave(me, "/settings", {"action": "profile", "ui_mode": "dark"})
         page = self.get_ok(me, "/home")
-        tag = page[page.index("<html"):page.index(">", page.index("<html"))]
-        self.assertIn('data-look="mono"', tag)
-        self.assertIn('data-font="system"', tag)
-        self.assertIn('href="/app-icon/helix/ink.svg?v=', page)
-        self.assertIn("--color-brand-600:#0D0D0D;", page)
+        self.assertIn('data-theme="dark"', page[page.index("<html"):page.index(">", page.index("<html"))])
 
-    def test_the_themes(self):
-        self.assertEqual(list(appearance.THEMES), ["glass", "paper", "night", "mono"])
-
-    def test_changing_anything_after_makes_it_your_own(self):
-        me = client_for(make_user(uniq("mine")))
-        self.autosave(me, "/settings", {"action": "theme", "theme": "night"})
-        self.assertIn("is-current", self.get_ok(me, "/settings"))
-        self.autosave(me, "/settings", {"action": "profile", "ui_rows": "stripes"})
-        self.assertNotIn("theme-card is-current", self.get_ok(me, "/settings"))
-
-    def test_the_default_matches_the_glass_theme(self):
-        page = self.get_ok(client_for(make_user(uniq("fresh"))), "/settings")
-        self.assertRegex(page, r'class="theme-card is-current"\s+data-theme-name="glass"')
-
-    def test_an_unknown_theme_changes_nothing(self):
-        me = client_for(make_user(uniq("nothing")))
-        self.assertEqual(self.autosave(me, "/settings", {"action": "theme", "theme": "disco"}).get_json()["ok"], False)
+    def test_sketches(self):
+        light, dark = appearance.sketch("light", "solid", "jade"), appearance.sketch("dark", "solid", "jade")
+        self.assertIn("--m-canvas:#EEF0F2", light)
+        self.assertIn("--m-canvas:#101216", dark)
+        # Mono has no colour: its buttons are black, white in the dark.
+        self.assertIn("--m-accent:#1C2026", appearance.sketch("light", "mono", "coral"))
 
 
 class IconRouteTests(AppTestCase):

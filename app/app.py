@@ -315,7 +315,7 @@ app.register_blueprint(experiment_plates.bp)
 # Signing a notebook page, which locks it (app/signatures.py).
 from . import signatures as record_signatures  # noqa: E402
 app.register_blueprint(record_signatures.bp)
-# The public API, and Settings → AI assistant & tokens (app/api.py).
+# The public API, and Settings → AI (app/api.py).
 from . import api as public_api  # noqa: E402
 app.register_blueprint(public_api.bp)
 app.register_blueprint(public_api.pages)

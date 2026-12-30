@@ -116,7 +116,7 @@ frosted (`--sheet-head`), and a pinned column is solid (`--sheet-pin`) while
 the sheet scrolls sideways under it. The wallpaper (`--wall`) is sized to the
 window so the grey canvas never shows between its washes.
 
-**Solid** (Settings → Appearance & language → Look; `appearance.get_look`,
+**Solid** (Settings → Appearance → Look; `appearance.get_look`,
 kept as `look:<username>`, the page's `html[data-look="solid"]`) is the same
 app with no glass: one block of tokens in `tailwind.css` gives the canvas a
 cool paper, every glass and sheet token a solid white (or the dark mode's
@@ -422,7 +422,7 @@ BM CJK" (or "Inter Text CJK"), the same font without the quotes, ellipsis,
 em dash and middle dot. Those then come from the Chinese font, full width. Chinese is set half
 a point larger with more line height.
 
-Settings → Appearance & language → **Font** lets a person pick the
+Settings → Appearance → **Font** lets a person pick the
 computer's font instead (`appearance.get_font`, the `font:<user>` setting;
 `base.html` then marks the page `data-font="system"`). **Text size** is the
 window's zoom, which only the Mac app lets a page set
@@ -1844,7 +1844,7 @@ sidebar and that panel. Week and Day scroll to 08:00 once drawn
 (`toWorkingHours`), and `markToday()` tints today's Due cell. `?protocol=`
 opens a protocol timeline (`<id>`, `new`, or `start&template=<id>`).
 
-**Settings → Statistics** (`settings_lab.statistics`) counts living mice,
+**Settings → Racks & boxes** (`settings_lab.statistics`) counts living mice,
 active fish tanks and fly and worm vials per person (one animal at a time:
 they are counted in different units), every rack, box and incubator with
 how full it is (`admin_racks.CONTAINERS`; `rows × cols` places) and who may
@@ -2828,7 +2828,7 @@ of a copy key (`_authorised` returns its `LabDevice`; the rate limit is
 
 ## One master copy, many devices
 
-`app/devices.py`, the Settings → Devices & copies → Devices page. One database is the lab's
+`app/devices.py`, the Settings → Backups & devices → Devices page. One database is the lab's
 master copy and every other device works on it through the master's
 address: nothing is ever merged. A server is the master unless an admin
 hands the role to a desktop. A desktop becomes a master by sharing its lab
@@ -2892,7 +2892,7 @@ it moves a lab) and this device's own, and `door.take_in` adopts the key a
 file opened with. `lab_keys`, `lab_devices` and `device_pairings` are
 `MACHINE_TABLES`: kept across `load_lab` and `lab_transfer.apply`. The
 recovery key is the `AGE-SECRET-KEY-1…` string (checksummed), shown under
-Settings → Your data → Lab key after a password check (`lab_move.lab_key_page`,
+Settings → Backups & devices → Lab key after a password check (`lab_move.lab_key_page`,
 which also adopts one). On a server with `BIOMANAGER_LABKEY_DIR`,
 `export_if_asked()` writes `lab.pub` and `lab.key` (0600) into the `labkey`
 volume at start-up; `deploy/backup/labkey.sh` locks each dump and tarball
@@ -2917,7 +2917,7 @@ app's User-Agent, same-origin). `authenticate()` (from
 `g.device`; `security.cross_site_reason` exempts `bmd_` bearer requests,
 which no form can send. An admin's join answer carries the lab's key (for
 their desktop's copies and hand-overs); a member's doesn't. Guests can't
-join. Settings → Devices & copies lists `listing()`: your devices, and for
+join. Settings → Backups & devices lists `listing()`: your devices, and for
 admins everyone's.
 
 The desktop side is `app/desktop_join.py` (the token, encrypted, in the
@@ -4059,7 +4059,7 @@ the code.
 the reference page is `/api` and the spec `/api/v1/openapi.json`, both made
 from `ENDPOINTS`, so a new endpoint goes there too.
 
-- **Tokens** (`api_tokens`): made under Settings → AI assistant & tokens (`api/_card.html`),
+- **Tokens** (`api_tokens`): made under Settings → AI (`api/_card.html`),
   `bmt_` and 40 random characters, shown once (`api/token.html`); only the
   SHA-256 and the first ten characters (`hint`) are kept. `scope` is `read`,
   `write` or `propose` (below); `expires_at` 30, 90, 365 days or never. Members make them only
@@ -4562,7 +4562,7 @@ redirect.
   a token, a code or with public metadata. `/oauth/token` and
   `/oauth/register` skip the cross-site check (no cookie is involved).
 - **Connect an AI assistant** (`oauth.connect_page`, `oauth/connect.html`;
-  linked from Help for everyone but guests, from Settings → AI assistant & tokens and
+  linked from Help for everyone but guests, from Settings → AI and
   from an empty Proposed changes): how to add the plugin (`#plugin`,
   `PLUGIN_MARKETPLACE`); the connector address and **Get a
   connection code** when the lab is on the internet; for coding assistants
@@ -5547,7 +5547,7 @@ written in English and wrapped, and the Chinese is looked up by the English:
   one file per area so translations of different pages don't collide; the
   scripts' words in `js-<area>.json` (sent to the browser). The words come
   from `docs/i18n-glossary.md`. A text with no entry shows in English.
-- **Which language**: the person's choice in **Settings → Appearance & language**
+- **Which language**: the person's choice in **Settings → Appearance**
   (kept per person, `language.<username>` in the settings table), else the
   language the browser or computer asks for first (`Accept-Language`); the
   sign-in page has a 中文 / English switch (`POST /language`).

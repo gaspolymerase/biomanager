@@ -111,7 +111,7 @@ def _usernames(session) -> list[str]:
 
 
 def _back():
-    """Racks and boxes are listed in Settings → Statistics."""
+    """Racks and boxes are listed in Settings → Racks & boxes."""
     if request.headers.get("X-Autosave") == "1":
         from flask import get_flashed_messages, jsonify
         errors = [m for c, m in get_flashed_messages(with_categories=True) if c == "error"]

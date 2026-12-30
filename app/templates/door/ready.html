@@ -22,7 +22,7 @@
     <p class="door-lede">{{ _('People in the lab join at this address: they open it, and choose Ask to join.') }}</p>
     <div class="door-address"><code data-copy-text>{{ address }}</code><button type="button" class="btn btn-sm" data-copy>{{ _('Copy') }}</button></div>
   {% else %}
-    <p class="door-lede">{{ _('When others should join, share the lab on the network in Settings → Devices; it gives the address they open.') }}</p>
+    <p class="door-lede">{{ _('When others should join, share the lab on the network in Settings → Backups & devices → Devices; it gives the address they open.') }}</p>
   {% endif %}
   <a class="btn btn-primary btn-lg door-wide" href="{{ url_for('home_dashboard') }}">{{ _('Open %(lab)s', lab=lab_title) if lab_title else _('Open the lab') }}</a>
 {% endblock %}

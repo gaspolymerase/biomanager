@@ -12,9 +12,11 @@ class SettingsWindowTests(AppTestCase):
         html = self.get_ok(self.m, "/settings")
         links = re.findall(r'data-pane-link="([a-z]+)"', html)
         panes = re.findall(r'data-pane="([a-z]+)"', html)
-        # "ai": Settings → AI panel, on unless the lab turns the panel off.
-        self.assertEqual(links, ["profile", "appearance", "notifications", "assistant", "ai", "data",
-                                 "stats", "general", "databases", "people", "devices", "version", "history"])
+        # As the Mac groups them: yours, then the lab's. "ai" is on unless the
+        # lab turns the panel off; Racks & boxes shows once the lab has one.
+        self.assertEqual([p for p in links if p != "racks"],
+                         ["profile", "prefs", "appearance", "notifications", "ai",
+                          "general", "databases", "people", "devices", "version"])
         self.assertEqual(panes, links)
         self.assertIn('placeholder="Search settings"', html)
 
@@ -84,14 +86,16 @@ class SavedAsYouChangeTests(AppTestCase):
 
     def test_sign_in_is_on_profile_and_the_extras_are_gone(self):
         html = self.get_ok(self.a, "/settings")
-        profile = html[html.index('data-pane="profile"'):html.index('data-pane="appearance"')]
+        profile = html[html.index('data-pane="profile"'):html.index('data-pane="prefs"')]
         self.assertIn('id="security"', profile)
         self.assertIn('name="new_password"', profile)
         # What was shown twice, or belongs elsewhere: the header already says
-        # who you are, History holds the batches, Help the welcome tour, and
-        # the design gallery is for whoever works on the app's look.
+        # who you are, the account menu holds Batch history, Help the welcome
+        # tour, and the design gallery is for whoever works on the app's look.
         self.assertNotIn(">Username<", html)
-        self.assertNotIn("Batch history", html[html.index('data-pane="data"'):html.index('data-pane="stats"')])
+        self.assertIn('id="data"', profile)               # Export my data
+        self.assertNotIn('data-pane="history"', html)
+        self.assertNotIn('data-pane="stats"', html)
         self.assertNotIn("See the welcome tour again", html)
         self.assertNotIn("/design", html[html.index('data-pane="version"'):])
         self.assertNotIn("send-reminders", html)
@@ -99,7 +103,7 @@ class SavedAsYouChangeTests(AppTestCase):
 
     def test_a_plain_post_comes_back_to_its_pane(self):
         for action, pane in (("profile", "profile"), ("notifications", "notifications"),
-                             ("language", "appearance"), ("password", "security")):
+                             ("language", "prefs"), ("password", "security")):
             with self.subTest(action=action):
                 r = self.m.post("/settings", data={"action": action})
                 self.assertEqual(r.status_code, 302)
@@ -112,17 +116,22 @@ class SettingsSaysWhoseAndWhereTests(AppTestCase):
 
     def test_every_database_in_the_sidebar_has_its_configure_link(self):
         html = self.get_ok(client_for(make_user(role="admin")), "/settings")
-        self.assertIn("Set up each database", html)
-        configure = re.findall(r'class="set-row set-config" href="([^"]+)"', html)
-        self.assertTrue(configure)
+        # One list: each database's switch has its Configure link beside it.
+        pane = html[html.index('data-pane="databases"'):html.index('data-pane="people"')]
+        configure = re.findall(r'<a class="set-config-go" href="([^"]+)"', pane)
+        self.assertGreaterEqual(len(configure), 3)        # mice, zebrafish, plasmids at least
         self.assertTrue(all(url.startswith("/") for url in configure))
+        self.assertRegex(pane, r'(?s)<a class="set-config-go" href="/[^"]*">Configure.{0,200}name="feature:colony"')
 
     def test_a_pane_says_whose_settings_these_are(self):
+        # The sidebar's headings say whose; a lab pane says so again only to
+        # someone who can't change it.
         member = self.get_ok(client_for(make_user()), "/settings")
-        self.assertIn("Yours alone: only you see and change these.", member)
-        self.assertIn("admins change them; you can see them.", member)
+        self.assertIn('<div class="set-group-head">You</div>', member)
+        self.assertIn('<div class="set-group-head">Lab</div>', member)
+        self.assertIn("Only admins change these.", member)
         admin = self.get_ok(client_for(make_user(role="admin")), "/settings")
-        self.assertIn("you change them as an admin, for everyone.", admin)
+        self.assertNotIn("Only admins change these.", admin)
 
     def test_the_list_says_what_a_pane_is_set_to(self):
         html = self.get_ok(client_for(make_user(role="admin")), "/settings")

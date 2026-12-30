@@ -6277,8 +6277,6 @@ tr.is-scanned > td:first-child {
   .set-scope.is-lab { background: var(--set-lab-tint); color: var(--set-lab); }
   /* Each database's own set-up, one row each. */
   .set-row input[list] { padding-right: 26px; }
-  .set-config { @apply no-underline transition-colors; }
-  .set-config:hover { @apply bg-sand-100 no-underline; }
   .set-config-go { @apply ml-auto inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-brand-700; }
   .set-config-go svg { @apply size-3.5; }
   .set-pane + .set-pane { @apply mt-8; }
@@ -6305,12 +6303,15 @@ tr.is-scanned > td:first-child {
   }
   .set-group-pad { @apply flex flex-col gap-3 p-4; }
   .set-note { @apply m-0 text-[13px] leading-snug text-muted; }
+  /* A line under a group, as the Mac puts one: what the group's settings mean. */
+  .set-foot { @apply mt-1.5 mb-0 px-1 text-[12px] leading-snug text-muted; }
   .set-row {
     @apply flex min-h-11 items-center gap-3 px-3.5 py-2 text-[13px] text-ink no-underline;
   }
   .set-group > .set-row + .set-row,
   .set-group > * + .set-row,
   .set-group > .set-row + *:not(input):not(noscript),
+  .set-group > form + form,
   .set-details + .set-row, .set-row + .set-details {
     border-top: 1px solid transparent;
     border-image: linear-gradient(to right, transparent var(--set-sep-in, 14px), var(--set-sep) var(--set-sep-in, 14px),

@@ -64,7 +64,7 @@ STATUS = "update-status.json"
 LISTENING = "updater"
 UNANSWERED = 300                   # seconds a request may wait for host/update.sh
 NOTICE_TITLE = "BioManager %(version)s is available"
-NOTICE_MESSAGE = "Update the lab's server in Settings → Devices & copies."
+NOTICE_MESSAGE = "Update the lab's server in Settings → Software update."
 
 
 # ---------------------------------------------------------------- where this applies
@@ -272,7 +272,7 @@ def request_update(by: str, version: str) -> bool:
 
 
 def state(session) -> dict:
-    """Everything Settings → Version shows about updates."""
+    """Everything Settings → Software update shows about updates."""
     on = applies()
     return {"applies": on, "current": current(), "latest": latest(session) if on else None,
             "checking": checking(session), "env_off": off_by_env(), "checked": last_checked(session),

@@ -7,12 +7,12 @@
   <h2 class="door-title">{{ _('Bring a lab here') }}</h2>
   {% if not here %}
     <div class="door-banner">
-      <p><b>{{ _('From the desktop app, the simplest way:') }}</b> {{ _('in it, Settings → Devices → Move this lab to a server, with this address and the setup code.') }}</p>
+      <p><b>{{ _('From the desktop app, the simplest way:') }}</b> {{ _('in it, Settings → Backups & devices → Devices → Move this lab to a server, with this address and the setup code.') }}</p>
       <p>{{ _('This server:') }} <code>{{ request.host_url.rstrip('/') }}</code></p>
     </div>
     <p class="door-or"><span>{{ _('or with a lab file') }}</span></p>
   {% endif %}
-  <p class="door-lede">{{ _('A lab file is made in the desktop app: Settings → Your data → Save the whole lab.') }}</p>
+  <p class="door-lede">{{ _('A lab file is made in the desktop app: Settings → Backups & devices → Save the whole lab.') }}</p>
   {% if problems %}
     <div class="flash-message flash-error"><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
   {% endif %}
@@ -22,7 +22,7 @@
     </label>
     <label class="door-field">{{ _('Lab recovery key') }}
       <input name="recovery_key" autocomplete="off" spellcheck="false" placeholder="AGE-SECRET-KEY-1…" class="font-mono">
-      <small>{{ _('A lab file is locked with its lab’s key. Enter the lab’s recovery key, which its admin was shown under Settings → Your data → Lab key.') }}</small>
+      <small>{{ _('A lab file is locked with its lab’s key. Enter the lab’s recovery key, which its admin was shown under Settings → Backups & devices → Lab key.') }}</small>
     </label>
     {% if needs_setup_code %}
       <label class="door-field">{{ _('Setup code') }}

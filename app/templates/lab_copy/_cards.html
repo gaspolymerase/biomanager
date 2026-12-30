@@ -7,9 +7,7 @@
   <div class="set-title" id="lab-copies">{{ _('Copies of the lab on your computers') }}</div>
   <div class="set-group set-group-pad">
       <p class="set-note">
-        {% trans %}The BioManager desktop app can keep a copy of this whole database, refreshed every day while it's open,
-        so the lab's records survive even if this server doesn't. Make a key for each computer, then enter it in the
-        desktop app under <b>Settings → Devices &amp; copies</b>.{% endtrans %}
+        {% trans %}A computer with the desktop app can keep a daily copy of the lab. Make a key for it here, then enter the key in the app under <b>Settings → Backups &amp; devices</b>.{% endtrans %}
       </p>
       {% if server_card.allowed %}
         <form method="post" action="{{ url_for('lab_copy.make_key') }}" class="flex flex-wrap items-end gap-2">
@@ -70,9 +68,7 @@
   </div>
   <div class="set-group set-group-pad">
       <p class="set-note">
-        {% trans keep=desktop.keep %}If your lab uses a BioManager server, this computer can keep a copy of its whole database as a backup:
-        a fresh one every day while this app is open, the last {{ keep }} kept. Ask your lab's admin for a key,
-        or make one on the server under <b>Settings → Devices &amp; copies</b>. This computer's own data isn't touched.{% endtrans %}
+        {% trans keep=desktop.keep %}This computer can keep a daily copy of your lab server, the last {{ keep }} kept. The key comes from the server, under <b>Settings → Backups &amp; devices</b>.{% endtrans %}
       </p>
       <form method="post" action="{{ url_for('lab_copy.configure') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_2fr_1fr]">
         <label class="field-label">{{ _('Server address') }}

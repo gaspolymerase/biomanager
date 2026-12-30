@@ -1,85 +1,22 @@
 """Settings → Lab: what its panes show (templates/settings.html).
 
-Statistics (the lab's animals, who keeps them, how full the racks are and
-what is coming up), General, Databases and What members may do (the lab's
-setup, app/lab.py), People & access (accounts, guests, project groups and
-what each group's members may do, app/groups.py) and History (bulk changes
-and every change). Everyone sees them; only admins (and a group's leads,
-for their group) change them.
+General, Databases and What members may do (the lab's setup, app/lab.py),
+People & access (accounts, guests, project groups and what each group's
+members may do, app/groups.py) and Racks & boxes (how full each is, and who
+may change it). Everyone sees them; only admins (and a group's leads, for
+their group) change them.
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import datetime
 
 from flask import g
 from sqlalchemy import func, select
 
-from . import access, groups, lab
+from . import groups, lab
 
 
-def _builtin_label(session, key: str, default: str) -> str:
-    from .inventory_service import builtin_labels
-    return builtin_labels(session).get(key, default)
-
-
-# ---------------------------------------------------------------- Statistics
-
-def statistics(session) -> dict:
-    """The lab in numbers: one total per animal database that is on, each
-    split by person; the racks and boxes, how full; what is coming up."""
-    from .models import CageRecord, InventoryItem, MouseRecord, PlasmidRecord, StockModule, StockUnit, TankRecord
-    on = lab.features_on(session)
-    animals: list[dict] = []          # {key, label, unit, total, sub, people: [(username, n)]}
-
-    if on.get("colony"):
-        alive = MouseRecord.date_of_death.is_(None)
-        people = session.execute(select(MouseRecord.owner, func.count(MouseRecord.id)).where(alive)
-                                 .group_by(MouseRecord.owner)).all()
-        cages = session.scalar(select(func.count(func.distinct(MouseRecord.cage_id_fk)))
-                               .where(alive, MouseRecord.cage_id_fk.is_not(None))) or 0
-        animals.append({"key": "mice", "label": "Mice", "unit": "living mice",
-                        "total": sum(n for _w, n in people), "cages": cages, "people": people})
-    if on.get("zebrafish"):
-        people = session.execute(select(TankRecord.owner, func.count(TankRecord.id))
-                                 .where(TankRecord.active.is_(True)).group_by(TankRecord.owner)).all()
-        animals.append({"key": "fish", "label": "Fish tanks", "unit": "fish tanks",
-                        "total": sum(n for _w, n in people), "people": people})
-    for kind, label, unit in (("fly", "Fly vials", "fly vials"), ("worm", "Worm plates", "worm plates")):
-        modules = [m.id for m in session.scalars(select(StockModule).where(
-            StockModule.kind == kind, StockModule.enabled.is_(True)))]
-        if not modules:
-            continue
-        people = session.execute(select(StockUnit.owner, func.count(StockUnit.id)).where(
-            StockUnit.module_id_fk.in_(modules), StockUnit.active.is_(True)).group_by(StockUnit.owner)).all()
-        animals.append({"key": kind, "label": label, "unit": unit,
-                        "total": sum(n for _w, n in people), "people": people})
-    from .models import UserAccount
-    shown = {u.username: u.display_name or u.username for u in session.scalars(select(UserAccount))}
-    for a in animals:
-        a["people"] = sorted(((who or "", shown.get(who or "", who or ""), n) for who, n in a["people"] if n),
-                             key=lambda p: (-p[2], p[1].lower()))
-        a["max"] = max([n for _w, _name, n in a["people"]] or [1])
-
-    coming: list[tuple[str, int]] = []
-    today = date.today()
-    if on.get("colony"):
-        from .litter_dates import weaning_due
-        coming.append(("Litters to wean in the next 7 days", len(weaning_due(session, today, today + timedelta(days=7)))))
-        coming.append(("Pups waiting to be genotyped", session.scalar(select(func.count(MouseRecord.id)).where(
-            MouseRecord.status == "geno", MouseRecord.date_of_death.is_(None))) or 0))
-    expiring = session.scalar(select(func.count(InventoryItem.id)).where(
-        InventoryItem.expires_on.is_not(None), InventoryItem.expires_on >= today,
-        InventoryItem.expires_on <= today + timedelta(days=30))) or 0
-    if expiring:
-        coming.append(("Inventory items that expire in the next 30 days", expiring))
-    records = []
-    if on.get("plasmids"):
-        records.append((_builtin_label(session, "plasmids", "Plasmids"),
-                        session.scalar(select(func.count(PlasmidRecord.id))) or 0))
-    if on.get("colony"):
-        records.append(("Cages", session.scalar(select(func.count(CageRecord.id))) or 0))
-    return {"animals": animals, "racks": racks(session), "coming": coming, "records": records}
-
+# ---------------------------------------------------------------- Racks & boxes
 
 def racks(session) -> list[dict]:
     """Every rack, box and incubator by kind: how full, and who may change
@@ -168,29 +105,6 @@ def project_groups(session) -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------- History
-
-def history(session) -> dict:
-    """The latest bulk changes (yours; an admin's: everyone's) with Undo,
-    and for an admin the latest tracked changes."""
-    from . import undo as undo_service
-    from .models import AuditEntry
-    admin = access.is_admin()
-    batches = []
-    for row in undo_service.recent(session, limit=12, actor=None if admin else g.user.username):
-        summary = undo_service.describe(session, row)
-        batches.append({"id": row.id, "description": row.description, "actor": row.actor,
-                        "count": row.record_count or summary["entries"], "created_at": row.created_at,
-                        "undone_at": row.undone_at, "blocked": summary.get("blocked"),
-                        "can_undo": not row.is_undone and (row.actor == g.user.username or admin)})
-    changes = []
-    if admin:
-        for e in session.scalars(select(AuditEntry).order_by(AuditEntry.changed_at.desc()).limit(15)):
-            changes.append({"action": e.action, "table": e.table_name, "label": e.record_label or f"#{e.record_id}",
-                            "by": e.changed_by, "at": e.changed_at})
-    return {"batches": batches, "changes": changes}
-
-
 # ------------------------------------------------------------ Configure
 
 def configure_links(session) -> list[dict]:
@@ -207,19 +121,28 @@ def configure_links(session) -> list[dict]:
     out = []
     for db in home_layouts.lab_databases(session, lab.features_on(session)):
         kind, module = db["kind"], db["module"]
+        # "switch" names the database's switch in the Databases pane: a
+        # survey switch (feature:, stock:, inventory:) or a module's own.
         if kind in builtin:
             label, icon = labels.get(kind, builtin[kind][0]), builtin[kind][1]
             url = url_for("organisms.configure_builtin", key=kind)
+            switch = f"feature:{kind}"
         elif kind == "stock":
             label, icon = module.label, resolve_icon(module.icon or "vials")
             url = url_for("stocks.module", key=module.key, view="settings")
+            covered = module.kind in lab.STOCK_CHOICES and not lab.is_personal(module)
+            switch = f"stock:{module.kind}" if covered else f"stocks/{module.key}"
         elif kind == "organism":
             label, icon = module.label, resolve_icon(module.icon or "paw")
             url = url_for("organisms.module", key=module.key, view="settings")
+            switch = f"organisms/{module.key}"
         else:
             label, icon = module.label, resolve_icon(module.icon or "box")
             url = url_for("inventory.configure", key=module.key)
-        out.append({"key": db["key"], "label": translate_value(label), "icon": icon, "url": url})
+            covered = module.kind in lab.INVENTORY_CHOICES and not lab.is_personal(module)
+            switch = f"inventory:{module.kind}" if covered else f"inventory/{module.key}"
+        out.append({"key": db["key"], "label": translate_value(label), "icon": icon, "url": url,
+                    "switch": switch})
     return out
 
 
@@ -230,12 +153,11 @@ def panes(session) -> dict:
     custom = lab.custom_databases(session)
     configure = configure_links(session)
     return {
-        "stats": statistics(session),
+        "stats": {"racks": racks(session)},
         "state": state,
         "custom": custom,
         "people": people_view,
         "groups": project_groups(session),
-        "history": history(session),
         "configure": configure,
         # A line under each pane's name in the list: what it is set to now.
         "summary": {

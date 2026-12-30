@@ -17,7 +17,7 @@ devices that hold the key are this lab's own: the server or desktop that
 holds the lab, and the desktops of its admins that join it (a member's
 device does not: a backup holds what members don't see, such as other
 people's private pages). An admin is shown the key once as the recovery key
-(Settings → Your data → Lab key), to keep on paper or in a password manager:
+(Settings → Backups & devices → Lab key), to keep on paper or in a password manager:
 with it, a backup can be opened on a new server when every device is lost.
 
 The key travels with the lab: a lab moved or brought to a new server keeps

@@ -4,7 +4,7 @@
                   as a device: with its person's username and password
                   (POST /api/devices/join), or, for an account that signs in
                   with Google or Microsoft, with a code someone signed in
-                  approves under Settings → Devices & copies
+                  approves under Settings → Backups & devices
                   (POST /api/devices/pair, then GET it with its secret). It gets
                   a device token (bmd_…, only its hash kept), and every request
                   with that token is its person, on that device: the desktop's
@@ -12,7 +12,7 @@
   A browser       each sign-in in a browser is a device too (its session id,
                   hashed), so it can be signed out alone.
 
-Settings → Devices & copies lists a person's devices (an admin sees
+Settings → Backups & devices lists a person's devices (an admin sees
 everyone's): what each is, its version, when and from where it was last
 used. Signing one out ends it there and then; renaming an app's device
 changes its name everywhere. An admin's app also receives the lab's key

@@ -1,4 +1,4 @@
-{# Settings → AI assistant & tokens (app/api.py): tokens for scripts and other tools. #}
+{# Settings → AI (app/api.py): tokens for scripts and other tools. #}
 {% set api_card = api_tokens_card() %}
 {% if api_card %}
   <div class="set-title set-title-row" id="api-tokens">
@@ -7,7 +7,7 @@
   </div>
   <div class="set-group set-group-pad">
       <p class="set-note">
-        {{ _('A token lets a script, a balance or R read the lab’s records, or change them, as you and with your permissions. Make one for each thing that uses it, so you can stop one without the others.') }}
+        {{ _('A token lets a script, a balance or R read or change the lab’s records as you. Make one for each, so you can stop one alone.') }}
         {% trans %}For an AI assistant, choose <b>Read and propose</b>: nothing changes until you approve it.{% endtrans %}
       </p>
       {% if api_card.allowed %}

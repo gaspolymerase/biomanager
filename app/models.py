@@ -2980,7 +2980,7 @@ class LabDevice(Base):
 class DevicePairing(Base):
     """An app asking to join with a code instead of a password (an account
     that signs in with Google or Microsoft): someone signed in enters the
-    code under Settings → Devices & copies, and the app, asking with its
+    code under Settings → Backups & devices, and the app, asking with its
     secret, gets its device token once."""
     __tablename__ = "device_pairings"
 

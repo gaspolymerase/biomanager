@@ -550,7 +550,7 @@ def handover(session, username: str = "", days: int = AGENDA_DAYS, today: date |
     out["notes"] = notes
     out["next"] = ("To hand records on, each can go to someone else with owner_changes' action for its kind "
                    "(Set field → Owner on its sheet): propose those only when the person asks, with the new owner "
-                   "they name. Racks and boxes are handed on by an admin in Settings → Statistics.")
+                   "they name. Racks and boxes are handed on by an admin in Settings → Racks & boxes.")
     return out
 
 

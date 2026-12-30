@@ -24,8 +24,7 @@ is no colour: black, and white in dark mode (INK_LIGHT, INK_DARK).
 Each person's choices are kept in app_settings under "<name>:<username>",
 like the home layout, so they follow the person and need no schema change:
 the icon as "app_icon" = "glyph/color/ground", and the mode, look, font,
-row height and row lines each under their own name. A theme (THEMES) sets
-all of them at once; it is a starting point, not a setting of its own.
+row height and row lines each under their own name.
 
 `scripts/build-app-icon.py` renders the default (helix, jade, colour) to
 the static icon, the PWA and touch PNGs, the desktop app and the Android
@@ -564,70 +563,23 @@ def set_look(session, username: str, look: str) -> str:
     return set_value(session, username, "look", look)
 
 
-@dataclass(frozen=True)
-class Theme:
-    label: str
-    blurb: str
-    choices: dict           # name → value, as in CHOICES
-    icon: tuple             # glyph, color, ground
-    text_size: str          # the Mac app's window zoom (desktop_menu.py)
-
-
-# A theme sets everything at once; changing anything after makes it your own.
-THEMES: dict[str, Theme] = {
-    "glass": Theme("Glass", "The default. Frosted glass over a soft wallpaper, jade, roomy rows with lines.",
-                   {"mode": "auto", "look": "glass", "font": "geist", "density": "roomy", "rows": "lines"},
-                   ("helix", "jade", "color"), "default"),
-    "paper": Theme("Paper white", "Clean as a sheet of paper: solid, no glass, ocean blue, Inter, striped rows.",
-                   {"mode": "light", "look": "solid", "font": "inter", "density": "regular", "rows": "stripes"},
-                   ("helix", "ocean", "light"), "default"),
-    "night": Theme("Night", "Always dark: dark glass, indigo, the icon on black. For a dark room and late hours.",
-                   {"mode": "dark", "look": "glass", "font": "geist", "density": "roomy", "rows": "lines"},
-                   ("helix", "indigo", "dark"), "default"),
-    "mono": Theme("Mono", "Black and white: no glass and no colour, black buttons, the system font, rows with lines.",
-                  {"mode": "auto", "look": "mono", "font": "system", "density": "regular", "rows": "lines"},
-                  ("helix", "ink", "color"), "default"),
-}
-
-
-def theme_sketch(theme: Theme) -> str:
-    """CSS variables for a theme's card in Settings (static/appearance.css):
-    the canvas, panes and rows as the theme draws them, in light mode unless
-    the theme is always dark."""
-    dark, look = theme.choices["mode"] == "dark", theme.choices["look"]
-    accent = PALETTES[theme.icon[1]].accent
+def sketch(mode: str, look: str, color: str) -> str:
+    """CSS variables for a picture of the app in Settings → Appearance
+    (static/appearance.css .theme-mini): the canvas, panes and rows as that
+    mode ("light" or "dark") and style draw them, in the person's colour."""
+    dark = mode == "dark"
+    accent = PALETTES.get(color, PALETTES["jade"]).accent
     if look == "mono":
         canvas, pane = ("#181818", "#1F1F1F") if dark else ("#F4F4F4", "#FFFFFF")
+        accent = "#E8EAED" if dark else "#1C2026"
     elif look == "glass":
         canvas = _mix("#14171C" if dark else "#E9EDF3", accent, 0.22 if dark else 0.16)
         pane = "rgb(30 34 41 / 0.62)" if dark else "rgb(255 255 255 / 0.6)"
     else:
         canvas, pane = ("#101216", "#1E2229") if dark else ("#EEF0F2", "#FFFFFF")
-    row = {"roomy": 20, "regular": 17, "compact": 14}[theme.choices["density"]]
     return (f"--m-canvas:{canvas};--m-pane:{pane};--m-ink:{'#E8EAED' if dark else '#1C2026'};"
-            f"--m-line:{'rgb(255 255 255 / 0.12)' if dark else 'rgb(0 0 0 / 0.09)'};"
-            f"--m-stripe:{'rgb(255 255 255 / 0.05)' if dark else 'rgb(0 0 0 / 0.04)'};"
-            f"--m-accent:{accent};--m-row:{row}px;"
-            f"font-family:{_SKETCH_FONTS[theme.choices['font']]}")
+           f"--m-line:{'rgb(255 255 255 / 0.12)' if dark else 'rgb(0 0 0 / 0.09)'};"
+           f"--m-stripe:{'rgb(255 255 255 / 0.05)' if dark else 'rgb(0 0 0 / 0.04)'};"
+           f"--m-accent:{accent};--m-row:17px")
 
 
-_SKETCH_FONTS = {"geist": '"Geist BM",sans-serif', "inter": '"Inter Text",sans-serif',
-                 "system": "-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif"}
-
-
-def apply_theme(session, username: str, name: str) -> Theme | None:
-    theme = THEMES.get(name)
-    if theme is None:
-        return None
-    for key, value in theme.choices.items():
-        set_value(session, username, key, value)
-    set_choice(session, username, *theme.icon)
-    return theme
-
-
-def current_theme(choices: dict[str, str], icon: tuple) -> str:
-    """The theme everything matches now, or "" once the person changed it."""
-    for name, theme in THEMES.items():
-        if theme.choices == choices and tuple(theme.icon) == tuple(icon):
-            return name
-    return ""
