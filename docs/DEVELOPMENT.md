@@ -162,7 +162,13 @@ is (`tests/js/dialog-leaving.check.mjs`). A menu in a `<details>` (one
 whose surface grows in with `menu-grow` or `pop-in`) goes back into its
 button the same way, whether by its button, a click outside, Esc or a
 script's `open = false` (`HTMLDetailsElement`'s `open` setter, patched in
-the same file), and its `toggle` comes once it has gone. Something
+the same file), and its `toggle` comes once it has gone. Glass comes and
+goes with its panel: `menu-grow` and `pop-in` start from
+`backdrop-filter: none`, so the blur behind a menu or the ⌘K palette
+ramps up to that surface's own as it grows, and drains again as a
+`<details>` menu leaves. Animating the blur repaints each frame; measured
+in headless Chromium with no GPU, even with the CPU slowed four times, it
+cost no frames the panel's standing blur didn't already. Something
 dragged and let go doesn't jump into place: a home card's copy springs
 from where it was let go into its gap, at the pointer's speed
 (`land` in `static/home-customize.js`). Reduce Motion takes the movement

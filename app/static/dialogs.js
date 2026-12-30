@@ -736,6 +736,12 @@
       // From where it is now, so one closed while still growing doesn't jump.
       var from = { opacity: style.opacity || "1" };
       if (to.transform) from.transform = style.transform || "none";
+      // The glass goes as it came: its blur drains as it shrinks.
+      var blur = style.backdropFilter || style.webkitBackdropFilter;
+      if (to.transform && blur && blur !== "none") {
+        from.backdropFilter = from.webkitBackdropFilter = blur;
+        to.backdropFilter = to.webkitBackdropFilter = "none";
+      }
       var a = s.animate([from, to], { duration: M ? M.ms(140) : 140, easing: "ease-in", fill: "forwards" });
       going.set(d, a);
       d.setAttribute("data-leaving", "");

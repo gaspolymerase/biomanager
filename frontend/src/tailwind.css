@@ -1698,7 +1698,7 @@
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); -webkit-backdrop-filter: none; backdrop-filter: none; }
   to   { opacity: 1; transform: none; }
 }
 
@@ -1709,9 +1709,13 @@
 }
 
 /* A menu grows out of the button that opened it: from nearly its own size,
-   as nothing real grows from a dot. */
+   as nothing real grows from a dot. Glass comes into being with it: the
+   blur behind a menu or the palette ramps up as it grows (from `none`, so
+   each surface reaches its own blur), the way a pane of glass is lifted
+   into place rather than lit. Reduce Motion fades it instead (the rules
+   at the end), and with nothing to blur there is nothing to ramp. */
 @keyframes menu-grow {
-  from { opacity: 0; transform: scale(0.95); }
+  from { opacity: 0; transform: scale(0.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
   60%  { opacity: 1; }
   to   { opacity: 1; transform: none; }
 }
