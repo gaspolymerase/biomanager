@@ -2223,6 +2223,8 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - A conversation is deleted 90 days after your last message in it, with everything said. History shows the day. To hold on to one, press its pin: **Keep it**. Press the pin again to let it go.
 
+- A long conversation stays whole in the panel, but the model reads only what fits: once a conversation is long, the panel says so, and the model reads a summary of its earlier part, written after your last reply, and your last two messages in full. For a new subject, **New conversation** starts fresh and answers sooner.
+
 - The bin deletes one now. The proposals it made stay, in **Proposed changes** and, once approved, in Batch history.
 
 - Conversations are kept on the lab's server only: no copy of the lab holds them, an admin's included, and the server's backups leave them out.

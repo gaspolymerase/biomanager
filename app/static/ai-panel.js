@@ -154,6 +154,9 @@
       '<div class="ai-setup" hidden><p></p><a class="ai-send" href="/settings#ai">' + esc(t('Choose a model')) + '</a></div>' +
       '<div class="ai-log" aria-live="polite"></div>' +
       '<div class="ai-history" hidden></div>' +
+      // A long conversation: its earlier part goes to the model as a summary (app/ai_context.py).
+      '<div class="ai-long" hidden><span>' + esc(t('This conversation is long: the AI now reads a summary of its earlier part.')) +
+        '</span><button type="button">' + esc(t('New conversation')) + '</button></div>' +
       '<div class="ai-status" hidden><span class="ai-status-text"></span><button type="button" class="ai-stop">' + esc(t('Stop')) + '</button></div>' +
       '<form class="ai-compose">' +
         // The model and how hard it thinks: a menu over the box, opened from its chip.
@@ -210,6 +213,8 @@
     el.history = panel.querySelector('.ai-history');
     el.historyBtn = panel.querySelector('[data-ai="history"]');
     el.status = panel.querySelector('.ai-status');
+    el.long = panel.querySelector('.ai-long');
+    el.long.querySelector('button').addEventListener('click', newConversation);
     el.statusText = panel.querySelector('.ai-status-text');
     el.compose = panel.querySelector('.ai-compose');
     el.input = el.compose.querySelector('textarea');
@@ -493,6 +498,7 @@
     state.reply = null;
     state.steps = {};
     el.log.innerHTML = '';
+    el.long.hidden = !(conv && conv.long);
     if (!conv || !conv.messages.length) {
       empty();
     } else {
@@ -759,6 +765,9 @@
       took.textContent = t('%(name)s took over: the one before was out of quota or credit.', { name: ev.label });
       el.log.appendChild(took);
       if (state.desktop) { loadLocal(); }
+    } else if (ev.kind === 'context') {
+      if (ev.long) { el.long.hidden = false; }
+      if (ev.summarising) { el.statusText.textContent = t('Summarising the conversation so far…'); }
     } else if (ev.kind === 'error') {
       errorLine(ev.message);
       eachCell(function (c) { c.event('err'); });

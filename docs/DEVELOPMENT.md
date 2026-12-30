@@ -4846,6 +4846,22 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   writers already put out (`data-cage-row-id`, `data-cage-card`; a mouse
   row's `data-id` with `data-mouse_id`), and adds `ai-reading` for a few
   seconds. A page that wants its records outlined adds `data-ref`.
+- **A long conversation** (`ai_context.py`, revision `0066`): every
+  message is kept and shown, but each model call is sent what fits a budget
+  of tokens, estimated from characters (`budget`: 24k for a model in the
+  lab, 96k for a provider's): first a tool answer from before the person's
+  last two messages is cut to a line naming the tool (`fit`), then the
+  oldest turns go, the last always sent. Once the conversation passes 60%
+  of its budget and what would be summarised is over 20% of it, the reply
+  is followed by one more call (`ai_agent.prompt` decides, `_summarise`
+  writes, `SUMMARISE` asks): its summary of everything before the last two
+  messages is kept on `ai_conversations.summary` up to `summary_upto`, and
+  from then on sent at the end of the system prompt in place of those
+  messages. A desktop answering for a lab server gets `summarise` in its
+  job and sends the summary back (`ai_relay.Remote.summary`, op
+  `summary`); a CLI keeps its own context and writes none. The feed's
+  `context` event (`long`, `summarising`) shows the panel's notice with
+  **New conversation**. `tests/test_ai_context.py`.
 - **History** (`ai_history.py`, the panel's clock button): the person's
   conversations with at least one message, newest first
   (`GET /ai/conversations`), opened again (`GET /ai/conversations/<id>`),

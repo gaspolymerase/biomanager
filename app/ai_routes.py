@@ -152,7 +152,8 @@ def _conversation(s, conv: AiConversation | None) -> dict | None:
     if conv is None:
         return None
     return {"id": conv.id, "title": conv.title, "status": conv.status, "seq": feed.last_seq(s, conv.id),
-            "kept": bool(conv.kept), "expires": ai_history.expires_on(conv), "messages": shown_messages(s, conv.id)}
+            "kept": bool(conv.kept), "expires": ai_history.expires_on(conv), "messages": shown_messages(s, conv.id),
+            "long": bool(conv.summary)}
 
 
 def model_view(s, username: str, model: dict | None = None) -> dict:

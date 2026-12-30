@@ -2394,6 +2394,11 @@ class AiConversation(Base):
     # Kept by its person (History): else it is deleted EXPIRES after its last
     # message (app/ai_history.py).
     kept: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
+    # A long conversation's summary (app/ai_context.py, revision 0066): what
+    # was said up to message summary_upto, sent to the model instead of those
+    # messages. History still shows every message.
+    summary: Mapped[str] = mapped_column(Text, default="", server_default="")
+    summary_upto: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 

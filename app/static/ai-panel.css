@@ -363,6 +363,13 @@ a.ai-send { display: inline-flex; align-items: center; }
   gap: 8px;
 }
 .ai-status[hidden] { display: none; }
+.ai-long { display: flex; align-items: center; gap: 8px; margin: 0 12px 6px; padding: 6px 6px 6px 12px; border-radius: 12px;
+  background: var(--color-recess); font-size: 12px; line-height: 1.35; color: var(--color-ink-soft); }
+.ai-long[hidden] { display: none; }
+.ai-long span { flex: 1; min-width: 0; }
+.ai-long button { flex-shrink: 0; padding: 3px 10px; border: 0.5px solid var(--color-hairline); border-radius: 9999px;
+  background: var(--color-surface); color: var(--color-ink); font: inherit; font-weight: 500; cursor: pointer; }
+.ai-long button:hover { background: var(--color-sand-100); }
 .ai-status-text { flex: 1; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ai-status-text::before { content: "●"; color: var(--color-brand-600); margin-right: 6px; animation: ai-blink 1s ease-in-out infinite; }
 .ai-stop {

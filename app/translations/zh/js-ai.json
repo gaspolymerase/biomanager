@@ -9,6 +9,8 @@
   "It has: %(names)s": "它有：%(names)s",
   "Model": "模型",
   "New conversation": "新对话",
+  "This conversation is long: the AI now reads a summary of its earlier part.": "这段对话已经很长：前面的部分，AI 现在读的是摘要。",
+  "Summarising the conversation so far…": "正在总结前面的对话…",
   "Not on this page": "不在这个页面上",
   "On this page: show it": "在这个页面上：点击查看",
   "Proposal #%(id)s": "提议 #%(id)s",
