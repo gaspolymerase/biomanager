@@ -7,6 +7,15 @@
  *       pill, unseen, and is what the form sends.
  *   input[type=number] counting whole things (min 0 or more)  a short field
  *       with − and + beside it, held down to keep counting.
+ *   input[type=file] in sight  the app's own Choose a file… button and the
+ *       file's name, rather than the browser's "Choose File  No file
+ *       chosen"; a file dropped on it is taken too. An input a page hides
+ *       behind its own button (hidden, sr-only) is left alone.
+ *   [data-row-list]  rows a person adds and takes away (the wean rows, a
+ *       protocol's steps): a bar under them with + and −, as a Mac list
+ *       has, rather than a × on every row. + presses the list's own
+ *       [data-row-add] button, so the page still makes the row; − takes
+ *       away the row last typed in, or else the last.
  *   Ctrl / ⌘ held  shows the keys on buttons (:root.keys-shown), which are
  *       otherwise out of sight, as a Mac names keys in menus only.
  *   :root.by-pointer  while the last thing done was a click or a tap, so a
@@ -118,8 +127,12 @@
     return (!step || (step !== 'any' && Number(step) % 1 === 0)) && min !== null && Number(min) >= 0;
   };
 
+  // A number in a table cell or a run of text, or one a page already gives
+  // its own −/+, stays a plain field.
+  const OWN_STEPS = 'td, .newdb-step, .newdb-temp';
+
   function stepper(input) {
-    if (input.dataset.stepped || input.closest(SKIP) || !whole(input)) return;
+    if (input.dataset.stepped || input.closest(SKIP) || input.closest(OWN_STEPS) || !whole(input)) return;
     input.dataset.stepped = '1';
     const wrap = make('span', 'stepper');
     input.before(wrap);
@@ -168,6 +181,54 @@
     draw();
   }
 
+  /* ----------------------------------------------------------- files */
+
+  function shown(input) {
+    if (input.hidden || /\bsr-only\b/.test(input.className)) return false;
+    const style = getComputedStyle(input);
+    return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+  }
+
+  function filePick(input) {
+    if (input.dataset.picked || input.closest(SKIP) || !shown(input)) return;
+    input.dataset.picked = '1';
+    const wrap = make('span', 'file-pick');
+    const button = make('button', 'btn btn-sm file-pick-btn', t('Choose a file…'));
+    button.type = 'button';
+    const name = make('span', 'file-pick-name');
+    input.before(wrap);
+    input.classList.add('sr-only');
+    input.tabIndex = -1;
+    wrap.append(button, name, input);
+    button.addEventListener('click', () => { if (!input.disabled) input.click(); });
+    const draw = () => {
+      const files = Array.from(input.files || []);
+      name.textContent = files.length > 1 ? t('%(n)s files', { n: files.length })
+        : files.length ? files[0].name : t('No file chosen');
+      name.title = files.map((f) => f.name).join('\n');
+      wrap.classList.toggle('is-empty', !files.length);
+      button.disabled = input.disabled;
+    };
+    watchValue(input, draw);
+    // A file dropped on it, as on the browser's own.
+    wrap.addEventListener('dragover', (event) => {
+      if (!event.dataTransfer || !Array.from(event.dataTransfer.types || []).includes('Files')) return;
+      event.preventDefault();
+      wrap.classList.add('is-over');
+    });
+    wrap.addEventListener('dragleave', () => wrap.classList.remove('is-over'));
+    wrap.addEventListener('drop', (event) => {
+      wrap.classList.remove('is-over');
+      if (!event.dataTransfer || !event.dataTransfer.files.length || input.disabled) return;
+      event.preventDefault();
+      const dropped = new DataTransfer();
+      Array.from(event.dataTransfer.files).slice(0, input.multiple ? undefined : 1).forEach((f) => dropped.items.add(f));
+      input.files = dropped.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    draw();
+  }
+
   /* ------------------------------------------------------------ keys */
 
   const root = document.documentElement;
@@ -188,9 +249,55 @@
 
   /* ----------------------------------------------------------- start */
 
+  function rowList(box) {
+    const rows = box.querySelector('[data-rows]');
+    const add = box.querySelector('[data-row-add]');
+    if (box.dataset.listed || !rows || !add) return;
+    box.dataset.listed = '1';
+    box.classList.add('row-list');
+    add.hidden = true;
+    const bar = make('div', 'rf-list-bar');
+    const more = make('button', 'rf-list-btn', '+');
+    const less = make('button', 'rf-list-btn', '−');
+    more.type = less.type = 'button';
+    more.setAttribute('aria-label', add.textContent.trim());
+    less.setAttribute('aria-label', t('Remove the selected one'));
+    bar.append(more, less);
+    box.append(bar);
+    let picked = null;
+    const sync = () => {
+      if (picked && picked.parentElement !== rows) picked = null;
+      more.disabled = add.disabled;
+      less.disabled = add.disabled || !rows.children.length;
+    };
+    rows.addEventListener('focusin', (e) => {
+      const row = [...rows.children].find((r) => r.contains(e.target));
+      if (!row || row === picked) return;
+      if (picked) picked.classList.remove('is-picked');
+      picked = row;
+      row.classList.add('is-picked');
+    });
+    more.addEventListener('click', () => add.click());
+    less.addEventListener('click', () => {
+      const row = picked || rows.lastElementChild;
+      if (!row) return;
+      const next = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      picked = null;
+      sync();
+      const field = next && next.querySelector('input, select');
+      if (field) field.focus();
+    });
+    new MutationObserver(sync).observe(rows, { childList: true });
+    new MutationObserver(sync).observe(add, { attributes: true, attributeFilter: ['disabled'] });
+    sync();
+  }
+
   function enhance(scope) {
+    scope.querySelectorAll('[data-row-list]').forEach(rowList);
     scope.querySelectorAll('input[type="date"], input[type="datetime-local"], input[type="time"]').forEach(pill);
     scope.querySelectorAll('input[type="number"]').forEach(stepper);
+    scope.querySelectorAll('input[type="file"]').forEach(filePick);
   }
   const start = () => {
     enhance(document);
@@ -198,7 +305,7 @@
       changes.forEach((change) => change.addedNodes.forEach((node) => {
         if (node.nodeType !== 1) return;
         if (node.matches('input')) enhance(node.parentElement || node);
-        else if (node.querySelector('input[type="date"], input[type="datetime-local"], input[type="time"], input[type="number"]')) enhance(node);
+        else if (node.querySelector('input[type="date"], input[type="datetime-local"], input[type="time"], input[type="number"], input[type="file"]')) enhance(node);
       }));
     }).observe(document.body, { childList: true, subtree: true });
   };

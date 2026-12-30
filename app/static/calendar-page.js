@@ -1520,8 +1520,7 @@
     li.className = 'cal-step-row';
     li.innerHTML = `<input type="number" name="step_from" value="${step.from}" min="-365" max="3650" aria-label="${t('From day')}">
       <input type="number" name="step_to" value="${step.to}" min="-365" max="3650" aria-label="${t('To day')}">
-      <input type="text" name="step_title" value="${escapeHtml(step.title)}" placeholder="${t('e.g. Tamoxifen i.p.')}" aria-label="${t('Step')}">
-      <button type="button" class="cal-icon-btn" data-remove-step aria-label="${t('Remove step')}">${svgIcon('close')}</button>`;
+      <input type="text" name="step_title" value="${escapeHtml(step.title)}" placeholder="${t('e.g. Tamoxifen i.p.')}" aria-label="${t('Step')}">`;
     $('#cal-tpl-steps').appendChild(li);
   }
   $('#cal-tpl-add-step').addEventListener('click', () => {
@@ -1530,10 +1529,6 @@
     addStepRow({ from: last + 1, to: last + 1, title: '' });
     const inputs = $$('[name="step_title"]', tplForm);
     inputs[inputs.length - 1].focus();
-  });
-  $('#cal-tpl-steps').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-remove-step]');
-    if (btn) btn.closest('li').remove();
   });
   $('#cal-tpl-steps').addEventListener('change', (e) => {
     // Typing a start day after the end day moves the end along.

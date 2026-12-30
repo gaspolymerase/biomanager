@@ -1337,6 +1337,7 @@
       <input type="hidden" name="early" value="">
       {# A cage with two litters waiting: which one is weaned (the oldest first). #}
       <label id="wean-which" hidden>{{ _('Litter') }} <select name="litter" disabled></select></label>
+      <div data-row-list>
       <div class="table-wrap">
         <table class="dense-table fit-table" id="wean-rows-table">
           <thead>
@@ -1345,13 +1346,13 @@
               <th>{{ _('Sex') }}</th>
               <th>{{ _('Card (new cage)') }}</th>
               <th>{{ _('Existing cage') }}</th>
-              <th></th>
             </tr>
           </thead>
-          <tbody id="wean-rows-body"></tbody>
+          <tbody id="wean-rows-body" data-rows></tbody>
         </table>
       </div>
-      <button type="button" class="btn btn-ghost self-start" data-on-click="addWeanRow">{{ icon('plus') }} {{ _('Add row') }}</button>
+      <button type="button" class="btn btn-ghost self-start" data-on-click="addWeanRow" data-row-add>{{ icon('plus') }} {{ _('Add row') }}</button>
+      </div>
     </div>
     <footer class="record-dialog-foot">
       <button type="submit" id="wean-submit-self" class="btn mr-auto" formmethod="post" title="{{ _('Marks the litter weaned and moves no one: you move the pups yourself') }}">{{ _('Mark weaned, move pups later') }}</button>

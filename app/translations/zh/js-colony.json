@@ -12,7 +12,6 @@
   "F": "雌",
   "optional card label": "可选的笼卡标签",
   "leave empty for new cage": "留空则新建笼",
-  "Remove row": "删除这一行",
   "The pups in cage %(cage)s are not born yet by their date.": "按记录的日期，笼 %(cage)s 的幼崽还没有出生。",
   "The pups in cage %(cage)s are %(age)s days old.": "笼 %(cage)s 的幼崽 %(age)s 日龄。",
   "Weaning is due at P%(days)s.": "应在 P%(days)s 断奶。",

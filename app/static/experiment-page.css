@@ -15,8 +15,8 @@
 .xp-info-form { display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
 .xp-info-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
 .xp-info-form input, .xp-info-form select, .xp-info-form textarea {
-  padding: 6px 9px; border: 1px solid var(--field-border); border-radius: var(--radius-md);
-  background-color: var(--field-bg); color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 400;
+  padding: 6px 9px; border: 1px solid var(--field-edge); border-radius: var(--radius-md);
+  background-color: var(--field-fill); color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 400;
 }
 .xp-info-form input:disabled, .xp-info-form select:disabled, .xp-info-form textarea:disabled { background: var(--color-recess); color: var(--color-ink-soft); }
 .xp-name input { font-size: 15px; font-weight: 600; }
@@ -126,13 +126,13 @@
 .xp-grid[hidden] { display: none; }
 .xp-dialog label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--color-ink-soft); }
 .xp-dialog :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"]), select, textarea) {
-  height: var(--field-h); padding: 0 10px; border: 1px solid var(--field-border); border-radius: var(--radius-md);
-  background-color: var(--field-bg); box-shadow: var(--field-shadow); color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 400;
+  height: var(--field-h); padding: 0 10px; border: 1px solid var(--field-edge); border-radius: var(--radius-md);
+  background-color: var(--field-fill); color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 400;
 }
 .xp-dialog select { padding-right: 28px; }
 .xp-dialog textarea { height: auto; min-height: 72px; padding: 8px 10px; }
-.xp-dialog :is(input, select, textarea):hover { border-color: var(--field-border-hover); }
-.xp-dialog :is(input, select, textarea):focus { outline: none; border-color: var(--focus-border); box-shadow: var(--focus-ring); }
+.xp-dialog :is(input, select, textarea):hover { background-color: var(--field-fill-hover); }
+.xp-dialog :is(input, select, textarea):focus { outline: none; border-color: var(--field-focus-edge); box-shadow: none; caret-color: var(--color-brand-600); }
 .xp-dialog .xp-num { width: 80px; }
 .xp-h4 { margin: 4px 0 0; font-size: 13px; font-weight: 650; }
 .xp-error { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--color-danger-50); font-size: 13px; color: var(--color-danger-700); }
@@ -177,7 +177,7 @@
 .xb-input { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: 13px; font-weight: 600; color: var(--color-ink-soft); }
 .xb-input span { flex-basis: 100%; }
 .xb-input input {
-  width: 180px; padding: 10px 14px; border: 1px solid var(--field-border); border-radius: 12px; background-color: var(--field-bg);
+  width: 180px; padding: 10px 14px; border: 1px solid var(--field-edge); border-radius: 12px; background-color: var(--field-fill);
   color: var(--color-ink); font: 600 34px/1.1 inherit; font-variant-numeric: tabular-nums;
 }
 .xb-input em { font-style: normal; font-size: 17px; color: var(--color-muted); }
@@ -196,7 +196,7 @@
 .xb-done { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 16px; background: var(--color-surface); box-shadow: var(--shadow-sm); }
 .xb-done p { margin: 0; }
 .xb-note { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
-.xb-note textarea, .xb-note select, .xb-note input { padding: 8px 10px; border: 1px solid var(--field-border); border-radius: var(--radius-md); background-color: var(--field-bg); color: var(--color-ink); font: inherit; font-size: 15px; }
+.xb-note textarea, .xb-note select, .xb-note input { padding: 8px 10px; border: 1px solid var(--field-edge); border-radius: var(--radius-md); background-color: var(--field-fill); color: var(--color-ink); font: inherit; font-size: 15px; }
 .xb-done .xp-check { display: flex; font-size: 15px; }
 
 /* Tests by day, saved regimens, samples, bench QR */
@@ -260,6 +260,7 @@
 .pl-step[hidden] { display: none; }
 .pl-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; }
 .pl-bar:empty { display: none; }
+.pl-bar select { min-width: 76px; }
 .pl-grow { flex: 1 1 220px; }
 .pl-work { display: flex; align-items: flex-start; gap: 14px; }
 .pl-palette { display: flex; flex-direction: column; gap: 10px; width: 210px; flex: none; max-height: 420px; overflow: auto; }
@@ -326,7 +327,7 @@
 
 /* Its fields focus as every field in the app does (tailwind.css field-box),
    and its dropdowns keep room for their chevron. */
-:is(.xp-info-form :is(input, select, textarea), .xb-input input, .xb-note :is(textarea, select, input)):focus { outline: none; border-color: var(--focus-border); box-shadow: var(--focus-ring); }
+:is(.xp-info-form :is(input, select, textarea), .xb-input input, .xb-note :is(textarea, select, input)):focus { outline: none; border-color: var(--field-focus-edge); box-shadow: none; caret-color: var(--color-brand-600); }
 select:is(.xp-info-form :is(input, select, textarea), .xb-input input, .xb-note :is(textarea, select, input)) { padding-right: 28px; }
 
 /* A readout day for every animal, typed down the list as in a spreadsheet:

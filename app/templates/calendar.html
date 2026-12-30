@@ -356,8 +356,10 @@
         <div>
           <span class="field-label">{{ _('Steps') }}</span>
           <div class="cal-steps-head" aria-hidden="true"><span>{{ _('From day') }}</span><span>{{ _('To day') }}</span><span>{{ _('Step') }}</span></div>
-          <ol class="cal-steps" id="cal-tpl-steps"></ol>
-          <button type="button" class="btn btn-sm" id="cal-tpl-add-step">{{ icon('plus') }} {{ _('Add a step') }}</button>
+          <div data-row-list>
+            <ol class="cal-steps" id="cal-tpl-steps" data-rows></ol>
+            <button type="button" class="btn btn-sm" id="cal-tpl-add-step" data-row-add>{{ icon('plus') }} {{ _('Add a step') }}</button>
+          </div>
         </div>
         <input type="hidden" name="color" id="cal-tpl-color">
         <div>

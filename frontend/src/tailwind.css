@@ -753,6 +753,9 @@
   }
   textarea:not([class]) { @apply h-auto min-h-20 py-2 leading-relaxed; }
   select:not([class]) { padding-right: 28px; }
+  /* The pages' own stylesheets draw their fields the same way and leave
+     the ring to this: a dropdown reached by the keyboard is ringed. */
+  html:root:not(.by-pointer) select:focus-visible { box-shadow: var(--focus-ring); }
   ::placeholder { color: var(--placeholder-ink); }
 
   /* Numbers are typed, not stepped with tiny arrows. */
@@ -903,6 +906,8 @@
   border-color: var(--field-edge);
   caret-color: var(--color-brand-600);
   &:hover { background-color: var(--field-fill-hover); }
+  /* A dropdown's words stop short of its ⌃⌄. */
+  &:where(select) { padding-right: 28px; }
   /* Focused, a field stays as it is and is typed into: the caret, in the
      app's colour, says where the words go, as on an iPhone. A dropdown has
      no caret, so one reached by the keyboard is ringed; Increase Contrast
@@ -2887,6 +2892,15 @@
   /* A label's pill sits at its own width under the label's words. */
   label:has(> .date-pill), .field-label:has(> .date-pill) { align-items: flex-start; }
 
+  /* A file: the app's button and the file's name; the input unseen
+     beside them (static/controls.js). */
+  .file-pick { @apply relative inline-flex max-w-full min-w-0 items-center gap-2.5 justify-self-start rounded-lg; }
+  .file-pick-btn { @apply shrink-0; }
+  .file-pick-name { @apply min-w-0 truncate text-[13px] text-ink; }
+  .file-pick.is-empty .file-pick-name { @apply text-muted; }
+  .file-pick.is-over { box-shadow: 0 0 0 2px var(--focus-border); background: color-mix(in srgb, var(--color-brand-600) 8%, transparent); }
+  label:has(> .file-pick), .field-label:has(> .file-pick) { align-items: flex-start; }
+
   /* A whole number with − and + beside it (static/controls.js). */
   .stepper { @apply inline-flex max-w-full items-center gap-1.5 justify-self-start; }
   .stepper > input { width: 4.5rem !important; flex: none; text-align: center; font-variant-numeric: tabular-nums; }
@@ -2931,6 +2945,15 @@
   .rf-list-btn:hover:not(:disabled) { @apply text-ink; background: var(--field-fill-hover); }
   .rf-list-btn:active:not(:disabled) { background: color-mix(in srgb, var(--color-ink) 14%, transparent); }
   .rf-list-btn:disabled { @apply cursor-default; opacity: 0.35; }
+  /* Rows added and taken away ([data-row-list], controls.js): one box,
+     the rows in it and the same + | − along its foot. */
+  .row-list {
+    @apply flex flex-col overflow-hidden rounded-lg;
+    box-shadow: inset 0 0 0 1px var(--color-hairline);
+  }
+  .row-list > .table-wrap { @apply rounded-none border-0 bg-transparent; }
+  .row-list [data-rows] > .is-picked,
+  .row-list [data-rows] > .is-picked > td { background-color: color-mix(in srgb, var(--color-brand-600) 8%, transparent); }
 
   /* Pick a place in a rack by clicking it (rack-grid.js, [data-place-picker]). */
   .place-picker { @apply col-span-full flex flex-col gap-1.5; }

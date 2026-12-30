@@ -313,7 +313,7 @@ Edit records the way you edit a spreadsheet: click, type, and it saves.
 
 - **Scrolling and New**: The page scrolls, not the sheet: its search and buttons stay at the top of the window, its column names under them, and its count at the bottom. **All** under *per page* lists every row. A sheet without **New** at its top has it at the bottom left: it adds an empty row at the end of the sheet with its first cell ready to type in. A strain, fish, line, plasmid or order needs a name or a tank first, so there it opens the form.
 
-- **Open a record**: The pencil opens the full record in a dialog, with every field, grouped. New records open the same dialog.
+- **Open a record**: The pencil opens the full record in a dialog, with every field, grouped. New records open the same dialog. Click a field and type: the caret shows where the words go. A date reads as people write it (Dec 30, 2026); click it for the calendar. A count has **−** and **+** beside it, which keep counting while held. Where a list grows (a mouse's transgenes, the rows of a weaning, a protocol's steps), **+** under it adds one and **−** takes away the one you are in, or else the last. **Choose a file…** takes a file dropped on it too.
 
 - **Sort, Columns, Export, Print**: **Sort** by any column, or click a heading. Numbers sort as numbers, here and in every list: cage 2 comes before cage 10, and A2 before A10. Columns of amounts (an age, a count, a quantity) line up on the right, so the digits sit under each other. **Columns** hides what you don't need; drag an edge to resize. **Export** downloads the rows you see as CSV (mice: also Excel and PDF). **Print**, under **•••** at the toolbar's end, gives a clean sheet. Your sort, filters, hidden columns, widths and column order are remembered on that computer.
 
@@ -436,7 +436,7 @@ Every keyboard shortcut on one page: search with ⌘/Ctrl K, switch tabs, fill d
 | `Esc` | Close a menu or dialog |
 | Shift-click | Select a range of rows |
 | `⌘`/`Ctrl` `D` | Fill down, in the mice's **Add many** preview |
-| `⌘`/`Ctrl` `↵` | Save the form that is open (a new mouse, a cage, any record) |
+| `⌘`/`Ctrl` `↵` | Save the form that is open (a new mouse, a cage, any record). Hold `⌘`/`Ctrl` to see the key on the button. |
 
 In the desktop app on a Mac, the menu bar has the usual ones as well:
 
@@ -503,7 +503,7 @@ A cage whose name or cell the new layout doesn't have (a smaller rack) stays in 
 
 - **New mouse** for one, **Add many** for a new group (or a CSV made from its **Download a template**), and **Import from Excel** for the sheet you already keep ([how](https://biomanager.org/guide/bring-your-lab-in)). In Add many, type `new` as the cage to put a group in one new cage; with females and males, each sex gets its own new cage unless you tick *Keep both sexes in one new cage*. In the preview, `new-2`, `new-3`… are further new cages, and a new cage that would hold both sexes is pointed out.
 
-- A mouse's form, and a cage's, slide in at the right of the window with the sheet still beside them. Sex is a row of buttons; **Transgene 1** shows, and **Add a transgene** the next. Pick a rack and it is drawn under **Position**: click a free place to fill in the position, or, for a mouse, a cage to put the mouse in it. `⌘`/`Ctrl` `↵` saves.
+- A mouse's form, and a cage's, slide in at the right of the window with the sheet still beside them. Sex is a row of buttons; the transgenes are one list, **+** under it adding the next and **−** taking away the one picked. Pick a rack and it is drawn under **Position**: click a free place to fill in the position, or, for a mouse, a cage to put the mouse in it. `⌘`/`Ctrl` `↵` saves.
 
 - Adding several mice by hand? Tick **Add another after this** beside **Create mouse**. Each save keeps the form open for the next mouse, with its strain, cage, sex and the rest still filled in; the tag and note are cleared, and the form shows the next free ID. The sheet shows the new mice when you close the form, and the box stays ticked until you untick it.
 
@@ -611,7 +611,7 @@ Who and where: Anyone who may edit the cage · Desktop and lab server
 
 3. If the cage has two litters, choose which one under **Litter**: it starts on the oldest, and the rows follow the litter you choose.
 
-4. Check the rows in *Wean and distribute pups*. They start with the cage's pups, females and males on separate rows; the mice in a row go to one place. **Add row** adds another destination. The sex on a row is given to its mice. Mice not listed in any row stay in the cage.
+4. Check the rows in *Wean and distribute pups*. They start with the cage's pups, females and males on separate rows; the mice in a row go to one place. **+** under the rows adds another destination; **−** takes away the row you are in. The sex on a row is given to its mice. Mice not listed in any row stay in the cage.
 
 5. For each row, type an **Existing cage**, or leave it empty for a new cage of yours, with **Card (new cage)** as its card's label. A filled *Existing cage* wins over *Card*.
 

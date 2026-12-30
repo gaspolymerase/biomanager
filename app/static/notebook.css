@@ -224,10 +224,10 @@
 }
 .nb-head-menu[hidden] { display: none; }
 .nb-head-search {
-  width: 100%; height: var(--field-h); margin-bottom: 4px; padding: 0 9px; border: 1px solid var(--field-border); border-radius: 9px;
-  background-color: var(--field-bg); color: var(--color-ink); font: inherit; font-size: 13px;
+  width: 100%; height: var(--field-h); margin-bottom: 4px; padding: 0 9px; border: 1px solid var(--field-edge); border-radius: 9px;
+  background-color: var(--field-fill); color: var(--color-ink); font: inherit; font-size: 13px;
 }
-.nb-head-search:focus { outline: none; border-color: var(--focus-border); box-shadow: var(--focus-ring); }
+.nb-head-search:focus { outline: none; border-color: var(--field-focus-edge); box-shadow: none; caret-color: var(--color-brand-600); }
 .nb-head-list { max-height: 260px; overflow-y: auto; }
 .nb-head-item {
   display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px; border: 0; border-radius: 9px; background: none;
@@ -462,8 +462,8 @@ a.nb-starter { text-decoration: none; }
 .nb-new-field[hidden] { display: none; }
 .nb-new-label { color: var(--color-ink-soft); font-size: 13px; font-weight: 600; }
 .nb-new-field input, .nb-new-field select, .nb-new-cite-row input {
-  width: 100%; height: var(--field-h); padding: 0 10px; border: 1px solid var(--field-border); border-radius: 8px;
-  background-color: var(--field-bg); color: var(--color-ink); font: inherit; font-size: 13px;
+  width: 100%; height: var(--field-h); padding: 0 10px; border: 1px solid var(--field-edge); border-radius: 8px;
+  background-color: var(--field-fill); color: var(--color-ink); font: inherit; font-size: 13px;
 }
 .nb-new-field input[name="title"] { font-size: 15px; font-weight: 600; }
 .nb-new-cite { align-items: start; }
@@ -530,7 +530,7 @@ a.nb-starter { text-decoration: none; }
 .nb-drawer-body > * + *, .nb-panel > * + * { margin-top: 10px; }
 .nb-drawer-body select, .nb-drawer-body input:not([type="checkbox"]), .nb-drawer-body textarea,
 .nb-lib-meetings select, .nb-lib-meetings input:not([type="checkbox"]) {
-  font: inherit; font-size: 13px; color: var(--color-ink); background-color: var(--field-bg); border: 1px solid var(--field-border); border-radius: var(--radius-md); padding: 4px 7px; min-width: 0;
+  font: inherit; font-size: 13px; color: var(--color-ink); background-color: var(--field-fill); border: 1px solid var(--field-edge); border-radius: var(--radius-md); padding: 4px 7px; min-width: 0;
 }
 .nb-drawer-body textarea { width: 100%; resize: vertical; }
 .nb-field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -665,7 +665,7 @@ a.nb-starter { text-decoration: none; }
 .nb-sig-form p { margin: 0; }
 .nb-sig-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
 .nb-sig-form input, .nb-sig-form select, .nb-sig-form textarea {
-  padding: 6px 9px; border: 1px solid var(--field-border); border-radius: 8px; background-color: var(--field-bg);
+  padding: 6px 9px; border: 1px solid var(--field-edge); border-radius: 8px; background-color: var(--field-fill);
   color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 400;
 }
 .nb-sig-form .btn { align-self: flex-start; }
@@ -801,7 +801,7 @@ a.nb-starter { text-decoration: none; }
 /* A protocol page's folder, in its bar; a recipe's, on the Recipes page. */
 .nb-folder-select { display: inline-flex; align-items: center; gap: 5px; color: var(--color-muted); font-size: 12px; }
 .nb-folder-select .icon { width: 13px; height: 13px; }
-.nb-folder-select select { max-width: 180px; padding: 2px 6px; border: 1px solid var(--field-border); border-radius: var(--radius-md); background-color: var(--field-bg); color: var(--color-ink); font: inherit; font-size: 12px; }
+.nb-folder-select select { max-width: 180px; padding: 2px 6px; border: 1px solid var(--field-edge); border-radius: var(--radius-md); background-color: var(--field-fill); color: var(--color-ink); font: inherit; font-size: 12px; }
 /* New folder / Edit folder: the icon grid inside the name dialog. */
 .bio-dialog .icon-picker { margin-top: 12px; }
 
@@ -1097,7 +1097,7 @@ button.nb-topic-icon:hover { background: color-mix(in srgb, var(--color-brand-60
 
 /* Its fields focus as every field in the app does (tailwind.css field-box),
    and its dropdowns keep room for their chevron. */
-:is(.nb-new-field :is(input, select), .nb-new-cite-row input, .nb-lib-meetings :is(select, input:not([type="checkbox"])), .nb-sig-form :is(input, select, textarea), .nb-folder-select select):focus { outline: none; border-color: var(--focus-border); box-shadow: var(--focus-ring); }
+:is(.nb-new-field :is(input, select), .nb-new-cite-row input, .nb-lib-meetings :is(select, input:not([type="checkbox"])), .nb-sig-form :is(input, select, textarea), .nb-folder-select select):focus { outline: none; border-color: var(--field-focus-edge); box-shadow: none; caret-color: var(--color-brand-600); }
 select:is(.nb-new-field :is(input, select), .nb-new-cite-row input, .nb-lib-meetings :is(select, input:not([type="checkbox"])), .nb-sig-form :is(input, select, textarea), .nb-folder-select select) { padding-right: 28px; }
 
 /* A topic's emoji or SVG of its own (app/topic_icons.py) where its icon

@@ -224,10 +224,33 @@ reads the source for the rules marked *(tested)*.
   numbers. On a touch screen every field is 16px, `!important`, so iOS
   never zooms in.
 - **Fields.** Every `<select>`, and every unclassed input and textarea, is a
-  `field-box`: one height, fill, border, radius (8px) and focus ring; a
-  select draws `--chevron` instead of the browser's arrow. Checkboxes and
-  radios are drawn (16px, brand fill). A page stylesheet that sizes its own
-  fields uses the same tokens.
+  `field-box`: one height, a grey fill (`--field-fill`, `--field-fill-hover`)
+  with no edge (`--field-edge`, transparent but under Increase Contrast),
+  radius 8px; a select draws `--chevron` (⌃⌄, a Mac pop-up button) instead
+  of the browser's arrow. Focused, a text field keeps its look and shows a
+  brand-coloured caret, as on an iPhone: no ring. A select has no caret, so
+  one reached by the keyboard is ringed (`--focus-ring`); `:root.by-pointer`
+  (set on a click or tap, cleared by a key, `static/controls.js`) keeps a
+  clicked one plain, since Chrome counts a click on a select as
+  `:focus-visible`. Checkboxes and radios are drawn (16px, brand fill). A
+  page stylesheet that sizes its own fields (calendar, notebook,
+  experiment, door, sheet import…) uses the same tokens and leaves the
+  select's ring to the one rule in `tailwind.css`.
+- **Controls** (`static/controls.js`, on every page, and on anything added
+  later): a date, date-and-time or time input becomes a `.date-pill` that
+  reads the value as people write it (`Intl`) and opens the system picker
+  on a click, the input laid over it unseen and still the field (a script's
+  `input.value = …` is caught too). A number counting whole things (`min`
+  0 or more, whole `step`) gets a `.stepper` (− and +, held to repeat),
+  except in a table cell or where a page gives its own. A file input in
+  sight becomes a `.file-pick` (**Choose a file…**, the name, drop a file
+  on it); one hidden behind a page's own button is left alone. A
+  `[data-row-list]` holding `[data-rows]` and its `[data-row-add]` button
+  gets a Mac list's foot (+ presses the add button, − removes the row last
+  typed in, else the last): the wean rows and a protocol's steps. Holding
+  ⌘/Ctrl sets `:root.keys-shown`, and only then do the `.dt-kbd` keys on
+  buttons show. A field in a sheet (`.dt`, `.sheet`) or under `data-plain`
+  is skipped.
 - **Suggestions.** An `<input list>` and its `<datalist>` are written as
   usual; `static/combobox.js` takes each over (on the page or added later)
   and shows the choices in the app's menu, read from the datalist each time
@@ -253,8 +276,8 @@ reads the source for the rules marked *(tested)*.
   record dialog ⌘/Ctrl ↵ to save (the keys on its main button), draws
   `select[data-segmented]` and a dialog's Sex as a row of buttons (the
   select stays the field), and shows a `fieldset[data-reveal]`'s fields one
-  more at a time (its first and the filled ones, then + its
-  `data-reveal-label`). `div[data-place-picker]` (`static/rack-grid.js`,
+  more at a time as one `.rf-list` box (its first and the filled ones; + at
+  its foot shows the next, − clears the picked one and moves the rest up). `div[data-place-picker]` (`static/rack-grid.js`,
   with the form's rack, position and, optionally, cage field names and a
   `data-grid-url` of the cage grid's JSON) draws the chosen rack to click a
   place, or a cage, in. The mouse dialog's **Add another after this**

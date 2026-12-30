@@ -137,5 +137,8 @@
   "Not set": "未设置",
   "One fewer": "减一",
   "One more": "加一",
-  "Remove the selected one": "删掉选中的一行"
+  "Remove the selected one": "删掉选中的一行",
+  "Choose a file…": "选择文件…",
+  "No file chosen": "未选择文件",
+  "%(n)s files": "%(n)s 个文件"
 }

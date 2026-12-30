@@ -158,7 +158,6 @@ function addWeanRow(prefill) {
     </td>
     <td><input name="card_id[]" placeholder="${t('optional card label')}" autocomplete="off"></td>
     <td><input name="cage_id[]" placeholder="${t('leave empty for new cage')}" autocomplete="off"></td>
-    <td><button type="button" class="row-icon-btn" data-on-click="remove-row" title="${t('Remove row')}" aria-label="${t('Remove row')}">×</button></td>
   `;
   if (prefill && prefill.gender) tr.querySelector('select[name="gender[]"]').value = prefill.gender;
   if (prefill && prefill.mice) tr.querySelector('input[name="mouse_ids[]"]').value = prefill.mice;
