@@ -179,7 +179,6 @@
   "Score on": "统计日期",
   "New stock database": "新建保种数据库",
   "New fly or worm database": "新建果蝇或线虫数据库",
-  "Vials or plates in racks inside incubators. You can keep several, e.g. one per project or per bay.": "培养箱里架上的果蝇管或培养皿。可以建多个，比如每个项目或每个区域一个。",
   "frozen stocks": "冻存品系",
   "“%(value)s” is not a date (use YYYY-MM-DD).": "“%(value)s”不是日期（请用 YYYY-MM-DD）。",
   "An admin has turned off adding databases for members. Ask a lab admin.": "管理员已关闭成员添加数据库的功能。请联系实验室管理员。",
@@ -285,5 +284,6 @@
   "%(cross)s · last %(on)s": "%(cross)s · 上次 %(on)s",
   "%(cross)s · first collection": "%(cross)s · 首次收集",
   "%(genotype)s from %(code)s": "%(genotype)s，来自 %(code)s",
-  "%(genotype)s · now at %(temp)s °C": "%(genotype)s · 现在 %(temp)s °C"
+  "%(genotype)s · now at %(temp)s °C": "%(genotype)s · 现在 %(temp)s °C",
+  "Vials or plates in racks inside incubators.": "培养箱里架上的果蝇管或培养皿。"
 }

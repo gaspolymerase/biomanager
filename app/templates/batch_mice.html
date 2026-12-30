@@ -146,12 +146,7 @@
             {{ template_headers | join(' · ') }}
           </p>
           <p class="mt-2 text-[12px] leading-snug text-muted">
-            {% trans trimmed %}Easiest: download the template, fill it in Excel or Sheets and save
-            it as CSV. Dates may be written as in Excel (3/14/2026 or
-            14/03/2026). A <code class="ident">genotype</code> column with no
-            transgene columns goes into Transgene 1; other columns are ignored.
-            <strong class="font-semibold text-ink-soft">Leave out mouse IDs</strong>: they are
-            assigned in order from #{{ next_id }}.{% endtrans %}
+            {% trans trimmed %}Fill in the template and save it as CSV; other columns are ignored. <strong class="font-semibold text-ink-soft">Leave out mouse IDs</strong>: they are assigned from #{{ next_id }}.{% endtrans %}
           </p>
         </div>
 

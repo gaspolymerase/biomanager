@@ -1133,7 +1133,7 @@
           <span class="set-row-ico is-slate">{{ icon('tag') }}</span>
           <span class="set-label">
             <b>{% if version_info.number %}{{ _('BioManager %(version)s', version=version_info.number) }}{% else %}BioManager{% endif %}</b>
-            <small>{% if version_info.desktop %}{{ _('The desktop app on this computer.') }}{% elif version_info.source %}{{ _('This lab server was built from BioManager’s source code, so it doesn’t update itself.') }}{% else %}{{ _('The lab’s server.') }}{% endif %}</small>
+            <small>{% if version_info.desktop %}{{ _('The desktop app on this computer.') }}{% elif version_info.source %}{{ _('This lab server was built from BioManager’s source code, so it doesn’t update itself.') }}{% else %}{{ _('The lab’s server.') }}{% endif %}{% if version_info.notes %} · <a href="{{ version_info.notes }}" target="_blank" rel="noopener">{{ _('Release notes') }}</a>{% endif %}</small>
           </span>
           <a class="btn btn-sm" href="#whats-new" data-whats-new-open>{{ icon('sparkle') }} {{ _("What's new") }}</a>
         </div>

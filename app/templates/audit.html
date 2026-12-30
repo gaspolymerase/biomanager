@@ -2,7 +2,7 @@
 
 {% block page_title %}{{ _('Audit log') }}{% endblock %}
 {% block page_heading %}{{ _('Audit log') }}{% endblock %}
-{% block page_subtitle %}{{ _('Every tracked create, edit and delete · admin only · %(count)s entries (last 200)', count=entries|length) }}{% endblock %}
+{% block page_subtitle %}{{ _('Every tracked create, edit and delete · %(count)s entries (last 200)', count=entries|length) }}{% endblock %}
 
 {% block content %}
 <section class="data-table-card dt-held" data-table-id="audit">

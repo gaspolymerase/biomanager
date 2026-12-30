@@ -7,8 +7,8 @@
   </div>
   <div class="set-group set-group-pad">
       <p class="set-note">
-        {{ _('A token lets a script, a balance or R read or change the lab’s records as you. Make one for each, so you can stop one alone.') }}
-        {% trans %}For an AI assistant, choose <b>Read and propose</b>: nothing changes until you approve it.{% endtrans %}
+        {{ _('A token lets a script, a balance or R read or change the lab’s records as you. Make one for each.') }}
+        {% trans %}For an AI assistant, choose <b>Read and propose</b>.{% endtrans %}
       </p>
       {% if api_card.allowed %}
         <form method="post" action="{{ url_for('api_pages.make_token') }}" class="flex flex-wrap items-end gap-2">

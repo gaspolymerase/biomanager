@@ -104,11 +104,12 @@ class Conclusion(Archive):
         exp = self.new(uniq("Exp "))
         page = self.get_ok(self.m, f"/colony/experiments/{exp}")
         self.assertIn('name="conclusion"', page)
-        r = self.m.post(f"/experiments/{exp}/update", data={"conclusion": "Worked at 75 mg/kg."},
+        dose = uniq("dose")                         # other tests write their own conclusions
+        r = self.m.post(f"/experiments/{exp}/update", data={"conclusion": f"Worked at {dose} mg/kg."},
                         headers={"X-Autosave": "1"})
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True)[:300])
-        self.assertIn("Worked at 75 mg/kg.", self.get_ok(self.m, f"/colony/experiments/{exp}"))
-        self.assertEqual(self.archive(q="75 mg/kg")["experiments"][0]["id"], exp)
+        self.assertIn(f"Worked at {dose} mg/kg.", self.get_ok(self.m, f"/colony/experiments/{exp}"))
+        self.assertEqual(self.archive(q=dose)["experiments"][0]["id"], exp)
 
     def test_the_ai_proposes_it_and_the_person_sees_it_before_it_is_saved(self):
         from app import actions

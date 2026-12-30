@@ -65,8 +65,8 @@
 
 {# ---- Shared pieces ------------------------------------------------------ #}
 
-{# add: the New button at its left (sheet_ui.quick_add, or new_bottom when
-   the record needs something first). #}
+{# add: the New button at its left (sheet_ui.quick_add), an empty row to
+   type in; a record that needs something first has only the toolbar's New. #}
 {# count_text: "3 tanks", already in the page's language. #}
 {% macro sheet_bottom(count_text, add='') %}
   <div class="dt-bottom-bar">
@@ -85,12 +85,6 @@
   </div>
 {% endmacro %}
 
-{% macro new_bottom(label, dialog_id, payload) %}
-  <button type="button" class="dt-bottom-action is-primary"
-          data-record-edit="{{ dialog_id }}" data-record-payload='{{ payload | tojson }}'>
-    {{ icon('plus') }} {{ label }}
-  </button>
-{% endmacro %}
 
 {% macro new_button(label, dialog_id, payload) %}
   <button type="button" class="btn btn-primary h-8 gap-1.5 px-2.5 text-[12px]"
@@ -723,7 +717,7 @@
     {% endfor %}
     </template>
     {# Fish need their tank first, so this opens the form. #}
-    {{ sheet_bottom(ngettext('%(num)s row', '%(num)s rows', fish_rows|length), new_bottom(_('New fish'), 'fish-dialog', {'count': 1, 'sex': 'mixed', 'status': 'alive'})) }}
+    {{ sheet_bottom(ngettext('%(num)s row', '%(num)s rows', fish_rows|length)) }}
 
     <div class="selbar" data-selection-bar hidden>
       <span class="selbar-count" data-selection-count></span>
@@ -1025,7 +1019,7 @@
       <form id="uline-{{ lr.row.id }}" method="post" action="{{ url_for('zebrafish_update_line', line_id=lr.row.id) }}" data-record-label="{{ _('line %(name)s', name=lr.row.name) }}"></form>
     {% endfor %}
     </template>
-    {{ sheet_bottom(ngettext('%(num)s line', '%(num)s lines', line_rows|length), new_bottom(_('New line'), 'line-dialog', {'owner': me})) }}
+    {{ sheet_bottom(ngettext('%(num)s line', '%(num)s lines', line_rows|length)) }}
 
     <div class="selbar" data-selection-bar hidden>
       <span class="selbar-count" data-selection-count></span>

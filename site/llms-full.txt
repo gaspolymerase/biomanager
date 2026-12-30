@@ -42,7 +42,7 @@ It comes in two forms, the same program in both:
 
 | Desktop app | For one person. macOS, Windows or Linux; your data stays on your computer. |
 |---|---|
-| Lab server | For a whole lab: one BioManager that everyone opens in a browser, the Android app, or from an iPhone's home screen. Usually free to host. [Every way to run one.](https://biomanager.org/server) The desktop app can set one up for you: **Settings → Devices & copies → Set up a lab server** asks where it should go, does the work, and can bring your records along. |
+| Lab server | For a whole lab: one BioManager that everyone opens in a browser, the Android app, or from an iPhone's home screen. Usually free to host. [Every way to run one.](https://biomanager.org/server) The desktop app can set one up for you: **Settings → Backups & devices → Set up a lab server** asks where it should go, does the work, and can bring your records along. |
 
 Source: https://biomanager.org/guide/what-it-is
 
@@ -63,7 +63,7 @@ If your lab runs on spreadsheets, you already know most of BioManager. The sheet
 | Typing, then Save, then "who has the file open?" | Type in the cell; it **saves as you type**. Everyone edits the same records at once, and nobody's work overwrites anyone else's. |
 | AutoFilter | The search box and the **chips** above every sheet: *All, Alive, Mine*, one per status. Your last choice is remembered, and it is in the page's address, so a bookmark or a link you send opens the sheet the same way. |
 | Freeze panes, hide columns, column widths | The ID stays pinned as you scroll; **Columns** hides and shows; drag a column's edge to resize. Remembered per sheet. |
-| Data validation drop-downs | **Choices** for a column (statuses, categories, purposes), set in **Configure** or **Dropdowns**. Renaming one can rename it on every record that has it too. |
+| Data validation drop-downs | **Choices** for a column (statuses, categories, purposes), set in the database's **Configure**. Renaming one can rename it on every record that has it too. |
 | Autocomplete from the column | **Suggestions** from everything the lab typed before. In inventories, picking an earlier item fills in its vendor, catalogue number and price. |
 | Fill down, copy a row | In the mice's **Add many** preview, click a cell and **Fill down** (or `Ctrl`/`⌘` + `D`) copies it to the rows below. **Duplicate** copies any record. |
 | Paste a column | Copy a column of readings (a Nanodrop export, say) or a block of cells, click the first cell in the sheet and paste: the values go down the rows as shown, and across if you copied several columns, each saved as if typed. A number steps over a choice column it isn't one of (the unit between concentration and A260/280), and a note says which rows it went into, first to last, so a list in another order shows at once. |
@@ -94,7 +94,7 @@ Install the desktop app, open it the first time, and set up your lab.
 | Updates | The desktop app checks for a new version once a day and offers it, with what's new, and at once when the lab server it has joined has been updated past it, since its window shows that server's pages; **BioManager → Check for Updates…** (on Windows and Linux, **Help**) asks now. **Install and Restart** downloads it, checks it, and swaps it in as the app quits; where it can't (the Linux `.tar.gz`, a folder it can't write to), it opens the download to install as above. Your data stays where it is, and before a new version changes it a copy is kept ([Your data](https://biomanager.org/guide/your-data)). Turn the daily check off with **Check for Updates Automatically**. |
 | What's new | After an update, on a desktop or a lab server, the first page you open shows a short **What's new**: what is new, what works differently and what was fixed, with a link to the full notes. **Got it** closes it for good; **Help → What's new** opens it again. |
 | A lab server | Nothing to install: open the address your admin gives you. It opens on your lab's sign-in, with its name and what it keeps; new to the lab, choose **Ask to join**. Setting one up is on [Run it for your lab](https://biomanager.org/server). |
-| Updating a lab server | The server looks for a new version once a day and tells its admins. They find it in **Settings → Version**, with what's new and a link to the release notes. **Update now** takes a backup, installs the new version and restarts the server; BioManager is away for a minute or two, and the page comes back by itself on the new version. The phone apps open the server, so they follow it; each desktop app that has joined offers its own update the next time it opens a page. Turn the daily look off with **Check for new versions every day**. |
+| Updating a lab server | The server looks for a new version once a day and tells its admins. They find it in **Settings → Software update**, with what's new and a link to the release notes. **Update now** takes a backup, installs the new version and restarts the server; BioManager is away for a minute or two, and the page comes back by itself on the new version. The phone apps open the server, so they follow it; each desktop app that has joined offers its own update the next time it opens a page. Turn the daily look off with **Check for new versions every day**. |
 | Phones | The Android app (also on HarmonyOS 4 and earlier), or your lab server added to the home screen of an iPhone or a HarmonyOS 5 phone: see [Phones and cage cards](https://biomanager.org/guide/phones-and-cage-cards). |
 
 > **Why the warning on a computer?** The apps aren't signed by Apple or Microsoft, so the system asks you to confirm once per version.
@@ -115,11 +115,11 @@ Below the questions, a note says BioManager sends its makers a few anonymous cou
 
 BioManager then makes those databases, the racks and incubators too, and shows the lab ready, with the address people join at. Everyone who joins later gets a one-page welcome tour of the lab's databases on first sign-in (**Help → Welcome tour** brings it back).
 
-**English or 中文.** BioManager shows in the language your computer or browser asks for first, English or Simplified Chinese; the desktop app follows your computer's. Choose for yourself under **Settings → Appearance & language**, which changes as soon as you pick, or with the **中文 / English** switch on the sign-in page, which then stays your choice when you sign in. Everyone in the lab chooses their own; names, notes and everything people type stay as written.
+**English or 中文.** BioManager shows in the language your computer or browser asks for first, English or Simplified Chinese; the desktop app follows your computer's. Choose for yourself under **Settings → General → Language**, which changes as soon as you pick, or with the **中文 / English** switch on the sign-in page, which then stays your choice when you sign in. Everyone in the lab chooses their own; names, notes and everything people type stay as written.
 
-**Easier to read.** Text is set in Geist, which tells I, l and 1 apart in IDs and genotypes, with your computer's own Chinese font. **Settings → Appearance & language → Font** switches to Inter or to the computer's font (SF Pro on a Mac, Segoe UI on Windows). **Text size** there makes everything smaller or larger in the Mac app; in a browser, its zoom does the same (`⌘` `+` and `⌘` `−`, or `Ctrl` on Windows).
+**Easier to read.** Text is set in Geist, which tells I, l and 1 apart in IDs and genotypes, with your computer's own Chinese font. **Settings → Appearance → Font** switches to Inter or to the computer's font (SF Pro on a Mac, Segoe UI on Windows). **Text size** there makes everything smaller or larger in the Mac app; in a browser, its zoom does the same (`⌘` `+` and `⌘` `−`, or `Ctrl` on Windows).
 
-**Your own look.** The rest of **Settings → Appearance & language** is yours alone too. A **Theme** sets everything at once: **Glass** (the default), **Paper white**, **Night** or **Mono** (black and white). Then change any part: **Mode** keeps BioManager light or dark whatever your computer does; **Look** is Liquid Glass, Solid or Mono; **Row height** and **Between rows** set how tall a sheet's rows are and whether lines, stripes or both tell them apart. Your app icon (a picture, one of eight colours or ink black, on its colour, white or black) shows in the browser tab, at the top of the sidebar and, in the Mac app, in the Dock.
+**Your own look.** The rest of **Settings → Appearance** is yours alone too, each choice a small picture of the app: **Automatic** follows your computer, **Light** or **Dark** keeps BioManager so whatever it does; the **Style** is **Liquid Glass** (the default), **Solid** or **Mono** (black and white). Under **Sheets and text**, **Row height** and **Between rows** set how tall a sheet's rows are and whether lines, stripes or both tell them apart. Under **Colour and app icon**, your colour tints buttons and highlights, and your app icon (a picture, one of eight colours or ink black, on its colour, white or black) shows in the browser tab, at the top of the sidebar and, in the Mac app, in the Dock.
 
 ### Troubleshooting
 
@@ -169,7 +169,7 @@ BioManager says *Recorded a litter born today in cage … : weaning is due …* 
 
 ### 4. Throw it away
 
-1. Open **Settings → History** and **Undo** what you just made, newest first.
+1. Open **Batch history** (in the account menu) and **Undo** what you just made, newest first.
 
 2. Anything left: delete the mice, then the cage, then the rack in **Rack grid**.
 
@@ -231,7 +231,7 @@ Who and where: Anyone who adds records · Every database
 
 7. Press the import button, which counts the records (**Import 120 mice**, say).
 
-The rows are saved as one batch, which **Settings → History** can undo. Dates stay as Excel wrote them, and one that can't be read, or a birth date in the future, is left blank and kept in the notes. A mouse whose ID is already taken gets the next free one, with yours kept in its notes.
+The rows are saved as one batch, which **Batch history** (in the account menu) can undo. Dates stay as Excel wrote them, and one that can't be read, or a birth date in the future, is left blank and kept in the notes. A mouse whose ID is already taken gets the next free one, with yours kept in its notes.
 
 ### Troubleshooting
 
@@ -253,11 +253,11 @@ Source: https://biomanager.org/guide/import-from-excel
 
 The page that opens each morning: what needs doing today, in three views.
 
-Home is where each day starts: only what needs attention, from every database you can see. Three tabs under the greeting show it three ways (or choose in **Settings → Appearance & language → Home view**); the choice is yours alone. So is the whole app's look, in **Settings → Appearance & language → Look**: **Liquid Glass**, frosted panes over a soft wallpaper, or **Solid**, white sheets on plain paper with no glass.
+Home is where each day starts: only what needs attention, from every database you can see. Three tabs under the greeting show it three ways, and Home opens next time on the one you chose; the choice is yours alone. So is the whole app's look, in **Settings → Appearance**: **Liquid Glass**, frosted panes over a soft wallpaper, **Solid**, white sheets on plain paper with no glass, or **Mono**, black and white.
 
-Above them, the **Daily brief** says the day in a few words: what is due today (the first three by name, each a link), how many things are overdue, how many animals may need a look, and how many notices for you are unread. **Plan my day** opens the calendar on today.
+On Timeline and By place, the **Daily brief**, a line above the tabs, says the day in a few words: what is due today (the first three by name, each a link), how many things are overdue, how many animals may need a look, and how many notices for you are unread. **Plan my day** opens the calendar on today.
 
-- **Overview**: It opens with panels of glass. *This week* shows Monday to Sunday, today lit, with a dot under each day for each kind of work due on it (an event, the colony, fish, flies and worms, supplies, a to-do), and under the days today's list: what is due today, then what is overdue, each named with its database; click a day to open the calendar on it. Beside it, the mouse colony in a number (how many mice are active, how many of them are yours, how many jobs are due from today to Sunday, and how many are overdue) and *Needs a look*: the first animals of *Animals that may need a look* (below), each with a short tag such as *−12%* or *17 d*. Under them, *For you* (your unread notices, who sent each, and **Open**), *Your databases* (a tile each, with its count) and *Notebook* (your latest pages). Then the cards, built from the databases your lab keeps and laid out in the sidebar's order: *Counts*, a number for each database (mice, tanks, plasmids, vials or plates, open orders, items running low), and each database's own cards. The mouse colony brings *Animals that may need a look* (below), *Mice older than 30 weeks*, *Upcoming weanings* and the *Genotyping queue*; zebrafish the mating tanks to return; Molecular biology *Recent plasmids* (yours first, marked *No sequence* until one is added); and each fly, worm or other animal database a card of its own with what is due in the next two days, so Drosophila and C. elegans are never mixed. *Expiring & low stock*, the *Next 14 days* and *Recent orders* complete it. The button at the top opens the first database in the sidebar.
+- **Overview**: It opens with panels of glass. The *Daily brief* shows Monday to Sunday, today lit, with a dot under each day for each kind of work due on it (an event, the colony, fish, flies and worms, supplies, a to-do), and under the days today's list: your to-dos due today, then the rest due today, then what is overdue, each named with its database; click a day to open the calendar on it, or **Plan my day** to open today. Beside it, the mouse colony in a number (how many mice are active, how many of them are yours, how many jobs are due from today to Sunday, and how many are overdue) and *Needs a look*: the first animals of *Animals that may need a look* (below), each with a short tag such as *−12%* or *17 d*. Under them, *For you* (your unread notices, who sent each, and **Open**), *Your databases* (a tile each, with its count) and *Notebook* (your latest pages). Then the cards, built from the databases your lab keeps and laid out in the sidebar's order: *Counts*, a number for each database (mice, tanks, plasmids, vials or plates, open orders, items running low), and each database's own cards. The mouse colony brings *Animals that may need a look* (below), *Mice older than 30 weeks*, *Upcoming weanings* and the *Genotyping queue*; zebrafish the mating tanks to return; Molecular biology *Recent plasmids* (yours first, marked *No sequence* until one is added); and each fly, worm or other animal database a card of its own with what is due in the next two days, so Drosophila and C. elegans are never mixed. *Expiring & low stock* and *Recent orders* complete it. The button at the top opens the first database in the sidebar.
 
 - **Timeline**: Every dated job on one row of days, a row per kind of work, coloured overdue, today, within 3 days or scheduled. Choose 1, 2 or 4 weeks beside the tabs. *Needs you now* and *Busy days* sit beside it. On a phone it becomes a list of days.
 
@@ -265,7 +265,7 @@ Above them, the **Daily brief** says the day in a few words: what is due today (
 
 On Timeline and By place, *For you* is one line at the top: your latest notice and how many are unread.
 
-**Customize**, beside the tabs on Overview, opens a small map of it to arrange your way. Drag a card to its place (on a phone, by the dots at its left; from the keyboard, the arrow keys on those dots), press the bar beside its name to make it *wide*, so it fills its row, or the crossed eye to take it off Home. The cards that are off wait under **Not on Home**, each with **Add**. The panels at the top of Overview stay where they are; the switches on *For you* and *Needs a look* turn those two on or off. Three cards start off and are there to add: *Your to-dos* (due this week or undated, which then show in *This week* too), *Bookings* (instruments booked in the next week) and *Calculators* (the ones you opened last, then the usual ones). While the *Counts* card is on, *Counts* under the map lists a number for every database: the first five show until you tick the ones you want. Nothing changes until you press **Save**; **Cancel** leaves Home as it was. **Back to the usual** puts everything back, after asking. Like the view, it is yours alone.
+**Customize**, beside the tabs on Overview, opens a small map of it to arrange your way. Drag a card to its place (on a phone, by the dots at its left; from the keyboard, the arrow keys on those dots), press the bar beside its name to make it *wide*, so it fills its row, or the crossed eye to take it off Home. The cards that are off wait under **Not on Home**, each with **Add**. The panels at the top of Overview stay where they are; the switches on *For you* and *Needs a look* turn those two on or off. Two cards start off and are there to add: *Bookings* (instruments booked in the next week) and *Calculators* (the ones you opened last, then the usual ones). While the *Counts* card is on, *Counts* under the map lists a number for every database: the first five show until you tick the ones you want. Nothing changes until you press **Save**; **Cancel** leaves Home as it was. **Back to the usual** puts everything back, after asking. Like the view, it is yours alone.
 
 On every view:
 
@@ -311,7 +311,7 @@ Edit records the way you edit a spreadsheet: click, type, and it saves.
 
 - **The dot**: The dot beside the number means alive or usable: a living mouse, a vial in use, an open order, a reagent in stock; grey means it isn't. For animals its colour is their age: **blue** young, **green** adult, **red** old (mice: under 8 weeks, 8 to 30, past 30; fish: under 3 months, to 18 months, past 18; a vial or plate: progeny still developing, adults, past its flip or chunk). An expired reagent, chemical, antibody or virus is red too. Point at a dot to see what it means.
 
-- **Scrolling and New**: The page scrolls, not the sheet: its search and buttons stay at the top of the window, its column names under them, and its count at the bottom. **All** under *per page* lists every row. A sheet without **New** at its top has it at the bottom left: it adds an empty row at the end of the sheet with its first cell ready to type in. A strain, fish, line, plasmid or order needs a name or a tank first, so there it opens the form.
+- **Scrolling and New**: The page scrolls, not the sheet: its search and buttons stay at the top of the window, its column names under them, and its count at the bottom. **All** under *per page* lists every row. A sheet without **New** at its top has it at the bottom left: it adds an empty row at the end of the sheet with its first cell ready to type in. A strain, fish, line, plasmid or order needs a name or a tank first, so its sheet has only the **New** at its top, which opens the form.
 
 - **Open a record**: The pencil opens the full record in a dialog, with every field, grouped. New records open the same dialog. Click a field and type: the caret shows where the words go. A date reads as people write it (Dec 30, 2026); click it for the calendar. A count has **−** and **+** beside it, which keep counting while held. Where a list grows (a mouse's transgenes, the rows of a weaning, a protocol's steps), **+** under it adds one and **−** takes away the one you are in, or else the last. **Choose a file…** takes a file dropped on it too.
 
@@ -357,7 +357,7 @@ Select many records and change, move or print them in one go.
 
 - **Import from Excel**: For the sheet you already keep. Every database takes an Excel workbook or CSV, with any columns: you check how they were matched, see a preview of what would be created and which rows would be skipped, then import them as one batch you can undo. See [Bring your lab in](https://biomanager.org/guide/bring-your-lab-in).
 
-- **Select and act**: Tick rows (shift-click selects a range) and a capsule of glass rises from the bottom: how many are selected, the commonest actions, each with its key, **•••** for the rest, and × (or `Esc`) to let them all go. On the mouse sheet these are **Move to cage** (`M`; type a cage, or *new* for one new cage for all of them), **Set status** (`S`) and **Weigh** (`W`: a box for each mouse's weight, and the day, today unless you change it; a mouse left blank isn't weighed), and under **•••** **Set a field…** (`F`), **Add to experiment** (`E`) and **Sac**. Other sheets do the same with theirs: set a field, move, change owner or status, retire, delete. An action that needs a value opens a small panel above the bar for it. **Set a field** offers every column you can edit in the sheet, your own columns included (a date column takes a date, a number column a number, a column of choices offers them). That includes **Source**, where you pick the colony and type the ID once — handy when one mouse gives a dozen samples and each would otherwise be opened in turn. A column the sheet sets in one go saves and brings the page back; any other is set row by row, as typing it into each cell would, and the sheet changes in place, still ticked. Either way the rows are one change: the message that says it is done has **Undo**, and **Settings → History** can undo it later, so even **Delete** doesn't ask first. Records you may not change are skipped and counted, never silently changed.
+- **Select and act**: Tick rows (shift-click selects a range) and a capsule of glass rises from the bottom: how many are selected, the commonest actions, each with its key, **•••** for the rest, and × (or `Esc`) to let them all go. On the mouse sheet these are **Move to cage** (`M`; type a cage, or *new* for one new cage for all of them), **Set status** (`S`) and **Weigh** (`W`: a box for each mouse's weight, and the day, today unless you change it; a mouse left blank isn't weighed), and under **•••** **Set a field…** (`F`), **Add to experiment** (`E`) and **Sac**. Other sheets do the same with theirs: set a field, move, change owner or status, retire, delete. An action that needs a value opens a small panel above the bar for it. **Set a field** offers every column you can edit in the sheet, your own columns included (a date column takes a date, a number column a number, a column of choices offers them). That includes **Source**, where you pick the colony and type the ID once — handy when one mouse gives a dozen samples and each would otherwise be opened in turn. A column the sheet sets in one go saves and brings the page back; any other is set row by row, as typing it into each cell would, and the sheet changes in place, still ticked. Either way the rows are one change: the message that says it is done has **Undo**, and **Batch history** (in the account menu) can undo it later, so even **Delete** doesn't ask first. Records you may not change are skipped and counted, never silently changed.
 
 - **Where you were**: After a batch action, a record's **Save** or any button that saves and comes back to the same sheet, the page opens where you left it: each sheet on the page it was on, and scrolled as it was.
 
@@ -383,7 +383,7 @@ Search everything from anywhere, and keep pages open as tabs.
 
 - **Hover the sidebar.** Rest the pointer on an icon to see its name. On a database, a card comes up beside it: how many records it holds, what is due soon, your latest records and its tabs, so you can see how it stands, or go straight to **Cages** or **Litters**, without leaving the page you're on. Move onto the card to click in it.
 
-- **Tabs.** Following a link moves the tab you're in; **+** opens a new tab on your start page (**Settings → Appearance & language → Open on**; Home if none). Drag to reorder, `Alt` (`⌥ Option` on a Mac) + `1`…`9` to jump. They're still there tomorrow, and they are yours: someone else signing in on the same computer gets their own.
+- **Tabs.** Following a link moves the tab you're in; **+** opens a new tab on your start page (**Settings → General → Open on**; Home if none). Drag to reorder, `Alt` (`⌥ Option` on a Mac) + `1`…`9` to jump. They're still there tomorrow, and they are yours: someone else signing in on the same computer gets their own.
 
 Source: https://biomanager.org/guide/finding-things
 
@@ -391,21 +391,21 @@ Source: https://biomanager.org/guide/finding-things
 
 ## Undo and history
 
-Undo a whole batch of changes from Settings → History, and see in the Audit log who changed what, and when.
+Undo a whole batch of changes from Batch history, and see in the Audit log who changed what, and when.
 
-**Settings → History** lists the latest, and **See all** opens Batch history: every bulk change — an Add many, a move, a status change on fifty rows, an import — with **Undo**. If someone has edited those records since, BioManager says so and offers **Undo anyway** rather than silently overwriting their work. Everyone sees their own batches; admins see the lab's. Changes an AI assistant proposed and you approved are here too, as one batch each ([AI assistants](https://biomanager.org/guide/ai-assistants)).
+**Batch history**, in the account menu at the top right, lists every bulk change — an Add many, a move, a status change on fifty rows, an import — with **Undo**. If someone has edited those records since, BioManager says so and offers **Undo anyway** rather than silently overwriting their work. Everyone sees their own batches; admins see the lab's. Changes an AI assistant proposed and you approved are here too, as one batch each ([AI assistants](https://biomanager.org/guide/ai-assistants)).
 
 Right after a bulk change, the message that says it is done has its own **Undo**: it takes the change back and leaves you on the same page, so selecting a few cages and pressing **Retire** no longer asks first. Nor does deleting litters, plasmids, a plasmid box, fish tanks, clutches or lines, rows of an inventory sheet, or an experiment's measure: each goes at once, with **Undo** in its message, and stays in Batch history to undo later. Hover over the message, or press on it, to keep it there while you decide.
 
 Deleting a comment on a notebook page, a page template, a folder or a recipe in the notebook's Protocols and Recipes, a meeting series, a card or a list on the calendar's Board, a protocol, an instrument or a subscribed calendar, or a clone on a plasmid's **Verify** tab doesn't ask first either: it goes at once, and the message has **Undo** to put it back. It is deleted for good once the message goes, or when you leave the page; these are not in Batch history.
 
-The **Audit log** (admins; **Open the audit log** under **Every change** in **Settings → History**) records every create, edit and delete: when, who, which record, and exactly what changed — `genotype: DBH-Cre → ∅`.
+The **Audit log** (admins; the **Audit log** button at the top of Batch history) records every create, edit and delete: when, who, which record, and exactly what changed — `genotype: DBH-Cre → ∅`.
 
 ### Troubleshooting
 
 #### I made a mistake with a bulk change
 
-**Undo** in the message that says it is done, while it shows; afterwards **Settings → History** → **Undo**.
+**Undo** in the message that says it is done, while it shows; afterwards **Batch history** (in the account menu) → **Undo**.
 
 Source: https://biomanager.org/guide/undo-and-history
 
@@ -469,7 +469,7 @@ A colony runs on dates that are easy to get wrong and tedious to keep: when a li
 
 What you stop doing: keeping the wean dates in your head or a wall calendar, retyping a litter into a sheet, rewriting cage cards by hand after a wean, and asking whose mouse a cage holds — every record carries its owner, and [who may change it](https://biomanager.org/guide/who-can-do-what).
 
-Tabs across the top: **Mice**, **Cages**, **Litters**, **Breeders**, **Experiments**, **Strains** and **Dropdowns**. The **My colony / My groups / Shared / Everyone** switch changes what you *see*, never what you may edit: *My colony* is yours plus the shared cages you work in, *My groups* your [project groups'](https://biomanager.org/guide/project-groups), *Shared* just the shared cages, *Everyone* every cage. Above the cages, **All**, **Active** (cages with living mice) and a button for each purpose show only those cages. A purpose's button shows its cages that still hold living mice, so past cages stay out of the way; **All** still lists them.
+Tabs across the top: **Mice**, **Cages**, **Litters**, **Breeders**, **Experiments** and **Strains**. The **My colony / My groups / Shared / Everyone** switch changes what you *see*, never what you may edit: *My colony* is yours plus the shared cages you work in, *My groups* your [project groups'](https://biomanager.org/guide/project-groups), *Shared* just the shared cages, *Everyone* every cage. Above the cages, **All**, **Active** (cages with living mice) and a button for each purpose show only those cages. A purpose's button shows its cages that still hold living mice, so past cages stay out of the way; **All** still lists them.
 
 *The mouse sheet*
 
@@ -483,7 +483,7 @@ Tabs across the top: **Mice**, **Cages**, **Litters**, **Breeders**, **Experimen
 
 - **Experiment**: mice in an experiment.
 
-An admin changes the list under **Configure → Cage purposes** (or the **Dropdowns** tab, the same list), and each purpose added there gets its button above the cages and a colour of its own (Breeding teal, Breeder green, Experiment blue). A cage counts as **Active** while it holds living mice. Select cages to set purpose or owner, move them, or **Retire** the empty ones: each leaves its rack and loses its purpose.
+An admin changes the list on the colony's **Configure** page, under **Dropdown choices → Cage purpose**, and each purpose added there gets its button above the cages and a colour of its own (Breeding teal, Breeder green, Experiment blue). A cage counts as **Active** while it holds living mice. Select cages to set purpose or owner, move them, or **Retire** the empty ones: each leaves its rack and loses its purpose.
 
 The cages show three ways. **Table**: one row per cage, each with its mice beneath it (edit them in place) and its actions; *Litter born* and *Wean due* come right after the mice, so when to wean is in view. Type over a cage's number to renumber it (its mice go with it; a number another cage has is refused). *Card ID* (the number on the facility's own cage card) and the cage's *Note* start hidden so the sheet fits a laptop: tick them under **Columns** (search finds them either way). A cage's mice show the transgene columns the **Mice** tab shows: show or hide *Transgene 3* or *4* there under **Columns**, and the cages follow. **Close all** folds every cage to its row (the page remembers), and **Open all** opens them again; the arrow at the start of a row or its mice count opens or closes one. **Cards**: a card for each cage — where it is, its purpose, owner, strain and when to wean, its mice and the same actions — with its own search and the same buttons, starting on *Active*. **Rack grid**: the racks from the front. The page remembers the one you used last.
 
@@ -511,7 +511,7 @@ A cage whose name or cell the new layout doesn't have (a smaller rack) stays in 
 
 - The number BioManager gives a mouse is its identity: handed out in order, never reused, and what its samples, cage card and experiments all link by. **Custom tag**, beside it, is however the animal itself is marked — an ear tag number, an ear punch such as *RF* or *LB*, a tail tattoo, or your lab's own way. Two mice may carry the same mark, search finds a mouse by it, and a spreadsheet column called *custom tag*, *ear tag*, *notch*, *tattoo* or *tail tattoo* comes into it when you import. Point at a mouse's number and its tag shows there too. If your lab doesn't mark its mice, untick **Custom tag** under **Columns** to hide it.
 
-- **Strain**, after the custom tag, is the mouse's background: *C57BL/6J*, *BALB/cJ*, *129S1/SvImJ*, *FVB/NJ* and the other strains most labs keep are offered as you type, and you can type one of your own. Change the list on the colony's **Dropdowns** tab, under **Strain**. **Add many** sets one strain for the whole batch, search finds a mouse by it, and a spreadsheet column called *strain* or *background* comes into it when you import.
+- **Strain**, after the custom tag, is the mouse's background: *C57BL/6J*, *BALB/cJ*, *129S1/SvImJ*, *FVB/NJ* and the other strains most labs keep are offered as you type, and you can type one of your own. Change the list on the colony's **Configure** page, under **Dropdown choices → Strain**. **Add many** sets one strain for the whole batch, search finds a mouse by it, and a spreadsheet column called *strain* or *background* comes into it when you import.
 
 - Select mice to set a field (owner, status, strain, sex, transgenes, cage, litter, date of birth, date of death, note, or one of your own columns), **Add to experiment**, or **Sac**. A date of birth belongs to the litter: when you select every mouse of a litter, the litter itself takes the new date; mice picked from part of a litter move together into a new litter of that date. Setting sac or a date of death ends the record; it stays in the history.
 
@@ -533,7 +533,7 @@ Set up a mating by putting the breeders in a cage whose purpose is **Breeding**.
 
 - **Strains** is the lab's reference list of lines and alleles.
 
-- **Dropdowns** keeps the choices each column offers, so the lab uses the same words. Pick a column on the left (Status, Cage purpose, Strain, Genotype, Sex, Owner) and its choices are listed in the order its dropdown shows them, each with how many mice or cages have it. An admin renames one where it stands (and is asked whether to change it on those records too), drags it (or presses `Alt`+`↑`/`↓`) to move it in the dropdown, removes it with × (the records that have it keep it, or get another choice in its place), and adds one, or many pasted a line each. *In the records, but not a choice* lists words typed in the sheet that aren't one yet, with **Make it a choice**. The built-in statuses and sexes are always there; *Breeding* and *Breeder* keep their names. Everyone sees the choices; only admins change them.
+- **Dropdown choices**, on the colony's **Configure** page (**Settings → Databases**, then **Configure** beside Mouse colony), keeps the choices each column offers, so the lab uses the same words. Pick a column on the left (Status, Cage purpose, Strain, Genotype, Sex, Owner) and its choices are listed in the order its dropdown shows them, each with how many mice or cages have it. An admin renames one where it stands (and is asked whether to change it on those records too), drags it (or presses `Alt`+`↑`/`↓`) to move it in the dropdown, removes it with × (the records that have it keep it, or get another choice in its place), and adds one, or many pasted a line each. *In the records, but not a choice* lists words typed in the sheet that aren't one yet, with **Make it a choice**. The built-in statuses and sexes are always there; *Breeding* and *Breeder* keep their names. Everyone sees the choices; only admins change them.
 
 Source: https://biomanager.org/guide/mouse-colony
 
@@ -623,7 +623,7 @@ Either way the litter is marked weaned and leaves Home and the calendar; a secon
 
 #### I weaned the wrong cage
 
-A weaning is one bulk change: **Settings → History** → **Undo**.
+A weaning is one bulk change: **Batch history** (in the account menu) → **Undo**.
 
 *Wean sits on the breeding cage, beside Litter born*
 
@@ -1153,7 +1153,7 @@ Reagents, chemicals, antibodies, viruses and primers have a **Low at** column be
 
 - **Used in notebook pages**, at the bottom of a record's dialog, lists the pages that link it (`@antibodies 5`; see [Notebook](https://biomanager.org/guide/notebook)).
 
-- **Renumber**, under **•••** (its creator, or an admin): each record's **#** is given when it is made, so after an import it follows the sheet's order. Renumber gives every record a new #, in the order of a column (B2 before B10), or as the number in its name (*B12* becomes #12, when every name has one, none twice and none missing; it names the records in the way). It lists each # now and new before anything changes. Links to them in the notebook (`@samples 12`) and orders put into stock follow; labels already printed keep the old #, but their QR code still opens the right record. **Settings → History** can undo it.
+- **Renumber**, under **•••** (its creator, or an admin): each record's **#** is given when it is made, so after an import it follows the sheet's order. Renumber gives every record a new #, in the order of a column (B2 before B10), or as the number in its name (*B12* becomes #12, when every name has one, none twice and none missing; it names the records in the way). It lists each # now and new before anything changes. Links to them in the notebook (`@samples 12`) and orders put into stock follow; labels already printed keep the old #, but their QR code still opens the right record. **Batch history** (in the account menu) can undo it.
 
 - **Configure** (its creator, or an admin): the name, what it tracks, the choices and statuses (renaming one relabels its items), your own columns, and which fields are **needed for a new item**.
 
@@ -1275,7 +1275,7 @@ The **•••** beside the measure shown opens it: change its name or unit (it
 
 ### The page
 
-- **The experiment** on top: name, status, start (day 1), end, readout and description, saved as you type.
+- **The experiment** on top: name, status, start (day 1), end, readout and description, saved as you type. A planned experiment leaves planned only by **Start** ([below](https://biomanager.org/guide/experiments#planned)); once started, its status is a pop-up to pause it, mark it *done* or cancel it. The plan is the **Regimen** and the description; an experiment that already had a *Treatment plan, in words* still shows it.
 
 - **The sheet of its animals** switches between **Treatment** — each manipulation day a column: ✓ and the amount for each animal that got it (click to change) — and the readout, a column a day, typed in place (**Another day** adds one). It goes as a spreadsheet does: `Enter` moves to the next animal, `Shift`+`Enter` back, and each value is saved as you leave it. **Weigh** (or **Measure**, **Count**), the main button while the sheet shows the readout, opens one day with a box for every animal: type each and press `Enter` to go on, and after the last, `Enter` saves them all. Each animal's group is edited here too. **Randomize** shares them out into the groups you name, balanced by sex, by cage (tank, rack or housing) and by weight, and shows the groups before setting them; it says the seed, which gives the same groups again. For vials or plates, **Fill in** beside **At start** gives every one without a count the same number, and **Add** asks how many each started with.
 
@@ -1431,7 +1431,7 @@ On a narrow screen it scrolls sideways. All of it stays readable Markdown: a cal
 
 - **Daily log** (*Today*): made the first time you open it each day. Its **Plan** starts with what's on your calendar that day (your events and to-dos, experiment and protocol steps, equipment you booked; a step links to its experiment), then the lines your last log left unticked. Tick **Open the notebook on each day’s log** under the box at its top that logs a line, and the first time you open the notebook each day it makes that day's log and opens it; after that the notebook opens on its home as before.
 
-- Meeting notes: a meeting series is kept in the [calendar](https://biomanager.org/guide/calendar) (**New event → Meeting**), with its presenter rotation; **Notes for the next meeting** there makes the meeting's page here, shared with everyone in it. Action items in any page (`- [ ] @name …, due …`) go to that person's to-dos, with ⋯ → **Send @name tasks as to-dos**.
+- Meeting notes: a meeting series is kept in the [calendar](https://biomanager.org/guide/calendar) (**New** beside its **Meetings**), with its presenter rotation; **Notes for the next meeting** there makes the meeting's page here, shared with everyone in it. Action items in any page (`- [ ] @name …, due …`) go to that person's to-dos, with ⋯ → **Send @name tasks as to-dos**.
 
 - An AI assistant you connected can add lines to the **Log** of today's daily log, once you approve them ([AI assistants](https://biomanager.org/guide/ai-assistants)). If the page is open, the line appears in it within a few seconds.
 
@@ -1557,9 +1557,9 @@ Experiments, to-dos and bookings, with the colony's dates filled in for you.
 
 - In Week, Day and List, beside the grid are a small month to jump around, a **Show** list with a colour and a count for each kind (events, to-dos, the colony, stocks and organisms, supplies, protocols, equipment, time away, connected calendars), the instruments and the protocols under way.
 
-- **New event** offers an event, a to-do (due today, tomorrow, next week, or a date), a **Meeting**, **Book equipment**, **Time away** and **Start a protocol**. Drag an event, to-do or booking to move it. An event ticked **All day** that ends on a later day covers every day in between; in Month, drag across the days to make one.
+- **New event** makes an event; the arrow beside it offers a **To-do** (due today, tomorrow, next week, or a date), **Book equipment**, **Time away** and **Start a protocol**. Drag an event, to-do or booking to move it. An event ticked **All day** that ends on a later day covers every day in between; in Month, drag across the days to make one.
 
-- **Meetings**: a lab meeting or journal club that comes round every week. Give it its day, time and place, and the people who present in turn. **Meetings** in the side panel lists each with who presents next; open one to move the rotation on (**Skip ›**) or back (**‹**), make the **Notes for the next meeting** (a notebook page shared with everyone in it), **Put the next meetings on the calendar**, each naming its presenter, or read the notes of past ones. A meeting's event links to its notes.
+- **Meetings**: a lab meeting or journal club that comes round every week. Give it its day, time and place, and the people who present in turn: **New** beside **Meetings** in the side panel starts one. The list there shows each with who presents next; open one to move the rotation on (**Skip ›**) or back (**‹**), make the **Notes for the next meeting** (a notebook page shared with everyone in it), **Put the next meetings on the calendar**, each naming its presenter, or read the notes of past ones. A meeting's event links to its notes.
 
 - **Who sees it**, for an event or a to-do: *Only me*, *Everyone in the lab* or one of your [project groups](https://biomanager.org/guide/project-groups). Your own is seen by nobody else, admins included. A shared event is changed only by whoever added it and admins; a shared to-do anyone it is for can tick off. A new event starts as the lab's, a new to-do as yours.
 
@@ -1658,7 +1658,7 @@ You may change a record if *any one* of these is true: you own it; it is shared 
 
 - **Animal care** (technicians, vets; a role set in **Settings → People & access**) may change any lab's animals, cages, tanks and vials, but not other people's experiments, notebook pages or settings (their own they keep like a member). A **Facility manager** also runs the racks, rooms, incubators, water systems and each database's settings, but not accounts.
 
-- **Racks & boxes** in **Settings → Statistics** (admins) says who may resize, rename or delete each rack, box and incubator, in every database — fish racks and the racks of your own databases too. One with nobody is for admins only.
+- **Settings → Racks & boxes** (admins) says who may resize, rename or delete each rack, box and incubator, in every database — fish racks and the racks of your own databases too. One with nobody is for admins only.
 
 When a record isn't yours, BioManager says whose it is instead of just refusing.
 
@@ -1736,7 +1736,7 @@ Who and where: Admins
 
 - **Admins**: The **···** beside someone sets their role (admin, member, animal care, facility manager), resets their password, or disables the account. A reset or disabling signs them out everywhere, their apps, API tokens and AI assistant connections too. Keep at least two admins.
 
-- **Leaving**: **Settings → Statistics** shows how many animals each person keeps; hand their racks over there (who may change each rack), give their records to someone else with **Set field → Owner**, then disable the account. Their records and history stay.
+- **Leaving**: hand their racks over in **Settings → Racks & boxes** (who may change each rack), give their records to someone else with **Set field → Owner**, then disable the account. Their records and history stay.
 
 - **Guests**: For someone outside the lab — a collaborator, a visitor — for a day to a month: **New guest pass** under **Guests** (admins), who it's for and how long, **Make a code**. They open the link, enter the code, and work as a member with their own account until the pass ends or you press **End now**; a phone calendar link they made stops then too. On a Tailscale server, the admin can let guests in from the internet without Tailscale ([how](https://biomanager.org/server#guests)). Someone without a code chooses **No code? Ask the lab's admins for one** on the guest page, and every admin gets it as a notification, with how to reach them; **Forgot your password?** on the sign-in page asks the same way.
 
@@ -1752,7 +1752,7 @@ The first account made in a lab becomes its admin, and every account after that 
 
 #### Nobody can sign in to the lab on my computer
 
-On the desktop app, **Start a new lab** at the bottom of the sign-in page sets this computer's lab aside and starts an empty one, whose first account is its admin. Nothing is deleted: the old lab, with its accounts, records and files, is kept in the data folder under `old-labs`, and **Bring back a lab set aside** (on the sign-in, a new lab's first page, or **Settings → Lab**) brings it back. Press **Set this lab aside**, then **Close BioManager** and open it again. A lab server has no such button: whoever runs it can reset an admin's password there, or start the lab over ([its runbook](https://biomanager.org/server#after)).
+On the desktop app, **Start a new lab** at the bottom of the sign-in page sets this computer's lab aside and starts an empty one, whose first account is its admin. Nothing is deleted: the old lab, with its accounts, records and files, is kept in the data folder under `old-labs`, and **Bring back a lab set aside** (on the sign-in, a new lab's first page, or **Settings → General**, under **Lab**) brings it back. Press **Set this lab aside**, then **Close BioManager** and open it again. A lab server has no such button: whoever runs it can reset an admin's password there, or start the lab over ([its runbook](https://biomanager.org/server#after)).
 
 Source: https://biomanager.org/guide/people-and-guests
 
@@ -1798,17 +1798,19 @@ Turn databases on or off, and set your lab's name, time zone and dates.
 
 Who and where: Admins only
 
-After the first survey, the lab's setup is in **Settings**, under **Lab**. Admins change it; everyone else sees it, read only, so they know how the lab is set up. Each change is saved as you make it. Each pane says at its top whose settings it holds — yours alone, or the whole lab's — and who changes them, and the list of panes shows under each name what it is set to now (the lab's name, how many databases, how many members).
+After the first survey, the lab's setup is in **Settings**, under **Lab** (what is yours alone is under **You**). Admins change it; everyone else sees it, read only, so they know how the lab is set up, and each pane says *Only admins change these.* Each change is saved as you make it. The list of panes shows under each name what it is set to now (the lab's name, how many databases, how many members).
 
-- **General** — the lab's name, time zone, dates, and weaning and genotyping days.
+- **General** — the lab's name, time zone, dates, the mouse colony's days, the lab icon, anonymous counts, and **Start a new lab**.
 
-- **Databases** — **Set up each database** lists every database in the sidebar, each with **Configure** for its own columns, menu choices and what it keeps track of, so the lab's whole set-up is reached from one place. Under it, switch each database and the calendar and notebook on or off; **Other databases** lists the ones made with **Add database** and members' own.
+- **Databases** — one list of every database, the calendar and the notebook, each with its switch and, beside it, **Configure** (**See** for members) for its own columns, menu choices and what it keeps track of, so the lab's whole set-up is reached from one place. **Other databases** lists the ones made with **Add database** and members' own.
 
 - **People & access** — the lab's people ([People and guests](https://biomanager.org/guide/people-and-guests)), its [project groups](https://biomanager.org/guide/project-groups), and **What members may do**: create their own databases, add ones for the whole lab, keep a copy of the lab, make tokens.
 
-- **Statistics** — the lab's animals in numbers, by person, how full each rack and box is, and what is coming up. Admins choose there who may change each rack, box and incubator.
+- **Racks & boxes** — once the lab has racks or boxes: each one, how full it is, and who may change it besides admins.
 
-- **History** — the latest bulk changes, with **Undo**, and for admins the latest of every change ([Undo and history](https://biomanager.org/guide/undo-and-history)).
+- **Backups & devices** — **Save the whole lab**, the **Lab key**, the lab's devices and **Set up a lab server** ([Your data and backups](https://biomanager.org/guide/your-data)).
+
+- **Software update** — the version, **What's new**, and on a lab server its updates.
 
 Switching a database off hides it and closes it to members, even by a saved link; its data is kept, and admins can still open it (a note says it is off).
 
@@ -1821,6 +1823,8 @@ Under **General**, besides its name:
 - **Weaning day** — the day after birth a litter is due to be weaned (P21 unless you change it). Home, the calendar and the cage's **Wean due** date all follow it.
 
 - **Genotyping day** — the day after birth the genotyping reminder falls on (P28 unless you change it).
+
+- **Weight loss to flag** — the share of a mouse's peak weight that, once lost, lists it on Home under [Animals that may need a look](https://biomanager.org/guide/home-page#animals).
 
 - **Lab icon** — a picture of the lab's own (a square PNG, JPEG or WebP), shown with the lab's name at the top of everyone's sidebar. **Remove** brings back BioManager's icon.
 
@@ -1855,11 +1859,11 @@ Where your data is kept, how it's backed up, and how to move it.
 
 #### The whole lab in one file
 
-**Settings → Your data → Save the whole lab** (admins) puts every record, account and uploaded file in one `.biomanager` file: in Downloads on the desktop app, downloaded from a server. It is a backup you can carry, and the way to bring the lab to another computer (**Moving to a new computer? Bring a lab file here** on a new desktop app's first page) or to a new server (**Bring a lab from the desktop app**). Stored connections such as Google Calendar links are left out: they are made again where the lab goes.
+**Settings → Backups & devices → Save the whole lab** (admins) puts every record, account and uploaded file in one `.biomanager` file: in Downloads on the desktop app, downloaded from a server. It is a backup you can carry, and the way to bring the lab to another computer (**Moving to a new computer? Bring a lab file here** on a new desktop app's first page) or to a new server (**Bring a lab from the desktop app**). Stored connections such as Google Calendar links are left out: they are made again where the lab goes.
 
 #### Labs set aside
 
-**Start a new lab** (**Settings → Lab**, or the sign-in when nobody can sign in) sets the lab aside, whole, and opens an empty one. **Bring back a lab set aside** (**Settings → Lab**, the sign-in, or a new lab's first page) lists them with their names and accounts; the lab there now is set aside in its place, so either step can be undone the same way. Nothing is deleted.
+**Start a new lab** (**Settings → General**, under **Lab**, or the sign-in when nobody can sign in) sets the lab aside, whole, and opens an empty one. **Bring back a lab set aside** (the same pane, the sign-in, or a new lab's first page) lists them with their names and accounts; the lab there now is set aside in its place, so either step can be undone the same way. Nothing is deleted.
 
 ### A lab server
 
@@ -1869,7 +1873,7 @@ A server backs up every night, restores the newest backup every week to prove it
 
 Every lab has its own key. The server's nightly backups, **Save the whole lab** files and the copies on your computers are locked with it, so anyone who gets hold of one (a lost laptop, a backup disk, a file sent to the wrong person) sees only random bytes. The server, and the desktop apps of the lab's admins that join it, hold the key and open these files for you; you never type it in day to day.
 
-- **Settings → Your data → Lab key** (admins) shows the key and when its recovery key was last shown, and to whom. **Show the recovery key** asks for your password, then shows it. Write it down or keep it in a password manager, away from the backups.
+- **Settings → Backups & devices → Lab key** (admins) shows the key and when its recovery key was last shown, and to whom. **Show the recovery key** asks for your password, then shows it. Write it down or keep it in a password manager, away from the backups.
 
 - If the server and every admin's computer were lost, the recovery key is the only way to open a backup. A new server restores with it ([Restore a backup](https://biomanager.org/guide/restore-a-backup#lab-server)), and a lab file or copy opens with it under **A lab back without its key** on the same page, or when you bring the lab file in.
 
@@ -1877,19 +1881,19 @@ Every lab has its own key. The server's nightly backups, **Save the whole lab** 
 
 ### A copy of the lab on your computer
 
-When the desktop app joins your lab (**Open your lab**, below), it keeps a copy of the lab on that computer by itself, so the lab's records live on more than one machine: a fresh one every day while the app is open, checked, the last 14 kept, with the uploaded files mirrored. **Settings → Devices & copies** on the computer shows when the last copy was made.
+When the desktop app joins your lab (**Open your lab**, below), it keeps a copy of the lab on that computer by itself, so the lab's records live on more than one machine: a fresh one every day while the app is open, checked, the last 14 kept, with the uploaded files mirrored. **Settings → Backups & devices** on the computer shows when the last copy was made.
 
-A computer that shouldn't join can still keep a copy with a key: on the server, **Settings → Devices & copies**, name the computer and **Make a key** (shown once); in that computer's desktop app, enter the server's address and the key, and **Save and copy now**. (Admins always may; members when **Settings → People & access → What members may do** allows it.) **Revoke** stops a computer from taking more.
+A computer that shouldn't join can still keep a copy with a key: on the server, **Settings → Backups & devices**, name the computer and **Make a key** (shown once); in that computer's desktop app, enter the server's address and the key, and **Save and copy now**. (Admins always may; members when **Settings → People & access → What members may do** allows it.) **Revoke** stops a computer from taking more.
 
 Each copy is locked with the lab's key and with that computer's own, so it opens on that computer and nowhere else without the recovery key. An admin's copy is the whole lab, and can rebuild the server if it's ever lost ([how](https://biomanager.org/server#move)): treat a computer holding one like the server itself. A member's copy holds what they can see in the app: no one's password, not other people's private notebook pages, personal databases or personal to-dos and events, not the Audit log. Guests can't keep a copy.
 
 ### One lab on many devices
 
-One device holds the lab's **master copy**; every other one works on it through its address, so nothing is ever merged and nothing written in two places is lost. **Settings → Devices & copies → Devices** shows which device it is, and every computer linked to the lab: how it uses the lab, its version, when it was last heard from.
+One device holds the lab's **master copy**; every other one works on it through its address, so nothing is ever merged and nothing written in two places is lost. **Settings → Backups & devices → Devices** shows which device it is, and every computer linked to the lab: how it uses the lab, its version, when it was last heard from.
 
 #### Your devices
 
-Every computer, phone and browser you are signed in on is one of your devices, listed under **Your devices** in **Settings → Devices & copies**: what it is, when it was last seen and from where. Rename one by typing its new name; **Sign out** ends it there at once, without changing your password (a lost phone, a shared computer). Changing your password in **Settings → Profile** signs out the rest as well, your apps, API tokens and AI assistant connections included, unless you untick **Sign out my apps, API tokens and AI assistant connections too**. Admins also see **Everyone's devices**.
+Every computer, phone and browser you are signed in on is one of your devices, listed under **Your devices** in **Settings → Backups & devices**: what it is, when it was last seen and from where. Rename one by typing its new name; **Sign out** ends it there at once, without changing your password (a lost phone, a shared computer). Changing your password in **Settings → Profile** signs out the rest as well, your apps, API tokens and AI assistant connections included, unless you untick **Sign out my apps, API tokens and AI assistant connections too**. Admins also see **Everyone's devices**.
 
 - **The desktop app joins the lab as one of your devices.** **Open your lab** (on a new desktop app's first page, or **Go → Your Lab's BioManager**) finds the lab's address, then asks you to sign in as you do at the lab. Signed in with Google or Microsoft? **Use a code**: it shows a code to type under **A device shows a code?** on a computer or phone already signed in. The app's window then works on the lab through the app itself, never the server's page, and keeps its daily copy. **Go → This Computer's BioManager** comes back to its own lab, and **Go → Your Lab's BioManager** returns to the lab. **Sign out** in its window asks **Sign this computer out of the lab?**, which ends the device and forgets what it kept of the lab.
 
@@ -1911,7 +1915,7 @@ Every computer, phone and browser you are signed in on is one of your devices, l
 
 ### Getting your data out
 
-**Export** on any sheet downloads what it shows as CSV, which opens in Excel. On the Mice sheet, **Export → Excel** is a workbook that **Import from Excel** reads back. A note that starts with `=` stays text in every export, never a formula. **Export my data** (in **Settings → Your data**) downloads your own mice, cages, weights, experiments and plasmids as CSV, each plasmid's sequence as a GenBank file with its features and the files kept with it, your notebook pages and your profile, in one zip.
+**Export** on any sheet downloads what it shows as CSV, which opens in Excel. On the Mice sheet, **Export → Excel** is a workbook that **Import from Excel** reads back. A note that starts with `=` stays text in every export, never a formula. **Export my data** (on your profile, at the top of **Settings**, under **Your data**) downloads your own mice, cages, weights, experiments and plasmids as CSV, each plasmid's sequence as a GenBank file with its features and the files kept with it, your notebook pages and your profile, in one zip.
 
 ### What BioManager sends its makers
 
@@ -1953,13 +1957,13 @@ BioManager opens the lab as it was when that backup was made.
 
 > **Newer changes aren't in a backup** Everything entered since the backup was made is not in it. Keep the file you moved aside until you are sure.
 
-> **A lab set aside with Start a new lab** **Bring back a lab set aside** (**Settings → Lab**, the sign-in, or a new lab's first page) lists them; choose one and close BioManager, and it comes back the next time it opens. The lab there now is set aside in its place, so this can be undone the same way. They are kept in `data/old-labs/`.
+> **A lab set aside with Start a new lab** **Bring back a lab set aside** (**Settings → General**, under **Lab**; the sign-in; or a new lab's first page) lists them; choose one and close BioManager, and it comes back the next time it opens. The lab there now is set aside in its place, so this can be undone the same way. They are kept in `data/old-labs/`.
 
 ### On a lab server
 
-A server backs up every night and restores the newest backup every week to prove it works. Restoring is one command, run by whoever looks after the server, and never deletes what it replaces: see `deploy/RUNBOOK.md` in the server bundle and [Keeping the data safe](https://biomanager.org/server#safe). For a mistake in a bulk change, **Settings → History → Undo** is enough.
+A server backs up every night and restores the newest backup every week to prove it works. Restoring is one command, run by whoever looks after the server, and never deletes what it replaces: see `deploy/RUNBOOK.md` in the server bundle and [Keeping the data safe](https://biomanager.org/server#safe). For a mistake in a bulk change, **Undo** in **Batch history** (in the account menu) is enough.
 
-The backups are locked with [the lab's key](https://biomanager.org/guide/your-data#lab-key), so a backup that leaks can't be read. On the same server they open by themselves. On a new machine, which doesn't have the key, the restore is given the lab's recovery key (the runbook says how); once the lab is back, an admin enters the recovery key under **Settings → Your data → Lab key → A lab back without its key**, so the lab files and copies it locked open there again.
+The backups are locked with [the lab's key](https://biomanager.org/guide/your-data#lab-key), so a backup that leaks can't be read. On the same server they open by themselves. On a new machine, which doesn't have the key, the restore is given the lab's recovery key (the runbook says how); once the lab is back, an admin enters the recovery key under **Settings → Backups & devices → Lab key → A lab back without its key**, so the lab files and copies it locked open there again.
 
 ### Troubleshooting
 
@@ -1981,7 +1985,7 @@ Who and where: Lab server or desktop
 
 BioManager has an API: other programs can read the lab's records, and change them, as you. Pull an experiment's body weights straight into R or Python, have a balance post each weight as it weighs, let a core's system mark samples as done, or count cages for the facility — without anyone exporting a sheet.
 
-1. **Settings → AI assistant & tokens**: say what will use it (*Balance in B12*, *My R scripts*), whether it may **Read**, **Read and change** or **Read and propose** (for an AI assistant: see below), and when it ends. **Make a token**.
+1. **Settings → AI**: say what will use it (*Balance in B12*, *My R scripts*), whether it may **Read**, **Read and change** or **Read and propose** (for an AI assistant: see below), and when it ends. **Make a token**.
 
 2. Copy the token: it is shown once. Treat it like your password, and keep it out of scripts you share (an environment variable is the usual place).
 
@@ -2017,7 +2021,7 @@ If you already use an assistant (Claude, ChatGPT, Codex, Cursor, Cherry Studio o
 
 ### Connect an assistant
 
-Open **Help → Connect an AI assistant** (also under **Settings → AI assistant & tokens**). It shows the ways in for your BioManager, with its address filled in. Step by step for each app, with what to check first: [Connect an AI assistant](https://biomanager.org/guide/connect-an-ai-assistant).
+Open **Help → Connect an AI assistant** (also under **Settings → AI**). It shows the ways in for your BioManager, with its address filled in. Step by step for each app, with what to check first: [Connect an AI assistant](https://biomanager.org/guide/connect-an-ai-assistant).
 
 Add the **BioManager plugin** to your assistant too, once (Claude, Codex, VS Code, Qwen Code; from `gaspolymerase/biomanager`; Kimi Code from its own download). It teaches the assistant how to work with BioManager, so you never have to explain it: say what you did, or just *I want to change something in BioManager*, and it shows you what's due today and asks what you did.
 
@@ -2169,11 +2173,11 @@ Ask about the page you are on, or say what you did in your own words (*litter in
 
 - The round button in the bottom-right corner of every page (or **⌘J**, **Ctrl+J**) opens the panel on the right; the page moves over for it. It stays open, with its conversation, as you go from page to page. On a phone it comes up from the bottom.
 
-- On the button lives **Cyto** (元胞), the panel's own cell in a round dish, drawn in pixels. At rest it breathes and now and then does something of its own: a filopodium probes, it drinks or sends out a vesicle, looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points, and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose in **Settings → AI panel** (fluorescence unless you choose). With reduced motion on in your system's settings, it only breathes.
+- On the button lives **Cyto** (元胞), the panel's own cell in a round dish, drawn in pixels. At rest it breathes and now and then does something of its own: a filopodium probes, it drinks or sends out a vesicle, looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points, and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose in **Settings → AI** (fluorescence unless you choose). With reduced motion on in your system's settings, it only breathes.
 
 ### Choose your model
 
-Your models are kept by the BioManager desktop app, on your own computer, and every answer is asked from there: in the desktop app's own lab, and when it works on your lab's server. In **Settings → AI panel** (the gear in the panel opens it), under **Add a model** (open by itself until you have one; after that, press **+ Add a model**), choose how, then a provider, paste your API key if it needs one, give the model's name if you like, and press **Connect and check**. Pick a model that can call tools.
+Your models are kept by the BioManager desktop app, on your own computer, and every answer is asked from there: in the desktop app's own lab, and when it works on your lab's server. In **Settings → AI** (the gear in the panel opens it), under **Add a model** (open by itself until you have one; after that, press **+ Add a model**), choose how, then a provider, paste your API key if it needs one, give the model's name if you like, and press **Connect and check**. Pick a model that can call tools.
 
 **Your models** lists what you added, tried top to bottom. The first one that can answer does. When its account is out of quota or credit, or the provider says too many requests, the next one takes over and the panel says which. Above the list, Settings names the one that answers, and any it skipped and why. Beside each it shows what it has used this month (a bar against its monthly limit, if it has one), the balance where the provider says (DeepSeek, Kimi, OpenRouter), and, when it can't answer, why: *needs an admin's approval*, *not installed*, *not signed in*, *its monthly limit is used up*, *out of quota until 15:02*. Drag one by its handle to change the order, or press ↑ or ↓ on the handle. Its **⋯** menu has **Monthly limit…** (how many tokens the account may use in a month), **Check it answers** and **Remove…**, which takes it off this computer. You can add several accounts of one provider: two keys, or a second Claude Code or Codex account (**Another account**), which Settings then gives you the command to sign in to, once, in Terminal. The model chip in the panel's head shows the one that answers; click it to put another first, or change its model and effort.
 
@@ -2205,7 +2209,7 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - Each conversation starts fresh, but when you tell it how you work (*I inject tamoxifen at 75 mg/kg*, *write my notebook pages in Chinese*, *rack C is mine*), it may ask **Remember this?** under its step. **Remember** keeps it for your later conversations; **Only now** leaves it in this one. Nothing is kept unless you press **Remember**.
 
-- **Settings → AI panel → What the AI knows about you** lists what it remembers: change the words in place, × forgets one (with **Undo**), and **Forget everything** forgets them all.
+- **Settings → AI → What the AI knows about you** lists what it remembers: change the words in place, × forgets one (with **Undo**), and **Forget everything** forgets them all.
 
 - Only you see them. Like conversations, they are kept on the lab's server only, and no copy of the lab or server backup holds them.
 
@@ -2261,9 +2265,9 @@ Under the box where you write, the panel says where your words go (*Goes to Deep
 
 - **On or off**: **Settings → People & access → Everyone may use the AI panel** (on a first run, **Lab setup → What may members do?**). Off, no one sees the button. Guests and accounts waiting for approval never do.
 
-- **Models the lab allows**, under **Settings → AI panel → Whole lab · admins only**: **Local only** (the default: nothing leaves the lab) or **Any provider**, which lets each person use their own key or, in the desktop app, their own subscription.
+- **Models the lab allows**, under **Settings → AI → Whole lab · admins only**: **Local only** (the default: nothing leaves the lab) or **Any provider**, which lets each person use their own key or, in the desktop app, their own subscription.
 
-- **Cloud models approved per person**: with **Local only**, someone who needs a provider's model presses **Ask an admin** in their Settings → AI panel, saying which (in the US, in China, or both) and why. Every admin gets a notification, and the request waits under **Cloud models approved per person** (it opens by itself while one waits): **Approve**, **US only**, **China only** or **Decline**. An approval is that person's alone; **Take back** ends it, and their next message no longer goes out.
+- **Cloud models approved per person**: with **Local only**, someone who needs a provider's model presses **Ask an admin** in their Settings → AI, saying which (in the US, in China, or both) and why. Every admin gets a notification, and the request waits under **Cloud models approved per person** (it opens by itself while one waits): **Approve**, **US only**, **China only** or **Decline**. An approval is that person's alone; **Take back** ends it, and their next message no longer goes out.
 
 - An admin can't read or use anyone's key or see anyone's conversations. While keys from before are still kept on the lab's server, **Everyone’s API keys → Remove them all** removes them at once; each person adds theirs again in their desktop app.
 
@@ -2277,7 +2281,7 @@ An admin has turned the panel off for the lab ([For admins](https://biomanager.o
 
 #### The AI panel says it can't reach the model
 
-For a model in the lab: start your model server (for Ollama: open the app, or run `ollama serve`), check the address in Settings → AI panel ends in `/v1`, and that the model's name is one **Connect and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
+For a model in the lab: start your model server (for Ollama: open the app, or run `ollama serve`), check the address in Settings → AI ends in `/v1`, and that the model's name is one **Connect and check** lists. On a lab server the address is the server's own: `127.0.0.1` there is the server, not your computer.
 
 #### Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in
 
@@ -2285,7 +2289,7 @@ They are offered only in the desktop app, on the computer they are installed on 
 
 #### It says the provider refused the key, or is out of credit
 
-Copy the key again from the provider's page (**Get a key** beside the field) and paste it in Settings → AI panel. A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.
+Copy the key again from the provider's page (**Get a key** beside the field) and paste it in Settings → AI. A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.
 
 #### The provider I want is greyed out
 
@@ -2315,7 +2319,7 @@ Connecting takes a few minutes, once. Whatever app you use, it is the same four 
 
 4. **Try it**: say *I want to change something in BioManager*.
 
-Everything you need is on **Help → Connect an AI assistant** in BioManager (also under **Settings → AI assistant & tokens**), with your lab's address filled in, buttons for some apps and commands to copy for others. Keep it open beside this page.
+Everything you need is on **Help → Connect an AI assistant** in BioManager (also under **Settings → AI**, in **Other assistants and scripts**), with your lab's address filled in, buttons for some apps and commands to copy for others. Keep it open beside this page.
 
 ### Can your app reach BioManager?
 
@@ -2423,7 +2427,7 @@ These take your BioManager's address with a token. On the Connect page, press **
 
 - **Doubao** on the computer: **技能 · 连接器 → 新建 → 新建自定义连接器**, transport **HTTP**, the address, and a header `Authorization` with the value `Bearer` and the token.
 
-The token is shown once: keep it in the app, not in a note. Revoke it under **Settings → AI assistant & tokens** when you stop using the app.
+The token is shown once: keep it in the app, not in a note. Revoke it under **Settings → AI** when you stop using the app.
 
 #### Qwen Code and Kimi Code
 
@@ -2449,7 +2453,7 @@ An app that takes an MCP server (Goose, OpenCode, LobeHub, Chatbox and others) n
 
 3. Open the link (or the bell) in BioManager: the proposal waits under **Proposed changes**. Read it, and press **Approve** or **Discard**.
 
-The connection is listed under **Settings → AI assistant & tokens** with the app's name. Revoke it there to end it; the assistant then can't read anything.
+The connection is listed under **Settings → AI** with the app's name. Revoke it there to end it; the assistant then can't read anything.
 
 ### Troubleshooting
 
@@ -2493,7 +2497,7 @@ Common problems and their fixes, each also on the page it belongs to.
 
 - **A cell turned red**: That change wasn't saved; the message at the bottom says why (a required field, a date that isn't one). [→ See the page](https://biomanager.org/guide/sheets)
 
-- **I made a mistake with a bulk change**: **Settings → History** → **Undo**. [→ See the page](https://biomanager.org/guide/undo-and-history)
+- **I made a mistake with a bulk change**: **Batch history** (in the account menu) → **Undo**. [→ See the page](https://biomanager.org/guide/undo-and-history)
 
 - **I forgot my password**: Ask an admin: the **···** beside you in **Settings → People & access** resets it. [→ See the page](https://biomanager.org/guide/people-and-guests)
 

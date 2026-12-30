@@ -4,7 +4,7 @@
 
 {% block page_title %}{{ _('Captures') }}{% endblock %}
 {% block page_heading %}{{ _('Captures') }}{% endblock %}
-{% block page_subtitle %}{{ _('What you wrote down or photographed at the bench, waiting to be turned into records.') }}{% endblock %}
+{% block page_subtitle %}{{ _('Notes and photos from the bench, waiting to become records.') }}{% endblock %}
 
 {% block page_actions %}
   <a class="btn" href="{{ url_for('proposals.page') }}">{{ icon('list-check') }} {{ _('Proposed changes') }}</a>
@@ -55,7 +55,7 @@
 {% block content %}
 <div class="grid max-w-[820px] grid-cols-1 gap-3">
   {% if waiting %}
-    <p class="text-[13px] text-muted">{{ _('Ask your assistant to “process my captures”: it reads them and proposes the records, which wait for you on Proposed changes.') }}</p>
+    <p class="text-[13px] text-muted">{{ _('Ask your assistant to “process my captures”; what it proposes waits on Proposed changes.') }}</p>
   {% endif %}
   {% for cap in waiting %}
     {{ capture_card(cap) }}

@@ -18,7 +18,6 @@ from sqlalchemy.orm import selectinload
 from .db import SessionLocal
 from . import access, i18n, lab
 from .models import (
-    CalendarEvent,
     LitterRecord,
     InventoryItem,
     MouseRecord,
@@ -29,7 +28,7 @@ from .models import (
 )
 from .litter_dates import weaning_offset, weaning_due, weaning_title
 from .services import mouse_active_clause
-from . import door, home_layouts, lab_calendar, lab_notebook, notify, year_review
+from . import door, home_layouts, lab_notebook, notify, year_review
 from . import groups as project_groups
 from .calendar_routes import task_visible_clause
 from .days import fmt_day
@@ -156,22 +155,6 @@ def home_dashboard():
             "created_at": i18n.strftime(local_time(o.created_at), "%b %d, %Y"),
         } for o in recent_orders]
 
-        # ---- Upcoming calendar events ------------------------------------
-        upcoming_events = db_session.scalars(
-            select(CalendarEvent)
-            .where(lab_calendar.event_visible_clause())
-            .where(CalendarEvent.event_date >= today)
-            .where(CalendarEvent.event_date <= today + timedelta(days=14))
-            .order_by(CalendarEvent.event_date.asc())
-            .limit(6)
-        ).all()
-        events_list = [{
-            "title": e.title,
-            "event_date": e.event_date,
-            "days_until": (e.event_date - today).days,
-            "event_type": e.event_type,
-        } for e in upcoming_events]
-
     # The lab's databases as the sidebar lists them (app/home_layouts.py):
     # each brings its own cards and Counts tile.
     from . import organism_service, stock_service
@@ -236,7 +219,8 @@ def home_dashboard():
             "has_animals": features.get("colony", True) or features.get("zebrafish", True)}, lab_cards)
         shown = {c["key"] for c in offered} - set(home_cards["hidden"])
         # Overview's bento always has the databases and the notebook's pages.
-        extra = _home_extra_cards(db_session, shown | {"notebook"}, today)
+        # Overview's bento always shows the notebook, and its daily brief your to-dos.
+        extra = _home_extra_cards(db_session, shown | {"notebook", "todos"}, today)
         # Animals that may need a look (app/welfare.py): a member's own by
         # default, the lab's for animal care; ?animals= switches.
         from . import welfare
@@ -303,7 +287,6 @@ def home_dashboard():
         weanings=weanings,
         geno_queue=geno_queue,
         orders_list=orders_list,
-        events_list=events_list,
         restock=restock,
         wean_offset_days=weaning_offset(),
     )

@@ -161,13 +161,13 @@
           looks around, stretches, ruffles its membrane. While it answers it crawls along the dish on adhesion points,
           and sometimes turns round, crosses the dish or searches with filopodia. It takes in what you send, divides
           when a proposal arrives, and blebs and turns red when something goes wrong. Its colours are yours to choose
-          in <b>Settings → AI panel</b> (fluorescence unless you choose). With reduced motion on in your system's
+          in <b>Settings → AI</b> (fluorescence unless you choose). With reduced motion on in your system's
           settings, it only breathes.</li>
       </ul>
 
       <h2 id="model">Choose your model</h2>
       <p>Your models are kept by the BioManager desktop app, on your own computer, and every answer is asked from there:
-        in the desktop app's own lab, and when it works on your lab's server. In <b>Settings → AI panel</b> (the gear in the
+        in the desktop app's own lab, and when it works on your lab's server. In <b>Settings → AI</b> (the gear in the
         panel opens it), under <b>Add a model</b> (open by itself until you have one; after that, press <b>+ Add a
         model</b>), choose how, then a provider, paste your API key if it needs one, give the model's name if you like,
         and press <b>Connect and check</b>. Pick a model that can call tools.</p>
@@ -234,7 +234,7 @@
           <i>write my notebook pages in Chinese</i>, <i>rack C is mine</i>), it may ask <b>Remember this?</b> under its
           step. <b>Remember</b> keeps it for your later conversations; <b>Only now</b> leaves it in this one. Nothing is
           kept unless you press <b>Remember</b>.</li>
-        <li><b>Settings → AI panel → What the AI knows about you</b> lists what it remembers: change the words in place, ×
+        <li><b>Settings → AI → What the AI knows about you</b> lists what it remembers: change the words in place, ×
           forgets one (with <b>Undo</b>), and <b>Forget everything</b> forgets them all.</li>
         <li>Only you see them. Like conversations, they are kept on the lab's server only, and no copy of the lab or server
           backup holds them.</li>
@@ -307,11 +307,11 @@
       <ul>
         <li><b>On or off</b>: <b>Settings → People &amp; access → Everyone may use the AI panel</b> (on a first run, <b>Lab setup →
           What may members do?</b>). Off, no one sees the button. Guests and accounts waiting for approval never do.</li>
-        <li><b>Models the lab allows</b>, under <b>Settings → AI panel → Whole lab · admins only</b>: <b>Local only</b> (the
+        <li><b>Models the lab allows</b>, under <b>Settings → AI → Whole lab · admins only</b>: <b>Local only</b> (the
           default: nothing leaves the lab) or <b>Any provider</b>, which lets each person use their own key or, in the
           desktop app, their own subscription.</li>
         <li><b>Cloud models approved per person</b>: with <b>Local only</b>, someone who needs a provider's model presses
-          <b>Ask an admin</b> in their Settings → AI panel, saying which (in the US, in China, or both) and why. Every admin
+          <b>Ask an admin</b> in their Settings → AI, saying which (in the US, in China, or both) and why. Every admin
           gets a notification, and the request waits under <b>Cloud models approved per person</b> (it opens by itself while one waits): <b>Approve</b>, <b>US only</b>,
           <b>China only</b> or <b>Decline</b>. An approval is that person's alone; <b>Take back</b> ends it, and their next
           message no longer goes out.</li>
@@ -329,7 +329,7 @@
         It isn't shown on printed pages or cage cards.</p>
       <h3>The AI panel says it can't reach the model</h3>
       <p>For a model in the lab: start your model server (for Ollama: open the app, or run <code>ollama serve</code>), check
-        the address in Settings → AI panel ends in <code>/v1</code>, and that the model's name is one <b>Connect and check</b>
+        the address in Settings → AI ends in <code>/v1</code>, and that the model's name is one <b>Connect and check</b>
         lists. On a lab server the address is the server's own: <code>127.0.0.1</code> there is the server, not your
         computer.</p>
       <h3>Claude Code, Codex, Gemini CLI or Qwen Code isn't offered, or says it isn't signed in</h3>
@@ -341,7 +341,7 @@
         again. Gemini CLI no longer answers on a personal Google sign-in (Google ended it): when you run
         <code>gemini</code>, choose a Gemini API key (from Google AI Studio) or Vertex AI.</p>
       <h3>It says the provider refused the key, or is out of credit</h3>
-      <p>Copy the key again from the provider's page (<b>Get a key</b> beside the field) and paste it in Settings → AI panel.
+      <p>Copy the key again from the provider's page (<b>Get a key</b> beside the field) and paste it in Settings → AI.
         A 429 means too many requests or no credit left on that account: add credit there, or wait a minute.</p>
       <h3>The provider I want is greyed out</h3>
       <p>Each greyed-out provider says why on its tile. <i>Needs an admin's approval</i>: your lab allows only models in the

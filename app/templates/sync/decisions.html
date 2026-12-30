@@ -2,7 +2,7 @@
 
 {% block page_title %}{{ _('Needs your decision') }}{% endblock %}
 {% block page_heading %}{{ _('Needs your decision') }}{% endblock %}
-{% block page_subtitle %}{{ _('Changes made offline that clashed with one made meanwhile. Nothing is overwritten until you choose.') }}{% endblock %}
+{% block page_subtitle %}{{ _('Offline changes that clashed. Nothing is overwritten until you choose.') }}{% endblock %}
 
 {% block page_actions %}
   {% if current_user.role == 'admin' %}

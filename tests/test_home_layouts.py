@@ -39,7 +39,8 @@ class HomeLayoutTests(AppTestCase):
     def test_settings_saves_the_layout_too(self):
         self.post(self.m, "/settings", {"action": "profile", "display_name": "", "home_layout": "freezer"})
         self.assertIn('class="frz"', self.home())
-        self.assertIn('<option value="freezer" selected>By place</option>', self.get_ok(self.m, "/settings"))
+        # Home's own tabs choose it; Settings no longer repeats them.
+        self.assertNotIn('name="home_layout"', self.get_ok(self.m, "/settings"))
 
     def test_settings_without_the_field_leaves_the_layout_alone(self):
         self.post(self.m, "/home/layout", {"layout": "tracks"})
@@ -132,17 +133,17 @@ class CustomizeHomeTests(AppTestCase):
         fresh = client_for(make_user(uniq("fresh")))
         got = self.cards(self.get_ok(fresh, "/home"))
         self.assertLess(got.index("stats"), got.index("sac"))
-        for off in ("todos", "bookings", "notebook", "utilities"):
+        for off in ("bookings", "notebook", "utilities"):
             self.assertNotIn(off, got)
         self.assertIn('id="home-customize"', self.get_ok(fresh, "/home"))
 
     def test_hiding_reordering_and_widening_is_kept_for_that_person_only(self):
         who = client_for(make_user(uniq("picky")))
-        order = ["utilities", "calendar", "sac", "stats", "databases", "weanings", "geno", "orders"]
-        self.save(who, order, show=["utilities", "calendar", "sac", "stats"], wide=["calendar"])
+        order = ["utilities", "bookings", "sac", "stats", "databases", "weanings", "geno", "orders"]
+        self.save(who, order, show=["utilities", "bookings", "sac", "stats"], wide=["bookings"])
         html = self.get_ok(who, "/home")
-        self.assertEqual([k for k in self.cards(html) if k in order], ["utilities", "calendar", "sac", "stats"])
-        self.assertIn('class="home-card is-wide" data-home-card="calendar"', html)
+        self.assertEqual([k for k in self.cards(html) if k in order], ["utilities", "bookings", "sac", "stats"])
+        self.assertIn('class="home-card is-wide" data-home-card="bookings"', html)
         self.assertIn("All utilities", html)                     # the Calculators card is on
         self.assertIn("weanings", self.cards(self.get_ok(self.m, "/home")))
         # Back to the usual.
@@ -151,15 +152,15 @@ class CustomizeHomeTests(AppTestCase):
 
     def test_customize_draws_home_as_a_map_with_the_cards_that_are_off_underneath(self):
         who = client_for(make_user(uniq("mapper")))
-        self.save(who, ["calendar", "sac", "stats", "todos", "for_you"], show=["calendar", "sac"], wide=["calendar"])
+        self.save(who, ["bookings", "sac", "stats", "utilities", "for_you"], show=["bookings", "sac"], wide=["bookings"])
         html = self.get_ok(who, "/home")
         keys = lambda part: re.findall(r'data-key="([a-z_:]+)"', part)  # noqa: E731
         on = html[html.index("data-home-map-grid"):html.index("data-home-map-none")]
         off = html[html.index("data-home-map-tray"):html.index("data-home-map-all")]
-        self.assertLess(keys(on).index("calendar"), keys(on).index("sac"))
-        self.assertIn('class="home-map-card is-wide" data-key="calendar"', on)
-        self.assertTrue({"stats", "todos"} <= set(keys(off)))
-        self.assertFalse({"stats", "todos"} & set(keys(on)))
+        self.assertLess(keys(on).index("bookings"), keys(on).index("sac"))
+        self.assertIn('class="home-map-card is-wide" data-key="bookings"', on)
+        self.assertTrue({"stats", "utilities"} <= set(keys(off)))
+        self.assertFalse({"stats", "utilities"} & set(keys(on)))
         # What sits in Overview's top is a switch there, not a card to drag.
         self.assertFalse({"for_you", "welfare", "databases", "notebook"} & set(keys(on) + keys(off)))
         switch = re.search(r'<input type="checkbox" class="set-switch" name="show" value="for_you"([^>]*)>', html)
@@ -176,10 +177,10 @@ class CustomizeHomeTests(AppTestCase):
         title = uniq("Order primers ")
         who.post("/calendar/items", data='{"kind": "task", "title": "%s", "start": "%sT00:00:00", "isAllday": true}' % (title, days_ago(0)),
                  content_type="application/json")
-        order = ["todos", "notebook", "bookings"]
+        order = ["notebook", "bookings"]
         self.save(who, order, show=order)
         html = self.get_ok(who, "/home")
-        self.assertIn(title, html)
+        self.assertIn(title, html)                        # a to-do due today, in the daily brief
         self.assertIn('aria-label="Notebook"', html)      # in Overview's bento, always
         self.assertIn("No instrument booked in the next week.", html)
 
@@ -216,9 +217,12 @@ class PerDatabaseHomeTests(AppTestCase):
                {"key": "plasmids", "kind": "plasmids", "module": None},
                {"key": "colony", "kind": "colony", "module": None}]
         keys = [c[0] for c in home_layouts.lab_cards(dbs)]
-        self.assertEqual(keys[:4], list(home_layouts.TOP_CARDS))
-        self.assertEqual(keys[4:10], ["stock:flyroom", "plasmids", "welfare", "sac", "weanings", "geno"])
-        self.assertLess(keys.index("geno"), keys.index("calendar"))
+        top = len(home_layouts.TOP_CARDS)
+        self.assertEqual(keys[:top], list(home_layouts.TOP_CARDS))
+        self.assertEqual(keys[top:top + 6], ["stock:flyroom", "plasmids", "welfare", "sac", "weanings", "geno"])
+        self.assertLess(keys.index("geno"), keys.index("bookings"))
+        self.assertNotIn("todos", keys)                   # the daily brief holds them now
+        self.assertNotIn("calendar", keys)
 
     def test_an_arrangement_saved_with_the_shared_card_keeps_its_place_and_choice(self):
         import json

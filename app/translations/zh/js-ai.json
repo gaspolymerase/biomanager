@@ -2,7 +2,6 @@
   "AI": "AI",
   "AI (⌘J)": "AI（⌘J）",
   "Ask about this page, or tell it what you did…": "问问这个页面，或者告诉它你做了什么……",
-  "Ask about what you see here, or tell it what you did in your own words. It reads what you may read, outlines each record it reads on the page, and changes nothing: a change comes as a proposal you approve.": "问问你在这里看到的内容，或者用自己的话告诉它你做了什么。它只读取你有权查看的内容，读到的每条记录都会在页面上标出来；它不会直接修改任何东西：修改会以提议的形式出现，由你批准。",
   "Checking…": "正在检查…",
   "Close (⌘J)": "关闭（⌘J）",
   "It answers. Ready.": "连接正常，可以使用了。",
@@ -312,5 +311,6 @@
   "Forget": "忘掉",
   "Forgotten.": "已忘掉。",
   "Forget everything the AI remembers about you? Your later conversations start without it.": "忘掉 AI 记得的关于你的全部内容吗？之后的对话就不再带着它们。",
-  "Forget everything": "全部忘掉"
+  "Forget everything": "全部忘掉",
+  "Ask about this page, or say what you did. It reads only what you may read.": "问问这一页的内容，或者说说你做了什么。它只读取你有权查看的内容。"
 }

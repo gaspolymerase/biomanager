@@ -2,7 +2,7 @@
 {# The lab's key and its recovery key, for an admin (app/lab_move.py lab_key_page, app/lab_key.py). #}
 {% block page_title %}{{ _('Lab key') }}{% endblock %}
 {% block page_heading %}{{ _('Lab key') }}{% endblock %}
-{% block page_subtitle %}{{ _('What locks the lab’s backups and files, and how to open them on a new server') }}{% endblock %}
+{% block page_subtitle %}{{ _('What locks the lab’s backups, and how to open them on a new server') }}{% endblock %}
 {% block page_actions %}
   <a class="btn" href="{{ url_for('settings') }}#data">{{ icon('back') }} {{ _('Settings') }}</a>
 {% endblock %}
@@ -10,10 +10,10 @@
 <div class="grid max-w-[680px] grid-cols-1 gap-3">
   <section class="card p-5">
     <p class="text-[13px] leading-relaxed text-ink-soft">
-      {{ _('The lab has its own key. The server’s nightly backups, Save the whole lab files and the daily copies on your computers are locked with it: anyone who gets hold of one sees random bytes. The server, and the computers of the lab’s admins that join it, hold the key and open them for you.') }}
+      {{ _('The lab’s backups and copies are locked with this key, which the server and admins’ computers hold.') }}
     </p>
     <p class="mt-2 text-[13px] leading-relaxed text-ink-soft">
-      {{ _('If the server and every admin’s computer were lost, the recovery key is the only way to open a backup. Keep it on paper or in a password manager, away from the backups themselves. Anyone with it can read the lab’s backups.') }}
+      {{ _('If the server and every admin’s computer were lost, only the recovery key opens a backup. Keep it away from the backups: anyone with it can read them.') }}
     </p>
     <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
       <dt class="text-muted">{{ _('Key') }}</dt><dd class="font-mono">{{ info.key_id }}</dd>
@@ -50,7 +50,7 @@
 
   <section class="card p-5">
     <h2 class="text-[15px] font-semibold text-ink">{{ _('A lab back without its key') }}</h2>
-    <p class="mt-1 text-[13px] leading-snug text-muted">{{ _('A server put back from a backup on a new machine can’t read the key it had. Enter the lab’s recovery key, and the backups and lab files it locked open here again.') }}</p>
+    <p class="mt-1 text-[13px] leading-snug text-muted">{{ _('A server restored on a new machine needs the recovery key to open its backups.') }}</p>
     <form method="post" class="mt-3 flex flex-col gap-3">
       <input type="hidden" name="action" value="adopt">
       <label class="field-label">{{ _('Lab recovery key') }}

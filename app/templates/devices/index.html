@@ -2,7 +2,7 @@
 
 {% block page_title %}{{ _('Devices') }}{% endblock %}
 {% block page_heading %}{{ _('Devices') }}{% endblock %}
-{% block page_subtitle %}{{ _('Which device holds the lab’s master copy, and every computer that works on it') }}{% endblock %}
+{% block page_subtitle %}{{ _('The lab’s master copy and every computer that works on it') }}{% endblock %}
 
 {% block page_actions %}
   <a class="btn" href="{{ url_for('settings') }}">{{ icon('back') }} {{ _('Settings') }}</a>
@@ -148,7 +148,7 @@
       </div>
       {% if here and not master.sharing_url and not master.came_from and ph != 'away' %}
         <p class="mt-2 text-[12px] leading-snug text-muted">
-          {{ _('Sharing makes this computer the lab’s master copy for others on the same network (Wi-Fi or cable): they open its address in a browser, the Android app, or the desktop app’s window, and sign in with an account here. The connection isn’t encrypted, so share only on a network you trust; for a lab that works from anywhere, set up a lab server instead. Your computer may ask once whether BioManager may accept connections.') }}
+          {{ _('Others on the same network open this computer’s address and sign in here. The connection isn’t encrypted, so share only on a network you trust.') }}
         </p>
       {% endif %}
     {% endif %}
@@ -160,10 +160,7 @@
       <header class="card-head"><h2>{{ icon('users') }} {{ _('Computers linked to this lab') }}</h2></header>
       <div class="flex flex-col gap-3 p-4">
         <p class="text-[13px] leading-snug text-muted">
-          {% trans link=url_for('settings') ~ '#lab-copies' %}A desktop is linked by a key from <a href="{{ link }}">Copies of the lab</a>, entered
-          on it under <b>Settings → Backups &amp; devices</b>. It keeps a daily copy, can open the lab in its window,
-          and can be handed the master copy: it then takes a last copy, keeps its own data as a backup, and shares the lab on
-          its network, while this device turns read only and points everyone there.{% endtrans %}
+          {% trans link=url_for('settings') ~ '#lab-copies' %}A desktop is linked by a key from <a href="{{ link }}">Copies of the lab</a>, entered on it under <b>Settings → Backups &amp; devices</b>.{% endtrans %}
         </p>
         {% if devices %}
           <div class="overflow-x-auto">

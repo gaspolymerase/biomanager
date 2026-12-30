@@ -19,6 +19,9 @@
   background-color: var(--field-fill); color: var(--color-ink); font: inherit; font-size: 13px; font-weight: 400;
 }
 .xp-info-form input:disabled, .xp-info-form select:disabled, .xp-info-form textarea:disabled { background: var(--color-recess); color: var(--color-ink-soft); }
+/* Status: a pill, as on the experiment cards; once started, a pop-up in that shape. */
+.xp-info-form .xp-status { align-self: flex-start; width: auto; min-height: 0; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 26px; }
+.xp-info-form select.xp-status { padding-right: 26px; cursor: pointer; }
 .xp-name input { font-size: 15px; font-weight: 600; }
 .xp-custom { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
 .xp-custom[hidden] { display: none; }

@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.webp" alt="The BioManager home page: mice older than 30 weeks, upcoming weanings, the genotyping queue, fly vials due, expiring reagents and the next 14 days" width="100%">
+  <img src="docs/screenshots/home.webp" alt="The BioManager home page: mice older than 30 weeks, upcoming weanings, the genotyping queue, fly vials due, expiring reagents and the daily brief" width="100%">
   <br><sub><i>Home — every morning, what needs doing today.</i></sub>
 </p>
 
@@ -82,7 +82,7 @@ everyone signs in to from a browser, including on their phone at the rack.
 
 The most complete module, built around how a mouse room actually works.
 Tabs across the top: **Mice**, **Cages**, **Litters**, **Breeders**,
-**Experiments**, **Strains** and **Dropdowns**. **My colony**, **My
+**Experiments** and **Strains**. **My colony**, **My
 groups**, **Shared** and **Everyone** change which mice and cages you see,
 never what you may edit.
 
@@ -97,8 +97,8 @@ never what you may edit.
   — so you can find the mouse in your hand, and search finds it by that too.
   A lab that doesn't mark its mice unticks it under **Columns**. **Strain**,
   after it, is the mouse's background — C57BL/6J, BALB/cJ, 129S1/SvImJ… —
-  picked from the colony's strain choices (the **Dropdowns** tab, which starts
-  with the common ones) or typed. A mouse is alive until it has a date of death. The dot
+  picked from the colony's strain choices (**Dropdown choices** on its
+  **Configure** page, which start with the common ones) or typed. A mouse is alive until it has a date of death. The dot
   before its ID shows its age at a glance: blue under 8 weeks, green from
   8 to 30 weeks, red past 30 weeks, and grey once it is not alive.
 - **Cages** — every cage with its **Card ID** (the number on the animal
@@ -110,7 +110,7 @@ never what you may edit.
   (a mating cage, the only one with Litter born, Genotyping and Wean),
   **Breeder** (the lab's breeding stock, shared with the lab; each person
   keeps part of it) or **Experiment**, and an admin can add the lab's own
-  under **Configure → Cage purposes**. Above the cages, **All**,
+  under **Configure → Dropdown choices → Cage purpose**. Above the cages, **All**,
   **Active** (cages with living mice) and a button per purpose show just
   those cages; a purpose's button lists only its cages with living mice,
   and **All** still shows the past ones.
@@ -155,7 +155,10 @@ never what you may edit.
   that ended that long ago, wait behind **Show them**.
 - **Strains** and **Experiments** — your lab's lines with owners, and
   groups of mice under one experiment with a shared treatment group.
-  An experiment's page has its details on top; then a **sheet of its
+  An experiment's page has its details on top (its status a label until
+  **Start**, which keeps a copy of the plan; then a pop-up to pause,
+  finish or cancel it; the plan itself is the **Regimen** and the
+  description); then a **sheet of its
   mice** that switches between **Treatment** (each manipulation day as a
   column: who got it, and how much) and **Body weight** (a column a day,
   typed in place); then the body weight over the days as a chart, the
@@ -252,7 +255,8 @@ never what you may edit.
     measure of the experiment the same way, or give each today's
     manipulation and tick it. **Scan a card** reads a cage, tank or vial
     card with the phone's camera and jumps to the animal in it.
-- **Dropdowns** — the choices each column offers (Status, Cage purpose,
+- **Dropdown choices**, on the colony's **Configure** page (Settings →
+  Databases) — the choices each column offers (Status, Cage purpose,
   Strain, Genotype, Sex, Owner), so the lab uses the same words. Each
   column's choices are listed in the order its dropdown shows them, with
   how many mice or cages have each. An admin renames one in place (and,
@@ -986,8 +990,8 @@ database has a name of its own (one another database has is refused), so
     unticked. With **Open the notebook on each day’s log** ticked, the
     first time you open the notebook each day it makes that day's log and
     opens it.
-  - **Meetings and seminars** (kept in the calendar: **New event →
-    Meeting**, and **Meetings** in its side panel): a rotation of who
+  - **Meetings and seminars** (kept in the calendar: **New** beside
+    **Meetings** in its side panel starts one): a rotation of who
     presents next, notes for each meeting (a notebook page shared with
     everyone in it), the coming meetings on the calendar, and action items (`- [ ] @name order primers, due
     2026-10-02`) sent to each person's to-dos, from any page with ⋯ →
@@ -1057,29 +1061,29 @@ database has a name of its own (one another database has is refused), so
   <tr>
     <td width="50%" valign="top">
       <h4>☀️ A home page that tells you what to do</h4>
-      A <b>Daily brief</b> on top says the day in a few words (today's
-      work by name, what is overdue, animals that may need a look, unread
-      notices). Below it, built from the databases your lab keeps, in the sidebar's order:
+      A <b>Daily brief</b> says the day: today's work by name, what is
+      overdue, animals that may need a look, unread notices, and <b>Plan
+      my day</b> to open the calendar's day. Below it, built from the databases your lab keeps, in the sidebar's order:
       a count for each database, then each one's own cards — <i>Animals
       that may need a look</i> (below), mice older
       than 30 weeks, upcoming weanings and the genotyping queue for the
       colony, zebrafish tanks to return, recent plasmids, and a card of
       its own for each fly, worm or other animal database with what is
-      due — then expiring stock, the next 14 days and recent orders.
-      Three views, tabs under the greeting (or in <b>Settings →
-      Appearance &amp; language</b>), each person's own: <b>Overview</b>
+      due — then expiring stock and recent orders.
+      Three views, tabs under the greeting (Home opens on the last one
+      chosen), each person's own: <b>Overview</b>
       cards, <b>Timeline</b> (the coming weeks on one row of days, a row
       per kind of work) and <b>By place</b> (your racks from above, with
       the jobs numbered in the order you'd walk the room).
-      Overview opens with panels of glass: <b>This week</b> (Monday to
+      Overview opens with panels of glass: the <b>Daily brief</b> (Monday to
       Sunday, a dot under each day for each kind of work due, and today's
-      list), the colony in a number, <b>Needs a look</b>, <b>For you</b>,
+      list, your to-dos among it), the colony in a number, <b>Needs a look</b>, <b>For you</b>,
       <b>Your databases</b> (a tile each, with its count) and the
       notebook's latest pages; the cards follow.
       The cards go two or three across as the window has room.
       <b>Customize</b> opens a small map of Overview: drag the cards
-      into your order, make one wide, take one off or add one (to-dos,
-      bookings and the calculators you opened last start off), and
+      into your order, make one wide, take one off or add one (bookings
+      and the calculators you opened last start off), and
       choose which counts it shows.
       <br><br><b>Animals that may need a look</b> says what the records
       show, never a diagnosis: a living mouse whose latest weight is 15%
@@ -1115,7 +1119,8 @@ database has a name of its own (one another database has is refused), so
       not the table: its search and buttons stay at the top of the window
       and its count at the bottom, with <b>New</b> at the bottom left, which
       adds an empty row at the end to type in (a strain, fish, line, plasmid
-      or order, which need a name or a tank first, opens its form). Years of history stay quick:
+      or order needs a name or a tank first, so its sheet has only the
+      <b>New</b> at the top, which opens its form). Years of history stay quick:
       mice that died, cages emptied, tubes used up and vials discarded
       more than 90 days ago wait behind <b>Show them</b> at the top of
       the sheet, and are still found by search and in every export. A
@@ -1156,7 +1161,7 @@ database has a name of its own (one another database has is refused), so
       where you were: the same page of the sheet, scrolled as it was.
       Every bulk action, an import included, can be <b>undone</b>: right
       away from the message that says it is done, or later from
-      <b>Settings → History</b>. If someone has edited those records since,
+      <b>Batch history</b> (in the account menu). If someone has edited those records since,
       BioManager says so first and offers <b>Undo anyway</b>, so their work
       is never lost without you knowing. So deleting the ticked rows (or
       a plasmid box, or an experiment's measure) doesn't ask first: its
@@ -1187,7 +1192,7 @@ database has a name of its own (one another database has is refused), so
       <h4>🕓 Full change history</h4>
       Every create, edit and delete is recorded with who and exactly what
       changed (<code>genotype: DBH-Cre → ∅</code>). Admins read it in the
-      <b>Audit log</b>, from <b>Settings → History</b>.
+      <b>Audit log</b>, from a button on <b>Batch history</b>.
     </td>
     <td valign="top">
       <h4>🔐 Sign-in options and reminders</h4>
@@ -1250,7 +1255,7 @@ database has a name of its own (one another database has is refused), so
       them into records. Before it suggests an experiment it reads every
       past one the lab ran, with its **Conclusion**, and names the one each
       choice comes from; it asks **Remember this?** when you tell it how you
-      work, and Settings → AI panel lists what it remembers. On in every lab, with models in the
+      work, and Settings → AI lists what it remembers. On in every lab, with models in the
       lab only until an admin allows others; an admin can turn it off.
     </td>
     <td valign="top">
@@ -1324,7 +1329,7 @@ in, as it is (up to 15 MB and 5,000 rows):
   by its row number in Excel. A *Total* line under the records is left out,
   and a mouse whose ID is taken (by the colony or an earlier row) gets the
   next free one, with the preview saying so. The import itself is one
-  batch, so **Settings → History** can undo it.
+  batch, so **Batch history** (in the account menu) can undo it.
 - **Then renumber, if you like.** An inventory record's **#** follows the
   order its rows came in. **•••** → **Renumber** (for the inventory's
   creator or an admin) gives every record the number in its name (*B12*
@@ -1387,8 +1392,8 @@ The interface follows Apple's Liquid Glass design, over a softly tinted
 wallpaper: the sidebar, the row of tabs and each page's buttons float as
 clear glass over the page, which scrolls beneath them; cards are a thicker
 glass, and sheets and notebook pages the thickest, so the records stay as
-easy to read as paper. Prefer no glass? **Settings → Appearance & language →
-Look → Solid** gives white sheets on plain paper instead, and **Mono** black and
+easy to read as paper. Prefer no glass? **Settings → Appearance →
+Style → Solid** gives white sheets on plain paper instead, and **Mono** black and
 white, with colour kept for warnings; either is for you alone. On a Mac the desktop app has no title bar; its close,
 minimise and zoom buttons sit at the top of the sidebar, followed, as in
 Safari, by buttons to hide the sidebar, search everything, and go back and
@@ -1396,43 +1401,44 @@ forward. The sidebar starts narrow, a column of icons: hover one to see its
 name, or hover a database to look inside it (how many records, what is due,
 the latest ones) without leaving the page. There is a full
 dark mode, following the system's setting, or always light or always dark
-for whoever picks it in **Settings → Appearance & language → Mode** (in the
+for whoever picks **Light** or **Dark** in **Settings → Appearance** (in the
 desktop app, **View → Appearance** sets the window's too), and Reduce
 Transparency, Increase Contrast and Reduce Motion are honoured. It works in any modern browser on
 Windows and Linux too.
 
 Text is set in Geist, which tells I, l and 1 apart in IDs and genotypes and
 looks the same on every computer, with each system's own Chinese font.
-**Settings → Appearance & language → Font** switches to Inter or the computer's font,
+**Settings → Appearance → Font** switches to Inter or the computer's font,
 and **Text size** makes everything smaller or larger in the Mac app. Under
-**Rows of a sheet**, **Row height** (Roomy, Regular or Compact) sets how many
+**Sheets and text**, **Row height** (Roomy, Regular or Compact) sets how many
 rows fit on a screen, and **Between rows** whether rows are told apart by
 divider lines, stripes, both or neither.
 
-Four **Themes** at the top of **Settings → Appearance & language** set all
-of this at once, with an app icon to match: **Glass** (the default),
-**Paper white** (solid, light, striped rows), **Night** (always dark) and
-**Mono** (black and white: black buttons, greys for the rest, the computer's
-font, white buttons in the dark). Change anything after and the look is your own.
+**Settings → Appearance** shows each choice as a small picture of the app:
+**Automatic**, **Light** or **Dark**, then the **Style**, **Liquid Glass**,
+**Solid** or **Mono** (black and white: black buttons, greys for the rest,
+white buttons in the dark), then **Colour and app icon** and **Sheets and text**.
 
 **Settings** is laid out like the Mac's System Settings: a list of panes
 in a pane of glass, each with what it is set to now under its name
-on the left (**You**: Profile, with how you sign in, Appearance & language,
-Notifications, AI assistant & tokens, Your data; **Lab**: Statistics,
-General, Databases, People & access, Devices & copies, Version, History) and the
-chosen one beside it, its settings in grouped rows with a short line on what
-each does. Each pane says at its top whose settings it holds (yours alone,
-or the whole lab's) and who changes them, and **Databases → Set up each
-database** reaches every database's own **Configure** from one list. A
+on the left and the chosen one beside it, its settings in grouped rows with
+a short line on what each does. Your name at the top opens your profile, how
+you sign in, and **Export my data**. Under **You**: **General** (language,
+and the page you open on), **Appearance**, **Notifications** and **AI** (the
+AI panel's models, what it knows about you, other assistants and API
+tokens). Under **Lab**: **General** (name, time zone, dates, the colony's
+days, lab icon), **Databases**, **People & access**, **Racks & boxes**,
+**Backups & devices** and **Software update**. **Databases** is one list:
+each database's switch, with **Configure** beside it. A
 change is saved as it is made, and the search box at the top finds a
 setting by name. Your **Short name** under Profile (up to 5
 letters, THX) is what your round badge says, at the top right and on your
 records; without one it shows your initials. The lab's panes hold its setup and its admin
-pages: everyone sees them, admins change them. **Statistics** counts the lab's mice, fish tanks and fly and worm
-vials, by person, and shows how full each rack and box is.
+pages: everyone sees them, admins change them (a lab pane says *Only admins
+change these.* to everyone else). **Racks & boxes** shows how full each
+rack and box is, and who may change it.
 
-Each person can pick their own app icon in **Settings → Appearance &
-language**: a double helix,
+Each person can pick their own app icon in **Settings → Appearance**: a double helix,
 mouse, zebrafish, *C. elegans*, *Drosophila*, cryobox, microtube or petri
 dish, in one of eight colours (jade, ocean, indigo, wisteria, wild rose,
 coral, amber and graphite) or in ink, black (white in the dark), on its
@@ -1465,7 +1471,7 @@ computer: nothing leaves the lab unless you share it.
 
 BioManager is in English and Simplified Chinese. It follows the language a
 person's computer or browser asks for first (the desktop app, the computer's);
-each person can choose for themselves in **Settings → Appearance & language**, which
+each person can choose for themselves in **Settings → General → Language**, which
 changes as soon as they pick, or with the **中文 / English** switch on the
 sign-in page, which stays their choice once they sign in. Every page is in both: each database, the calendar, the
 notebook and experiments, Settings and the lab's panes in it, and the messages and
@@ -1514,7 +1520,7 @@ flowchart TB
 
 One device holds the lab's **master copy**; every other one works on it
 through its address, so nothing is ever merged and nothing written in two
-places is lost. **Settings → Devices & copies → Devices** says which device it is and lists
+places is lost. **Settings → Backups & devices → Devices** says which device it is and lists
 every computer linked to the lab:
 
 - **A lab server** is the master copy unless an admin hands it on.
@@ -1538,7 +1544,7 @@ every computer linked to the lab:
   Calendar) are not carried along and are connected again.
 
 Every computer, phone and browser you are signed in on is one of **Your
-devices** (**Settings → Devices & copies**): rename one, or **Sign out**
+devices** (**Settings → Backups & devices**): rename one, or **Sign out**
 one (a lost phone) without changing your password. Admins see everyone's.
 
 ### 📴 Working offline in the facility
@@ -1634,7 +1640,7 @@ app also checks by itself, at most once a day; turn that off with
 version.
 
 A **lab server** looks for a new version once a day and tells its admins
-(a notification, and **Settings → Version**, with
+(a notification, and **Settings → Software update**, with
 what's new and a link to the release notes). **Update now** there takes a
 backup, downloads the new version, checks it against the checksum GitHub
 publishes, installs it and restarts the server; BioManager is away for a
@@ -1682,8 +1688,8 @@ Windows and Linux.
 ### 🏫 Lab server
 
 **The easy way: let the desktop app do it.** In the desktop app, choose
-**Set up a lab server** (when you start a new lab, or in **Settings → Devices &
-copies**) and say where it should run:
+**Set up a lab server** (when you start a new lab, or in **Settings → Backups &
+devices**) and say where it should run:
 
 - a cloud server reached privately over **Tailscale** (recommended; Oracle's
   free tier is enough), or one with the lab's **own web address**;
@@ -1704,7 +1710,7 @@ step and every command is shown before and while it runs; at the end you
 get the address and the setup code for the admin account.
 
 **A lab already in the desktop app** goes to a new server whole: in the
-desktop app, **Settings → Devices → Move this lab to a server**, with the
+desktop app, **Settings → Backups & devices → Devices → Move this lab to a server**, with the
 server's address and setup code. Records, accounts and uploaded files go
 there; the desktop then opens the server and keeps a daily copy, and its
 own lab stays as it was, read only (**Use this computer's own lab again**
@@ -1826,7 +1832,7 @@ notebook** puts all of it in a notebook page.
 <details>
 <summary><b>↩️ When you make a mistake</b></summary>
 
-Open **Settings → History** and undo the bulk action. For a single
+Open **Batch history** (in the account menu) and undo the bulk action. For a single
 edit, the change history shows what the value used to be.
 </details>
 
@@ -1873,7 +1879,7 @@ what it needs to track.
   in **Settings → People & access**; **Approve** lets them in.
 - **A lab nobody can sign in to on the desktop app** (the admin's password
   lost, or someone else made the first account): **Start a new lab** on the
-  sign-in page (or **Settings → Lab**) sets it aside in the data folder
+  sign-in page (or **Settings → General**, under Lab) sets it aside in the data folder
   under `old-labs`, deleting nothing, and the next start begins an empty
   lab whose first account is the admin. **Bring back a lab set aside**
   lists them and brings one back, setting the present lab aside in its
@@ -1888,7 +1894,7 @@ what it needs to track.
   tanks and vials they look after), and a new owner must be someone in
   the lab, picked from the list.
   Admins can change anything, and when a record isn't yours, BioManager
-  says whose it is. **Racks & boxes**, in **Settings → Statistics**, says
+  says whose it is. **Settings → Racks & boxes** says
   who may change each rack, box and incubator.
 - **Project groups.** Some of the lab working on one project can be a
   group (**Settings → People & access → Project groups**): an admin makes
@@ -1951,9 +1957,8 @@ what it needs to track.
   Guests in **Settings → People & access**, makes one, and **End now**
   stops it early. From the internet, someone not signed in only ever sees
   the page for entering a code.
-- **When someone leaves,** **Settings → Statistics** shows how many
-  animals each person keeps and how full each rack and box is, and the
-  admin hands their racks to someone else there. **Set field → Owner** on
+- **When someone leaves,** the admin hands their racks to someone else in
+  **Settings → Racks & boxes**. **Set field → Owner** on
   each sheet puts their records in someone else's name, and **Disable the
   account** (the **···** beside them in **Settings → People & access**)
   closes it, with their apps, API tokens and AI assistant connections;
@@ -1961,7 +1966,7 @@ what it needs to track.
   too, and changing your own does unless you keep them. An AI assistant can write
   the handover first: everything in their name, by rack and box, with
   what is due on it in the next 30 days.
-- **An API for scripts and instruments.** **Settings → AI assistant & tokens**
+- **An API for scripts and instruments.** **Settings → AI**
   makes a token for R, a Python script, a balance or another tool; it
   reads the lab's records as JSON, or changes them, as you and with your
   permissions (*Read*, or *Read and change*; it can expire, and you or an
@@ -1986,8 +1991,7 @@ what it needs to track.
   looks after (`/api/v1/handover`: your own, or an admin's of anyone). A *Read and
   propose* token, meant for an AI assistant, changes nothing itself: it
   sends its changes as one proposal, which BioManager checks as its pages
-  would and keeps under **Proposed changes** (in your account menu and in
-  **Settings → AI assistant & tokens**, with a notification) as one plain summary, with warnings
+  would and keeps under **Proposed changes** (in your account menu, with a notification) as one plain summary, with warnings
   for what else a change would do (a cage no longer shared with the lab, an
   item of that name already in stock). To fix what is there it changes it
   rather than adding another: a notebook page's title, kind, tags or text
@@ -2055,7 +2059,7 @@ what it needs to track.
 > Google Drive, iCloud Drive). Syncing corrupts SQLite files. BioManager
 > warns you at startup if it spots this.
 
-**Save the whole lab** (**Settings → Your data**, admins) puts every
+**Save the whole lab** (**Settings → Backups & devices**, admins) puts every
 record, account and uploaded file in one `.biomanager` file: a backup to
 carry, and the way to bring the lab to another computer (a new desktop
 app's first page: *Bring a lab file here*) or to a new server.
@@ -2086,7 +2090,7 @@ version it came from. A lab server takes a backup before every update.
 A lab server backs itself up every night, checks every backup and
 test-restores one every week, with an optional off-site copy and a nightly
 copy on the admin's Mac. A desktop app that joins the lab keeps **a copy of
-the lab** on that computer (**Settings → Devices & copies**; a computer that
+the lab** on that computer (**Settings → Backups & devices**; a computer that
 shouldn't join can use a key from the server instead): checked when it
 arrives, refreshed daily, the newest 14 kept, and loadable into a new server
 if the old one is lost. Admins decide whether members may (guests never). An
@@ -2097,10 +2101,10 @@ personal databases, personal to-dos and events, or the Audit log.
 **The lab's key** locks the server's backups, **Save the whole lab** files
 and the copies on computers, so a file that leaks can't be read. The server
 and its admins' desktop apps hold it and open these files for you. Its
-**recovery key** (**Settings → Your data → Lab key → Show the recovery key**,
+**recovery key** (**Settings → Backups & devices → Lab key → Show the recovery key**,
 admins) is the one way to open a backup if the server and every admin's
 computer are lost: keep it on paper or in a password manager, away from the
-backups. **Settings → Your data → Export my data** downloads your own mice, cages,
+backups. **Export my data**, on your profile at the top of Settings, downloads your own mice, cages,
 weights, experiments, plasmids (each sequence as a GenBank file, with its
 features), notebook pages and profile as a zip at any time.
 

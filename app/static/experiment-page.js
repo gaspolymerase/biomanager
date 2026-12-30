@@ -1139,6 +1139,9 @@
     });
     const readout = $('[data-xp-readout]', info);
     if (readout) readout.addEventListener('change', showReadoutFields);
+    // The status pill takes the colour of the status picked.
+    const status = $('select.xp-status', info);
+    if (status) status.addEventListener('change', () => { status.dataset.status = status.value; });
   }
 
   // ---------------------------------------------------------------- the plan and the changes from it

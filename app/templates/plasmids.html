@@ -270,8 +270,8 @@
                  rack_noun='box', rack_dialog_id='plasmid-box-dialog',
                  new_rack_payload={'rows': 9, 'cols': 9},
                  index_base=0, rack_field='box_id', row_field='box_row', col_field='box_col',
-                 empty_text=_('No boxes yet. Use New box to add one, with its size and how its positions are named.'),
-                 hint=_('Drag a plasmid onto a cell to place it (onto another to swap them), or here to take it out of its cell. Click a plasmid to open it; click an empty cell to add one there.'),
+                 empty_text=_('No boxes yet. Use New box to add one.'),
+                 hint=_('Drag a plasmid onto a cell to place it, or here to take it out.'),
                  group_label='freezer', src=url_for('plasmid_grid')) }}
   </div>
 
@@ -280,10 +280,7 @@
   </div>
 
   <div class="dt-bottom-bar">
-    {# A plasmid needs its name first, so this opens its form. #}
-    <button type="button" class="dt-bottom-action is-primary" data-record-edit="plasmid-dialog" data-record-payload='{{ new_payload | tojson }}'>
-      {{ icon('plus') }} {{ _('New plasmid') }}
-    </button>
+    {# A plasmid needs its name first: only the toolbar's New plasmid, which opens its form. #}
     <span class="dt-bottom-count dt-count">{% trans count=rows|length %}{{ count }} plasmid{% pluralize %}{{ count }} plasmids{% endtrans %}</span>
     <div class="dt-bottom-spacer"></div>
     <div class="dt-pagination">

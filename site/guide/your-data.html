@@ -157,14 +157,14 @@
       <div class="note warn"><b>Don't keep BioManager's data in Dropbox, OneDrive, Google Drive or iCloud Drive.</b> Syncing corrupts
         database files. BioManager warns you if it finds itself in one.</div>
       <h3 id="whole-lab">The whole lab in one file</h3>
-      <p><b>Settings → Your data → Save the whole lab</b> (admins) puts every record, account and uploaded file in one
+      <p><b>Settings → Backups &amp; devices → Save the whole lab</b> (admins) puts every record, account and uploaded file in one
         <code>.biomanager</code> file: in Downloads on the desktop app, downloaded from a server. It is a backup you can carry, and
         the way to bring the lab to another computer (<b>Moving to a new computer? Bring a lab file here</b> on a new desktop app's
         first page) or to a new server (<b>Bring a lab from the desktop app</b>). Stored connections such as Google Calendar links
         are left out: they are made again where the lab goes.</p>
       <h3 id="set-aside">Labs set aside</h3>
-      <p><b>Start a new lab</b> (<b>Settings → Lab</b>, or the sign-in when nobody can sign in) sets the lab aside, whole, and
-        opens an empty one. <b>Bring back a lab set aside</b> (<b>Settings → Lab</b>, the sign-in, or a new lab's first page) lists
+      <p><b>Start a new lab</b> (<b>Settings → General</b>, under <b>Lab</b>, or the sign-in when nobody can sign in) sets the lab aside, whole, and
+        opens an empty one. <b>Bring back a lab set aside</b> (the same pane, the sign-in, or a new lab's first page) lists
         them with their names and accounts; the lab there now is set aside in its place, so either step can be undone the same
         way. Nothing is deleted.</p>
       <h2 id="a-lab-server">A lab server</h2>
@@ -176,7 +176,7 @@
         person) sees only random bytes. The server, and the desktop apps of the lab's admins that join it, hold the key and open
         these files for you; you never type it in day to day.</p>
       <ul>
-        <li><b>Settings → Your data → Lab key</b> (admins) shows the key and when its recovery key was last shown, and to whom.
+        <li><b>Settings → Backups &amp; devices → Lab key</b> (admins) shows the key and when its recovery key was last shown, and to whom.
           <b>Show the recovery key</b> asks for your password, then shows it. Write it down or keep it in a password manager,
           away from the backups.</li>
         <li>If the server and every admin's computer were lost, the recovery key is the only way to open a backup. A new server
@@ -187,9 +187,9 @@
       <h2 id="copies">A copy of the lab on your computer</h2>
       <p>When the desktop app joins your lab (<b>Open your lab</b>, below), it keeps a copy of the lab on that computer by itself,
         so the lab's records live on more than one machine: a fresh one every day while the app is open, checked, the last 14
-        kept, with the uploaded files mirrored. <b>Settings → Devices &amp; copies</b> on the computer shows when the last copy
+        kept, with the uploaded files mirrored. <b>Settings → Backups &amp; devices</b> on the computer shows when the last copy
         was made.</p>
-      <p>A computer that shouldn't join can still keep a copy with a key: on the server, <b>Settings → Devices &amp; copies</b>,
+      <p>A computer that shouldn't join can still keep a copy with a key: on the server, <b>Settings → Backups &amp; devices</b>,
         name the computer and <b>Make a key</b> (shown once); in that computer's desktop app, enter the server's address and the
         key, and <b>Save and copy now</b>. (Admins always may; members when <b>Settings → People &amp; access → What members may
         do</b> allows it.) <b>Revoke</b> stops a computer from taking more.</p>
@@ -200,11 +200,11 @@
         to-dos and events, not the Audit log. Guests can't keep a copy.</p>
       <h2 id="devices">One lab on many devices</h2>
       <p>One device holds the lab's <b>master copy</b>; every other one works on it through its address, so nothing is ever
-        merged and nothing written in two places is lost. <b>Settings → Devices &amp; copies → Devices</b> shows which device it is, and every
+        merged and nothing written in two places is lost. <b>Settings → Backups &amp; devices → Devices</b> shows which device it is, and every
         computer linked to the lab: how it uses the lab, its version, when it was last heard from.</p>
       <h3 id="your-devices">Your devices</h3>
       <p>Every computer, phone and browser you are signed in on is one of your devices, listed under <b>Your devices</b> in
-        <b>Settings → Devices &amp; copies</b>: what it is, when it was last seen and from where. Rename one by typing its new
+        <b>Settings → Backups &amp; devices</b>: what it is, when it was last seen and from where. Rename one by typing its new
         name; <b>Sign out</b> ends it there at once, without changing your password (a lost phone, a shared computer). Changing
         your password in <b>Settings → Profile</b> signs out the rest as well, your apps, API tokens and AI assistant
         connections included, unless you untick <b>Sign out my apps, API tokens and AI assistant connections too</b>. Admins
@@ -242,7 +242,7 @@
       <h2 id="everyone">Getting your data out</h2>
       <p><b>Export</b> on any sheet downloads what it shows as CSV, which opens in Excel. On the Mice sheet, <b>Export → Excel</b>
         is a workbook that <b>Import from Excel</b> reads back. A note that starts with <code>=</code> stays text in every export,
-        never a formula. <b>Export my data</b> (in <b>Settings → Your data</b>) downloads your own mice, cages, weights,
+        never a formula. <b>Export my data</b> (on your profile, at the top of <b>Settings</b>, under <b>Your data</b>) downloads your own mice, cages, weights,
         experiments and plasmids as CSV, each plasmid's sequence as a GenBank file with its features and the files kept with it, your notebook pages and
         your profile, in one zip.</p>
       <h2 id="counts">What BioManager sends its makers</h2>

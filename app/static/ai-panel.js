@@ -519,7 +519,7 @@
   function empty() {
     var box = document.createElement('div');
     box.className = 'ai-empty';
-    box.innerHTML = esc(t('Ask about what you see here, or tell it what you did in your own words. It reads what you may read, outlines each record it reads on the page, and changes nothing: a change comes as a proposal you approve.')) +
+    box.innerHTML = esc(t('Ask about this page, or say what you did. It reads only what you may read.')) +
       '<div class="ai-starters"></div>';
     var starters = [t("What's due today?"), t('What is on this page?'), t('Summarise what changed this week')];
     var holder = box.querySelector('.ai-starters');

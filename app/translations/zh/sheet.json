@@ -11,7 +11,6 @@
   "Highlight…": "高亮…",
   "Highlight in the grid": "在网格中高亮",
   "Unplaced": "未放置",
-  "Drag onto a cell to place, or back here to take out (on a phone: Move, then tap the tile and its new place). Click a tile to edit it; click an empty cell to add one there.": "拖到格子里即可放置，拖回这里即可取出（手机上：点「移动」，再点方块和它的新位置）。点击方块可编辑；点击空格可在该处新建。",
   "%(noun)s {label}": "%(noun)s {label}",
   "Create %(noun)s": "创建%(noun)s",
   "Set its size and how its positions are named, to match the labels on the physical rack.": "设置它的大小和位置的命名方式，与实物上的标签保持一致。",
@@ -45,7 +44,6 @@
   "Rack grid": "笼架视图",
   "Box grid": "冻存盒视图",
   "Cards": "卡片",
-  "Put %(nouns)s under a shared treatment plan: record what is done to them each day, and follow a readout (%(readouts)s, or your own). Only its creator (or an admin) can change it.": "让%(nouns)s按同一个处理方案进行：记录每天对它们做了什么，并跟踪一个观测指标（%(readouts)s，或自定义）。只有创建者（或管理员）可以修改。",
   "Experiment name (e.g. %(example)s)": "实验名称（如 %(example)s）",
   "Experiment name": "实验名称",
   "Start with the %(nouns)s of a %(housing)s": "从某个%(housing)s的%(nouns)s开始",
@@ -53,7 +51,6 @@
   "Start date (day 1)": "开始日期（第 1 天）",
   "Start date": "开始日期",
   "Readout": "观测指标",
-  "Treatment, in words (optional)": "处理方式，文字描述（可选）",
   "Treatment": "处理",
   "New experiment": "新建实验",
   "Show experiments": "显示实验",
@@ -111,7 +108,6 @@
   "Lands in the same preview, so you can fix anything before it is written.": "会进入同样的预览，保存前可以修改任何内容。",
   "CSV file": "CSV 文件",
   "Columns it understands": "可识别的列",
-  "Easiest: download the template, fill it in Excel or Sheets and save it as CSV. Dates may be written as in Excel (3/14/2026 or 14/03/2026). A <code class=\"ident\">genotype</code> column with no transgene columns goes into Transgene 1; other columns are ignored. <strong class=\"font-semibold text-ink-soft\">Leave out mouse IDs</strong>: they are assigned in order from #%(next_id)s.": "最简单的做法：下载模板，在 Excel 或表格软件中填写，另存为 CSV。日期可以按 Excel 的写法（3/14/2026 或 14/03/2026）。没有转基因列时，<code class=\"ident\">genotype</code> 列会填入转基因 1；其他列会被忽略。<strong class=\"font-semibold text-ink-soft\">不要填写小鼠编号</strong>：编号会从 #%(next_id)s 起按顺序分配。",
   "Download a template": "下载模板",
   "Preview file": "预览文件",
   "%(n)s mice": "%(n)s 只小鼠",
@@ -306,5 +302,8 @@
   ", ": "、",
   "Weights": "体重记录",
   "e.g. C57BL/6J": "例如 C57BL/6J",
-  "Drought response": "干旱响应"
+  "Drought response": "干旱响应",
+  "%(nouns)s in groups: what is done to them each day, and a readout.": "分组的%(nouns)s：每天对它们做了什么，以及一个读数。",
+  "Drag onto a cell to place it, or back here to take it out.": "拖到格子里即可放入，拖回这里即可取出。",
+  "Fill in the template and save it as CSV; other columns are ignored. <strong class=\"font-semibold text-ink-soft\">Leave out mouse IDs</strong>: they are assigned from #%(next_id)s.": "填好模板后另存为 CSV；其他列会被忽略。<strong class=\"font-semibold text-ink-soft\">不要填写小鼠编号</strong>：编号会从 #%(next_id)s 起按顺序分配。"
 }

@@ -479,8 +479,8 @@ def export_my_data():
 @app.route("/admin/colony")
 @admin_required
 def admin_colony_overview():
-    """The colony at a glance is Settings → Racks & boxes now."""
-    return redirect(url_for("settings", _anchor="racks"))
+    """An old address: the colony itself, everyone's mice, is the overview."""
+    return redirect(url_for("colony", view="mice", scope="all"))
 
 
 @app.route("/admin/users")

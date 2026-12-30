@@ -22,7 +22,6 @@ COLONY_VIEWS = [
     ("breeders", "B"),
     ("experiments", "E"),
     ("strains", "T"),
-    ("settings", "S"),
 ]
 MOUSE_PRESET_FIELDS = [
     "gender",

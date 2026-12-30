@@ -116,7 +116,7 @@ frosted (`--sheet-head`), and a pinned column is solid (`--sheet-pin`) while
 the sheet scrolls sideways under it. The wallpaper (`--wall`) is sized to the
 window so the grey canvas never shows between its washes.
 
-**Solid** (Settings → Appearance → Look; `appearance.get_look`,
+**Solid** (Settings → Appearance → Style; `appearance.get_look`,
 kept as `look:<username>`, the page's `html[data-look="solid"]`) is the same
 app with no glass: one block of tokens in `tailwind.css` gives the canvas a
 cool paper, every glass and sheet token a solid white (or the dark mode's
@@ -591,10 +591,14 @@ as a choice changes, so the page changes before the save comes back.
   it wins over the components it adjusts: cell heights for `.sheet-table`
   and `.dt`, the divider lines turned off, and stripes on the rows (not the
   cells, so hovering and selecting still show over them).
-- **Themes.** `appearance.THEMES` names a set of choices and an icon; the
-  Settings action `theme` saves them all and the page reloads in it. The
-  Mac app's text size goes with a theme too (`DesktopApi.set_text_size`).
-  A theme is not saved as such: Settings marks the one everything matches.
+- **The pictures.** Settings → Appearance offers the mode (Automatic,
+  Light, Dark) and the style (Liquid Glass, Solid, Mono) as small pictures
+  of the app, not words: `appearance.sketch(mode, look, color)` gives the
+  CSS variables of one (`static/appearance.css` `.theme-mini`), drawn in
+  the person's colour, and `account_routes` passes them as `look_choices`
+  (`mode`: Automatic is a light and a dark picture side by side; `look`).
+  Each choice saves as it is picked, on its own; there are no presets that
+  set several at once.
 
 ## Interface
 
@@ -624,29 +628,41 @@ inside a pane (`#api-tokens`, `#lab-copies`, `#language`) opens that pane and
 scrolls to it, so links from other pages and redirects
 (`url_for("settings", _anchor=…)`) keep working. Without JavaScript every
 pane shows, stacked. On a phone the list and the pane take turns, with
-**‹ Settings** to go back. Panes: **You**, the person's own (Profile,
-with Sign-in under it, `#security`; Appearance & language, Notifications,
-AI assistant & tokens, Your data) with icon tiles in the person's accent
-colour; **Lab**, the lab's (Statistics, General, Databases, People &
-access, Devices & copies, Version, History) in one slate
-(`.set-ico.is-lab`). A setting is shown once, where it belongs: Batch
-history is reached from History, the welcome tour from Help, the daily
+**‹ Settings** to go back. The panes are `profile, prefs, appearance,
+notifications, ai, general, databases, people, racks, devices, version`.
+The profile card at the top of the list (`profile`) holds the profile,
+Sign-in (`#security`) and Your data's **Export my data**. **You**, the
+person's own: General (`prefs`: Language, Open on), Appearance,
+Notifications and AI (the AI panel's models, what it knows about you,
+then Other assistants and scripts: Connect an AI assistant and the API
+tokens, `#assistants`), with icon tiles in the person's accent colour;
+**Lab**, the lab's: General, Databases, People & access, Racks & boxes
+(only when `stats.racks` has any), Backups & devices (`devices`: Save the
+whole lab, Lab key, Devices, Set up a lab server) and Software update
+(`version`), in one slate (`.set-ico.is-lab`). A setting is shown once,
+where it belongs: Batch history is in the account menu (the bell holds
+the notifications), the Audit log a button on Batch history, Home's view
+its own tabs, the welcome tour from Help, the daily
 email's cron line is under Reminder emails below, and the text size row
 shows only in the Mac app, which can set it. In Notifications a category
 in `notify.FOLLOWS` shares another's switch (a mouse picked from your
 breeder cage follows Transfers), so Settings lists `notify.SHOWN`. `app/settings_lab.py`
-gathers what the Lab panes show (`panes()`: with `configure`, every
-sidebar database's own set-up page from `configure_links()`, listed in
-Databases as Set up each database, and `summary`, the line under General,
-Databases and People in the list of panes, as `pane_link(sub=)`); every
-pane's head says whose its settings are (`.set-scope`: the person's, or
-the lab's and who changes them); everyone sees them and only
+gathers what the Lab panes show (`panes()`: `stats: {"racks": racks(session)}`
+for Racks & boxes; `configure`, every sidebar database's own set-up page
+from `configure_links()`, each entry with a `switch` naming the database's
+switch, so Databases is one list of switches with **Configure** (**See**
+for non-admins) beside each; and `summary`, the line under General,
+Databases and People in the list of panes, as `pane_link(sub=)`); a lab
+pane's head says *Only admins change these.* to anyone else
+(`.set-scope.is-lab`); everyone sees them and only
 admins get their forms (`/settings/lab` saves General, Databases, What
 members may do and one other database at a time: `lab.apply_survey(...,
 sections=)`). The pages they replace redirect to them: `/setup` once the lab
-is set up (#general), `/admin/users` (#people), `/admin/colony` (#stats),
-`/admin/racks/` (#racks), `/groups` (#groups); Batch history and the Audit
-log stay as full pages, linked from History. People & access has tabs
+is set up (#general), `/admin/users` (#people), `/admin/racks/` (#racks), `/groups` (#groups)
+(`/admin/colony` opens the colony with everyone's mice); older hashes of
+panes that went (`#stats`, `#history`, `#data`, `#lab-key`) land on their
+new pane (`settings-page.js` aliases). Batch history and the Audit log stay
+as full pages. People & access has tabs
 (`[data-tabpane]`), and Project groups a page per group (`[data-subview]`,
 `#group-<id>`), all picked by the hash.
 Rows are `.set-row` in a `.set-group`, an on/off is
@@ -675,10 +691,12 @@ due, and those waiting on genotyping, read as plain rows:
 type and tokens.
 
 Overview opens with a bento of glass panels (`.home-bento`, rows of
-`.home-panel` that wrap, `.is-2` twice as wide) above its cards: This week
+`.home-panel` that wrap, `.is-2` twice as wide) above its cards: the Daily brief
 (`week_view`: Monday to Sunday from an agenda built 7 days ahead on
 Overview, a dot per kind of work a day (`_tone` of its track; overdue work
-on today) and today's list, today's first), the colony's numbers (its
+on today) and today's list, the person's to-dos due today first (always
+loaded), then the rest of today, then what is overdue, with Plan my day opening the calendar's day; the one-line
+brief, `daily_brief`, shows above the tabs on Timeline and By place only), the colony's numbers (its
 active mice and yours, `colony_counts`, which the colony's database
 tile and the sidebar's peek also show; its work due from today to
 Sunday and its work overdue, apart: `colony_due`), Needs a
@@ -718,7 +736,9 @@ unless it is one of `OFF_AT_FIRST`). The shared cards there were before
 (`stocks`, `organisms`; `SPLIT_CARDS`) are read as every per-database
 card that replaced them, at their place. `get_cards`, `set_cards` and
 `reset_cards` read and write it; `offered_cards` is what this lab can
-show; `POST /home/cards` saves the Customize dialog
+show (Your to-dos and Next 14 days were cards, `todos` and `calendar`;
+the Daily brief holds both now, and a saved arrangement naming them
+skips them); `POST /home/cards` saves the Customize dialog
 (`templates/home/_customize.html`; the tiles only when it sends
 `tiles=1`). The dialog is a map of Overview (`.home-map`): the bento's
 panels as fixed tiles, with a switch on the two that can be off
@@ -1330,8 +1350,8 @@ id>` redirects there, and the writes stay under `/plasmids/<row id>/…`.
   `sessionStorage` (`dt:quick-add`); on the next load the row that wasn't
   there is put last, its page shown and its first editable cell
   focused. Records that need a name or a tank first (strains, fish, fish
-  lines, plasmids, inventories with required columns) open their dialog
-  instead. It is a plain button: the toolbar's **New** (which opens the
+  lines, plasmids, inventories with required columns, such as orders)
+  have no bottom-bar button: the toolbar's **New** is the one way. It is a plain button: the toolbar's **New** (which opens the
   record's form) is the page's one tinted action.
 - The toolbar's rarer actions carry `data-dt-more` (Print in `tools()`,
   each **Import from Excel**): `data-table.js` (`_wireMore`) moves them
@@ -1621,10 +1641,11 @@ Who may change what lives in one place, `app/access.py`:
   and there is no Retired purpose: the Retire batch action clears it.
   The lab's purposes are the colony's `dropdown_options` rows with
   `field_name = 'purpose'` (`cage_purposes()`; a new lab gets
-  `CAGE_PURPOSE_CHOICES`), edited on the Dropdowns tab or the colony's
-  Configure page (`organisms.configure_builtin`, posting to the same
-  `create_option` / `delete_option` with `back=configure`).
-  The **Dropdowns** tab is `app/choices.py` and `static/choices.js`:
+  `CAGE_PURPOSE_CHOICES`), edited under **Dropdown choices** on the
+  colony's Configure page (`organisms.configure_builtin`, the partial
+  `templates/_colony_choices.html`; `/colony?view=settings`, where the
+  Dropdowns tab was, redirects there, and every option route returns there).
+  Dropdown choices is `app/choices.py` and `static/choices.js`:
   `choices.columns()` lists each column with choices (`FIELDS`), its
   `dropdown_options` rows in `position` order (revision 0052; 0 until a
   lab drags them, then A–Z still breaks ties), the built-in ones the
@@ -1632,7 +1653,7 @@ Who may change what lives in one place, `app/access.py`:
   rows, each choice's count of records (`USES`: column → model and
   field), and up to eight values the records hold that are no choice
   (`loose`). The routes answer `X-Requested-With: fetch` with JSON and the
-  tab redraws itself from the page: `create_option` takes several lines,
+  section redraws itself from the page: `create_option` takes several lines,
   `update_option` with `also_records=1` and `delete_option` with
   `replace_with` rewrite the records through `bulk.run` (one audit batch,
   undone from Batch history), and `order_options` sets the positions.
@@ -1844,11 +1865,9 @@ sidebar and that panel. Week and Day scroll to 08:00 once drawn
 (`toWorkingHours`), and `markToday()` tints today's Due cell. `?protocol=`
 opens a protocol timeline (`<id>`, `new`, or `start&template=<id>`).
 
-**Settings → Racks & boxes** (`settings_lab.statistics`) counts living mice,
-active fish tanks and fly and worm vials per person (one animal at a time:
-they are counted in different units), every rack, box and incubator with
-how full it is (`admin_racks.CONTAINERS`; `rows × cols` places) and who may
-change it (`admin_racks.assign`, autosaved), and what is coming up.
+**Settings → Racks & boxes** (`settings_lab.racks`) lists every rack, box
+and incubator with how full it is (`admin_racks.CONTAINERS`; `rows × cols`
+places) and who may change it (`admin_racks.assign`, autosaved).
 
 Cage ownership is backfilled on first run from the mice each cage holds; a
 cage whose mice disagree is left unowned rather than guessed at.
@@ -2696,7 +2715,9 @@ crossing the origin keeps `start > end`.
 ## Calendar repeats and bookings
 
 (The page: `templates/calendar.html` puts Back / Today / Forward, the view
-switch and **New event** in the title row (`page_actions`), and
+switch and **New event** in the title row (`page_actions`): the button
+makes an event, its menu a To-do, Book equipment, Time away or Start a
+protocol; and
 `static/calendar-page.js` writes the month or range into the title, a
 week's as "October 2026 · Oct 25 – 31". Week and day are TOAST UI drawn
 through its templates: `weekDayName` (the weekday and a date circle,
@@ -3246,8 +3267,8 @@ a page's sub-page, goes to that Inbox too (`page_new`), as
 `protocol_new` does. The library also draws the calendar's timelines
 from `/calendar/protocols`, each linking to `/calendar?protocol=`. Meetings is kept in the calendar:
 `/notebook/meetings` redirects to `/calendar?meetings=all`, and
-`static/calendar-meetings.js` draws the series (side panel, New event →
-Meeting, a dialog for each: rotation, notes for the next meeting, put on
+`static/calendar-meetings.js` draws the series (side panel, its **New** for a
+new series, a dialog for each: rotation, notes for the next meeting, put on
 the calendar, past notes) from the same `/notebook/api/meetings` routes in
 `app/lab_notebook.py`; `?meetings=new` or `=<id>` opens one. A meeting's
 calendar event ends with `Notes: /notebook/meetings/<id>/open?date=`, which
@@ -3821,7 +3842,12 @@ Regimen saves them, `_fill_step`), and nothing of it is due: `schedule()`
 marks its days `planned`, and the calendar, Home's agenda (`lookup`) and the
 morning reminder only read `active` experiments. **Start**
 (`POST /experiments/<id>/start`, a person's button; `status_refusal` stops
-the status field and `experiment_change` from doing it) sets day 1 (today
+the status field and `experiment_change` from doing it; on the page a
+planned experiment's status is a label, `.experiment-status-pill`, and
+only once started a pop-up for pausing, finishing or cancelling; the plan
+is the Regimen and the description, and `experiments.treatment_plan`, the
+old *Treatment plan, in words*, shows only where it already holds words,
+New experiment no longer asking for it) sets day 1 (today
 unless set), makes it active and keeps `snapshot()` in
 `experiments.plan_json`: the groups and their animals, the main readout,
 `readout_day`, the regimen and `planned_test` (a key of `TESTS`, the tests
@@ -4597,7 +4623,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   `ScriptedProvider` plays replies given in advance, and
   `providers.override` puts one in for tests); `ai_feed.py`; `ai_agent.py`;
   `ai_history.py` (History); `ai_routes.py` (`/ai/...`); `static/ai-panel.js` and `ai-panel.css`,
-  included by `base.html` when `ai_panel_shown()`; Settings → AI panel
+  included by `base.html` when `ai_panel_shown()`; Settings → AI
   (`settings.html` `#ai`, `ai_routes.settings_pane`, `static/ai-settings.js`).
 - **Providers** (`ai_settings.PROVIDERS`): `local` (an OpenAI-compatible
   server; `check_local` refuses an address that isn't loopback, private or
@@ -4761,7 +4787,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   window by the relay itself (`Relay._ai_local`, never forwarded), with
   the regions the page was told (`/ai/state` `regions`). `view` marks an
   entry `needs_approval` when the lab's regions are what stops it.
-  Settings → AI panel draws the list (`ai-settings.js` `drawMine`): the
+  Settings → AI draws the list (`ai-settings.js` `drawMine`): the
   status card (Cyto's face, `data-ai-status-cell`) names the first that
   answers by the list's own label, those skipped before it, grouped by
   reason, and the next that takes over, with this month's tokens over all
@@ -5547,7 +5573,7 @@ written in English and wrapped, and the Chinese is looked up by the English:
   one file per area so translations of different pages don't collide; the
   scripts' words in `js-<area>.json` (sent to the browser). The words come
   from `docs/i18n-glossary.md`. A text with no entry shows in English.
-- **Which language**: the person's choice in **Settings → Appearance**
+- **Which language**: the person's choice in **Settings → General → Language**
   (kept per person, `language.<username>` in the settings table), else the
   language the browser or computer asks for first (`Accept-Language`); the
   sign-in page has a 中文 / English switch (`POST /language`).

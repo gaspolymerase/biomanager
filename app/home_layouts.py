@@ -76,7 +76,6 @@ CARDS = [
     ("for_you", "For you (unread notices)", "bell", True, None),
     ("databases", "Your databases", "database", True, None),
     ("stats", "Counts", "chart", True, None),
-    ("todos", "Your to-dos", "list-check", False, "calendar"),
     ("welfare", "Animals that may need a look", "heart-pulse", False, "has_animals"),
     ("sac", "Mice older than 30 weeks", "warning", False, "colony"),
     ("weanings", "Upcoming weanings", "baby", False, "colony"),
@@ -84,16 +83,17 @@ CARDS = [
     ("zebrafish", "Zebrafish", "fish", False, "zebrafish"),
     ("plasmids", "Recent plasmids", "plasmid", False, "plasmids"),
     ("restock", "Expiring & low stock", "flask", False, "has_restock"),
-    ("calendar", "Next 14 days", "calendar", False, "calendar"),
     ("bookings", "Your bookings", "calendar-clock", False, "calendar"),
     ("notebook", "Recent notebook pages", "notebook", False, "notebook"),
     ("utilities", "Calculators", "calculator", False, None),
     ("orders", "Recent orders", "cart", True, "has_orders"),
 ]
 CARD_KEYS = [c[0] for c in CARDS]
+# Your to-dos and Next 14 days were cards too; the daily brief (week_view)
+# holds both now, and a saved arrangement naming them simply skips them.
 # Home starts with these, then each database's cards in the sidebar's order,
 # then the rest.
-TOP_CARDS = ("for_you", "databases", "stats", "todos")
+TOP_CARDS = ("for_you", "databases", "stats")
 # The cards a built-in database brings, and the kind of inventory whose
 # first database in the sidebar places the others.
 # Animals that may need a look (app/welfare.py) leads the first animal database's cards.
@@ -107,7 +107,7 @@ SPLIT_CARDS = {"stocks": "stock:", "organisms": "org:"}
 # databases repeats the sidebar and the Counts tiles, which open each one too.
 # Overview's bento always shows these, so Customize does not offer them.
 BENTO_FIXED = {"databases", "notebook"}
-OFF_AT_FIRST = {"databases", "todos", "bookings", "notebook", "utilities"}
+OFF_AT_FIRST = {"databases", "bookings", "notebook", "utilities"}
 # How many of the Counts tiles show until someone chooses.
 TILES_AT_FIRST = 5
 
@@ -668,12 +668,13 @@ def week_view(agenda: list[dict], tracks: dict, today: date, todos: list[dict] |
         weekday = i18n.strftime(d, "%a")
         days.append({"date": d, "dow": weekday if i18n.current() == i18n.DEFAULT else weekday[-1], "n": d.day,
                      "today": d == today, "past": d < today, "dots": per_day[d][:3]})
-    rows = [{"title": item["title"], "url": item["url"] or "", "overdue": item["status"] == "overdue",
-             "kind": tracks.get(item["track"], ("",))[0], "tone": _tone(item["track"])}
-            for item in agenda if item["due"] <= today or item["status"] == "overdue"]
-    rows += [{"title": t["title"], "url": t.get("url", ""), "overdue": bool(t.get("overdue")),
-              "kind": gettext("To-do"), "tone": "todo"}
-             for t in todos or [] if t.get("due") and t["due"] <= today]
+    # Your own to-dos lead, so a busy colony doesn't push them past the fifth row.
+    rows = [{"title": t["title"], "url": t.get("url", ""), "overdue": bool(t.get("overdue")),
+             "kind": gettext("To-do"), "tone": "todo"}
+            for t in todos or [] if t.get("due") and t["due"] <= today]
+    rows += [{"title": item["title"], "url": item["url"] or "", "overdue": item["status"] == "overdue",
+              "kind": tracks.get(item["track"], ("",))[0], "tone": _tone(item["track"])}
+             for item in agenda if item["due"] <= today or item["status"] == "overdue"]
     rows.sort(key=lambda r: r["overdue"])       # today's first, then what is overdue
     return {"days": days, "today": rows[:5], "more": max(0, len(rows) - 5),
             "week_due": sum(1 for item in agenda if item["due"] <= end)}

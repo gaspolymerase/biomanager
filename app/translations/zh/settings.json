@@ -150,7 +150,6 @@
   "Enable": "启用",
   "Disable": "停用",
   "this is you": "这是你",
-  "Which device holds the lab’s master copy, and every computer that works on it": "哪台设备保存实验室的主副本，以及使用它的每台电脑",
   "The lab’s master copy": "实验室的主副本",
   "One device holds the lab’s records; every other one works on them through its address, so nothing is ever merged and nothing written in two places can be lost. A lab server holds them unless an admin hands them to a desktop.": "实验室的记录保存在一台设备上，其他设备都通过它的地址使用这些记录，所以不需要合并，也不会因为两处同时写入而丢失内容。除非管理员把它移交给某台桌面版，否则记录保存在实验室服务器上。",
   "<b>On %(where)s</b>, at <a href=\"%(url)s\" class=\"ident\">%(url)s</a>.": "<b>在 %(where)s 上</b>，地址 <a href=\"%(url)s\" class=\"ident\">%(url)s</a>。",
@@ -173,9 +172,7 @@
   "Share this lab on the network": "在网络上共享这个实验室",
   "Give the master copy back to %(name)s? This computer stops sharing and opens the lab there; what was changed here goes with it.": "把主副本交回给 %(name)s？这台电脑将停止共享，并打开那里的实验室；在这里做的更改会一起带过去。",
   "Give the master copy back to %(name)s": "把主副本交回给 %(name)s",
-  "Sharing makes this computer the lab’s master copy for others on the same network (Wi-Fi or cable): they open its address in a browser, the Android app, or the desktop app’s window, and sign in with an account here. The connection isn’t encrypted, so share only on a network you trust; for a lab that works from anywhere, set up a lab server instead. Your computer may ask once whether BioManager may accept connections.": "共享后，这台电脑会成为同一网络（Wi-Fi 或网线）上其他人使用的实验室主副本：他们在浏览器、Android 应用或桌面版的窗口中打开它的地址，并用这里的账号登录。连接没有加密，所以只在你信任的网络上共享；如果实验室要在任何地方都能使用，请改为搭建实验室服务器。你的电脑可能会询问一次是否允许 BioManager 接受连接。",
   "Computers linked to this lab": "关联到这个实验室的电脑",
-  "A desktop is linked by a key from <a href=\"%(link)s\">Copies of the lab</a>, entered\n          on it under <b>Settings → Backups &amp; devices</b>. It keeps a daily copy, can open the lab in its window,\n          and can be handed the master copy: it then takes a last copy, keeps its own data as a backup, and shares the lab on\n          its network, while this device turns read only and points everyone there.": "桌面版通过<a href=\"%(link)s\">实验室副本</a>中生成的密钥关联，在桌面版的<b>设置 → 备份与设备</b>中输入。它每天保存一份副本，可以在窗口中打开实验室，也可以接手主副本：接手时它先保存最后一份副本，把自己原有的数据留作备份，然后在它的网络上共享实验室，而这台设备变为只读并把所有人引导到那里。",
   "Computer": "电脑",
   "Whose key": "密钥所属",
   "Uses the lab": "使用方式",
@@ -259,7 +256,6 @@
   "Where the lab is kept, and the computers that keep a copy of it.": "实验室保存在哪里，以及哪些电脑保存了它的副本。",
   "Which device holds the lab: the lab server, or a computer that shares its lab. Hand it to another computer, or open the lab in this window.": "哪台设备保存着实验室：实验室服务器，或共享实验室的一台电脑。可以交给另一台电脑，或在这个窗口中打开实验室。",
   "One BioManager everyone in the lab signs in to, from their computers and phones. This app does the setting up and can bring your records along.": "一个实验室所有人都能从电脑和手机登录的 BioManager。这个应用会帮你完成设置，并可以带上你的记录。",
-  "For an AI assistant, choose <b>Read and propose</b>: nothing changes until you approve it.": "给 AI 助手用时，选 <b>读取和提议</b>：在你批准之前什么都不会改。",
   "Only the leads of %(group)s share with it.": "只有 %(group)s 的组长可以与它共享。",
   "Only an admin makes someone a lead, or changes a lead's part.": "只有管理员可以设立组长，或更改组长的身份。",
   "Statistics": "统计",
@@ -546,5 +542,9 @@
   "Which computer holds the lab, and handing it to another.": "实验室放在哪台电脑上，以及交给另一台。",
   "Who may change each, besides admins. New racks and boxes are made where they are used, such as the Cages tab.": "除管理员外谁可以修改每一个。新的架子和盒子在用到它们的地方创建，例如“笼”标签页。",
   "Your records, notebook pages and profile, in one .zip.": "你的记录、记录本页面和个人资料，打包成一个 .zip。",
-  "A token lets a script, a balance or R read or change the lab’s records as you. Make one for each, so you can stop one alone.": "令牌让脚本、天平或 R 以你的身份读取或修改实验室记录。每样东西各用一个，这样可以单独停用。"
+  "For an AI assistant, choose <b>Read and propose</b>.": "给 AI 助手用时，选 <b>读取和提议</b>。",
+  "A token lets a script, a balance or R read or change the lab’s records as you. Make one for each.": "令牌让脚本、天平或 R 以你的身份读取或修改实验室记录。每样东西各用一个。",
+  "A desktop is linked by a key from <a href=\"%(link)s\">Copies of the lab</a>, entered on it under <b>Settings → Backups &amp; devices</b>.": "桌面版通过<a href=\"%(link)s\">实验室副本</a>中生成的密钥关联，在桌面版的<b>设置 → 备份与设备</b>中输入。",
+  "Others on the same network open this computer’s address and sign in here. The connection isn’t encrypted, so share only on a network you trust.": "同一网络上的其他人打开这台电脑的地址，用这里的账号登录。连接没有加密，所以只在你信任的网络上共享。",
+  "The lab’s master copy and every computer that works on it": "实验室的主副本，以及使用它的每台电脑"
 }
