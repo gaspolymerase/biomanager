@@ -9,6 +9,8 @@
  *       with − and + beside it, held down to keep counting.
  *   Ctrl / ⌘ held  shows the keys on buttons (:root.keys-shown), which are
  *       otherwise out of sight, as a Mac names keys in menus only.
+ *   :root.by-pointer  while the last thing done was a click or a tap, so a
+ *       clicked dropdown is not ringed as a keyed-to one is.
  *
  * A field in a sheet's cell, or one marked data-plain, is left as it is.
  */
@@ -175,6 +177,14 @@
   const hide = () => root.classList.remove('keys-shown');
   document.addEventListener('keyup', (event) => { if (event.key === 'Control' || event.key === 'Meta') hide(); });
   window.addEventListener('blur', hide);
+
+  // Pointed at or keyed to (:root.by-pointer): a dropdown clicked shows no
+  // ring, one reached by the keyboard does. Browsers count any click on a
+  // dropdown as :focus-visible, since it takes typed letters.
+  document.addEventListener('pointerdown', () => root.classList.add('by-pointer'), true);
+  document.addEventListener('keydown', (event) => {
+    if (!['Shift', 'Control', 'Meta', 'Alt'].includes(event.key)) root.classList.remove('by-pointer');
+  }, true);
 
   /* ----------------------------------------------------------- start */
 
