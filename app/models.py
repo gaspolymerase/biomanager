@@ -836,6 +836,9 @@ class Experiment(Base):
     name: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="")
     treatment_plan: Mapped[str] = mapped_column(Text, default="")
+    # What came of it, in a few lines (revision 0067): written when it is
+    # done, and read back when the next one is planned (experiment_archive).
+    conclusion: Mapped[str] = mapped_column(Text, default="", server_default="")
     status: Mapped[str] = mapped_column(String(40), default="active")
     owner_username: Mapped[str] = mapped_column(String(80), index=True)
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)

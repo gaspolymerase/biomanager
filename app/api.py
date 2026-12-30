@@ -1585,6 +1585,19 @@ def experiment_summary(experiment_id: int):
         return _answer(ac.experiment_summary, s, experiment_id)
 
 
+@bp.get("/experiments/archive")
+def experiment_archive():
+    """Every experiment in the lab, newest first, in a few lines each, and
+    the notebook's experiment pages: for planning the next one."""
+    from . import assistant_compute as ac
+    with SessionLocal() as s:
+        return _answer(ac.experiment_archive, s, q=(request.args.get("q") or "").strip(),
+                       owner=(request.args.get("owner") or "").strip(),
+                       status=(request.args.get("status") or "").strip().lower(),
+                       since=(request.args.get("since") or "").strip(),
+                       limit=_int_arg("limit", 25, 1, 60), offset=_int_arg("offset", 0, 0, 100000))
+
+
 @bp.get("/animal-use")
 def animal_use():
     """Animals per protocol, species and strain over a period (the last
@@ -1819,6 +1832,9 @@ ENDPOINTS = [
      ("scope", "weight_loss_pct", "breeder_weeks", "unsigned_days", "expiring_days")),
     ("GET", "/api/v1/experiments/{experiment_id}/summary", "read",
      "An experiment's facts for its methods, and the ARRIVE Essential 10", ()),
+    ("GET", "/api/v1/experiments/archive", "read",
+     "Every experiment in the lab in a few lines (animals, regimen, readout, changes, conclusion, notebook pages), "
+     "and the notebook's experiment pages", ("q", "owner", "status", "since", "limit", "offset")),
     ("GET", "/api/v1/animal-use", "read", "Animals used per protocol, species and strain over a period",
      ("start", "end", "protocol")),
     ("GET", "/api/v1/handover", "read", "Everything a person owns or looks after, and what is due on it",

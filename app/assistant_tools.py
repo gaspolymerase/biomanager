@@ -463,6 +463,11 @@ def experiment_summary(api: Api, experiment_id: int) -> dict:
     return api.request("GET", f"experiments/{int(experiment_id)}/summary")
 
 
+def past_experiments(api: Api, a: dict) -> dict:
+    return api.request("GET", "experiments/archive",
+                       query={k: a.get(k) for k in ("q", "owner", "status", "since", "limit", "offset")})
+
+
 def animal_use(api: Api, a: dict) -> dict:
     return api.request("GET", "animal-use", {k: a.get(k) for k in ("start", "end", "protocol")})
 
@@ -642,6 +647,21 @@ TOOLS.update({
               "weight_loss_pct": {"type": "number"}, "breeder_weeks": {"type": "integer"},
               "unsigned_days": {"type": "integer"}, "expiring_days": {"type": "integer"}}),
         lambda api, a: lab_checks(api, a)),
+    "past_experiments": (
+        "Every experiment in the lab, newest first, each in a few lines: animals, groups and strains, what was done "
+        "to them (agent, dose, route, days), the readout and the test planned, what changed from the plan and why, "
+        "its conclusion, and the notebook pages about it with what their Results say; and the notebook's own "
+        "experiment pages (bench work, the protocol followed, their Results). Call it before planning or "
+        "designing an experiment, choosing a dose or a group size, or when the person asks what was tried "
+        "before; then experiment_summary for the closest ones in full. q narrows it to experiments whose words "
+        "all appear (an agent, strain, readout or aim).",
+        _obj({"q": {"type": "string", "description": "Words that must all appear, e.g. tamoxifen photometry"},
+              "owner": {"type": "string", "description": "Only this person's (their username)"},
+              "status": {"type": "string", "description": "planned, active, paused, done, cancelled or all"},
+              "since": {"type": "string", "description": "Started on or after this day, YYYY-MM-DD"},
+              "limit": {"type": "integer", "description": "How many of each, 25 by default, at most 60"},
+              "offset": {"type": "integer", "description": "Skip this many, for the next page"}}),
+        past_experiments),
     "experiment_summary": (
         "What the records say about an experiment, for its methods: the animals (species, genotypes, sex, age and "
         "weight at the start, n per group), procedures (agent, dose, route, days, lots used and any used after its expiry), the main readout (and "

@@ -1569,3 +1569,184 @@ def experiment_summary(session, experiment_id: int) -> dict:
                            "url": _base() + xp.page_url(exp)},
             **{k: v for k, v in facts.items() if k != "text"}, "arrive": arrive(facts),
             "note": "Only what the records say. Anything under missing is for the person to supply; never fill it in."}
+
+
+# ---------------------------------------------------------------- every experiment done, for the next one
+
+# A notebook page's results: the text under the first of these headings.
+_RESULT_HEADING = re.compile(r"^#{1,4}\s*(?:(?:results?|conclusions?|summary|outcome|findings)\b|结果|结论|小结|总结).*$",
+                             re.I | re.M)
+_ANY_HEADING = re.compile(r"^#{1,4}\s", re.M)
+
+
+def _results_of(body: str, chars: int = 360) -> str:
+    """What a page says under its Results (or Conclusion, 结果…) heading."""
+    body = body or ""
+    m = _RESULT_HEADING.search(body)
+    if not m:
+        return ""
+    rest = body[m.end():]
+    nxt = _ANY_HEADING.search(rest)
+    text = " ".join((rest[:nxt.start()] if nxt else rest).split())
+    return text[:chars] + ("…" if len(text) > chars else "")
+
+
+def _clip(text: str, chars: int) -> str:
+    text = " ".join((text or "").split())
+    return text[:chars] + ("…" if len(text) > chars else "")
+
+
+def experiment_archive(session, q: str = "", owner: str = "", status: str = "", since: str = "",
+                       limit: int = 25, offset: int = 0) -> dict:
+    """The lab's experiments, newest first, each in a few lines: its animals
+    and groups, what was done to them, what was measured and tested, what
+    changed from the plan and why, what came of it, and the notebook pages
+    about it; and the notebook's own experiment pages (bench work run from a
+    protocol) with what their Results say. For planning the next one from
+    what was done before; experiment_summary has one experiment in full."""
+    import json as _json
+    from . import experiments as xp, lab_notebook, projects
+    from .models import (Experiment, ExperimentDeviation, ExperimentMouse, ExperimentStep, ExperimentSubject,
+                         MouseRecord, NotebookPage, NotebookPageInfo)
+    words = [w for w in (q or "").lower().split() if w]
+    first = date.fromisoformat(since) if since else None
+    limit = max(1, min(int(limit or 25), 60))
+    offset = max(0, int(offset or 0))
+
+    stmt = select(Experiment)
+    if owner:
+        stmt = stmt.where(Experiment.owner_username == owner)
+    if status and status != "all":
+        stmt = stmt.where(Experiment.status == status)
+    if first:
+        stmt = stmt.where(func.coalesce(Experiment.start_date, func.date(Experiment.created_at)) >= first)
+    exps = list(session.scalars(stmt.order_by(func.coalesce(Experiment.start_date, func.date(Experiment.created_at))
+                                              .desc(), Experiment.id.desc())))
+    ids = [e.id for e in exps]
+    steps, deviations, groups, strains = {}, {}, {}, {}
+    if ids:
+        for st in session.scalars(select(ExperimentStep).where(ExperimentStep.experiment_id_fk.in_(ids))
+                                  .order_by(ExperimentStep.position, ExperimentStep.id)):
+            what = " ".join(filter(None, [st.agent or st.kind, st.dose, st.route]))
+            if st.days:
+                what += f", day {st.days}"
+            if st.treatment_group:
+                what += f" ({st.treatment_group})"
+            steps.setdefault(st.experiment_id_fk, []).append(what)
+        for d in session.scalars(select(ExperimentDeviation).where(ExperimentDeviation.experiment_id_fk.in_(ids))
+                                 .order_by(ExperimentDeviation.id)):
+            deviations.setdefault(d.experiment_id_fk, []).append(
+                _clip(f"{d.what}: {d.before or '—'} → {d.after or '—'}" + (f" ({d.reason})" if d.reason else ""), 160))
+        for eid, grp, n in session.execute(select(ExperimentMouse.experiment_id_fk, ExperimentMouse.treatment_group,
+                                                  func.count(ExperimentMouse.id))
+                                           .where(ExperimentMouse.experiment_id_fk.in_(ids))
+                                           .group_by(ExperimentMouse.experiment_id_fk, ExperimentMouse.treatment_group)):
+            groups.setdefault(eid, {})[grp or "(no group)"] = int(n)
+        for eid, grp, n in session.execute(select(ExperimentSubject.experiment_id_fk, ExperimentSubject.treatment_group,
+                                                  func.sum(func.coalesce(ExperimentSubject.start_count, 1)))
+                                           .where(ExperimentSubject.experiment_id_fk.in_(ids))
+                                           .group_by(ExperimentSubject.experiment_id_fk,
+                                                     ExperimentSubject.treatment_group)):
+            g = groups.setdefault(eid, {})
+            g[grp or "(no group)"] = g.get(grp or "(no group)", 0) + int(n or 0)
+        for eid, strain, n in session.execute(select(ExperimentMouse.experiment_id_fk, MouseRecord.strain,
+                                                     func.count(ExperimentMouse.id))
+                                              .join(MouseRecord, ExperimentMouse.mouse_id_fk == MouseRecord.id)
+                                              .where(ExperimentMouse.experiment_id_fk.in_(ids))
+                                              .group_by(ExperimentMouse.experiment_id_fk, MouseRecord.strain)):
+            if strain:
+                strains.setdefault(eid, []).append(f"{strain} ({n})")
+
+    pages_about = projects._pages_about(session, set(ids)) if ids else {}
+    page_rows = {p.id: p for p in session.scalars(select(NotebookPage).where(
+        NotebookPage.id.in_(list(pages_about))))} if pages_about else {}
+    readable = {pid for pid, p in page_rows.items() if lab_notebook.role_for(session, p) is not None}
+    pages_of: dict[int, list[dict]] = {}
+    for pid in sorted(readable, key=lambda i: page_rows[i].updated_at or datetime.min, reverse=True):
+        p = page_rows[pid]
+        for eid in pages_about[pid]:
+            pages_of.setdefault(eid, []).append(
+                {"page": p.title or "", "ref": {"kind": "notebook_page", "id": p.id},
+                 **({"results": _results_of(p.body)} if _results_of(p.body) else {})})
+
+    def readout_of(e) -> str:
+        try:
+            r = _json.loads(e.readout or "{}")
+        except ValueError:
+            r = {}
+        label = (r.get("label") if isinstance(r, dict) else "") or ""
+        return " ".join(filter(None, [label, f"({r.get('unit')})" if isinstance(r, dict) and r.get("unit") else "",
+                                      f"main on day {e.readout_day}" if e.readout_day else ""]))
+
+    def haystack(e) -> str:
+        return " ".join([e.name or "", e.description or "", e.treatment_plan or "", e.conclusion or "",
+                         " ".join(steps.get(e.id, [])), " ".join(groups.get(e.id, {})),
+                         " ".join(strains.get(e.id, [])), " ".join(p["page"] + " " + p.get("results", "")
+                                                                  for p in pages_of.get(e.id, []))]).lower()
+
+    if words:
+        exps = [e for e in exps if all(w in haystack(e) for w in words)]
+    total = len(exps)
+    out_exps = []
+    for e in exps[offset:offset + limit]:
+        g = groups.get(e.id, {})
+        place = xp.place_for(session, e.db or "colony")
+        out_exps.append({k: v for k, v in {
+            "id": e.id, "name": e.name or "", "status": e.status or "", "owner": e.owner_username or "",
+            "database": place.label if place else (e.db or ""),
+            "start": e.start_date.isoformat() if e.start_date else None,
+            "end": e.end_date.isoformat() if e.end_date else None,
+            "folder": " / ".join(projects.folder_ref(e.folder_id)["path"]) if e.folder_id and
+            projects.folder_ref(e.folder_id) else None,
+            "animals": sum(g.values()) or None,
+            "groups": ", ".join(f"{k} {v}" for k, v in g.items()) or None,
+            "strains": ", ".join(strains.get(e.id, [])) or None,
+            "done_to_them": "; ".join(steps.get(e.id, [])) or None,
+            "readout": readout_of(e) or None,
+            "test": e.planned_test or None,
+            "aim": _clip(e.description, 300) or None,
+            "changed_from_plan": deviations.get(e.id) or None,
+            "conclusion": e.conclusion or None,
+            "notebook": pages_of.get(e.id, [])[:4] or None,
+        }.items() if v not in (None, "", [])})
+
+    # The notebook's experiment pages: bench work, often from a protocol.
+    info_rows = session.execute(select(NotebookPage, NotebookPageInfo)
+                                .join(NotebookPageInfo, NotebookPageInfo.page_id_fk == NotebookPage.id)
+                                .where(NotebookPageInfo.kind == "experiment")
+                                .order_by(func.coalesce(NotebookPageInfo.started_at, NotebookPage.updated_at).desc())).all()
+    protocols = {}
+    want = {i.protocol_page_id for _p, i in info_rows if i.protocol_page_id}
+    if want:
+        protocols = dict(session.execute(select(NotebookPage.id, NotebookPage.title)
+                                         .where(NotebookPage.id.in_(list(want)))).all())
+    bench = []
+    for p, info in info_rows:
+        if p.id in pages_about or lab_notebook.role_for(session, p) is None:
+            continue           # listed under its experiment already, or not theirs to read
+        when = (info.started_at or p.updated_at)
+        if first and when and when.date() < first:
+            continue
+        results = _results_of(p.body)
+        text = " ".join([p.title or "", p.body or "", info.tags or "", protocols.get(info.protocol_page_id, "")]).lower()
+        if words and not all(w in text for w in words):
+            continue
+        if status and status != "all" and info.status != status:
+            continue
+        bench.append({k: v for k, v in {
+            "page": p.title or "", "ref": {"kind": "notebook_page", "id": p.id}, "status": info.status or None,
+            "started": info.started_at.date().isoformat() if info.started_at else None,
+            "finished": info.finished_at.date().isoformat() if info.finished_at else None,
+            "protocol": (f"{protocols[info.protocol_page_id]}"
+                         + (f" v{info.protocol_version}" if info.protocol_version else ""))
+            if info.protocol_page_id in protocols else None,
+            "tags": info.tags.strip(",").replace(",", ", ") or None,
+            "results": results or _clip(p.body, 200) or None,
+        }.items() if v not in (None, "", [])})
+    bench_total = len(bench)
+    return {"experiments": out_exps, "total": total, "notebook_experiments": bench[offset:offset + limit],
+            "notebook_total": bench_total, "offset": offset,
+            "note": ("Every experiment in the lab the person may read, newest first. For one in full (its numbers, "
+                     "each group's results, the ARRIVE items) call experiment_summary; read a notebook page with get. "
+                     + ("More than shown: narrow with q, owner, status or since, or page with offset. "
+                        if total > offset + limit or bench_total > offset + limit else ""))}
