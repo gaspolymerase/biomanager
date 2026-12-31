@@ -2,7 +2,6 @@
   "Set up your lab": "设置你的实验室",
   "Four questions, then BioManager shows your lab only what it uses": "回答四个问题，BioManager 就只给你的实验室显示用得上的部分",
   "What the lab uses, what members may do, and who looks after it": "实验室用哪些功能、成员可以做什么、由谁管理",
-  "You're the lab's first admin. Tell BioManager what your lab keeps, and everyone who joins\n        gets exactly those databases: in their sidebar, on their home page, in search. Nothing is\n        created until you answer, and nothing here is permanent: change any of it later under\n        <strong>Lab setup</strong>, and anyone can still add a database of their own.\n        New to BioManager? The <a href=\"%(guide_url)s\" target=\"_blank\" rel=\"noopener\" data-milestone=\"guide\">user guide</a>\n        walks through everything.": "你是实验室的第一位管理员。告诉 BioManager 实验室管理哪些东西，之后加入的每个人看到的就是这些数据库：在侧边栏、首页和搜索中。回答之前不会创建任何东西，这里的选择也都不是永久的：以后可以在<strong>实验室设置</strong>中随时修改，每个人也仍然可以添加自己的数据库。第一次用 BioManager？<a href=\"%(guide_url)s\" target=\"_blank\" rel=\"noopener\" data-milestone=\"guide\">用户指南</a>会带你了解全部功能。",
   "Your lab": "你的实验室",
   "Lab name": "实验室名称",
   "e.g. McClintock Lab": "例如：屠呦呦实验室",
@@ -321,7 +320,8 @@
   "Its blank cell takes the value above it": "空白单元格沿用上方的值",
   "Its %(num)s blank cells take the value above them": "%(num)s 个空白单元格沿用上方的值",
   "Weaning day": "断奶日",
-  "BioManager is free. Once a day it sends its makers a few anonymous counts, so they can show that labs rely on it and see which parts to improve first: the version, how many members (as a range) and which databases are on. Never a name, nor anything anyone wrote. <a href=\"%(report)s#heartbeat\" target=\"_blank\" rel=\"noopener\">See exactly what is sent</a>; switch it off any time in Settings → General.": "BioManager 是免费的。它每天向开发者发送几项匿名统计，让他们能说明有实验室在依靠它，并知道该先改进哪些部分：版本、成员人数（一个范围）以及开启了哪些数据库。绝不包括姓名，也不包括任何人写的内容。<a href=\"%(report)s#heartbeat\" target=\"_blank\" rel=\"noopener\">查看发送的确切内容</a>；随时可以在 设置 → 一般 里关闭。",
   "Everyone may use the AI panel": "所有人都可以使用 AI 面板",
-  "An AI button on every page that opens a panel beside it, answered by each person's own model (Settings → AI). It reads what they may read and only proposes changes; they approve them.": "每个页面右下角都有一个 AI 按钮，点开后在旁边打开面板，由每个人自己的模型回答（设置 → AI）。它只读取本人有权查看的内容，只提出修改提议，由本人批准。"
+  "An AI button on every page that opens a panel beside it, answered by each person's own model (Settings → AI). It reads what they may read and only proposes changes; they approve them.": "每个页面右下角都有一个 AI 按钮，点开后在旁边打开面板，由每个人自己的模型回答（设置 → AI）。它只读取本人有权查看的内容，只提出修改提议，由本人批准。",
+  "You're the lab's first admin. New to BioManager? The <a href=\"%(guide_url)s\" target=\"_blank\" rel=\"noopener\" data-milestone=\"guide\">user guide</a> walks through everything.": "你是实验室的第一位管理员。第一次用 BioManager？<a href=\"%(guide_url)s\" target=\"_blank\" rel=\"noopener\" data-milestone=\"guide\">用户指南</a>会带你了解全部功能。",
+  "Once a day BioManager sends its makers a few anonymous counts: the version, how many members (as a range) and which databases are on. Never a name, nor anything anyone wrote. <a href=\"%(report)s#heartbeat\" target=\"_blank\" rel=\"noopener\">See exactly what is sent</a>; switch it off any time in Settings → General.": "BioManager 每天向开发者发送几项匿名统计：版本、成员人数（一个范围）以及开启了哪些数据库。绝不包括姓名，也不包括任何人写的内容。<a href=\"%(report)s#heartbeat\" target=\"_blank\" rel=\"noopener\">查看发送的确切内容</a>；随时可以在 设置 → 一般 里关闭。"
 }

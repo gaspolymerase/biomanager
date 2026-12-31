@@ -156,7 +156,7 @@
                    data-label="{{ _('Send feedback') }}" title="{{ _('Something went wrong, an idea or a question') }}">{{ icon('mail') }} {{ _('Send feedback') }}</a>
                 {% if current_user and not current_user.expires_at %}
                 <a class="menu-item" role="menuitem" href="{{ url_for('oauth.connect_page') }}"
-                   data-label="{{ _('Connect an AI assistant') }}" title="{{ _('Claude, ChatGPT, Cursor or another assistant app: it reads your lab and proposes changes for you to approve.') }}">{{ icon('sparkle') }} {{ _('Connect an AI assistant') }}</a>
+                   data-label="{{ _('Connect an AI assistant') }}" title="{{ _('Claude, ChatGPT, Cursor or another assistant app.') }}">{{ icon('sparkle') }} {{ _('Connect an AI assistant') }}</a>
                 {% endif %}
                 {% if current_user and not current_user.expires_at %}
                 <a class="menu-item" role="menuitem" href="{{ url_for('year_in_review') }}"
@@ -247,8 +247,9 @@
                     <a class="menu-item" href="{{ url_for('settings') }}" role="menuitem">
                       {{ icon('user-gear') }} {{ _('Profile & settings') }}
                     </a>
-                    <a class="menu-item" href="{{ url_for('lab.notifications') }}" role="menuitem">
-                      {{ icon('bell') }} {{ _('Notifications') }}
+                    {# Notifications are the bell's; bulk changes, with Undo, are here. #}
+                    <a class="menu-item" href="{{ url_for('batches_view') }}" role="menuitem">
+                      {{ icon('history') }} {{ _('Batch history') }}
                     </a>
                     {% if held_pending %}
                       <a class="menu-item" href="{{ url_for('sync.page') }}" role="menuitem">
@@ -303,13 +304,24 @@
                   {% if current_user.role == 'admin' %}<a href="{{ url_for('devices.page') }}">{{ _('Devices') }}</a>{% endif %}
                 </div>
               {% endif %}
+              {# A form that changed records as one batch: its message comes as a
+                 toast with Undo (static/shell.js, initUndoOffer), the rest as
+                 banners (records_routes.take_undo_offer). #}
+              {% set undo_offer = take_undo_offer() %}
               {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
+                {% set said = namespace(done=[], rest=[]) %}
+                {% for category, message in messages %}
+                  {% if undo_offer and category == 'success' %}{% set said.done = said.done + [message] %}{% else %}{% set said.rest = said.rest + [(category, message)] %}{% endif %}
+                {% endfor %}
+                {% if said.rest %}
                   <section class="flash-stack">
-                    {% for category, message in messages %}
+                    {% for category, message in said.rest %}
                       <div class="flash-message flash-{{ category }}">{{ message }}</div>
                     {% endfor %}
                   </section>
+                {% endif %}
+                {% if undo_offer %}
+                  <div hidden data-undo-offer data-url="{{ undo_offer.url }}"><span data-undo-message>{% for message in said.done %}{{ message }}{% if not loop.last %} {% endif %}{% else %}{{ _('Done.') }}{% endfor %}</span></div>
                 {% endif %}
               {% endwith %}
 
@@ -410,6 +422,7 @@
     <script src="{{ url_for('static', filename='sheet.js') }}?v={{ asset_version('sheet.js') }}" defer></script>
     <script src="{{ url_for('static', filename='rack-grid.js') }}?v={{ asset_version('rack-grid.js') }}" defer></script>
     <script src="{{ url_for('static', filename='record-forms.js') }}?v={{ asset_version('record-forms.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='controls.js') }}?v={{ asset_version('controls.js') }}" defer></script>
     <script src="{{ url_for('static', filename='csv-import.js') }}?v={{ asset_version('csv-import.js') }}" defer></script>
     <script src="{{ url_for('static', filename='global-search.js') }}?v={{ asset_version('global-search.js') }}" defer></script>
     {% if ai_panel_shown() %}

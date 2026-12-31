@@ -27,12 +27,7 @@
   {% if first_run %}
     <section class="setup-intro">
       <h2>{{ _('Welcome, %(name)s', name=current_user.display_name or current_user.username) }}</h2>
-      <p>{% trans guide_url=guide_url %}You're the lab's first admin. Tell BioManager what your lab keeps, and everyone who joins
-        gets exactly those databases: in their sidebar, on their home page, in search. Nothing is
-        created until you answer, and nothing here is permanent: change any of it later under
-        <strong>Lab setup</strong>, and anyone can still add a database of their own.
-        New to BioManager? The <a href="{{ guide_url }}" target="_blank" rel="noopener" data-milestone="guide">user guide</a>
-        walks through everything.{% endtrans %}</p>
+      <p>{% trans guide_url=guide_url %}You're the lab's first admin. New to BioManager? The <a href="{{ guide_url }}" target="_blank" rel="noopener" data-milestone="guide">user guide</a> walks through everything.{% endtrans %}</p>
     </section>
   {% endif %}
 
@@ -207,7 +202,7 @@
         {% if heartbeat_off_by_server %}
           <p class="setup-note">{{ _("Anonymous counts for BioManager's makers are switched off where BioManager runs, so nothing is sent.") }}</p>
         {% else %}
-          <p class="setup-note">{% trans report=url_for('feedback.usage_report') %}BioManager is free. Once a day it sends its makers a few anonymous counts, so they can show that labs rely on it and see which parts to improve first: the version, how many members (as a range) and which databases are on. Never a name, nor anything anyone wrote. <a href="{{ report }}#heartbeat" target="_blank" rel="noopener">See exactly what is sent</a>; switch it off any time in Settings → General.{% endtrans %}</p>
+          <p class="setup-note">{% trans report=url_for('feedback.usage_report') %}Once a day BioManager sends its makers a few anonymous counts: the version, how many members (as a range) and which databases are on. Never a name, nor anything anyone wrote. <a href="{{ report }}#heartbeat" target="_blank" rel="noopener">See exactly what is sent</a>; switch it off any time in Settings → General.{% endtrans %}</p>
         {% endif %}
       </section>
     {% endif %}

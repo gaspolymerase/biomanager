@@ -131,5 +131,14 @@
   "Place in %(rack)s": "放在 %(rack)s",
   "Click a free place, or a cage to put it in.": "点一个空位，或点一个笼子把它放进去。",
   "Click a free place.": "点一个空位。",
-  "Measurements": "测量记录"
+  "Measurements": "测量记录",
+  "Close without saving what you typed?": "不保存所填内容就关闭吗？",
+  "Undo": "撤销",
+  "Not set": "未设置",
+  "One fewer": "减一",
+  "One more": "加一",
+  "Remove the selected one": "删掉选中的一行",
+  "Choose a file…": "选择文件…",
+  "No file chosen": "未选择文件",
+  "%(n)s files": "%(n)s 个文件"
 }

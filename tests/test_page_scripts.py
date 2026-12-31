@@ -35,6 +35,12 @@ class PageScripts(unittest.TestCase):
     def test_the_phone_s_offline_screens_offer_change_server(self):
         self.check("offline.check.mjs")
 
+    def test_a_dialog_leaves_the_way_it_came_whichever_way_it_is_closed(self):
+        self.check("dialog-leaving.check.mjs")
+
+    def test_a_deletion_with_undo_waits_for_its_toast(self):
+        self.check("remove-later.check.mjs")
+
 
 class OneEscape(unittest.TestCase):
     def test_page_scripts_escape_html_with_the_one_helper(self):

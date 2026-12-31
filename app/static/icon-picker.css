@@ -5,7 +5,7 @@
 .icon-picker legend {
   margin-bottom: 6px;
   padding: 0;
-  font-size: 11px;
+  font-size: 11px; letter-spacing: 0.006em;
   font-weight: 500;
   color: var(--color-muted);
 }
@@ -22,7 +22,7 @@
   background: var(--color-surface);
   color: var(--color-ink-soft);
   cursor: pointer;
-  transition: background-color 100ms, color 100ms;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
 }
 .icon-picker-choice:hover { background: var(--color-recess); color: var(--color-ink); }
 .icon-picker-choice input {
@@ -50,7 +50,7 @@
 .icon-picker-svg { width: 18px; height: 18px; object-fit: contain; }
 .icon-picker-own { display: flex !important; align-items: center; gap: 8px; margin: 10px 0 0 !important; color: var(--color-muted); font-size: 12px; }
 .icon-picker-own input { width: 72px !important; text-align: center; font-size: 16px; }
-.icon-picker-hint { display: block; margin-top: 6px; color: var(--color-muted); font-size: 11px; line-height: 1.4; }
+.icon-picker-hint { display: block; margin-top: 6px; color: var(--color-muted); font-size: 11px; letter-spacing: 0.006em; line-height: 1.4; }
 .icon-picker-error { display: block; margin-top: 4px; color: var(--color-danger-600); font-size: 12px; }
 .icon-picker-pane > .btn { margin-top: 8px; }
 .icon-picker-pane > .icon-picker-grid:empty { display: none; }

@@ -1,6 +1,5 @@
 {
   "Projects": "项目",
-  "Experiments kept by the work they are for: a project holds folders you name as you like, and each experiment brings its animals, notebook pages and analyses with it.": "按研究工作归置实验：项目里的文件夹可随意命名，每个实验连同它的动物、实验记录页和分析一起归入。",
   "Name the new project": "为新项目命名",
   "New project": "新建项目",
   "%(num)s experiment": "%(num)s 个实验",
@@ -94,5 +93,6 @@
   "Deleted the project “%(name)s”; its %(num)s experiments are in no project now.": "已删除项目“%(name)s”；其中 %(num)s 个实验现在不属于任何项目。",
   "Experiments, analyses and orders kept by project and folder": "按项目和文件夹归置的实验、分析和订购",
   "Projects and folders": "项目与文件夹",
-  "On the animals of": "所用动物来自"
+  "On the animals of": "所用动物来自",
+  "Experiments grouped by the work they are for.": "按研究工作归置的实验。"
 }

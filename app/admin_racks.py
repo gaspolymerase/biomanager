@@ -111,7 +111,7 @@ def _usernames(session) -> list[str]:
 
 
 def _back():
-    """Racks and boxes are listed in Settings → Statistics."""
+    """Racks and boxes are listed in Settings → Racks & boxes."""
     if request.headers.get("X-Autosave") == "1":
         from flask import get_flashed_messages, jsonify
         errors = [m for c, m in get_flashed_messages(with_categories=True) if c == "error"]
@@ -158,9 +158,9 @@ def assign():
         if len(rows) > 4:
             names = gettext("%(names)s and %(n)s more", names=names, n=len(rows) - 4)
         if creator:
-            flash(gettext("%(names)s: now looked after by %(who)s. Undo from Batch history if that was a mistake.",
+            flash(gettext("%(names)s: now looked after by %(who)s.",
                           names=names, who=creator), "success")
         else:
-            flash(gettext("%(names)s: now admin-only. Undo from Batch history if that was a mistake.", names=names),
+            flash(gettext("%(names)s: now admin-only.", names=names),
                   "success")
     return _back()

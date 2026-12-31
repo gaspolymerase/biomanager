@@ -2000,8 +2000,8 @@ def renumber(key: str):
         with audit.batch(session, "update", f"renumber {row.label} by {by}", "inventory_items"):
             changed = rn.apply(session, row, plan)
         session.commit()
-        flash(ngettext("Renumbered %(num)s %(noun)s. Batch history can undo it.",
-                       "Renumbered %(num)s %(nouns)s. Batch history can undo it.", changed,
+        flash(ngettext("Renumbered %(num)s %(noun)s.",
+                       "Renumbered %(num)s %(nouns)s.", changed,
                        noun=_tr(mv.item_noun), nouns=_tr(mv.item_noun_plural)), "success")
         for warning in renumber_warnings(locked):
             flash(warning, "warning")

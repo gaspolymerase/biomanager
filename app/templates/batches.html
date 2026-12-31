@@ -2,7 +2,7 @@
 
 {% block page_title %}{{ _('Batches') }}{% endblock %}
 {% block page_heading %}{{ _('Batch history') }}{% endblock %}
-{% block page_subtitle %}{{ _('Bulk changes grouped into one act, so you can see them — and take them back') }}{% endblock %}
+{% block page_subtitle %}{{ _('Bulk changes, each with Undo.') }}{% endblock %}
 {% block page_shell_class %}shell-page-wide workbench{% endblock %}
 
 {% block page_actions %}
@@ -11,6 +11,7 @@
        href="{{ url_for('batches_view', scope='mine') }}">{{ _('Mine') }}</a>
     <a class="btn {% if show_all %}btn-primary{% endif %}"
        href="{{ url_for('batches_view') }}">{{ _('Everyone') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('audit_log_view') }}">{{ icon('history') }} {{ _('Audit log') }}</a>
   {% endif %}
 {% endblock %}
 

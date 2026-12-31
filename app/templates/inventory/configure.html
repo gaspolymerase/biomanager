@@ -8,7 +8,7 @@
 
 {% block page_title %}{{ _('%(name)s · Configure', name=mlabel) }}{% endblock %}
 {% block page_heading %}{{ _('Configure %(name)s', name=mlabel) }}{% endblock %}
-{% block page_subtitle %}{{ _('Rename it, choose what it tracks and edit its columns. Nothing already entered is lost when a column is hidden or removed.') }}{% endblock %}
+{% block page_subtitle %}{{ _('Hiding or removing a column loses nothing already entered.') }}{% endblock %}
 {% block page_shell_class %}shell-page workbench{% endblock %}
 
 {% block page_actions %}
@@ -139,19 +139,19 @@
         {% if m.has('tabs') %}
           {{ choice_editor('categories', m.categories, category_counts, _('%(label)s choices', label=m.category_label|tr('inventory')), _('Add a choice'),
                            _('No choices means free text. Rename one and every %(noun)s with it follows.', noun=noun) ~ ' ' ~
-                           _('A new %(noun)s left without a name is numbered after its prefix, each type on its own (T1, T2…; BL1…); without a prefix it is not.', noun=noun),
+                           _('A %(noun)s left without a name is numbered after its prefix (T1, T2…).', noun=noun),
                            prefixes=m.prefixes) }}
         {% elif m.fills_resistance %}
           {{ choice_editor('categories', m.categories, category_counts, _('%(label)s choices', label=m.category_label|tr('inventory')), _('Add a choice'),
                            _('No choices means free text. Rename one and every %(noun)s with it follows.', noun=noun) ~ ' ' ~
-                           _('A %(noun)s’s Resistance fills with its plasmid’s and its %(label)s’s, when either is picked and Resistance is empty or was filled this way.', noun=noun, label=m.category_label|tr('inventory')|lower),
+                           _('A %(noun)s’s Resistance fills with its plasmid’s and its %(label)s’s.', noun=noun, label=m.category_label|tr('inventory')|lower),
                            resistances=m.resistances) }}
         {% else %}
           {{ choice_editor('categories', m.categories, category_counts, _('%(label)s choices', label=m.category_label|tr('inventory')), _('Add a choice'),
                            _('No choices means free text. Rename one and every %(noun)s with it follows.', noun=noun)) }}
         {% endif %}
         {{ choice_editor('statuses', m.statuses, status_counts, _('Statuses'), _('Add a status'),
-                         _('In workflow order; the first is given to new entries, and these are the board’s columns. Rename one and every %(noun)s on it follows (no dates are stamped). None means no status.', noun=noun)) }}
+                         _('In workflow order; new entries get the first. Rename one and every %(noun)s on it follows.', noun=noun)) }}
       </div>
     </section>
 
@@ -159,10 +159,9 @@
       <header class="card-head"><h2>{{ icon('columns') }} {{ _('Columns') }}</h2></header>
       <div class="overflow-x-auto p-4">
         <p class="mb-3 text-[13px] leading-snug text-muted">
-          {% trans trimmed category=m.category_label|tr('inventory')|lower %}Name, owner, {{ category }}, status and the tracked features above are built in.
-          Add anything else here. Removing a column only takes it off the page: the values already entered stay stored in each record.{% endtrans %}
-          {{ _('The arrows set the order these columns take on the sheet for the whole lab; anyone can still drag the columns of their own sheet into another order.') }}
-          {% if m.categories %}{{ _('Used for names the %(label)s choices a column is for (a 260/280 for DNA and RNA): with A tab for each type ticked, each tab shows only its own columns, and a new entry is asked only for those.', label=m.category_label|tr('inventory')) }}{% endif %}
+          {% trans trimmed category=m.category_label|tr('inventory')|lower %}Name, owner, {{ category }}, status and the tracked features above are built in.{% endtrans %}
+          {{ _('The arrows set the lab’s column order; anyone can still reorder their own sheet.') }}
+          {% if m.categories %}{{ _('Used for limits a column to some %(label)s choices; empty means all.', label=m.category_label|tr('inventory')) }}{% endif %}
         </p>
         <table class="field-editor">
           <thead><tr><th><span class="sr-only">{{ _('Move up') }} / {{ _('Move down') }}</span></th><th>{{ _('Column') }}</th><th>{{ _('Type') }}</th><th>{{ _('Choices') }}</th>{% if m.categories %}<th>{{ _('Used for') }}</th>{% endif %}<th>{{ _('Icon') }}</th><th>{{ _('Width') }}</th><th>{{ _('In table') }}</th><th>{{ _('Remove') }}</th></tr></thead>
@@ -209,8 +208,7 @@
     <header class="card-head"><h2 class="text-danger-700">{{ icon('trash') }} {{ _('Delete this inventory') }}</h2></header>
     <div class="flex flex-wrap items-end gap-3 p-4">
       <p class="basis-full text-[13px] leading-snug text-muted">
-        {% trans trimmed name=mlabel, n=item_count, nouns=noun if item_count == 1 else nouns %}Deletes {{ name }}, its {{ n }} {{ nouns }} and its boxes.
-        The audit log keeps a record. Only an admin or whoever created it can do this. To keep the data but hide the list, untick “Show in the sidebar” instead.{% endtrans %}
+        {% trans trimmed name=mlabel, n=item_count, nouns=noun if item_count == 1 else nouns %}Deletes {{ name }}, its {{ n }} {{ nouns }} and its boxes. To keep the data but hide the list, untick “Show in the sidebar” instead.{% endtrans %}
       </p>
       <label class="field-label grow">{{ _('Type “%(name)s” to confirm', name=m.label) }} <input name="confirm" autocomplete="off"></label>
       <button type="submit" class="btn btn-danger">{{ _('Delete') }}</button>

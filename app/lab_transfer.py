@@ -14,7 +14,7 @@ The file is locked with the lab's own key (app/lab_key.py): it opens only
 where that key is, a device of the lab, or with the lab's recovery key. A
 lab brought in keeps its key, so its earlier files open on the new server.
 
-The desktop app makes one (Settings → Your data → Save the whole lab), or
+The desktop app makes one (Settings → Backups & devices → Save the whole lab), or
 sends one straight to a new server (Move this lab to a server,
 app/devices.py). A server with no account yet takes one in (`/lab/import`,
 with its setup code), in one transaction: what it had is replaced, or, if
@@ -136,7 +136,7 @@ def open_file(source: Path, work: Path, keys=()) -> tuple[dict, Path, Path]:
             opened_with = key
             break
         if opened_with is None:
-            raise LabFileError(gettext("This lab file is locked with its lab's key. Enter that lab's recovery key (Settings → Your data → Lab key, where the lab was) to bring it in.")
+            raise LabFileError(gettext("This lab file is locked with its lab's key. Enter that lab's recovery key (Settings → Backups & devices → Lab key, where the lab was) to bring it in.")
                                if not keys else
                                gettext("That recovery key doesn't open this lab file: it is locked with another lab's key."))
         source = opened

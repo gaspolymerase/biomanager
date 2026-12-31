@@ -12,6 +12,8 @@ reach another one than the turn runs in.
     proposal    id, status, summary, review_url, warnings, errors
     error       message, for the person
     usage       input, output: tokens, when the model says
+    context     long: the conversation is long (app/ai_context.py); summarising:
+                its summary is being written
     end         reason: done | stopped | error | limit
 """
 from __future__ import annotations

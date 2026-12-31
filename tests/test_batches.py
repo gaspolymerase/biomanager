@@ -3,6 +3,7 @@ Batch history can undo, and the undo rules themselves."""
 from tests.base import *  # noqa: F401,F403
 from tests.base import AppTestCase, batch_of, client_for, last_batch, make_user, one, uniq
 
+import re
 import unittest
 
 
@@ -215,3 +216,128 @@ class UndoRules(AppTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeletesOfferUndoRatherThanAsk(AppTestCase):
+    """A delete that is one batch asks nothing first: it is done, and its
+    message comes with Undo (the toast after the form; a JSON answer's
+    X-Undo-Url for a page that stays where it is)."""
+
+    OFFER = re.compile(
+        r'data-undo-offer data-url="([^"]+)"><span data-undo-message>(.*?)</span></div>', re.S)
+
+    def offered(self, response):
+        found = self.OFFER.search(response.get_data(as_text=True))
+        self.assertIsNotNone(found, "no Undo offered after the delete")
+        return found.group(1)
+
+    def no_question(self, page_url):
+        page = self.get_ok(self.a, page_url)
+        self.assertNotRegex(page, r'data-confirm="[^"]*Batch history', "a delete Undo covers still asks first")
+
+    def test_litters(self):
+        one_, two, three = (self.make_litter(self.a) for _ in range(3))
+        self.no_question("/colony?view=litters")
+        url = self.offered(self.post(self.a, "/colony/litters/bulk", {"action": "delete", "selected_ids": [one_, two]}))
+        self.assertEqual(count("litters", "id in (?, ?)", one_, two), 0)
+        self.a.post(url)
+        self.assertEqual(count("litters", "id in (?, ?)", one_, two), 2)
+        self.offered(self.post(self.a, f"/colony/litters/bulk?action=delete&selected_ids={three}", {}))
+
+    def test_tanks_clutches_and_lines(self):
+        from tests.test_zebrafish import make_clutch
+        for view in ("tanks", "clutches", "lines"):
+            self.no_question(f"/zebrafish?view={view}")
+        made = {"tanks": [self.make_tank(self.a) for _ in range(2)],
+                "clutches": [make_clutch(self.a) for _ in range(2)],
+                "fish_lines": [self.make_line(self.a) for _ in range(2)]}
+        for table, ids in made.items():
+            where = "/zebrafish/%s/bulk" % ("lines" if table == "fish_lines" else table)
+            url = self.offered(self.post(self.a, where, {"action": "delete", "selected_ids": ids}))
+            self.assertEqual(count(table, "id in (?, ?)", *ids), 0, table)
+            self.a.post(url)
+            self.assertEqual(count(table, "id in (?, ?)", *ids), 2, table)
+
+    def test_plasmids_and_their_box(self):
+        box = self.make_box(self.a)
+        lone, a, b = self.make_plasmid(self.a), self.make_plasmid(self.a, box_id=box, position="A1"), self.make_plasmid(self.a)
+        self.no_question("/plasmids")
+        url = self.offered(self.post(self.a, f"/plasmids/{lone}/delete", {}))
+        self.a.post(url)
+        self.assertEqual(count("plasmids", "id=?", lone), 1)
+        page = self.post(self.a, "/plasmids/bulk", {"action": "delete", "selected_ids": [lone, b]}).get_data(as_text=True)
+        said = self.OFFER.search(page)
+        self.assertIsNotNone(said, "no Undo offered after the delete")
+        self.assertNotIn("Batch history", said.group(2), "the toast's own Undo says it")
+        url = self.offered(self.post(self.a, f"/plasmids/boxes/{box}/delete", {}))
+        self.assertIsNone(one("select box_id_fk from plasmids where id=?", a))
+        self.a.post(url)
+        self.assertEqual(one("select box_id_fk from plasmids where id=?", a), box)
+
+    def test_a_sheet_deleting_in_place_has_its_undo_in_the_answer(self):
+        ids = [self.make_item(self.a) for _ in range(2)]
+        self.no_question("/inventory/reagents")
+        r = self.a.post("/inventory/reagents/items/bulk", data={"action": "delete", "selected_ids": [str(i) for i in ids]},
+                        headers={"X-Autosave": "1", "Accept": "application/json"})
+        self.assertTrue(r.get_json()["ok"], r.get_json())
+        self.assertNotIn("Batch history", r.get_json()["message"])
+        url = r.headers.get("X-Undo-Url")
+        self.assertEqual(url, f"/batches/{last_batch()[0]}/undo")
+        self.assertEqual(count("inventory_items", "id in (?, ?)", *ids), 0)
+        self.a.post(url)
+        self.assertEqual(count("inventory_items", "id in (?, ?)", *ids), 2)
+        # Only for whoever did it, and not for an answer that changed nothing.
+        nothing = self.a.post("/inventory/reagents/items/bulk", data={"action": "delete"},
+                              headers={"X-Autosave": "1", "Accept": "application/json"})
+        self.assertIsNone(nothing.headers.get("X-Undo-Url"))
+
+
+class UndoOfferedWhereItWasDone(AppTestCase):
+    """A form that changed records as one batch comes back to its page with
+    Undo beside its message (base.html data-undo-offer, shown as a toast by
+    static/shell.js), once; the Undo comes back to that page."""
+
+    OFFER = re.compile(r'data-undo-offer data-url="([^"]+)"><span data-undo-message>(.*?)</span></div>', re.S)
+
+    def retire_purpose(self, cages, value="Breeding"):
+        return self.post(self.a, "/colony/cages/bulk",
+                         {"action": "purpose", "value": value, "selected_ids": cages})
+
+    def test_the_page_after_a_batch_offers_its_undo_once(self):
+        cages = [self.make_cage(self.a, purpose="Holding") for _ in range(2)]
+        page = self.retire_purpose(cages).get_data(as_text=True)
+        offer = self.OFFER.search(page)
+        self.assertIsNotNone(offer, "no Undo offered after a batch")
+        self.assertEqual(offer.group(1), f"/batches/{last_batch()[0]}/undo")
+        self.assertIn("2", offer.group(2), "the batch's own message goes with its Undo")
+        self.assertNotIn('flash-message flash-success', page, "not said twice, as a banner too")
+        self.assertIsNone(self.OFFER.search(self.get_ok(self.a, "/colony")), "offered once")
+
+    def test_undo_reverses_the_batch_and_comes_back_to_the_page(self):
+        cages = [self.make_cage(self.a, purpose="Holding") for _ in range(2)]
+        url = self.OFFER.search(self.retire_purpose(cages).get_data(as_text=True)).group(1)
+        r = self.a.post(url, data={"next": "/colony?view=cages"})
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["Location"].endswith("/colony?view=cages"))
+        self.assertEqual({one("select purpose from mouse_cages where id=?", c) for c in cages}, {"Holding"})
+        page = self.get_ok(self.a, "/colony?view=cages")
+        self.assertIsNone(self.OFFER.search(page), "an undo isn't offered for undoing")
+        self.assertIn("Undid", page)
+
+    def test_next_must_be_a_page_of_this_lab(self):
+        cages = [self.make_cage(self.a, purpose="Holding")]
+        url = self.OFFER.search(self.retire_purpose(cages).get_data(as_text=True)).group(1)
+        r = self.a.post(url, data={"next": "//elsewhere.example/x"})
+        self.assertFalse(r.headers["Location"].startswith("//elsewhere"))
+        self.assertTrue(r.headers["Location"].endswith("/batches"))
+
+    def test_nothing_changed_offers_nothing(self):
+        page = self.post(self.a, "/colony/cages/bulk", {"action": "purpose", "value": "Breeding"}).get_data(as_text=True)
+        self.assertIsNone(self.OFFER.search(page))
+        self.assertIn("flash-message flash-error", page)
+
+    def test_only_whoever_ran_it_is_offered_it(self):
+        cages = [self.make_cage(self.a, purpose="Holding")]
+        self.a.post("/colony/cages/bulk", data={"action": "purpose", "value": "Breeding", "selected_ids": cages})
+        self.assertIsNone(self.OFFER.search(self.get_ok(self.m, "/colony")))
+        self.assertIsNotNone(self.OFFER.search(self.get_ok(self.a, "/colony")))

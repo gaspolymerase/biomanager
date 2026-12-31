@@ -44,9 +44,7 @@
     <button type="button" class="btn btn-primary cal-new-more" id="cal-new-more" aria-haspopup="menu"
             aria-expanded="false" aria-label="{{ _('Other kinds') }}">{{ icon('chevron-down') }}</button>
     <div class="menu cal-new-menu" id="cal-new-menu" role="menu" hidden>
-      <button type="button" class="menu-item" role="menuitem" data-new="event">{{ icon('calendar') }} {{ _('Event') }}</button>
       <button type="button" class="menu-item" role="menuitem" data-new="task">{{ icon('list-check') }} {{ _('To-do') }}</button>
-      <button type="button" class="menu-item" role="menuitem" data-new="meeting" title="{{ _('A meeting that comes round every week, and who presents in turn') }}">{{ icon('users') }} {{ _('Meeting') }}</button>
       <button type="button" class="menu-item" role="menuitem" data-new="booking">{{ icon('calendar-clock') }} {{ _('Book equipment') }}</button>
       <button type="button" class="menu-item" role="menuitem" data-new="away">{{ icon('user') }} {{ _('Time away') }}</button>
       <button type="button" class="menu-item" role="menuitem" data-new="protocol">{{ icon('protocol') }} {{ _('Start a protocol') }}</button>
@@ -356,8 +354,10 @@
         <div>
           <span class="field-label">{{ _('Steps') }}</span>
           <div class="cal-steps-head" aria-hidden="true"><span>{{ _('From day') }}</span><span>{{ _('To day') }}</span><span>{{ _('Step') }}</span></div>
-          <ol class="cal-steps" id="cal-tpl-steps"></ol>
-          <button type="button" class="btn btn-sm" id="cal-tpl-add-step">{{ icon('plus') }} {{ _('Add a step') }}</button>
+          <div data-row-list>
+            <ol class="cal-steps" id="cal-tpl-steps" data-rows></ol>
+            <button type="button" class="btn btn-sm" id="cal-tpl-add-step" data-row-add>{{ icon('plus') }} {{ _('Add a step') }}</button>
+          </div>
         </div>
         <input type="hidden" name="color" id="cal-tpl-color">
         <div>

@@ -464,7 +464,7 @@ def notebook_payload(session, exp: Experiment) -> dict:
     return {
         "id": exp.id, "name": exp.name, "status": exp.status, "owner": exp.owner_username,
         "db": place.key, "db_label": place.label, "noun": place.noun, "nouns": place.nouns,
-        "description": exp.description, "treatment_plan": exp.treatment_plan,
+        "description": exp.description, "treatment_plan": exp.treatment_plan, "conclusion": exp.conclusion or "",
         "start_date": exp.start_date.isoformat() if exp.start_date else "",
         "end_date": exp.end_date.isoformat() if exp.end_date else "",
         "url": ex.page_url(exp),

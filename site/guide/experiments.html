@@ -269,12 +269,14 @@
         <b>Kind</b>, or the <b>Control group</b> of a ΔΔCt or fold change, or <b>Delete measure</b>. Another kind works its
         readings out again: a number keeps each value, ΔCt takes each from its two Cts, and ΔΔCt or fold change needs the
         two Cts of every reading (a number or a typed ΔCt has none, so it says so and changes nothing). Each change is one
-        step in <b>Batch history</b>. Deleting asks first, saying how many
-        readings go with it; it is one step in <b>Batch history</b>, whose <b>Undo</b> brings back the measure and its
-        readings together.</p>
+        step in <b>Batch history</b>. Deleting doesn't ask first: the message says how many readings went with it and
+        has <b>Undo</b>, which brings back the measure and its readings together, as <b>Batch history</b> can later.</p>
       <h2 id="the-page">The page</h2>
       <ul>
-        <li><b>The experiment</b> on top: name, status, start (day 1), end, readout and description, saved as you type.</li>
+        <li><b>The experiment</b> on top: name, status, start (day 1), end, readout and description, saved as you type. A planned
+          experiment leaves planned only by <b>Start</b> (<a href="#planned">below</a>); once started, its status is a pop-up to
+          pause it, mark it <i>done</i> or cancel it. The plan is the <b>Regimen</b> and the description; an experiment that
+          already had a <i>Treatment plan, in words</i> still shows it.</li>
         <li><b>The sheet of its animals</b> switches between <b>Treatment</b> — each manipulation day a column: ✓ and the amount for
           each animal that got it (click to change) — and the readout, a column a day, typed in place (<b>Another day</b> adds one).
           It goes as a spreadsheet does: <kbd>Enter</kbd> moves to the next animal, <kbd>Shift</kbd>+<kbd>Enter</kbd> back, and each
@@ -365,6 +367,15 @@
           the analysis itself in BioAnalyst, on the computer that made it; on another computer that has BioAnalyst, it opens
           the experiment there.</li>
       </ul>
+      <h2 id="conclusion">Conclusion</h2>
+      <ul>
+        <li>Under the description, once the experiment is started, <b>Conclusion</b> holds what came of it: what worked and
+          what didn't, the numbers that matter, and what to do differently. It opens by itself when the experiment is done.</li>
+        <li><b>Draft with AI</b> asks the <a href="ai-panel.html">AI panel</a> to write it from the experiment's records and
+          its notebook pages. It shows you the draft, and proposes it; nothing is saved until you approve the card.</li>
+        <li>Whoever plans the next experiment, and the AI when it helps them, reads it beside the experiment's records: the
+          AI looks through every past experiment before it suggests a design (<a href="ai-panel.html#ask">Ask</a>).</li>
+      </ul>
       <h2 id="projects">Projects and folders</h2>
       <p>A grant or a paper is many experiments, often on different animals and run by different people. <b>Projects</b>, in
         the sidebar under Workspace, keeps them by the work they are for: a project holds folders you name as you like
@@ -411,6 +422,7 @@
         <li class="lvl2"><a href="#welfare">Animals that may need a look</a></li>
         <li class="lvl2"><a href="#planned">Planned experiments, and changes from the plan</a></li>
         <li class="lvl2"><a href="#at-the-bench-and-afterwards">At the bench, and afterwards</a></li>
+        <li class="lvl2"><a href="#conclusion">Conclusion</a></li>
         <li class="lvl2"><a href="#projects">Projects and folders</a></li>
       </ol>
     </nav>

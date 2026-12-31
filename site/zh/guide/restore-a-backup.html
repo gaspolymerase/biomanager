@@ -154,15 +154,15 @@
     </ol>
     <p class="result">BioManager 打开的实验室就是做那份备份时的样子。</p>
     <div class="callout warn"><b>备份里没有之后的改动</b> 做备份之后录入的一切都不在里面。确认无误之前，留着挪开的那个文件。</div>
-    <div class="callout note"><b>用“新建实验室”移开的实验室</b> <b>找回已搁置的实验室</b> （Bring back a lab set aside，在 <b>设置 → 实验室</b>、登录页或新实验室的首页）会列出它们；
+    <div class="callout note"><b>用“新建实验室”移开的实验室</b> <b>找回已搁置的实验室</b> （Bring back a lab set aside，在 <b>设置 → 一般</b> （<b>实验室</b> 下）、登录页或新实验室的首页）会列出它们；
       选一个后关闭 BioManager，下次打开时它就回来了。现在的实验室会被搁置在它的位置，所以可以用同样的方法撤回。它们保存在 <code>data/old-labs/</code> 里。</div>
     <h2 id="lab-server">实验室服务器</h2>
     <p>服务器每晚备份一次，每周恢复一次最新备份以证明备份可用。恢复只要一条命令，由负责服务器的人执行，而且不会删掉被替换的数据：
       见服务器安装包里的 <code>deploy/RUNBOOK.md</code> 和<a href="../server.html#safe">保护数据安全</a>。如果只是批量操作出了错，
-      用 <b>设置 → 历史 → 撤销</b> 就够了。</p>
+      在 <b>批量操作记录</b> （在账户菜单里）里 <b>撤销</b> 就够了。</p>
     <p>备份都用<a href="your-data.html#lab-key">实验室密钥</a>加密，所以泄露的备份无法读取。在同一台服务器上，它们会自动打开。新机器上没有这把密钥，
-      恢复时要提供实验室的恢复密钥（运维手册里写了怎么做）；实验室恢复后，管理员在 <b>设置 → 你的数据 → 实验室密钥 → 恢复的实验室没有密钥</b>
-      （Settings → Your data → Lab key → A lab back without its key）里输入恢复密钥，它加密过的实验室文件和副本就能在那里重新打开。</p>
+      恢复时要提供实验室的恢复密钥（运维手册里写了怎么做）；实验室恢复后，管理员在 <b>设置 → 备份与设备 → 实验室密钥 → 恢复的实验室没有密钥</b>
+      （Settings → Backups &amp; devices → Lab key → A lab back without its key）里输入恢复密钥，它加密过的实验室文件和副本就能在那里重新打开。</p>
     <section class="trouble">
       <h2 id="troubleshooting">故障排除</h2>
       <h3>BioManager 打不开，提示实验室数据库是空文件</h3>

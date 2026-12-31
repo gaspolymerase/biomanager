@@ -57,7 +57,7 @@
         {% elif current_user.role != 'admin' %}
           {{ _('Records owned by other people are read-only.') }}
         {% else %}
-          {% trans url=url_for('settings', _anchor='stats') %}Admin — you can edit anything. <a href="{{ url }}">The lab in numbers</a>.{% endtrans %}
+          {{ _('Admin — you can edit anything.') }}
         {% endif %}
       </div>
     </details>
@@ -169,7 +169,7 @@
                   <span class="dt-col-head">{{ icon('tag', 'dt-col-icon') }}{{ _('Custom tag') }}<span class="dt-sort-indicator"></span></span>
                 </th>
                 <th class="dt-sortable" data-sort-key="strain" style="width: 104px;"
-                    title="{{ _('The mouse’s strain or background, such as C57BL/6J. Pick one or type your own; the choices are under Dropdowns.') }}">
+                    title="{{ _('The mouse’s strain or background, such as C57BL/6J.') }}">
                   <span class="dt-col-head">{{ icon('sitemap', 'dt-col-icon') }}{{ _('Strain') }}<span class="dt-sort-indicator"></span></span>
                 </th>
                 <th class="dt-sortable" data-sort-key="gender" style="width: 56px;">
@@ -576,8 +576,7 @@
                 </select>
                 <button type="submit" class="btn btn-sm">{{ _('Set') }}</button>
               </form>
-              <form method="post" action="{{ url_for('bulk_cages') }}" class="selbar-group" data-selection-form
-                    data-confirm="{{ _('Retire {n} cage(s)? Each is taken out of its rack and loses its purpose and sharing. Cages that still hold living mice are kept. Undo from Batch history.') }}">
+              <form method="post" action="{{ url_for('bulk_cages') }}" class="selbar-group" data-selection-form>
                 <input type="hidden" name="action" value="retire">
                 <input type="hidden" name="scope" value="{{ scope }}">
                 <button type="submit" class="btn btn-sm btn-danger">{{ icon('archive') }} {{ _('Retire') }}</button>
@@ -723,8 +722,7 @@
         {# Batch actions on the ticked litters (static/selection-bar.js). #}
         <div class="selbar" data-selection-bar hidden>
           <span class="selbar-count" data-selection-count></span>
-          <form method="post" action="{{ url_for('bulk_litters') }}" class="selbar-group" data-selection-form
-                data-confirm="{{ _('Delete {n} litter(s)? A litter that still has mice is kept. Undo from Batch history.') }}">
+          <form method="post" action="{{ url_for('bulk_litters') }}" class="selbar-group" data-selection-form>
             <input type="hidden" name="action" value="delete">
             <input type="hidden" name="scope" value="{{ scope }}">
             <button type="submit" class="btn btn-sm btn-danger">{{ icon('trash') }} {{ _('Delete') }}</button>
@@ -830,7 +828,7 @@
         <div class="section-head">
           <div>
             <h2>{{ _('Experiments') }}</h2>
-            <p>{{ _('Group mice into cohorts under a shared treatment plan. Each experiment tracks its mice, what is done to them day by day, and their body weights; only its creator (or an admin) can change it.') }}</p>
+            <p>{{ _('Mice in groups: what is done to them each day, and their weights.') }}</p>
           </div>
         </div>
 
@@ -839,7 +837,6 @@
           <input name="from_cage_id" placeholder="{{ _('Start with a cage’s mice (optional)') }}" aria-label="{{ _('Start with the mice of cage') }}" list="cage-id-list">
           <input type="date" name="start_date" title="{{ _('Start date') }}" aria-label="{{ _('Start date') }}">
           {% from "_readout_choice.html" import readout_choice %}{{ readout_choice('mouse') }}
-          <input name="treatment_plan" placeholder="{{ _('Treatment (e.g. drug X 10 mg/kg, qd × 14d)') }}" aria-label="{{ _('Treatment') }}">
           {% from "_folder_choice.html" import folder_choice %}{{ folder_choice(request.args.get('folder', '')) }}
           <button type="submit">{{ icon('plus') }} {{ _('New experiment') }}</button>
         </form>
@@ -973,10 +970,6 @@
         {% endfor %}
         </template>
         <div class="dt-bottom-bar">
-          {# A strain needs its name first, so this opens its form. #}
-          <button type="button" class="dt-bottom-action is-primary" data-record-edit="strain-dialog" data-record-payload="{}">
-            {{ icon('plus') }} {{ _('New strain') }}
-          </button>
           <span class="dt-bottom-count dt-count">{{ ngettext('%(num)s strain', '%(num)s strains', strain_rows|length) }}</span>
           <div class="dt-bottom-spacer"></div>
           <div class="dt-pagination">
@@ -1019,106 +1012,6 @@
           </footer>
         </form>
       </dialog>
-{% else %}
-      {# The Dropdowns tab: each column with choices, and its choices in the
-         order its dropdown shows them, each with how many records hold it
-         (app/choices.py, static/choices.js). #}
-      {% set picked = request.args.get('field') if request.args.get('field') in choice_columns|map(attribute='key')|list else (choice_columns[0].key if choice_columns else '') %}
-      <section class="choices" id="choices" data-choices{% if can_edit_presets %} data-can-edit{% endif %}
-               data-create-url="{{ url_for('create_option') }}" data-order-url="{{ url_for('order_options') }}"
-               data-update-url="{{ url_for('update_option', option_id=0) }}" data-delete-url="{{ url_for('delete_option', option_id=0) }}">
-        <nav class="choices-nav" aria-label="{{ _('Columns with choices') }}">
-          <header class="choices-nav-head">
-            <h2>{{ _('Dropdowns') }}</h2>
-            <p>{{ _('The choices a column offers when you pick its value.') }}</p>
-          </header>
-          {% for col in choice_columns %}
-            <a class="choices-col{% if col.key == picked %} is-active{% endif %}" data-col="{{ col.key }}"
-               href="{{ url_for('colony', view='settings', scope=scope, field=col.key) }}"{% if col.key == picked %} aria-current="true"{% endif %}>
-              <b>{{ col.label }}</b>
-              <small>{{ ngettext('%(num)s choice', '%(num)s choices', col.choices|length) }}{% if col.choices %} · {{ col.choices[:3]|map(attribute='value')|join(', ') }}{% endif %}</small>
-            </a>
-          {% endfor %}
-          {% if not can_edit_presets %}
-            <p class="choices-lock">{{ icon('lock') }} {{ _('Only an admin can add, rename or remove choices. You can still pick them everywhere.') }}</p>
-          {% endif %}
-        </nav>
-
-        {% for col in choice_columns %}
-          <div class="choices-pane" data-pane="{{ col.key }}"{% if col.key != picked %} hidden{% endif %}>
-            <header class="choices-head">
-              <h3>{{ col.label }} <span>{{ ngettext('%(num)s choice', '%(num)s choices', col.choices|length) }}</span></h3>
-              <p>{{ col.where }}{% if can_edit_presets and col.choices|length > 1 %} {{ _('Drag a choice to move it in the dropdown.') }}{% endif %}</p>
-            </header>
-            {% if col.choices %}
-              <ol class="choices-list" data-field="{{ col.key }}">
-                {% for c in col.choices %}
-                  {% set movable = can_edit_presets and not c.built_in %}
-                  <li class="choice{% if c.built_in %} is-built-in{% endif %}" data-id="{{ c.id or '' }}" data-value="{{ c.value }}" data-uses="{{ c.uses }}" data-uses-text="{{ c.uses_text }}"
-                      {% if movable %}draggable="true"{% endif %}>
-                    {% if can_edit_presets %}<span class="choice-grip" aria-hidden="true"{% if movable %} title="{{ _('Drag to move') }}"{% endif %}>{% if movable %}{{ icon('grip') }}{% endif %}</span>{% endif %}
-                    {% if c.built_in %}
-                      <span class="choice-name is-fixed" title="{{ _('Built in: every lab has it, first in the dropdown.') }}">{{ c.value }} <small>{{ _('built in') }}</small></span>
-                    {% elif can_edit_presets and not c.locked %}
-                      <input class="choice-name" value="{{ c.value }}" autocomplete="off" spellcheck="false"
-                             aria-label="{{ _('Rename “%(value)s”', value=c.value) }}">
-                    {% else %}
-                      <span class="choice-name is-fixed"{% if c.locked %} title="{{ _('Breeding and Breeder keep their names: the colony’s litters and its Breeders tab go by them.') }}"{% endif %}>
-                        {{ c.value }}{% if c.locked %} {{ icon('lock') }}{% endif %}</span>
-                    {% endif %}
-                    <span class="choice-uses{% if not c.uses %} is-none{% endif %}">{{ c.uses_text }}</span>
-                    {% if can_edit_presets and not c.built_in %}
-                      <button type="button" class="choice-remove" data-remove aria-label="{{ _('Remove “%(value)s”', value=c.value) }}"
-                              title="{{ _('Remove') }}">{{ icon('close') }}</button>
-                    {% endif %}
-                  </li>
-                {% endfor %}
-              </ol>
-            {% else %}
-              <p class="choices-empty">{{ _('No choices yet.') }}</p>
-            {% endif %}
-            {% if can_edit_presets %}
-              <form class="choice-add" data-add="{{ col.key }}">
-                {{ icon('plus') }}
-                <textarea name="option_value" rows="1" placeholder="{{ _('Add a choice…') }}" aria-label="{{ _('Add a choice to %(column)s', column=col.label) }}"></textarea>
-                <button type="submit" class="btn btn-sm btn-primary">{{ _('Add') }}</button>
-              </form>
-              <p class="choices-hint">{{ _('Enter adds it. Paste several lines to add them all at once.') }}</p>
-            {% endif %}
-            {% if col.loose %}
-              <section class="choices-loose">
-                <h4>{{ _('In the records, but not a choice') }}</h4>
-                <ul>
-                  {% for l in col.loose %}
-                    <li><b>{{ l.value }}</b><small>{{ l.uses_text }}</small>
-                      {% if can_edit_presets %}<button type="button" class="btn btn-sm btn-ghost" data-adopt="{{ l.value }}" data-field="{{ col.key }}">{{ icon('plus') }} {{ _('Make it a choice') }}</button>{% endif %}
-                    </li>
-                  {% endfor %}
-                </ul>
-              </section>
-            {% endif %}
-          </div>
-        {% endfor %}
-      </section>
-
-      {# Removing a choice the records hold: leave them as they are, or put
-         another choice in its place there. #}
-      <dialog class="record-dialog record-dialog-narrow" id="choice-remove-dialog" aria-labelledby="choice-remove-title">
-        <form method="dialog">
-          <header class="record-dialog-head"><div><h3 id="choice-remove-title"></h3></div></header>
-          <div class="record-dialog-body">
-            <p class="record-wide" data-remove-text></p>
-            <label class="record-wide">{{ _('On those records') }}
-              <select name="replace_with" data-remove-with></select>
-            </label>
-          </div>
-          <footer class="record-dialog-foot">
-            <button type="button" class="btn" data-remove-cancel>{{ _('Cancel') }}</button>
-            <button type="submit" class="btn btn-danger" value="remove">{{ _('Remove') }}</button>
-          </footer>
-        </form>
-      </dialog>
-      <script src="{{ url_for('static', filename='choices.js') }}?v={{ asset_version('choices.js') }}" defer></script>
     {% endif %}
     {% if active_view in ("mice", "cages") %}
       {# New / open mouse. The same dialog shows every field at full width,
@@ -1339,6 +1232,7 @@
       <input type="hidden" name="early" value="">
       {# A cage with two litters waiting: which one is weaned (the oldest first). #}
       <label id="wean-which" hidden>{{ _('Litter') }} <select name="litter" disabled></select></label>
+      <div data-row-list>
       <div class="table-wrap">
         <table class="dense-table fit-table" id="wean-rows-table">
           <thead>
@@ -1347,13 +1241,13 @@
               <th>{{ _('Sex') }}</th>
               <th>{{ _('Card (new cage)') }}</th>
               <th>{{ _('Existing cage') }}</th>
-              <th></th>
             </tr>
           </thead>
-          <tbody id="wean-rows-body"></tbody>
+          <tbody id="wean-rows-body" data-rows></tbody>
         </table>
       </div>
-      <button type="button" class="btn btn-ghost self-start" data-on-click="addWeanRow">{{ icon('plus') }} {{ _('Add row') }}</button>
+      <button type="button" class="btn btn-ghost self-start" data-on-click="addWeanRow" data-row-add>{{ icon('plus') }} {{ _('Add row') }}</button>
+      </div>
     </div>
     <footer class="record-dialog-foot">
       <button type="submit" id="wean-submit-self" class="btn mr-auto" formmethod="post" title="{{ _('Marks the litter weaned and moves no one: you move the pups yourself') }}">{{ _('Mark weaned, move pups later') }}</button>

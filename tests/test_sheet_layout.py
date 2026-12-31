@@ -145,7 +145,9 @@ class QuickAdd(AppTestCase):
     def test_where_a_record_needs_a_name_first_it_opens_the_form(self):
         html = self.get_ok(self.a, "/colony?view=strains")
         bar = html[html.index('<div class="dt-bottom-bar">'):]
-        self.assertIn('data-record-edit="strain-dialog"', bar[:600])
+        # The toolbar's New opens the form; the bottom bar doesn't repeat it.
+        self.assertIn('data-record-edit="strain-dialog"', html[:html.index('<div class="dt-bottom-bar">')])
+        self.assertNotIn('data-record-edit="strain-dialog"', bar[:600])
 
 
 class CageNumber(AppTestCase):

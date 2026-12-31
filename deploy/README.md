@@ -198,7 +198,7 @@ The `backup` service runs nightly at `BACKUP_TIME`, and once when it starts:
    `.tar.gz.age`), so a backup that leaks can't be read. The app writes the
    key into its own `labkey` volume, never into a backup; the weekly test and
    `restore.sh` open the backups with it. An admin keeps the lab's
-   **recovery key** (Settings → Your data → Lab key): on a new machine it is
+   **recovery key** (Settings → Backups & devices → Lab key): on a new machine it is
    the only way to open them (`RUNBOOK.md`, *The server is lost*).
 4. The newest `KEEP_LOCAL` of each are kept in `BACKUP_DIR` (default
    `deploy/backups/`). Put that on a different disk if you can.

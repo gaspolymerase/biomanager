@@ -22,7 +22,7 @@ from sqlalchemy import delete, select
 from . import assistant_tools as tools
 from .db import SessionLocal
 from .models import AiConversation, AiMessage, ApiToken
-from . import ai_blocks, ai_cli, ai_feed as feed, ai_providers as providers, ai_settings
+from . import ai_blocks, ai_cli, ai_context, ai_feed as feed, ai_memory, ai_providers as providers, ai_settings
 
 MAX_STEPS = 12               # model calls in one turn
 TOOL_TEXT_MAX = 12000        # characters of a tool's answer the model is sent
@@ -73,9 +73,27 @@ def tool_label(name: str) -> str:
     return TITLES.get(name) or name.replace("_", " ").capitalize()
 
 
-def history(session, conversation_id: int) -> list[dict]:
+SUMMARY_HEAD = ("This conversation is long: what was said before the messages below is summarised here (the "
+                "person still sees all of it).\n")
+SUMMARISE = """\
+You keep the notes of a conversation between a person and the AI panel in BioManager, their lab's database. \
+Write a summary of the conversation below for the AI to carry on from: what the person wants and why, what was \
+decided, the records read or found with their references (mouse numbers, cage codes, experiment and notebook page \
+ids) and what mattered in them, the proposals made and whether they were approved, and what is still open. Keep \
+numbers, ids, doses and dates exactly. Short lines, at most 300 words, in the language the person writes in. \
+Write only the summary."""
+
+
+def history(session, conversation_id: int, after: int = 0) -> list[dict]:
+    return [m for _id, m in _rows(session, conversation_id, after)]
+
+
+def _rows(session, conversation_id: int, after: int = 0) -> list[tuple[int, dict]]:
+    """The conversation's messages after message `after`, as the model is
+    sent them, each with its id."""
     out = []
-    for m in session.scalars(select(AiMessage).where(AiMessage.conversation_id_fk == conversation_id)
+    for m in session.scalars(select(AiMessage).where(AiMessage.conversation_id_fk == conversation_id,
+                                                     AiMessage.id > after)
                              .order_by(AiMessage.id)):
         if m.role == "assistant":
             msg = {"role": "assistant", "content": m.content or ""}
@@ -85,12 +103,70 @@ def history(session, conversation_id: int) -> list[dict]:
                                       "function": {"name": c["name"],
                                                    "arguments": json.dumps(c.get("arguments") or {})}}
                                      for c in calls]
-            out.append(msg)
+            out.append((m.id, msg))
         elif m.role == "tool":
-            out.append({"role": "tool", "tool_call_id": m.tool_call_id, "content": m.content or ""})
+            out.append((m.id, {"role": "tool", "tool_call_id": m.tool_call_id, "content": m.content or ""}))
         else:
-            out.append({"role": "user", "content": with_attachments(m.content or "", attachments(m))})
+            out.append((m.id, {"role": "user", "content": with_attachments(m.content or "", attachments(m))}))
     return out
+
+
+def prompt(session, conversation_id: int, context: dict | None, limit: int) -> tuple[list[dict], dict | None]:
+    """What the model is sent for this turn (each call fits it to the
+    budget, ai_context.fit), and the summary to write once the turn is over
+    when the conversation has grown long: {upto, transcript}, or None. The
+    panel is told when the conversation is long."""
+    conv = session.get(AiConversation, conversation_id)
+    system = system_prompt(context)
+    rows = _rows(session, conversation_id, conv.summary_upto or 0)
+    asking = next((m["content"] for _id, m in reversed(rows) if m["role"] == "user"), "")
+    remembered = ai_memory.for_prompt(session, conv.owner_username,
+                                      " ".join([str(asking), (context or {}).get("title") or ""]))
+    if remembered:
+        system += "\n\n" + remembered
+    if conv.summary:
+        system += "\n\n" + SUMMARY_HEAD + conv.summary
+    messages = [{"role": "system", "content": system}, *(m for _id, m in rows)]
+    due = None
+    if ai_context.is_long(messages, limit):
+        starts = [i for i, (_id, m) in enumerate(rows) if m["role"] == "user"]
+        cut = starts[-ai_context.KEEP_TURNS] if len(starts) > ai_context.KEEP_TURNS else 0
+        # Enough not yet summarised to be worth a call (not the last turns alone being long).
+        if cut and ai_context.size([m for _id, m in rows[:cut]]) > ai_context.SUMMARISE_OVER * limit:
+            due = {"upto": rows[cut - 1][0],
+                   "transcript": ai_context.transcript([m for _id, m in rows[:cut]], conv.summary,
+                                                       int(limit * 0.7))}
+    if conv.summary or due:
+        feed.emit(conversation_id, "context", long=True)
+    return messages, due
+
+
+def write_summary(provider, transcript: str, out=None) -> str:
+    """The model's summary of `transcript` (ai_context.transcript)."""
+    text = ""
+    for ev in provider.stream([{"role": "system", "content": SUMMARISE}, {"role": "user", "content": transcript}],
+                              []):
+        if ev["type"] == "text":
+            text += ev["delta"]
+        elif ev["type"] == "usage" and out is not None:
+            out.usage(ev.get("input", 0), ev.get("output", 0))
+    return providers.strip_thinking(text).strip()[:8000]
+
+
+def keep_summary(conversation_id: int, text: str, upto: int) -> bool:
+    """A summary of the conversation up to message `upto`, kept unless it
+    covers less than the one there is."""
+    if not text or upto <= 0:
+        return False
+    with SessionLocal() as s:
+        conv = s.get(AiConversation, conversation_id)
+        known = s.scalar(select(AiMessage.id).where(AiMessage.id == upto,
+                                                    AiMessage.conversation_id_fk == conversation_id))
+        if conv is None or known is None or upto <= (conv.summary_upto or 0):
+            return False
+        conv.summary, conv.summary_upto = text, upto
+        s.commit()
+    return True
 
 
 def attachments(m) -> list[dict]:
@@ -228,20 +304,21 @@ def run_turn(app, conversation_id: int, user_id: int, base_url: str, context: di
                     if not key and ai_settings.needs_key(model["provider"]):
                         raise providers.ProviderError("Add your API key in Settings → AI panel first.")
             token_id, raw = _make_token(s, user_id, model.get("model", ""))
-            messages = [{"role": "system", "content": system_prompt(context)}, *history(s, conversation_id)]
+            limit = ai_context.budget(model["provider"])
+            messages, due = prompt(s, conversation_id, context, limit)
         if ai_cli.is_cli(model["provider"]) or isinstance(providers.override, ai_cli.CliProvider):
             # The person's own CLI: it calls BioManager's tools itself, over MCP.
             provider = providers.override or ai_cli.CliProvider(
                 model["provider"], model.get("model", ""), base_url.rstrip("/") + "/api/v1/mcp", raw,
                 stopping=lambda: _stopping(conversation_id),
                 effort=model.get("effort", "") if ai_settings.takes_effort(model["provider"]) else "")
-            reason = _cli_loop(provider, conversation_id, messages)
+            reason = _cli_loop(provider, conversation_id, ai_context.fit(messages, limit)[0])
         else:
             provider = providers.for_settings(model, key)
             with app.app_context():
                 api = ThreadApi(app, base_url, raw)
                 specs = tool_specs(api)
-                reason = _loop(api, provider, conversation_id, messages, specs)
+                reason = _loop(api, provider, conversation_id, messages, specs, limit=limit, summarise=due)
     except providers.ProviderError as e:
         feed.emit(conversation_id, "error", message=str(e))
         reason = "error"
@@ -275,11 +352,15 @@ def relayed_job(conversation_id: int, user_id: int, context: dict | None = None)
     with SessionLocal() as s:
         conv = s.get(AiConversation, conversation_id)
         token_id, raw = _make_token(s, user_id, "desktop")
-        messages = [{"role": "system", "content": system_prompt(context)}, *history(s, conversation_id)]
+        # The desktop fits them to the window of the model it calls (ai_context).
+        messages, due = prompt(s, conversation_id, context, min(ai_context.BUDGETS.values()))
         from .ai_relay import regions_allowed
         regions = sorted(regions_allowed(s, conv.owner_username))
-    return {"conversation": conversation_id, "token": raw, "token_id": token_id, "mcp_path": "/api/v1/mcp",
-            "regions": regions, "messages": messages}
+    job = {"conversation": conversation_id, "token": raw, "token_id": token_id, "mcp_path": "/api/v1/mcp",
+           "regions": regions, "messages": messages}
+    if due:
+        job["summarise"] = due
+    return job
 
 
 def _save(conversation_id: int, **fields) -> None:
@@ -288,16 +369,19 @@ def _save(conversation_id: int, **fields) -> None:
         s.commit()
 
 
-def _loop(api, provider, conversation_id: int, messages: list[dict], specs: list[dict], out=None) -> str:
+def _loop(api, provider, conversation_id: int, messages: list[dict], specs: list[dict], out=None,
+          limit: int = ai_context.DEFAULT_BUDGET, summarise: dict | None = None) -> str:
     """A turn of a model called directly (a key, a model in the lab), its
     tools called here; each step to `out` (Here by default; on a desktop
     running the turn for a lab server, ai_relay.Remote). `messages` grows
-    with the turn, so another model can take over where this one stopped."""
+    with the turn, so another model can take over where this one stopped;
+    each call is sent what fits `limit` (ai_context.fit). `summarise`
+    (prompt's) is written once the reply is done."""
     out = out or Here(conversation_id)
     for _step in range(MAX_STEPS):
         writer = _Writer(conversation_id, out)
         calls = []
-        for ev in provider.stream(messages, specs):
+        for ev in provider.stream(ai_context.fit(messages, limit)[0], specs):
             if ev["type"] == "text":
                 writer.add(ev["delta"])
             elif ev["type"] == "tool_call":
@@ -316,6 +400,8 @@ def _loop(api, provider, conversation_id: int, messages: list[dict], specs: list
                                  for c in calls]
         messages.append(msg)
         if not calls:
+            if summarise and not out.stopping():
+                _summarise(provider, summarise, out)
             return "done"
         for c in calls:
             if out.stopping():
@@ -331,6 +417,17 @@ def _loop(api, provider, conversation_id: int, messages: list[dict], specs: list
             return "stopped"
     out.error(f"Stopped after {MAX_STEPS} steps; ask again to go on.")
     return "limit"
+
+
+def _summarise(provider, due: dict, out) -> None:
+    """The conversation so far, summarised for its next turns; a model that
+    can't is no reason to fail the turn, which is answered already."""
+    try:
+        out.note(summarising=True)
+        out.summary(write_summary(provider, due.get("transcript") or "", out), int(due.get("upto") or 0))
+    except Exception:  # noqa: BLE001 - the next turn sends what fits instead
+        import logging
+        logging.getLogger(__name__).warning("AI panel: the conversation's summary wasn't written", exc_info=True)
 
 
 def _answer_skipped(conversation_id: int, messages: list[dict], calls: list[dict], out=None) -> None:
@@ -418,6 +515,14 @@ class Here:
 
     def error(self, message: str) -> None:
         feed.emit(self.cid, "error", message=message)
+
+    def note(self, **data) -> None:
+        """How long the conversation is (the panel's notice), or that it is
+        being summarised."""
+        feed.emit(self.cid, "context", **{k: bool(v) for k, v in data.items() if k in ("long", "summarising")})
+
+    def summary(self, text: str, upto: int) -> None:
+        keep_summary(self.cid, text, upto)
 
     def model(self, label: str, switched: bool, provider: str = "", base_url: str = "") -> bool:
         """Which model answers; said in the panel when another took over.

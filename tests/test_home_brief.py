@@ -27,9 +27,13 @@ class BriefTests(AppTestCase):
         self.assertEqual(brief["today"], [])
 
     def test_home_opens_with_it(self):
-        html = self.get_ok(client_for(make_user()), "/home")
-        self.assertIn('class="home-brief"', html)
-        self.assertIn("Daily brief", html)
+        # Overview draws it as its first panel; Timeline and By place, as a line on top.
+        who = client_for(make_user())
+        html = self.get_ok(who, "/home")
+        self.assertIn('aria-label="Daily brief"', html)
+        self.assertNotIn('class="home-brief"', html)
+        self.post(who, "/home/layout", {"layout": "tracks"})
+        self.assertIn('class="home-brief"', self.get_ok(who, "/home"))
 
 
 def tracked(title, due, status, track):
@@ -56,13 +60,13 @@ class OverviewBentoTests(AppTestCase):
         self.assertEqual(today["dots"], ["event", "colony"])         # the overdue weaning shows on today
         self.assertEqual(next(d for d in days if d["date"] == TODAY + timedelta(days=1))["dots"], ["colony"])
 
-    def test_today_lists_todays_work_first_then_what_is_overdue_and_due_to_dos(self):
+    def test_today_lists_your_to_dos_and_todays_work_first_then_what_is_overdue(self):
         week = self.week([tracked("Wean 101", TODAY - timedelta(days=3), "overdue", "colony:wean"),
                           tracked("Talk", TODAY, "today", "calendar"),
                           tracked("Later", TODAY + timedelta(days=2), "soon", "calendar")],
                          todos=[{"title": "Order primers", "due": TODAY, "overdue": False}])
-        self.assertEqual([r["title"] for r in week["today"]], ["Talk", "Order primers", "Wean 101"])
-        self.assertEqual([r["kind"] for r in week["today"]], ["Calendar", "To-do", "Mouse colony"])
+        self.assertEqual([r["title"] for r in week["today"]], ["Order primers", "Talk", "Wean 101"])
+        self.assertEqual([r["kind"] for r in week["today"]], ["To-do", "Calendar", "Mouse colony"])
 
     def test_needs_a_look_gives_each_animal_a_short_tag(self):
         view = {"groups": [
@@ -75,6 +79,6 @@ class OverviewBentoTests(AppTestCase):
 
     def test_overview_draws_the_bento(self):
         html = self.get_ok(client_for(make_user()), "/home")
-        for part in ('aria-label="This week"', 'class="home-week"', 'aria-label="Your databases"',
+        for part in ('aria-label="Daily brief"', 'class="home-week"', 'aria-label="Your databases"',
                      'aria-label="Notebook"'):
             self.assertIn(part, html)

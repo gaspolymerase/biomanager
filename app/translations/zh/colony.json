@@ -285,13 +285,11 @@
   "Its owner": "原负责人",
   "Yours": "你的",
   "No mice in this breeder cage.": "这个种鼠笼里没有小鼠。",
-  "Group mice into cohorts under a shared treatment plan. Each experiment tracks its mice, what is done to them day by day, and their body weights; only its creator (or an admin) can change it.": "把小鼠编成队列，按同一处理方案进行实验。每个实验记录其小鼠、每天对它们做的处理以及体重；只有创建者（或管理员）可以修改。",
   "Experiment name (e.g. 6-OHDA cohort 1)": "实验名称（如 6-OHDA 队列 1）",
   "Experiment name": "实验名称",
   "Start with a cage’s mice (optional)": "从某个笼的小鼠开始（可选）",
   "Start with the mice of cage": "从该笼的小鼠开始",
   "Start date": "开始日期",
-  "Treatment (e.g. drug X 10 mg/kg, qd × 14d)": "处理（如药物 X 10 mg/kg，qd × 14d）",
   "Treatment": "处理",
   "New experiment": "新建实验",
   "Show experiments": "显示实验",
@@ -447,6 +445,6 @@
   "Select litter %(id)s": "选择窝 %(id)s",
   "Select all visible litters": "选择所有可见的窝",
   "Delete litter %(id)s": "删除窝 %(id)s",
-  "Delete litter %(id)s? A litter that still has mice is kept. Undo from Batch history.": "删除窝 %(id)s？还有小鼠的窝会保留。可以在批量操作记录中撤销。",
-  "Delete {n} litter(s)? A litter that still has mice is kept. Undo from Batch history.": "删除 {n} 窝？还有小鼠的窝会保留。可以在批量操作记录中撤销。"
+  "Mice in groups: what is done to them each day, and their weights.": "分组的小鼠：每天对它们做了什么，以及它们的体重。",
+  "The mouse’s strain or background, such as C57BL/6J.": "小鼠的品系或背景，例如 C57BL/6J。"
 }

@@ -156,16 +156,16 @@
     <p class="result">BioManager opens the lab as it was when that backup was made.</p>
     <div class="callout warn"><b>Newer changes aren't in a backup</b>Everything entered since the backup was made is not in it. Keep the
       file you moved aside until you are sure.</div>
-    <div class="callout note"><b>A lab set aside with Start a new lab</b><b>Bring back a lab set aside</b> (<b>Settings → Lab</b>, the sign-in,
+    <div class="callout note"><b>A lab set aside with Start a new lab</b><b>Bring back a lab set aside</b> (<b>Settings → General</b>, under <b>Lab</b>; the sign-in;
       or a new lab's first page) lists them; choose one and close BioManager, and it comes back the next time it opens. The lab there
       now is set aside in its place, so this can be undone the same way. They are kept in <code>data/old-labs/</code>.</div>
     <h2 id="lab-server">On a lab server</h2>
     <p>A server backs up every night and restores the newest backup every week to prove it works. Restoring is one command, run by whoever
       looks after the server, and never deletes what it replaces: see <code>deploy/RUNBOOK.md</code> in the server bundle and
-      <a href="../server.html#safe">Keeping the data safe</a>. For a mistake in a bulk change, <b>Settings → History → Undo</b> is enough.</p>
+      <a href="../server.html#safe">Keeping the data safe</a>. For a mistake in a bulk change, <b>Undo</b> in <b>Batch history</b> (in the account menu) is enough.</p>
     <p>The backups are locked with <a href="your-data.html#lab-key">the lab's key</a>, so a backup that leaks can't be read. On the
       same server they open by themselves. On a new machine, which doesn't have the key, the restore is given the lab's recovery key
-      (the runbook says how); once the lab is back, an admin enters the recovery key under <b>Settings → Your data → Lab key → A lab
+      (the runbook says how); once the lab is back, an admin enters the recovery key under <b>Settings → Backups &amp; devices → Lab key → A lab
       back without its key</b>, so the lab files and copies it locked open there again.</p>
     <section class="trouble">
       <h2 id="troubleshooting">Troubleshooting</h2>

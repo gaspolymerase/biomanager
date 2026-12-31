@@ -55,9 +55,8 @@ The suite takes about half an hour in one process, so start it in the
 background and carry on. `tests/base.py` gives each process its own
 database and folders.
 
-Two failures are expected in a container running as **root**:
-`test_lab_key.ForTheBackups` checks a folder it cannot write. It passes in
-CI. Anything else that fails is yours.
+The whole suite passes, as root in a container too. Anything that fails is
+yours.
 
 Don't edit files while a background suite runs: tests read the working
 tree, and the results come out meaningless.

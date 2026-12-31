@@ -42,13 +42,12 @@
   "Only an admin, or whoever created %(name)s, can renumber it.": "只有管理员或 %(name)s 的创建者可以为它重新编号。",
   "Labels printed before show the old numbers; their QR codes still open the right items.": "之前打印的标签显示的是旧编号；标签上的二维码仍能打开正确的记录。",
   "Signed pages keep the old numbers in their links: %(pages)s.": "已签署的页面中的链接保留旧编号：%(pages)s。",
-  "Renumbered %(num)s %(noun)s. Batch history can undo it.": "已为 %(num)s 条%(noun)s重新编号。可在批量操作记录中撤销。",
-  "Renumbered %(num)s %(nouns)s. Batch history can undo it.": "已为 %(num)s 条%(nouns)s重新编号。可在批量操作记录中撤销。",
+  "Renumbered %(num)s %(noun)s.": "已为 %(num)s 条%(noun)s重新编号。",
+  "Renumbered %(num)s %(nouns)s.": "已为 %(num)s 条%(nouns)s重新编号。",
   "Give every %(noun)s a new #, in the order of a column or as the number in its name": "按某一列的顺序或名称中的数字，给每条%(noun)s一个新编号",
   "Renumber": "重新编号",
   "%(name)s · Renumber": "%(name)s · 重新编号",
   "Renumber %(name)s": "为 %(name)s 重新编号",
-  "Give every record a new #, in the order of one of its columns or as the number in its name. See each change before it is made; Batch history can undo it.": "按某一列的顺序或名称中的数字，给每条记录一个新编号。每处更改都会先列出来再执行；可在批量操作记录中撤销。",
   "Number them by": "编号依据",
   "Sort order": "排列顺序",
   "Ascending (1 first)": "升序（1 在前）",
@@ -90,5 +89,6 @@
   "Give the template's text or a page to make it from, not both.": "请给出模板的内容，或者用来生成模板的页面，二者选一。",
   "structure_only is for a template made from a page: give from_page too.": "structure_only 只用于从页面生成的模板：请同时给出 from_page。",
   "A template needs its text, or a page to make it from.": "模板需要内容，或者一个用来生成它的页面。",
-  "You already have a template called “%(title)s”: give another title, or replace to save over it.": "你已经有一个名为“%(title)s”的模板了：请换一个标题，或者用 replace 覆盖保存。"
+  "You already have a template called “%(title)s”: give another title, or replace to save over it.": "你已经有一个名为“%(title)s”的模板了：请换一个标题，或者用 replace 覆盖保存。",
+  "Give every record a new #; Batch history can undo it.": "给每条记录一个新编号；可在批量操作记录中撤销。"
 }

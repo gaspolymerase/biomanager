@@ -1176,6 +1176,7 @@ def render_page(experiment_id: int):
             abort(404)
         data = payload(s, exp, place)
         info = {"id": exp.id, "name": exp.name, "description": exp.description, "treatment_plan": exp.treatment_plan,
+                "conclusion": exp.conclusion or "",
                 "status": exp.status, "owner": exp.owner_username, "editable": data["editable"],
                 "start_date": data["start_date"], "end_date": exp.end_date.isoformat() if exp.end_date else "",
                 "folder_id": exp.folder_id, "folder": projects.folder_ref(exp.folder_id, projects.load_tree(s))}
@@ -1409,7 +1410,7 @@ def update(experiment_id: int):
                 return jsonify({"ok": False, "error": gettext("“%(test)s” is not a test the app runs.", test=planned_test)}), 409
         was = {"readout": plan.readout_text(readout_of(exp, place)), "readout_day": str(exp.readout_day or ""),
                "test": plan.test_name(exp.planned_test or "")}
-        for name in ("name", "description", "treatment_plan"):
+        for name in ("name", "description", "treatment_plan", "conclusion"):
             if name in form:
                 value = (form.get(name) or "").strip() if name == "name" else form.get(name, "")
                 if name != "name" or value:
@@ -1837,8 +1838,8 @@ def delete_measure(experiment_id: int, measure_id: int):
             exp.updated_at = datetime.utcnow()
         s.commit()
         s.refresh(exp)
-        return jsonify({"ok": True, "message": ngettext("Deleted %(measure)s and its %(num)s reading. Batch history can undo it.",
-                                                        "Deleted %(measure)s and its %(num)s readings. Batch history can undo it.",
+        return jsonify({"ok": True, "message": ngettext("Deleted %(measure)s and its %(num)s reading.",
+                                                        "Deleted %(measure)s and its %(num)s readings.",
                                                         len(rows), measure=m["label"]),
                         **payload(s, exp, place)})
 

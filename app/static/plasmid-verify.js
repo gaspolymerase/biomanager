@@ -25,8 +25,9 @@
   function get(url) {
     return fetch(url, { headers: { 'X-Requested-With': 'fetch' } }).then((r) => r.json());
   }
-  function post(url, body) {
-    return fetch(url, { method: 'POST', body, headers: { 'X-Requested-With': 'fetch' } })
+  // `leaving`: sent as the page goes, so it must outlive it.
+  function post(url, body, leaving) {
+    return fetch(url, { method: 'POST', body, keepalive: Boolean(leaving), headers: { 'X-Requested-With': 'fetch' } })
       .then((r) => r.json().catch(() => ({ ok: false, error: t('The server answered %(status)s.', { status: r.status }) })))
       .catch(() => ({ ok: false, error: t('The server did not answer. Check the connection and try again.') }));
   }
@@ -55,10 +56,15 @@
       <div>${next.primers.map((p) => `<a href="${esc(p.url)}">${esc(p.name)}</a> <span class="text-muted">${esc(p.where)}</span>`).join('<br>')}</div>`;
   }
 
+  // Clones removed here but not yet in the lab, while their toast offers
+  // Undo (BiomanagerShell.removeLater); kept once gone.
+  const goingClones = new Set();
+  const kept = (clones) => (clones || []).filter((c) => !goingClones.has(c.id));
+
   function load(openId) {
     return get(urls.list).then((j) => {
       if (!j.ok) return;
-      state.clones = j.clones;
+      state.clones = kept(j.clones);
       state.canEdit = j.can_edit;
       state.loaded = true;
       drawClones();
@@ -240,7 +246,7 @@
       (j.problems || []).forEach((p) => say(p, 'error'));
       form.reset();
       if (j.made && j.made.length) {
-        state.clones = j.clones;
+        state.clones = kept(j.clones);
         load(j.made[0]);
       } else {
         show(j.report, j.summary, null);
@@ -280,7 +286,7 @@
       post(idUrl('accept', accept.dataset.accept), body).then((j) => {
         if (!j.ok) { say(j.error, 'error'); return; }
         say(j.message);
-        state.clones = j.clones;
+        state.clones = kept(j.clones);
         pill(j.verified);
         drawClones();
         drawSummary(state.clones.find((c) => c.id === state.open));
@@ -289,17 +295,15 @@
     }
     const remove = e.target.closest('[data-remove]');
     if (remove) {
-      const c = state.clones.find((x) => x.id === Number(remove.dataset.remove));
-      window.BioDialog.confirm(t('Remove %(clone)s? Its reads stay in the plasmid’s files.', { clone: c ? c.label : '' }),
-        { title: t('Remove a clone'), okLabel: t('Remove') }).then((yes) => {
-        if (!yes) return;
-        post(idUrl('remove', remove.dataset.remove), new FormData()).then((j) => {
-          if (!j.ok) { say(j.error, 'error'); return; }
-          say(j.message);
-          state.open = null;
-          pill(j.verified);
-          load();
-        });
+      const id = Number(remove.dataset.remove);
+      const c = state.clones.find((x) => x.id === id);
+      window.BiomanagerShell.removeLater(t('Removed %(clone)s. Its reads stay in the plasmid’s files.', { clone: c ? c.label : '' }), {
+        hide: () => { goingClones.add(id); if (state.open === id) state.open = null; load(); },
+        show: () => { goingClones.delete(id); load(id); },
+        send: (leaving) => post(idUrl('remove', id), new FormData(), leaving).then((j) => {
+          if (!j.ok) throw new Error(j.error);
+          if (!leaving) { pill(j.verified); load(); }
+        }),
       });
     }
   });

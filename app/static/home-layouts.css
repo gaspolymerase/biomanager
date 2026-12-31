@@ -136,7 +136,7 @@
 }
 a.trk-lab:hover .trk-name { color: var(--color-brand-700); }
 .trk-group {
-  font-size: 11px;
+  font-size: 11px; letter-spacing: 0.006em;
   color: var(--color-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -149,13 +149,13 @@ a.trk-lab:hover .trk-name { color: var(--color-brand-700); }
   font-size: 13px;
   font-weight: 500;
 }
-.trk-name small { font-size: 11px; font-weight: 600; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.trk-name small { font-size: 11px; letter-spacing: 0.006em; font-weight: 600; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 
 .trk-ruler-row { position: sticky; top: 0; z-index: 3; background: var(--color-surface); }
 .trk-ruler {
   display: grid;
   grid-template-columns: repeat(var(--span), minmax(0, 1fr));
-  font-size: 11px;
+  font-size: 11px; letter-spacing: 0.006em;
   color: var(--color-muted);
 }
 .trk-day {
@@ -268,7 +268,7 @@ a.trk-lab:hover .trk-name { color: var(--color-brand-700); }
 .trk-now-title, .trk-now-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trk-now-title { font-size: 13px; font-weight: 500; }
 .trk-now-sub { font-size: 12px; color: var(--color-muted); }
-.trk-now-when { flex: none; font-size: 11px; font-weight: 600; color: var(--color-warn-700); }
+.trk-now-when { flex: none; font-size: 11px; letter-spacing: 0.006em; font-weight: 600; color: var(--color-warn-700); }
 .trk-now-when[data-status="overdue"] { color: var(--color-danger-700); }
 .trk-busy {
   display: grid;
@@ -345,7 +345,7 @@ a.trk-lab:hover .trk-name { color: var(--color-brand-700); }
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--color-info-50);
-  font-size: 11px;
+  font-size: 11px; letter-spacing: 0.006em;
   font-weight: 600;
   color: var(--color-info-600);
 }
@@ -355,7 +355,7 @@ a.trk-lab:hover .trk-name { color: var(--color-brand-700); }
   border-radius: 50%;
   background: var(--color-brand-600);
   color: #fff;
-  font-size: 10px;
+  font-size: 10px; letter-spacing: 0.012em;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -403,7 +403,7 @@ a.trk-lab:hover .trk-name { color: var(--color-brand-700); }
   border-radius: 50%;
   background: var(--color-ink);
   color: var(--color-surface);
-  font-size: 10px;
+  font-size: 10px; letter-spacing: 0.012em;
   font-weight: 700;
   font-style: normal;
   font-variant-numeric: tabular-nums;
@@ -458,7 +458,7 @@ a.trk-lab:hover .trk-name { color: var(--color-brand-700); }
 .frz-hw, .frz-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frz-hw { font-size: 13px; font-weight: 500; }
 .frz-meta { font-size: 12px; color: var(--color-muted); }
-.frz-when { flex: none; font-size: 11px; font-weight: 600; color: var(--color-ink-soft); }
+.frz-when { flex: none; font-size: 11px; letter-spacing: 0.006em; font-weight: 600; color: var(--color-ink-soft); }
 .frz-tape[data-status="overdue"] .frz-when { color: var(--color-danger-700); }
 .frz-tape[data-status="today"] .frz-when { color: var(--color-warn-700); }
 .frz-pull-empty { margin: 0; padding: 0 8px 8px; font-size: 13px; color: var(--color-muted); }
@@ -607,7 +607,7 @@ body:has(.home-page) .toolbar-sub {
   -webkit-user-select: none;
 }
 .home-map-card .home-map-name { font-weight: 500; }
-.home-map-card.is-new { animation: home-map-new 0.9s ease-out; }
+.home-map-card.is-new { animation: home-map-new var(--dur-linger) ease-out; }
 @keyframes home-map-new {
   from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-600) 45%, transparent); }
   to { box-shadow: 0 0 0 3px transparent; }

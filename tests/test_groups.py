@@ -239,8 +239,7 @@ class TodoTests(GroupCase):
                                              "start": today, "isAllday": True})
         self.o.post("/calendar/items", json={"kind": "task", "title": lab_job, "audience": "1",
                                              "start": today, "isAllday": True})
-        for client in (self.m, self.o):
-            self.post(client, "/home/cards", {"order": ["todos"], "show": ["todos"]})
+        # In Home's daily brief, whatever cards are on.
         mine = self.get_ok(self.m, "/home")
         self.assertIn(group_job, mine)
         self.assertIn(lab_job, mine)

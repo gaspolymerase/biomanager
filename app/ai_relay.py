@@ -214,6 +214,10 @@ def apply(conversation_id: int, ops: list) -> dict:
             here.tool_done(_call(op["call"]), op.get("result"))
         elif kind == "usage":
             here.usage(_int(op.get("input")), _int(op.get("output")))
+        elif kind == "context":
+            here.note(long=op.get("long"), summarising=op.get("summarising"))
+        elif kind == "summary" and isinstance(op.get("text"), str):
+            here.summary(op["text"][:8000], _int(op.get("upto")))
         elif kind == "end":
             from sqlalchemy import delete
             from .api import token_hash
@@ -369,6 +373,12 @@ class Remote:
     def error(self, message: str) -> None:
         self._post([{"op": "error", "message": message}])
 
+    def note(self, **data) -> None:
+        self._post([{"op": "context", **data}])
+
+    def summary(self, text: str, upto: int) -> None:
+        self._post([{"op": "summary", "text": text, "upto": upto}])
+
     def model(self, label: str, switched: bool, provider: str = "", base_url: str = "") -> bool:
         """Which model answers, told to the server before it is called: the
         server says whether the lab allows it (its provider and, for one of
@@ -428,7 +438,7 @@ def run_here(job: dict, out, api, mcp_url: str) -> str:
     can answer (ai_accounts), and the next when its account is out of quota,
     out of credit or asked too often; each said to `out` first (`out.model`:
     the lab's server may refuse its region). Returns why it ended."""
-    from . import ai_accounts, ai_agent, ai_settings
+    from . import ai_accounts, ai_agent, ai_context, ai_settings
     from . import ai_providers as providers
     regions = set(job["regions"]) if isinstance(job.get("regions"), list) else None
     messages = list(job.get("messages") or [])
@@ -448,9 +458,11 @@ def run_here(job: dict, out, api, mcp_url: str) -> str:
         try:
             if ai_settings.is_cli(acct["provider"]):
                 provider = cli_provider(acct, entry, mcp_url, job["token"], out.stopping)
-                return ai_agent._cli_loop(provider, cid, messages, counting)
+                return ai_agent._cli_loop(provider, cid, ai_context.fit(messages, ai_context.budget(acct["provider"]))[0],
+                                          counting)
             provider = providers.for_settings(ai_accounts.model_of(acct, entry), ai_accounts.key_of(acct))
-            return ai_agent._loop(api, provider, cid, messages, ai_agent.tool_specs(api), counting)
+            return ai_agent._loop(api, provider, cid, messages, ai_agent.tool_specs(api), counting,
+                                  limit=ai_context.budget(acct["provider"]), summarise=job.get("summarise"))
         except ProviderError as e:
             if not ai_accounts.exhausted(e) or out.stopping():
                 raise

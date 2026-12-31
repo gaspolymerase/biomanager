@@ -140,15 +140,17 @@ class LabPanesTests(AppTestCase):
     def test_a_member_sees_the_lab_panes_read_only(self):
         html = self.get_ok(self.m, "/settings")
         general = html.split('id="general"', 1)[1].split('id="databases"', 1)[0]
-        self.assertIn("The whole lab’s: admins change them; you can see them.", general)
+        self.assertIn("Only admins change these.", general)
         self.assertNotIn("data-autosave-form", general)
         self.assertNotIn("Waiting to join", html)
 
     def test_old_admin_pages_open_their_pane(self):
-        for path, anchor in (("/admin/users", "people"), ("/admin/colony", "stats"), ("/admin/racks/", "racks"),
+        for path, anchor in (("/admin/users", "people"), ("/admin/racks/", "racks"),
                              ("/groups", "groups"), ("/setup", "general")):
             with self.subTest(path=path):
                 self.assertTrue(self.a.get(path).headers["Location"].endswith(f"/settings#{anchor}"))
+        # The colony's counts left Settings: the old page opens the lab's mice.
+        self.assertIn("/colony?view=mice", self.a.get("/admin/colony").headers["Location"])
 
     def test_the_sidebar_has_no_more_menu(self):
         html = self.get_ok(self.a, "/home")

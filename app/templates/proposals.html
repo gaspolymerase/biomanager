@@ -2,7 +2,7 @@
 
 {% block page_title %}{{ _('Proposed changes') }}{% endblock %}
 {% block page_heading %}{{ _('Proposed changes') }}{% endblock %}
-{% block page_subtitle %}{{ _('What an assistant proposed from your notes. Nothing changes until you approve it.') }}{% endblock %}
+{% block page_subtitle %}{{ _('What an assistant proposed. Nothing changes until you approve it.') }}{% endblock %}
 
 {% block page_actions %}
   <a class="btn" href="{{ url_for('captures.page') }}">{{ icon('note') }} {{ _('Captures') }}</a>
@@ -130,7 +130,7 @@
     <div class="card empty-state">
       {{ icon('list-check') }}
       <p>{{ _('Nothing is waiting for you.') }}</p>
-      <p class="text-[13px] text-muted">{{ _('When an assistant you connected proposes changes, they wait here for you to approve or discard.') }}</p>
+      <p class="text-[13px] text-muted">{{ _('Proposals from an assistant you connected wait here.') }}</p>
       <a class="btn mt-3" href="{{ url_for('oauth.connect_page') }}">{{ icon('sparkle') }} {{ _('Connect an AI assistant') }}</a>
     </div>
   {% endfor %}

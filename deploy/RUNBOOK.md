@@ -25,7 +25,7 @@ somewhere other than the server (a password manager note works well).
 | Settings and secrets | `/opt/biomanager/Biomanager/deploy/.env` (readable only by you) | |
 | Services | `db` (PostgreSQL 16), `app` (gunicorn), `caddy` (HTTPS), `backup` | |
 | Backups on the server | `BACKUP_DIR` in `.env` (`deploy/backups/` unless set): nightly at `BACKUP_TIME`, `KEEP_LOCAL` kept, restore-tested each `RESTORE_TEST_WEEKDAY` | |
-| The lab's key | the `labkey` volume (`/labkey` in the app, read only in `backup`): the app writes it there and every backup is locked with it (age, `.age` files), so a backup that leaks is unreadable. It is never inside a backup. Its **recovery key** is with an admin (**Settings → Your data → Lab key → Show the recovery key**), on paper or in a password manager: the only way to open a backup on a new machine | |
+| The lab's key | the `labkey` volume (`/labkey` in the app, read only in `backup`): the app writes it there and every backup is locked with it (age, `.age` files), so a backup that leaks is unreadable. It is never inside a backup. Its **recovery key** is with an admin (**Settings → Backups & devices → Lab key → Show the recovery key**), on paper or in a password manager: the only way to open a backup on a new machine | |
 | Backups elsewhere | off-site with restic, if `RESTIC_REPOSITORY` is set (its password is in your password manager, not only in `.env`); a copy on an admin's Mac, if `deploy/mac/install.sh` was run (it pulls from `/opt/biomanager/backups`; set `BIOMANAGER_SERVER_BACKUPS` to your `BACKUP_DIR` when installing it if yours is elsewhere) | |
 | Alerts | the ntfy topic in `/etc/biomanager/watchdog.env`, if `sudo deploy/host/install.sh` was run; macOS notifications from the Mac's copy | |
 | Automatic jobs | with `deploy/host/install.sh`: a check every 5 minutes, the images refreshed on Sundays at 03:30, and the updater that **Update now** in Settings starts (`host/update.sh`). The app looks for a new release once a day and tells its admins. With `cloud-init.yaml`: operating system security updates nightly, restarting at 04:30 if they need to | |
@@ -48,7 +48,7 @@ These come from the watchdog (`deploy/host/install.sh`). Without it, look at
 | **certificate** | the HTTPS certificate expires within 14 days | With `TLS=internal` or `acme`, Caddy renews it: **server** `docker compose logs caddy` says why it didn't. With `tailscale`, check HTTPS is still on in the Tailscale admin console (DNS). With `files`, put IT's new one in `deploy/certs/`. Then **server** `docker compose restart caddy` |
 | **tailscale** | the server left the Tailscale network | **server** (through the provider's console if SSH is down) `sudo tailscale up` |
 | **weekly update failed** | Sunday's image refresh stopped | Read the message. Nothing was updated if the backup failed. If the app is unhealthy after it, see [Updating went wrong](#updating-went-wrong) |
-| **update failed** | **Update now** stopped | Read the message: it names the step. Before the restart nothing changed (the old version still runs); after it, see [Updating went wrong](#updating-went-wrong). The same text is in Settings → Devices & copies, and `journalctl -u biomanager-update` has the rest |
+| **update failed** | **Update now** stopped | Read the message: it names the step. Before the restart nothing changed (the old version still runs); after it, see [Updating went wrong](#updating-went-wrong). The same text is in Settings → Backups & devices, and `journalctl -u biomanager-update` has the rest |
 | **updated to …** | **Update now** finished, and the app is healthy | Nothing |
 | Mac: **backup copy failed** | the Mac could not pull from the server | Is the Mac on the lab's network (or Tailscale)? Then `ssh <your server>` by hand; if that fails, the server is down |
 | Mac: **backups have stopped** | the server's newest backup is over 48 h old | The server is up but not backing up: as **backup** above |
@@ -222,10 +222,10 @@ The new machine needs the lab's recovery key for the restore, as there.
 ## Bringing a lab from the desktop app
 
 A server with no account yet takes a whole lab: records, accounts and
-uploaded files. In the desktop app, **Settings → Devices → Move this lab to
+uploaded files. In the desktop app, **Settings → Backups & devices → Devices → Move this lab to
 a server**, with the server's address and its setup code
 (`docker compose logs app | grep "setup code"`). Or save it there
-(**Settings → Your data → Save the whole lab**) and open the server's
+(**Settings → Backups & devices → Save the whole lab**) and open the server's
 address: **This server has no lab yet → Bring a lab from the desktop app**
 takes the `.biomanager` file. Both versions must be the same. Everything is
 checked first; if anything can't go in, nothing changes. Stored connections
@@ -271,7 +271,7 @@ checked first; if anything can't go in, nothing changes. Stored connections
 
 The server looks for a new release once a day and tells its admins. With the
 **server bundle** and `host/install.sh` run, an admin presses **Update now**
-in **Settings → Version**: it does everything below
+in **Settings → Software update**: it does everything below
 (`host/update.sh`, as root, through `biomanager-update.path`), checks the
 bundle and the image against the SHA-256 GitHub publishes, and the page
 follows it to the end. It always installs the latest release GitHub lists,

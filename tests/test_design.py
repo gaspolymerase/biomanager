@@ -1,7 +1,8 @@
 """The interface's few rules (docs/DEVELOPMENT.md → Interface design), read
 from the source so they don't drift: the app asks with its own dialog,
-never the browser's; every dialog is the app's dialog and has a name; and
-text sizes come from the type scale."""
+never the browser's; every dialog is the app's dialog and has a name;
+text sizes come from the type scale; and no template has an inline
+event handler, which the pages' script policy would block."""
 from __future__ import annotations
 
 import re
@@ -55,6 +56,18 @@ class AsksInItsOwnDialog(unittest.TestCase):
         self.assertEqual(found, [], "use BioDialog.alert / confirm / prompt (static/dialogs.js)")
 
 
+class NoInlineHandlers(unittest.TestCase):
+    # The pages' Content-Security-Policy allows only scripts with a nonce, so
+    # an onclick="…" in a template never runs: a box meant to stay ticked
+    # could be unticked. Behaviour goes in the page scripts.
+    INLINE = re.compile(r"<[a-z][^>]*[\s}]on[a-z]+\s*=\s*[\"']", re.I)
+
+    def test_no_onclick_or_other_inline_handler(self):
+        found = [_where(path, text, m.start()) for path in TEMPLATES
+                 for text in [_read(path)] for m in self.INLINE.finditer(text)]
+        self.assertEqual(found, [], "inline event handlers the browser blocks")
+
+
 class EveryDialog(unittest.TestCase):
     def test_has_a_class_and_a_name(self):
         found = []
@@ -65,6 +78,70 @@ class EveryDialog(unittest.TestCase):
                 if 'class="' not in tag or not re.search(r"\baria-label(ledby)?=", tag):
                     found.append(_where(path, text, m.start()))
         self.assertEqual(found, [], "a <dialog> needs a class (record-dialog) and aria-labelledby or aria-label")
+
+
+class Motion(unittest.TestCase):
+    """What a click opens settles without overshooting (tailwind.css
+    --ease-settle): a bounce is for something thrown, and nothing in the
+    interface is. The loading animations (loader.css) are drawings that
+    play, not the interface answering, and keep their bounce."""
+
+    CURVE = re.compile(r"cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)")
+
+    def test_no_curve_overshoots(self):
+        found = []
+        for path in STYLES:
+            if path.name == "loader.css":
+                continue
+            text = _read(path)
+            for m in self.CURVE.finditer(text):
+                y1, y2 = float(m.group(2)), float(m.group(4))
+                if not (0 <= y1 <= 1 and 0 <= y2 <= 1):
+                    found.append(_where(path, text, m.start()))
+            if "--ease-spring" in text:
+                found.append(f"{path.relative_to(ROOT)}: --ease-spring (use --ease-settle)")
+        self.assertEqual(found, [], "an interface curve overshoots: use var(--ease-settle)")
+
+    DURATION = re.compile(r"(?<![\w.-])(\d*\.?\d+)(m?s)\b")
+
+    def test_durations_are_the_motion_tokens(self):
+        """Like things move alike, and Slow motion (/design) can slow them
+        all: a transition or animation takes a --dur-* token (tailwind.css),
+        a script's animation BioMotion.ms or .lasts. A loop that plays (a
+        spinner, a loader) and a highlight that lingers a second or more
+        keep their own time; Reduce Motion's !important "none" too."""
+        found = []
+        for path in STYLES:
+            if path.name == "loader.css":
+                continue
+            text = _read(path)
+            at = 0
+            for line in text.split("\n"):
+                code = line.split("/*")[0]
+                if (("transition" in code or "animation" in code) and "infinite" not in code
+                        and "!important" not in code and not code.strip().startswith("--")):
+                    for m in self.DURATION.finditer(code):
+                        seconds = float(m.group(1)) / (1000 if m.group(2) == "ms" else 1)
+                        if seconds < 1:
+                            found.append(f"{_where(path, text, at + m.start())} {m.group(0)}")
+                    if re.search(r"\bduration-\d", code):
+                        found.append(f"{_where(path, text, at)} a Tailwind duration-<n>: use duration-(--dur-…)")
+                at += len(line) + 1
+        for path in SCRIPTS:
+            text = _read(path)
+            for m in re.finditer(r"\bduration:\s*\d", text):
+                found.append(f"{_where(path, text, m.start())} a script's own duration: use BioMotion.ms")
+        self.assertEqual(found, [], "a duration is a --dur-* token (frontend/src/tailwind.css, Motion)")
+
+    def test_reduce_motion_keeps_a_fade(self):
+        """Reduce Motion takes the movement away, not the feedback: what
+        comes and goes still fades in and out."""
+        text = _read(ROOT / "frontend" / "src" / "tailwind.css")
+        block = text[text.index("/* Reduce Motion: nothing slides"):]
+        block = block[:block.index("@keyframes fade-in")]
+        for piece in ("dialog[open]", "::backdrop", ".menu", ".toast", "animation-name: fade-in"):
+            self.assertIn(piece, block)
+        self.assertIn("reduced()", _read(APP / "static" / "dialogs.js"), "a dialog fades out under Reduce Motion")
 
 
 class TextSizes(unittest.TestCase):

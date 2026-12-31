@@ -52,7 +52,6 @@ from pathlib import Path
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from flask import session as flask_session
-from markupsafe import Markup
 from sqlalchemy import select, text
 from werkzeug.datastructures import ImmutableMultiDict
 
@@ -1764,8 +1763,8 @@ def _go(token: str, commit: bool):
             said = gettext("Imported %(count)s %(things)s from %(file)s.", count=made,
                            things=translate_value(target.nouns if made != 1 else target.noun, "import"),
                            file=payload["filename"])
-            flash(Markup.escape(said + skipped) + Markup(' <a href="%s">%s</a>') % (url_for("batches_view"),
-                                                                                    gettext("Undo")), "success")
+            # Its Undo comes with the message (base.html, take_undo_offer).
+            flash(said + skipped, "success")
             return redirect(target.back_url)
         flash(gettext("Nothing was imported: every row had a problem."), "error")
     labels = {f.key: f.label for f in target.fields}

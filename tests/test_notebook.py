@@ -1160,7 +1160,7 @@ class ProtocolLibraryTests(Notebook):
         self.assertEqual(r.status_code, 302)
         self.assertIn("/calendar?meetings=all", r.headers["Location"])
         calendar = self.get_ok(self.m, "/calendar")
-        for part in ('data-new="meeting"', 'id="cal-meetings"', "calendar-meetings.js"):
+        for part in ('id="cal-meeting-new"', 'id="cal-meetings"', "calendar-meetings.js"):
             self.assertIn(part, calendar)
 
     def test_a_built_in_protocol_reads_as_it_is_written(self):

@@ -85,8 +85,14 @@
     }
   }
 
+  // Deleted here but not yet in the lab, while their toast offers Undo
+  // (BiomanagerShell.removeLater); kept once gone, so a reload that is
+  // still on its way doesn't show them again for a moment.
+  const going = { protocols: new Set(), subscriptions: new Set() };
+
   function visible(item) {
     if (!layerOn(layerOf(item))) return false;
+    if (item.kind === 'subscription' && item.raw && going.subscriptions.has(item.raw.subId)) return false;
     if (item.kind === 'task' && item.raw && item.raw.done && !layerOn('done')) return false;
     return true;
   }
@@ -1396,7 +1402,7 @@
 
   function loadProtocols() {
     return fetch('/calendar/protocols').then((r) => (r.ok ? r.json() : null)).then((j) => {
-      if (j && j.ok) protocols = { templates: j.templates || [], runs: j.runs || [] };
+      if (j && j.ok) protocols = { templates: (j.templates || []).filter((x) => !going.protocols.has(x.id)), runs: j.runs || [] };
       renderRuns();
     });
   }
@@ -1514,8 +1520,7 @@
     li.className = 'cal-step-row';
     li.innerHTML = `<input type="number" name="step_from" value="${step.from}" min="-365" max="3650" aria-label="${t('From day')}">
       <input type="number" name="step_to" value="${step.to}" min="-365" max="3650" aria-label="${t('To day')}">
-      <input type="text" name="step_title" value="${escapeHtml(step.title)}" placeholder="${t('e.g. Tamoxifen i.p.')}" aria-label="${t('Step')}">
-      <button type="button" class="cal-icon-btn" data-remove-step aria-label="${t('Remove step')}">${svgIcon('close')}</button>`;
+      <input type="text" name="step_title" value="${escapeHtml(step.title)}" placeholder="${t('e.g. Tamoxifen i.p.')}" aria-label="${t('Step')}">`;
     $('#cal-tpl-steps').appendChild(li);
   }
   $('#cal-tpl-add-step').addEventListener('click', () => {
@@ -1524,10 +1529,6 @@
     addStepRow({ from: last + 1, to: last + 1, title: '' });
     const inputs = $$('[name="step_title"]', tplForm);
     inputs[inputs.length - 1].focus();
-  });
-  $('#cal-tpl-steps').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-remove-step]');
-    if (btn) btn.closest('li').remove();
   });
   $('#cal-tpl-steps').addEventListener('change', (e) => {
     // Typing a start day after the end day moves the end along.
@@ -1558,13 +1559,18 @@
       return undefined;
     });
   });
-  $('#cal-tpl-delete').addEventListener('click', async () => {
-    const id = tplForm.elements.id.value;
-    if (!id || !(await BioDialog.confirm(t('Delete this protocol? Runs already started keep their steps.'), { danger: true }))) return;
-    postJson(`/calendar/protocols/templates/${id}/delete`, {}).then((j) => {
-      if (!j.ok) return showError($('#cal-tpl-error'), j.error || t("Couldn't delete it."));
-      loadProtocols().then(() => editTemplate(protocols.templates[0] || null));
-      return undefined;
+  $('#cal-tpl-delete').addEventListener('click', () => {
+    const id = Number(tplForm.elements.id.value);
+    const tpl = protocols.templates.find((x) => x.id === id);
+    if (!tpl) return;
+    window.BiomanagerShell.removeLater(t('Deleted the protocol %(name)s. Runs already started keep their steps.', { name: tpl.name }), {
+      hide: () => {
+        going.protocols.add(id);
+        protocols.templates = protocols.templates.filter((x) => x.id !== id);
+        editTemplate(protocols.templates[0] || null);
+      },
+      show: () => { going.protocols.delete(id); loadProtocols().then(() => editTemplate(protocols.templates.find((x) => x.id === id) || null)); },
+      send: (leaving) => postJson(`/calendar/protocols/templates/${id}/delete`, {}, leaving).then(sent(t("Couldn't delete it."))),
     });
   });
 
@@ -1598,20 +1604,23 @@
     if (eq) f.name.focus();
   }
   $('#cal-equip-cancel-edit').addEventListener('click', () => { equipForm.reset(); editEquipment(null); });
-  $('#cal-equip-manage-list').addEventListener('click', async (e) => {
+  $('#cal-equip-manage-list').addEventListener('click', (e) => {
     const edit = e.target.closest('[data-equip-edit]');
     if (edit) {
       editEquipment((DATA.equipment || []).find((x) => x.id === Number(edit.dataset.equipEdit)));
       return;
     }
     const btn = e.target.closest('[data-retire]');
-    if (!btn || !(await BioDialog.confirm(t('Remove this instrument? Its past bookings stay on the calendar.'), { danger: true }))) return;
-    postJson(`/calendar/equipment/${btn.dataset.retire}/delete`, {}).then((j) => {
-      if (!j.ok) return showError($('#cal-equip-error'), j.error || t("Couldn't remove it."));
-      DATA.equipment = DATA.equipment.filter((x) => x.id !== Number(btn.dataset.retire));
-      renderEquipManage();
-      renderEquipment();
-      return undefined;
+    if (!btn) return;
+    const id = Number(btn.dataset.retire);
+    const at = (DATA.equipment || []).findIndex((x) => x.id === id);
+    if (at < 0) return;
+    const eq = DATA.equipment[at];
+    const redraw = () => { renderEquipManage(); renderEquipment(); };
+    window.BiomanagerShell.removeLater(t('Removed %(name)s. Its past bookings stay on the calendar.', { name: eq.name }), {
+      hide: () => { DATA.equipment = DATA.equipment.filter((x) => x.id !== id); redraw(); },
+      show: () => { DATA.equipment.splice(Math.min(at, DATA.equipment.length), 0, eq); redraw(); },
+      send: (leaving) => postJson(`/calendar/equipment/${id}/delete`, {}, leaving).then(sent(t("Couldn't remove it."))),
     });
   });
   equipForm.addEventListener('submit', (e) => {
@@ -1845,7 +1854,7 @@
 
   function loadSubscriptions() {
     fetch('/calendar/subscriptions').then((r) => r.json()).then((j) => {
-      const subs = (j && j.subscriptions) || [];
+      const subs = ((j && j.subscriptions) || []).filter((s) => !going.subscriptions.has(s.id));
       if (!subs.length) {
         subsListEl.innerHTML = `<li class="biocal-subs-empty">${t('No subscriptions yet. Paste an iCal URL above to add one.')}</li>`;
         return;
@@ -1870,14 +1879,21 @@
     if (!row || e.target.dataset.action !== 'toggle') return;
     postJson(`/calendar/subscriptions/${row.dataset.id}`, { enabled: e.target.checked }).then(() => fetchAndRender());
   });
-  subsListEl.addEventListener('click', async (e) => {
+  subsListEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     const row = e.target.closest('.biocal-sub-row');
     if (!btn || !row || btn.dataset.action === 'toggle') return;
     if (btn.dataset.action === 'refresh') {
       postJson(`/calendar/subscriptions/${row.dataset.id}/refresh`, {}).then(() => { loadSubscriptions(); fetchAndRender(); });
-    } else if (btn.dataset.action === 'delete' && (await BioDialog.confirm(t('Remove this subscription?'), { danger: true }))) {
-      postJson(`/calendar/subscriptions/${row.dataset.id}/delete`, {}).then(() => { loadSubscriptions(); fetchAndRender(); });
+    } else if (btn.dataset.action === 'delete') {
+      const id = Number(row.dataset.id);
+      const name = (row.querySelector('.biocal-sub-name') || {}).textContent || '';
+      const redraw = () => { loadSubscriptions(); renderAll(); };
+      window.BiomanagerShell.removeLater(t('Removed the subscription %(name)s.', { name }), {
+        hide: () => { going.subscriptions.add(id); redraw(); },
+        show: () => { going.subscriptions.delete(id); redraw(); },
+        send: (leaving) => postJson(`/calendar/subscriptions/${id}/delete`, {}, leaving).then(sent(t("Couldn't delete that."))),
+      });
     }
   });
 
@@ -1910,13 +1926,19 @@
 
   // ================================================================ helpers
 
-  function postJson(url, body) {
-    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+  // `leaving`: sent as the page goes, so it must outlive it.
+  function postJson(url, body, leaving) {
+    return fetch(url, { method: 'POST', keepalive: Boolean(leaving), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
       .then((r) => r.json().catch(() => ({ ok: r.ok })).then((j) => Object.assign({ ok: r.ok }, j)))
       .catch(() => ({ ok: false, error: t('The server did not answer. Check the connection and try again.') }));
   }
 
   function toast(message) { window.BiomanagerShell.toast(message); }
+  // postJson answers rather than fails; a deletion that didn't happen
+  // must fail, so removeLater puts the thing back.
+  function sent(otherwise) {
+    return (j) => { if (!j.ok) throw new Error(j.error || otherwise); return j; };
+  }
 
   function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
   function firstOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }

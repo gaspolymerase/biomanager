@@ -40,11 +40,12 @@ trap 'rm -f -- "${dump:-}.partial" "${files:-}.partial" "${list:-}.partial"; rm 
 
 # A consistent snapshot even while people are working: pg_dump reads one
 # transaction. Written under a temporary name, so a half-written file is
-# never mistaken for a backup. Conversations in the AI panel are left out (their
-# tables are kept, empty): each person's own, as in every copy (app/lab_copy.py
-# NEVER_COPIED).
+# never mistaken for a backup. Conversations in the AI panel, and what people
+# asked it to remember, are left out (their tables are kept, empty): each
+# person's own, as in every copy (app/lab_copy.py NEVER_COPIED).
 pg_dump --format=custom --compress=6 --no-owner \
   --exclude-table-data=ai_conversations --exclude-table-data=ai_messages --exclude-table-data=ai_events \
+  --exclude-table-data=ai_memories \
   --file="$dump.partial"
 pg_restore --list "$dump.partial" > /dev/null   # readable, table of contents intact
 mv "$dump.partial" "$dump"

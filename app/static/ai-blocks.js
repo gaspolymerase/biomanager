@@ -3,7 +3,8 @@
 // timeline. Each is made to be used: a table sorts by a column and filters,
 // a record outlines on the page, a job ticked off goes to the box for the AI.
 // BioAiBlocks.render(block, ctx) -> an element; ctx gives t, esc, chip(ref,
-// label, href) (the panel's record chip), say(text) and copy(text).
+// label, href) (the panel's record chip), say(text), copy(text) and
+// remember(text) (a promise: keeps a memory).
 // Checked in Node: tests/js/ai-blocks.check.mjs.
 (function (root) {
   'use strict';
@@ -374,8 +375,39 @@
     return f.box;
   }
 
+  // Remember this? (the remember tool, app/ai_memory.py): kept only when the
+  // person presses Remember; Only now leaves it to this conversation.
+  function memory(block, ctx) {
+    var box = el('div', 'ai-block ai-memory');
+    box.dataset.type = 'memory';
+    box.appendChild(el('p', 'ai-memory-ask', ctx.esc(ctx.t('Remember this?'))));
+    box.appendChild(el('p', 'ai-memory-text', ctx.esc(block.text || '')));
+    var bar = el('div', 'ai-memory-bar');
+    var keep = el('button', 'btn btn-primary btn-sm', ctx.esc(ctx.t('Remember')));
+    var now = el('button', 'btn btn-sm', ctx.esc(ctx.t('Only now')));
+    keep.type = now.type = 'button';
+    var said = el('p', 'ai-memory-said');
+    said.setAttribute('role', 'status');
+    function done(text) { bar.hidden = true; said.textContent = text; }
+    keep.addEventListener('click', function () {
+      keep.disabled = now.disabled = true;
+      Promise.resolve(ctx.remember ? ctx.remember(block.text || '') : null).then(function () {
+        done(ctx.t('Remembered. Settings → AI lists what the AI knows about you.'));
+      }, function (err) {
+        keep.disabled = now.disabled = false;
+        said.textContent = err && err.message ? err.message : '';
+      });
+    });
+    now.addEventListener('click', function () { done(ctx.t('Only for this conversation.')); });
+    bar.appendChild(keep);
+    bar.appendChild(now);
+    box.appendChild(bar);
+    box.appendChild(said);
+    return box;
+  }
+
   var DRAW = { table: table, stats: stats, record: record, checklist: checklist, bars: bars, plate: plate,
-               family: family, timeline: timeline };
+               family: family, timeline: timeline, memory: memory };
 
   root.BioAiBlocks = {
     render: function (block, ctx) {

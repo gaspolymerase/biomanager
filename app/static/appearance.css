@@ -212,25 +212,32 @@
 :root[data-look="mono"] .btn-primary { background: var(--color-brand-600); }
 :root[data-look="mono"] .btn-primary:hover { background: color-mix(in srgb, var(--color-brand-600) 86%, var(--color-canvas)); }
 
-/* --- Settings: the theme cards ------------------------------------------ */
-.theme-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
-@media (max-width: 560px) { .theme-cards { grid-template-columns: 1fr; } }
-.theme-card {
-  display: block; width: 100%; padding: 0; overflow: hidden; text-align: left;
-  border: 1.5px solid var(--color-hairline); border-radius: 14px;
-  background: var(--color-surface); color: var(--color-ink); cursor: pointer;
-  transition: border-color 100ms;
+/* --- Settings: Automatic / Light / Dark, and the style ----------------- */
+/* As the Mac's Appearance: a small picture of each, its name under it, and
+   the chosen one ringed in the accent. The radio itself is hidden. */
+.look-cards { display: flex; flex-wrap: wrap; gap: 18px; padding: 14px 16px; }
+.look-card { display: grid; justify-items: center; gap: 6px; cursor: pointer; }
+.look-card > input { position: absolute; opacity: 0; pointer-events: none; }
+.look-pic {
+  position: relative; display: block; width: 132px; height: 84px; overflow: hidden; border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--color-hairline); transition: box-shadow var(--dur-fast);
 }
-.theme-card:hover { border-color: var(--color-brand-300); }
-.theme-card.is-current { border-color: var(--color-brand-600); }
-.theme-card:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
-.theme-card > b { display: block; padding: 8px 12px 0; font-size: 13px; font-weight: 600; }
-.theme-card > small { display: block; padding: 2px 12px 10px; font-size: 12px; line-height: 1.4; color: var(--color-muted); }
+.look-pic > .theme-mini { position: absolute; inset: 0; height: auto; padding: 7px; gap: 5px; }
+/* Automatic: the dark picture over the light one, from a diagonal on. */
+.look-pic > .theme-mini + .theme-mini { clip-path: polygon(62% 0, 100% 0, 100% 100%, 42% 100%); }
+.look-pic .theme-mini-rail { width: 26px; padding: 5px; gap: 5px; }
+.look-pic .theme-mini-sheet > .r { padding: 0 6px; font-size: 10px; }
+.look-pic .theme-mini-sheet > .r:first-child { height: 20px; }
+.look-card > b { font-size: 12px; font-weight: 500; color: var(--color-ink); }
+.look-card:hover > .look-pic { box-shadow: 0 0 0 1px var(--color-brand-300); }
+.look-card > input:checked + .look-pic { box-shadow: 0 0 0 2.5px var(--color-brand-600); }
+.look-card > input:focus-visible + .look-pic { outline: 2px solid var(--color-brand-600); outline-offset: 3px; }
+.look-card > input:checked ~ b { font-weight: 600; }
 
 /* A sketch of the app in the theme: the sidebar with the icon, and a sheet. */
 .theme-mini {
   display: flex; gap: 6px; height: 104px; padding: 10px;
-  background: var(--m-canvas); color: var(--m-ink); font-size: 11px;
+  background: var(--m-canvas); color: var(--m-ink); font-size: 11px; letter-spacing: 0.006em;
 }
 .theme-mini > * { border: 1px solid var(--m-line); border-radius: 8px; background: var(--m-pane); overflow: hidden; }
 .theme-mini-rail { flex: none; display: grid; align-content: start; gap: 6px; width: 40px; padding: 6px; }
@@ -241,7 +248,7 @@
 .theme-mini-rail, .theme-mini-rail i { box-sizing: border-box; }
 .theme-mini-sheet > .r { display: flex; align-items: center; height: var(--m-row); padding: 0 8px; gap: 10px; white-space: nowrap; }
 .theme-mini-sheet > .r:first-child { justify-content: space-between; font-weight: 600; height: 24px; }
-.theme-mini-sheet > .r:first-child > span { padding: 1px 7px; border-radius: 5px; background: var(--m-accent); color: #fff; font-size: 10px; }
+.theme-mini-sheet > .r:first-child > span { padding: 1px 7px; border-radius: 5px; background: var(--m-accent); color: #fff; font-size: 10px; letter-spacing: 0.012em; }
 .theme-mini-sheet[data-rows="lines"] > .r + .r, .theme-mini-sheet[data-rows="both"] > .r + .r { border-top: 1px solid var(--m-line); }
 .theme-mini-sheet:is([data-rows="stripes"], [data-rows="both"]) > .r:nth-child(odd):not(:first-child) { background: var(--m-stripe); }
 .theme-mini-sheet em { font-style: normal; opacity: 0.7; }

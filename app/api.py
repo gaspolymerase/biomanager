@@ -2,7 +2,7 @@
 
     curl -H "Authorization: Bearer bmt_…" https://SERVER/api/v1/mice?alive=true
 
-**Tokens.** Each person makes their own under Settings → AI assistant & tokens (a
+**Tokens.** Each person makes their own under Settings → AI (a
 member only if Lab setup allows it; not a guest). A token acts as its
 owner, with exactly their permissions, and is either *read* or *write*
 (read and change). Only its SHA-256 is kept; it is shown once. It can
@@ -159,7 +159,7 @@ def _gate():
     if g.get("user") is None or g.get("api_token") is None:
         # Where an assistant app learns how to sign in (app/oauth.py, RFC 9728).
         pointer = f'Bearer resource_metadata="{request.url_root.rstrip("/")}/.well-known/oauth-protected-resource/api/v1/mcp"'
-        return _error(401, "Send an API token: Authorization: Bearer bmt_… Make one in Settings → AI assistant & tokens.") + (
+        return _error(401, "Send an API token: Authorization: Bearer bmt_… Make one in Settings → AI.") + (
             {"WWW-Authenticate": pointer},)
     wait = rate.wait(g.api_token.id) if g.api_token.id else 0  # 0: a proposal being applied
     if wait:
@@ -588,7 +588,8 @@ def rack_update(name: str):
             s.rollback()
             abort(400, error)
         s.commit()
-        return jsonify({**rack_json(s, r), "warnings": [rack_layout.outcome(change).strip()] if change else []})
+        return jsonify({**rack_json(s, r), "warnings": [rack_layout.outcome(change).strip() + " "
+                                                   + gettext("Undo from Batch history if that was a mistake.")] if change else []})
 
 
 def litter_json(lt: LitterRecord) -> dict:
@@ -1584,6 +1585,19 @@ def experiment_summary(experiment_id: int):
         return _answer(ac.experiment_summary, s, experiment_id)
 
 
+@bp.get("/experiments/archive")
+def experiment_archive():
+    """Every experiment in the lab, newest first, in a few lines each, and
+    the notebook's experiment pages: for planning the next one."""
+    from . import assistant_compute as ac
+    with SessionLocal() as s:
+        return _answer(ac.experiment_archive, s, q=(request.args.get("q") or "").strip(),
+                       owner=(request.args.get("owner") or "").strip(),
+                       status=(request.args.get("status") or "").strip().lower(),
+                       since=(request.args.get("since") or "").strip(),
+                       limit=_int_arg("limit", 25, 1, 60), offset=_int_arg("offset", 0, 0, 100000))
+
+
 @bp.get("/animal-use")
 def animal_use():
     """Animals per protocol, species and strain over a period (the last
@@ -1818,6 +1832,9 @@ ENDPOINTS = [
      ("scope", "weight_loss_pct", "breeder_weeks", "unsigned_days", "expiring_days")),
     ("GET", "/api/v1/experiments/{experiment_id}/summary", "read",
      "An experiment's facts for its methods, and the ARRIVE Essential 10", ()),
+    ("GET", "/api/v1/experiments/archive", "read",
+     "Every experiment in the lab in a few lines (animals, regimen, readout, changes, conclusion, notebook pages), "
+     "and the notebook's experiment pages", ("q", "owner", "status", "since", "limit", "offset")),
     ("GET", "/api/v1/animal-use", "read", "Animals used per protocol, species and strain over a period",
      ("start", "end", "protocol")),
     ("GET", "/api/v1/handover", "read", "Everything a person owns or looks after, and what is due on it",
@@ -1891,7 +1908,7 @@ def openapi():
     return jsonify({
         "openapi": "3.0.3",
         "info": {"title": "BioManager", "version": VERSION,
-                 "description": "The lab's records. Authorization: Bearer <token from Settings → AI assistant & tokens>."},
+                 "description": "The lab's records. Authorization: Bearer <token from Settings → AI>."},
         "servers": [{"url": url_for("api.index", _external=True)}],
         "components": {"securitySchemes": {"token": {"type": "http", "scheme": "bearer"}}},
         "paths": paths,
@@ -1902,7 +1919,7 @@ def _path_names(path: str) -> list[str]:
     return [part[1:-1] for part in path.split("/") if part.startswith("{")]
 
 
-# ---------------------------------------------------------------- Settings → AI assistant & tokens, and /api
+# ---------------------------------------------------------------- Settings → AI, and /api
 
 def _signed_in():
     if g.get("user") is None:

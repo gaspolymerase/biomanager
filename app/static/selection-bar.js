@@ -631,7 +631,10 @@
       const answer = await response.json().catch(() => ({}));
       if (!response.ok && !answer.message && !answer.error) throw new Error(t('The server answered %(status)s.', { status: response.status }));
       if (answer.error) { say(answer.error, 'danger'); return; }
-      say(answer.message || '', answer.ok ? 'ok' : 'danger');
+      // A batch that changed rows comes with its Undo (records_routes, X-Undo-Url).
+      const undo = answer.ok && response.headers.get('X-Undo-Url');
+      if (undo && window.BiomanagerShell.offerUndo) window.BiomanagerShell.offerUndo(answer.message || '', undo);
+      else say(answer.message || '', answer.ok ? 'ok' : 'danger');
       (answer.said || []).forEach((note) => say(note.text, note.kind === 'error' ? 'danger' : ''));
       if (!answer.ok) return;
       const drawn = await window.BioSheets.redraw(answer.ids || ids, card).catch(() => false);

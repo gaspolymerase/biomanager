@@ -14,7 +14,7 @@
   {% for id, name in [('type', 'Type'), ('colour', 'Colour'), ('buttons', 'Buttons'), ('fields', 'Fields'),
                       ('choices', 'Choices'), ('pills', 'Pills and badges'), ('sheet', 'A sheet'),
                       ('cards', 'Cards'), ('menus', 'Menus and popovers'), ('dialogs', 'Dialogs'),
-                      ('toasts', 'Toasts and notices')] %}
+                      ('toasts', 'Toasts and notices'), ('motion', 'Motion')] %}
     <a href="#g-{{ id }}">{{ name }}</a>
   {% endfor %}
 </nav>
@@ -22,7 +22,7 @@
 {# ---- Type ---------------------------------------------------------- #}
 <section class="gallery-section" id="g-type">
   <h2 class="gallery-h">Type</h2>
-  <p class="gallery-note">The scale: 10 (dense grids), 11, 12, 13 (body), 15, 17 (dialog titles), 22, 28; 16 is a phone's fields, 32 and 40 display numbers. Inter, with JetBrains Mono for IDs and sequences.</p>
+  <p class="gallery-note">The scale: 10 (dense grids), 11, 12, 13 (body), 15, 17 (dialog titles), 22, 28; 16 is a phone's fields, 32 and 40 display numbers. Geist, with Geist Mono for IDs and sequences; 10 and 11 are spaced a little wider.</p>
   <div class="card card-pad flex flex-col gap-2">
     {% for size, use in [(28, 'Page title on a wide screen'), (22, 'Page title'), (17, 'Dialog title'), (15, 'Card and section heading'),
                          (13, 'Body, fields, buttons'), (12, 'Labels, hints, sheet cells'), (11, 'Counts, badges'), (10, 'Dense grids, sidebar tiles')] %}
@@ -316,7 +316,34 @@
   </div>
 </section>
 
+{# ---- Motion -------------------------------------------------------- #}
+<section class="gallery-section" id="g-motion">
+  <h2 class="gallery-h">Motion</h2>
+  <p class="gallery-note">Every duration is a token, chosen by what moves; what opens on a click settles without overshooting (--ease-settle), and only something thrown may bounce. Slow motion multiplies every duration by five, here and on every page of this tab until it is turned off, so a curve can be watched frame by frame; open a menu or a dialog with it on, and close it half-way.</p>
+  <div class="card card-pad flex flex-col gap-3">
+    <label class="gallery-check"><input type="checkbox" class="set-switch" data-slow-motion> Slow motion (×5)</label>
+    <div class="gallery-motion" data-motion-demo>
+      {% for name, use in [('press', 'a hover or a press'), ('fast', 'a colour easing, a small turn'), ('med', 'a fade, a backdrop'),
+                           ('pop', 'a menu growing'), ('slow', 'a dialog, a panel'), ('move', 'a sheet from the edge'), ('linger', 'a highlight fading')] %}
+        <div class="gallery-motion-row"><span class="gallery-type-px">--dur-{{ name }}</span>
+          <span class="gallery-motion-track"><i style="transition-duration: var(--dur-{{ name }})"></i></span>
+          <span class="gallery-motion-use">{{ use }}</span></div>
+      {% endfor %}
+    </div>
+    <div class="gallery-row"><button type="button" class="btn" data-on-click="gallery-motion">Play</button></div>
+  </div>
+</section>
+
 <script nonce="{{ csp_nonce() }}">
+  function galleryMotion() {
+    document.querySelector('[data-motion-demo]').classList.toggle('is-there');
+  }
+  (function () {
+    const box = document.querySelector('[data-slow-motion]');
+    if (!window.BioMotion) { box.disabled = true; return; }
+    box.checked = BioMotion.slow();
+    box.addEventListener('change', () => BioMotion.slow(box.checked));
+  })();
   function galleryToast(kind) {
     BiomanagerShell.toast(kind === 'ok' ? 'Saved the order of the databases.' : kind === 'danger' ? 'Could not save. Try again.' : 'Copied.', kind);
   }
@@ -324,7 +351,7 @@
   function galleryDanger() { BioDialog.confirm('Delete reagent #7?', { danger: true }); }
   function galleryPrompt() { BioDialog.prompt('Name this regimen', ''); }
   function galleryAlert() { BioDialog.alert('The camera could not be opened here.'); }
-  BioActions.register({ 'gallery-toast': galleryToast, 'gallery-confirm': galleryConfirm, 'gallery-danger': galleryDanger,
+  BioActions.register({ 'gallery-motion': galleryMotion, 'gallery-toast': galleryToast, 'gallery-confirm': galleryConfirm, 'gallery-danger': galleryDanger,
                         'gallery-prompt': galleryPrompt, 'gallery-alert': galleryAlert });
 </script>
 {% endblock %}

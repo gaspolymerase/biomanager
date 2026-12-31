@@ -163,7 +163,7 @@
 }
 .yr-month-name {
   overflow: hidden;
-  font-size: 11px;
+  font-size: 11px; letter-spacing: 0.006em;
   color: var(--color-muted);
   text-align: center;
   white-space: nowrap;
@@ -205,7 +205,7 @@
   .yr { grid-template-columns: minmax(0, 1fr); }
   .yr-side { position: static; max-width: 420px; }
   .yr-months { gap: 3px; padding: 12px 8px 8px; }
-  .yr-month-name { font-size: 10px; }
+  .yr-month-name { font-size: 10px; letter-spacing: 0.012em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .yr-tile { transition: none; }

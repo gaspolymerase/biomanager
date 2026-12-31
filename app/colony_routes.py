@@ -16,7 +16,6 @@ from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
 from flask import Response, flash, g, has_request_context, jsonify, redirect, render_template, request, url_for
-from markupsafe import Markup
 from werkzeug.datastructures import ImmutableMultiDict
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
@@ -118,8 +117,6 @@ COLONY_VIEW_META: dict[str, dict[str, str]] = {
                     "blurb": "Cohorts assembled for a specific experiment"},
     "strains":     {"label": "Strains", "icon": "sitemap",
                     "blurb": "Strain and allele reference list"},
-    "settings":    {"label": "Dropdowns", "icon": "sliders",
-                    "blurb": "The choices offered in the colony's dropdowns (statuses, purposes, strains…)"},
 }
 
 
@@ -551,8 +548,6 @@ def colony_context(active_view: str, scope: str = access.DEFAULT_SCOPE, show_end
         strains = positions.natural_sorted(db_session.scalars(select(StrainRecord)).all(), key=lambda s: s.strain_name)
         dropdowns = dropdown_options_map(db_session)
         dropdown_records = dropdown_records_map(db_session)
-        # The Dropdowns tab: each column's choices and where they are used (app/choices.py).
-        choice_columns = choices.columns(db_session) if active_view == "settings" else []
         usernames = current_lab_usernames(db_session)
         notifications = notify.recent(db_session, g.user.username, limit=10) if g.user else []
 
@@ -705,7 +700,6 @@ def colony_context(active_view: str, scope: str = access.DEFAULT_SCOPE, show_end
         "strain_rows": strain_rows,
         "dropdowns": dropdowns,
         "dropdown_records": dropdown_records,
-        "choice_columns": choice_columns,
         "next_mouse_id_value": next_mouse_id_value,
         "next_cage_id_value": next_cage_id_value,
         "next_litter_id_value": next_litter_id_value,
@@ -730,6 +724,11 @@ def colony_context(active_view: str, scope: str = access.DEFAULT_SCOPE, show_end
 @login_required
 def colony():
     active_view = request.args.get("view", "mice")
+    if active_view == "settings":
+        # The Dropdowns tab was here; the choices are on Configure now.
+        if access.can_edit_presets():
+            return redirect(url_for("organisms.configure_builtin", key="colony", field=request.args.get("field") or None))
+        active_view = "mice"
     if active_view not in COLONY_VIEW_META:
         # An unknown or stale tab name lands on the mouse sheet rather than
         # on whichever tab happens to be the template's fallback.
@@ -1156,6 +1155,8 @@ def update_experiment(experiment_id: int):
             exp.description = form.get("description", exp.description)
         if "treatment_plan" in form:
             exp.treatment_plan = form.get("treatment_plan", exp.treatment_plan)
+        if "conclusion" in form:
+            exp.conclusion = form.get("conclusion", exp.conclusion)
         exp.status = status or "active"
         exp.start_date, exp.end_date = start, end
         exp.updated_at = datetime.utcnow()
@@ -2188,9 +2189,8 @@ def batch_mice_create():
         db_session.commit()
         first, last = (ids[0], ids[-1]) if ids else (0, 0)
 
-    undo = Markup('<a href="{}">{}</a>').format(url_for("batches_view"), gettext("Undo"))
-    flash(Markup(gettext("Created %(count)s mice — #%(first)s to #%(last)s. %(undo)s", count=created, first=first,
-                         last=last, undo=undo)), "success")
+    # Its Undo comes with the message (base.html, take_undo_offer).
+    flash(gettext("Created %(count)s mice — #%(first)s to #%(last)s.", count=created, first=first, last=last), "success")
     return redirect(url_for("colony", view="mice"))
 
 
@@ -3170,16 +3170,14 @@ def delete_strain(strain_row_id: int):
 
 
 def _presets_back():
-    """Where a preset change returns: the colony's Settings tab, or its
-    Configure page's Cage purposes when it was made there."""
-    if request.form.get("back") == "configure":
-        return redirect(url_for("organisms.configure_builtin", key="colony"))
-    return redirect(url_for("colony", view="settings"))
+    """Where a preset change returns: the colony's Configure page, which
+    holds its dropdown choices."""
+    return redirect(url_for("organisms.configure_builtin", key="colony", field=request.form.get("field_name") or None))
 
 
 def _choices_reply(message: str, category: str = "success", status: int = 200):
-    """The Dropdowns tab asks by fetch and redraws itself; a plain form
-    (Configure's Cage purposes) goes back with a flash."""
+    """Configure's dropdown choices ask by fetch and redraw themselves; a
+    plain form goes back there with a flash."""
     if request.headers.get("X-Requested-With") == "fetch":
         ok = category != "error"
         return jsonify({"ok": ok, "message": message} if ok else {"ok": False, "error": message}), (status if ok else 409)

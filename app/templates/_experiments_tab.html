@@ -8,8 +8,7 @@
     <div class="section-head">
       <div>
         <h2>{{ _('Experiments') }}</h2>
-        <p>{% trans trimmed nouns=place.nouns|tr, readouts=t.readouts | map(attribute='label') | map('tr') | join(_(', ')) | lower %}Put {{ nouns }} under a shared treatment plan: record what is done to them each day, and follow a readout
-          ({{ readouts }}, or your own). Only its creator (or an admin) can change it.{% endtrans %}</p>
+        <p>{% trans nouns=place.nouns|tr|capitalize %}{{ nouns }} in groups: what is done to them each day, and a readout.{% endtrans %}</p>
       </div>
     </div>
 
@@ -23,7 +22,6 @@
       {% endif %}
       <input type="date" name="start_date" value="{{ t.today }}" title="{{ _('Start date (day 1)') }}" aria-label="{{ _('Start date') }}">
       {% from "_readout_choice.html" import readout_choice %}{{ readout_choice(place.family) }}
-      <input name="treatment_plan" placeholder="{{ _('Treatment, in words (optional)') }}" aria-label="{{ _('Treatment') }}">
       {% from "_folder_choice.html" import folder_choice %}{{ folder_choice(t.folder) }}
       <button type="submit">{{ icon('plus') }} {{ _('New experiment') }}</button>
     </form>

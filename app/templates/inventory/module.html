@@ -295,13 +295,9 @@
         {% include "inventory/_row_forms.html" %}
       </template>
       <div class="dt-bottom-bar">
-        {# An empty row at once, unless a new one needs fields filled in first
-           (an order's name, vendor…): then its form. #}
-        {% if m.required %}
-          <button type="button" class="dt-bottom-action is-primary" data-record-edit="item-dialog" data-record-payload='{{ new_payload | tojson }}'>
-            {{ icon('plus') }} {{ _('New %(noun)s', noun=noun) }}
-          </button>
-        {% else %}
+        {# An empty row at once; where a new one needs fields filled in first
+           (an order's name, vendor…), only the toolbar's New, which opens its form. #}
+        {% if not m.required %}
           {{ sheet_ui.quick_add(url_for('inventory.save_item', key=key), _('New %(noun)s', noun=noun), new_payload) }}
         {% endif %}
         <span class="dt-bottom-count dt-count">{{ _('%(n)s %(noun)s', n=rows|length, noun=noun if rows|length == 1 else nouns) }}</span>
@@ -374,8 +370,7 @@
             <button type="submit" class="btn btn-sm">{{ _('Set') }}</button>
           </form>
         {% endif %}
-        <form method="post" action="{{ url_for('inventory.bulk', key=key) }}" class="selbar-group" data-selection-form data-selection-inplace
-              data-confirm="{{ _('Delete {n} %(nouns)s? Batch history can undo it.', nouns=nouns) }}">
+        <form method="post" action="{{ url_for('inventory.bulk', key=key) }}" class="selbar-group" data-selection-form data-selection-inplace>
           <input type="hidden" name="action" value="delete">
           <button type="submit" class="btn btn-sm btn-danger">{{ _('Delete') }}</button>
         </form>

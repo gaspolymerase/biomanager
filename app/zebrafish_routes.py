@@ -996,7 +996,7 @@ def zebrafish_delete_tank(tank_row_id: int):
             flash(error, "error")
         else:
             s.commit()
-            flash(gettext("Deleted tank %(tank)s. Undo it from Batch history if that was a mistake.", tank=code),
+            flash(gettext("Deleted tank %(tank)s.", tank=code),
                   "success")
     return redirect(url_for("zebrafish", view="tanks"))
 
@@ -2099,8 +2099,8 @@ def zebrafish_return_mating(tank_row_id: int):
             s.rollback()
             return zf_reply("tanks", error)
         s.commit()
-    flash(gettext("Returned %(tank)s: %(summary)s. %(tank)s is retired; undo it from Batch history if that was a mistake.", tank=code, summary=summary) if summary else
-          gettext("Returned %(tank)s. %(tank)s is retired; undo it from Batch history if that was a mistake.",
+    flash(gettext("Returned %(tank)s: %(summary)s. %(tank)s is retired.", tank=code, summary=summary) if summary else
+          gettext("Returned %(tank)s. %(tank)s is retired.",
                   tank=code), "success")
     return zf_reply("tanks")
 

@@ -2,7 +2,7 @@
 
 {% block page_title %}{{ _('Assemble a plasmid') }}{% endblock %}
 {% block page_heading %}{{ _('Assemble a plasmid') }}{% endblock %}
-{% block page_subtitle %}{{ _('Put pieces of the lab’s plasmids together, and keep the product with everything it was made from.') }}{% endblock %}
+{% block page_subtitle %}{{ _('Join pieces of the lab’s plasmids; the product keeps its sources.') }}{% endblock %}
 {% block page_shell_class %}shell-page-wide{% endblock %}
 {% block page_actions %}
   <a class="btn" href="{{ url_for('plasmids') }}">{{ icon('chevron-left') }} {{ db_labels.get('plasmids', 'Plasmids')|tr }}</a>

@@ -1,6 +1,5 @@
 {
   "Assemble a plasmid": "组装质粒",
-  "Put pieces of the lab’s plasmids together, and keep the product with everything it was made from.": "把实验室质粒的片段拼在一起，产物会连同它的来源一起保存。",
   "How it goes together": "组装方式",
   "In the order they go together": "按它们拼接的顺序",
   "Add fragment": "添加片段",
@@ -90,5 +89,6 @@
   "Donor or destination plasmid": "供体或目的质粒",
   "The pDONR (attP) or destination (attR) vector, with a ccdB cassette.": "pDONR（attP）或目的（attR）载体，带 ccdB 盒。",
   "Pick two plasmids with att sites.": "选两个带 att 位点的质粒。",
-  "Recombine": "重组"
+  "Recombine": "重组",
+  "Join pieces of the lab’s plasmids; the product keeps its sources.": "把实验室质粒的片段拼在一起，产物会保留它的来源。"
 }

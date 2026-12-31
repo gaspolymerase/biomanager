@@ -212,6 +212,10 @@ def batch(session, action: str, description: str, target_table: str = ""):
         # commits *after* the block would have its audit rows written with
         # no batch attached — the changes would be recorded but orphaned.
         session.flush()
+        # The page that comes next offers to undo it (records_routes,
+        # take_undo_offer); an undo itself is not offered for undoing.
+        if has_request_context() and action != "undo" and not str(description).startswith("undo of batch"):
+            g.undo_offer = row.id
     finally:
         if has_request_context():
             g.audit_batch_id = None

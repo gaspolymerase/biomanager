@@ -1005,21 +1005,22 @@ class PresetTests(AppTestCase):
         self.assertRefused(self.autosave(self.a, f"/colony/options/{oid}/update", {"option_value": " "}))
         self.assertEqual(one("select option_value from dropdown_options where id=?", oid), before)
 
-    def test_presets_tab_is_read_only_for_members(self):
-        member_html = self.get_ok(self.m, "/colony?view=settings")
-        self.assertIn("Only an admin can add, rename or remove choices", member_html)
-        self.assertNotIn('class="choice-add"', member_html)
-        self.assertNotIn('class="choice-remove"', member_html)
-        admin_html = self.get_ok(self.a, "/colony?view=settings")
-        self.assertIn('class="choice-add"', admin_html)
-        self.assertNotIn("Only an admin can add, rename or remove choices", admin_html)
+    def test_the_choices_are_on_the_colony_configure_page(self):
+        # The Dropdowns tab was a second place for them; Configure is the one.
+        r = self.a.get("/colony?view=settings&field=strain")
+        self.assertIn(CONFIGURE + "?field=strain", r.headers["Location"])
+        self.assertNotIn("/colony?view=settings", self.get_ok(self.a, "/colony"))
+        self.assertIn('class="choice-add"', self.get_ok(self.a, CONFIGURE))
+        # Members pick from them and don't change them: the old tab opens their mice.
+        self.assertIn('id="mouse-edit-dialog"', self.get_ok(self.m, "/colony?view=settings"))
 
 
 FETCH = {"X-Requested-With": "fetch"}
+CONFIGURE = "/organisms/builtin/colony/configure"
 
 
 class DropdownsTabTests(AppTestCase):
-    """The Dropdowns tab (app/choices.py): each column's choices in order,
+    """The colony's dropdown choices, on its Configure page (app/choices.py): each column's choices in order,
     with how many records hold each; rename on the records too, remove with
     another in its place, drag to order, paste many."""
 
@@ -1032,13 +1033,13 @@ class DropdownsTabTests(AppTestCase):
         self.strain_choice(value)
         self.make_mouse(self.a, self.admin, strain=value)
         self.make_mouse(self.a, self.admin, strain=value.lower())
-        html = self.get_ok(self.a, "/colony?view=settings&field=strain")
+        html = self.get_ok(self.a, CONFIGURE + "?field=strain")
         row = html[html.index(f'data-value="{value}"'):]
         self.assertIn('data-uses="2"', row[:400])
         self.assertIn("2 mice", row[:1200])
 
     def test_built_in_statuses_are_shown_and_cannot_be_removed(self):
-        html = self.get_ok(self.a, "/colony?view=settings&field=status")
+        html = self.get_ok(self.a, CONFIGURE + "?field=status")
         pane = html[html.index('data-pane="status"'):html.index('data-pane="purpose"')]
         for status in ("breeder", "experiment", "geno", "transfer", "sac"):
             self.assertIn(f'data-value="{status}"', pane)
@@ -1048,11 +1049,11 @@ class DropdownsTabTests(AppTestCase):
     def test_values_in_the_records_that_arent_a_choice_are_offered(self):
         loose = uniq("Loose ")
         self.make_mouse(self.a, self.admin, strain=loose)
-        html = self.get_ok(self.a, "/colony?view=settings&field=strain")
+        html = self.get_ok(self.a, CONFIGURE + "?field=strain")
         self.assertIn(f'data-adopt="{loose}"', html)
         self.assertEqual(self.a.post("/colony/options/create", data={"field_name": "strain", "option_value": loose},
                                      headers=FETCH).get_json()["ok"], True)
-        self.assertNotIn(f'data-adopt="{loose}"', self.get_ok(self.a, "/colony?view=settings&field=strain"))
+        self.assertNotIn(f'data-adopt="{loose}"', self.get_ok(self.a, CONFIGURE + "?field=strain"))
 
     def test_pasting_several_lines_adds_each_once(self):
         a, b = uniq("Paste "), uniq("Paste ")
@@ -1097,7 +1098,7 @@ class DropdownsTabTests(AppTestCase):
         ix, iy = self.strain_choice(x), self.strain_choice(y)
         r = self.a.post("/colony/options/order", json={"field_name": "strain", "ids": [ix, iy]}, headers=FETCH)
         self.assertTrue(r.get_json()["ok"])
-        strains = self.get_ok(self.a, "/colony?view=settings&field=strain")
+        strains = self.get_ok(self.a, CONFIGURE + "?field=strain")
         self.assertLess(strains.index(f'data-value="{x}"'), strains.index(f'data-value="{y}"'))
         self.assertNotEqual(self.m.post("/colony/options/order", json={"field_name": "strain", "ids": [iy, ix]},
                                         headers=FETCH).status_code, 200)
@@ -1133,6 +1134,8 @@ class BatchMiceTests(AppTestCase):
         r = self.post(self.m, "/colony/mice/batch/create",
                       self.grid([{**spec, "gender": "F"}, {**spec, "gender": "F"}, {**spec, "gender": "M"}]))
         self.assertFlash(r, "Created 3 mice", "success")
+        # It comes with Undo, beside the page it lands on.
+        self.assertRegex(r.get_data(as_text=True), r"<span data-undo-message>[^<]*Created 3 mice")
         made = rows("select mouse_id, cage_id_fk, gender, transgene_1 from mice where id>? and transgene_1=? order by id",
                     mice_before, spec["transgene_1"])
         self.assertEqual([m[2] for m in made], ["F", "F", "M"])
@@ -1284,14 +1287,9 @@ class GlobalSearchTests(AppTestCase):
 
 class AdminColonyOverviewTests(AppTestCase):
 
-    def test_the_overview_is_settings_statistics_now(self):
-        self.make_colony(self.m, self.member, n_mice=2)
+    def test_the_old_overview_opens_everyones_mice(self):
         r = self.a.get("/admin/colony")
-        self.assertTrue(r.headers["Location"].endswith("/settings#stats"))
-        html = self.get_ok(self.a, "/settings")
-        stats = html.split('id="stats"', 1)[1].split('id="general"', 1)[0]
-        self.assertIn("living mice", stats)
-        self.assertIn(self.member, stats)
+        self.assertIn("/colony?view=mice&scope=all", r.headers["Location"])
 
     def test_members_are_turned_away(self):
         r = self.m.get("/admin/colony", follow_redirects=True)

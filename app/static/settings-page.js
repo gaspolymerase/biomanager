@@ -80,7 +80,9 @@
   if (!root) return;
   var panes = Array.prototype.slice.call(root.querySelectorAll('[data-pane]'));
   var links = Array.prototype.slice.call(root.querySelectorAll('[data-pane-link]'));
-  var aliases = { 'api-tokens': 'assistant', 'security': 'profile', 'language': 'appearance', 'app-icon': 'appearance', 'racks': 'stats',
+  // Old names, kept so links and bookmarks from before still open the right pane.
+  var aliases = { 'assistant': 'ai', 'api-tokens': 'ai', 'security': 'profile', 'language': 'prefs', 'app-icon': 'appearance',
+                  'stats': 'racks', 'history': 'profile', 'data': 'profile', 'lab-key': 'devices',
                   'lab-copies': 'devices', 'lab-copy': 'devices', 'lab-server': 'devices', 'updates': 'version' };
   root.classList.add('is-ready');
   function show() {
@@ -238,34 +240,6 @@
       say(t('Saved'));
     }).catch(function () {
       if (mine === latest) say(t('Not saved. Check the connection and pick again.'));
-    });
-  });
-})();
-
-// A theme sets the icon and every choice at once (app/appearance.py THEMES):
-// saved, the Mac app's text size set to go with it, and the page comes back in it.
-(function () {
-  var form = document.querySelector('[data-theme-form]');
-  if (!form) return;
-  form.addEventListener('submit', function (event) {
-    var button = event.submitter;
-    if (!button || !button.dataset.themeName) return;
-    event.preventDefault();
-    var data = new FormData(form);
-    data.set('theme', button.dataset.themeName);
-    form.querySelectorAll('.theme-card').forEach(function (card) { card.disabled = true; });
-    fetch(window.location.pathname, {
-      method: 'POST', body: data, credentials: 'same-origin', headers: {'X-Autosave': '1'}
-    }).then(function (res) {
-      return res.json();
-    }).then(function (body) {
-      if (!body.ok) throw new Error('not saved');
-      var shell = window.BiomanagerShell;
-      if (shell && shell.desktopCall && body.text_size) shell.desktopCall('set_text_size', body.text_size);
-      window.location.reload();
-    }).catch(function () {
-      form.querySelectorAll('.theme-card').forEach(function (card) { card.disabled = false; });
-      if (window.BiomanagerShell) window.BiomanagerShell.toast(t('Not saved. Check the connection and pick again.'), 'error');
     });
   });
 })();

@@ -4,7 +4,7 @@
 
 {% block page_title %}{{ _('Capture') }}{% endblock %}
 {% block page_heading %}{{ _('Capture') }}{% endblock %}
-{% block page_subtitle %}{{ _('Write it down or take a photo now; your assistant turns it into records later.') }}{% endblock %}
+{% block page_subtitle %}{{ _('Write it down or take a photo; your assistant turns it into records.') }}{% endblock %}
 
 {% block page_actions %}
   <a class="btn" href="{{ back or url_for('captures.page') }}">{{ icon('back') }} {{ _('Back') if back else _('Captures') }}</a>

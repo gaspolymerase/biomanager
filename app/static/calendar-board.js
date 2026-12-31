@@ -20,14 +20,19 @@
   const LOCALE = document.documentElement.lang || undefined;
   let columns = [];
   let drag = null;
+  // Deleted here but not yet in the lab, while their toast offers Undo
+  // (BiomanagerShell.removeLater): a card is left out, and a list's cards
+  // show in Inbox, where deleting the list puts them.
+  const going = { cards: new Set(), lists: new Set() };
 
   const SVG = (name) => `<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#${name}"></use></svg>`;
   const esc = BioHtml.escape;
   const toast = (text, bad) => window.BiomanagerShell && window.BiomanagerShell.toast(text, bad ? 'danger' : '');
 
-  function post(url, body) {
+  // `leaving`: sent as the page goes, so it must outlive it.
+  function post(url, body, leaving) {
     return fetch(url, {
-      method: 'POST', credentials: 'same-origin',
+      method: 'POST', credentials: 'same-origin', keepalive: Boolean(leaving),
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body || {}),
     }).then((r) => r.json().catch(() => ({})).then((d) => {
@@ -94,9 +99,17 @@
       `<span class="todo-who">${esc(item.from)}</span></span></span></a>`;
   }
 
+  function shown() {
+    const kept = (cards) => cards.filter((c) => !going.cards.has(String(c.id)));
+    const homeless = columns.filter((c) => going.lists.has(c.name)).flatMap((c) => kept(c.cards));
+    return columns.filter((c) => !going.lists.has(c.name)).map((c) =>
+      ({ ...c, cards: c.kind === 'inbox' ? kept(c.cards).concat(homeless) : kept(c.cards) }));
+  }
+
   function render() {
-    const done = columns.filter((c) => c.kind === 'done');
-    const rest = columns.filter((c) => c.kind !== 'done');
+    const all = shown();
+    const done = all.filter((c) => c.kind === 'done');
+    const rest = all.filter((c) => c.kind !== 'done');
     host.innerHTML = `<div class="todo-board">${rest.map(columnHtml).join('')}${done.map(columnHtml).join('')}` +
       `<section class="todo-col todo-col-new"><button type="button" class="todo-add-list" data-add-list>${SVG('plus')}${esc(t('Add a list'))}</button></section></div>`;
   }
@@ -179,7 +192,7 @@
       const item = e.target.closest('[data-do]');
       if (!item) return;
       closeMenu();
-      const order = columns.filter((c) => c.kind === 'list' && !c.theirs).map((c) => c.name);
+      const order = columns.filter((c) => c.kind === 'list' && !c.theirs && !going.lists.has(c.name)).map((c) => c.name);
       const at = order.indexOf(name);
       if (item.dataset.do === 'rename') {
         window.BioDialog.prompt(t('Name the list'), name, { okLabel: t('Rename') }).then((next) => {
@@ -187,8 +200,12 @@
           if (next && next !== name) post('/calendar/board/lists', { rename: [name, next] }).then(show).catch(fail);
         });
       } else if (item.dataset.do === 'delete') {
-        window.BioDialog.confirm(t('Delete the list %(name)s? Its cards go back to Inbox.', { name }), { danger: true, okLabel: t('Delete list') })
-          .then((ok) => { if (ok) post('/calendar/board/lists', { remove: name }).then(show).catch(fail); });
+        window.BiomanagerShell.removeLater(t('Deleted the list %(name)s. Its cards are in Inbox.', { name }), {
+          hide: () => { going.lists.add(name); render(); },
+          show: () => { going.lists.delete(name); render(); },
+          send: (leaving) => post('/calendar/board/lists', { remove: name }, leaving)
+            .finally(() => going.lists.delete(name)).then(() => { if (!leaving) show(); }),
+        });
       } else {
         const to = item.dataset.do === 'left' ? at - 1 : at + 1;
         if (to < 0 || to >= order.length) return;
@@ -206,7 +223,7 @@
       toast(t('%(title)s: %(whose)s’s to-do, read only.', { title: card.title, whose: card.audience ? t(card.audience) : card.owner || t('someone else') }));
       return;
     }
-    const lists = columns.filter((c) => c.kind !== 'done');
+    const lists = columns.filter((c) => c.kind !== 'done' && !going.lists.has(c.name));
     const dialog = document.createElement('dialog');
     dialog.className = 'record-dialog record-dialog-narrow bio-dialog todo-dialog';
     dialog.setAttribute('aria-labelledby', 'todo-dialog-title');
@@ -226,9 +243,13 @@
     dialog.addEventListener('close', () => dialog.remove());
     dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
     dialog.querySelector('[data-delete]').addEventListener('click', () => {
-      window.BioDialog.confirm(t('Delete “%(title)s”?', { title: card.title }), { danger: true }).then((ok) => {
-        if (!ok) return;
-        post(`/calendar/items/${card.key}/delete`, {}).then(() => { dialog.close(); show(); }).catch(fail);
+      const id = String(card.id);
+      dialog.close();
+      window.BiomanagerShell.removeLater(t('Deleted “%(title)s”.', { title: card.title }), {
+        hide: () => { going.cards.add(id); render(); },
+        show: () => { going.cards.delete(id); render(); },
+        send: (leaving) => post(`/calendar/items/${card.key}/delete`, {}, leaving)
+          .finally(() => going.cards.delete(id)).then(() => { if (!leaving) show(); }),
       });
     });
     f.addEventListener('submit', (e) => {

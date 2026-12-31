@@ -22,7 +22,6 @@ COLONY_VIEWS = [
     ("breeders", "B"),
     ("experiments", "E"),
     ("strains", "T"),
-    ("settings", "S"),
 ]
 MOUSE_PRESET_FIELDS = [
     "gender",
@@ -836,6 +835,9 @@ class Experiment(Base):
     name: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="")
     treatment_plan: Mapped[str] = mapped_column(Text, default="")
+    # What came of it, in a few lines (revision 0067): written when it is
+    # done, and read back when the next one is planned (experiment_archive).
+    conclusion: Mapped[str] = mapped_column(Text, default="", server_default="")
     status: Mapped[str] = mapped_column(String(40), default="active")
     owner_username: Mapped[str] = mapped_column(String(80), index=True)
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
@@ -2394,6 +2396,11 @@ class AiConversation(Base):
     # Kept by its person (History): else it is deleted EXPIRES after its last
     # message (app/ai_history.py).
     kept: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
+    # A long conversation's summary (app/ai_context.py, revision 0066): what
+    # was said up to message summary_upto, sent to the model instead of those
+    # messages. History still shows every message.
+    summary: Mapped[str] = mapped_column(Text, default="", server_default="")
+    summary_upto: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
@@ -2426,6 +2433,22 @@ class AiEvent(Base):
     kind: Mapped[str] = mapped_column(String(20), default="")
     data_json: Mapped[str] = mapped_column(Text, default="{}")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AiMemory(Base):
+    """Something a person asked the AI panel to remember (app/ai_memory.py):
+    a preference or a fact about how they work, in a line, sent to the model
+    in their later conversations. Their own: Settings → AI lists, edits and
+    forgets them, and no copy or backup holds them (ADR 0016)."""
+    __tablename__ = "ai_memories"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_username: Mapped[str] = mapped_column(String(80), index=True)
+    text: Mapped[str] = mapped_column(Text, default="")
+    # The conversation it came from; conversations expire, so no foreign key.
+    conversation_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
 class AiKey(Base):
@@ -2956,7 +2979,7 @@ class LabDevice(Base):
 class DevicePairing(Base):
     """An app asking to join with a code instead of a password (an account
     that signs in with Google or Microsoft): someone signed in enters the
-    code under Settings → Devices & copies, and the app, asking with its
+    code under Settings → Backups & devices, and the app, asking with its
     secret, gets its device token once."""
     __tablename__ = "device_pairings"
 

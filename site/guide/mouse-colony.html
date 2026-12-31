@@ -164,8 +164,8 @@
         cage cards by hand after a wean, and asking whose mouse a cage holds — every record carries its owner, and
         <a href="who-can-do-what.html">who may change it</a>.</p>
 
-      <p>Tabs across the top: <b>Mice</b>, <b>Cages</b>, <b>Litters</b>, <b>Breeders</b>, <b>Experiments</b>, <b>Strains</b> and
-        <b>Dropdowns</b>. The <b>My colony / My groups / Shared / Everyone</b> switch changes what you <i>see</i>, never what you may
+      <p>Tabs across the top: <b>Mice</b>, <b>Cages</b>, <b>Litters</b>, <b>Breeders</b>, <b>Experiments</b> and <b>Strains</b>.
+        The <b>My colony / My groups / Shared / Everyone</b> switch changes what you <i>see</i>, never what you may
         edit: <i>My colony</i> is yours plus the shared cages you work in, <i>My groups</i> your <a href="project-groups.html">project groups'</a>,
         <i>Shared</i> just the shared cages, <i>Everyone</i> every cage. Above the cages, <b>All</b>, <b>Active</b> (cages with
         living mice) and a button for each purpose show only those cages. A purpose's button shows its cages that still
@@ -183,7 +183,7 @@
           Breeder cage is shared with the lab unless its owner makes it personal, and the <b>Breeders</b> tab lists these cages.</li>
         <li><b>Experiment</b>: mice in an experiment.</li>
       </ul>
-      <p>An admin changes the list under <b>Configure → Cage purposes</b> (or the <b>Dropdowns</b> tab, the same list), and each
+      <p>An admin changes the list on the colony's <b>Configure</b> page, under <b>Dropdown choices → Cage purpose</b>, and each
         purpose added there gets its button above the cages and a colour of its own (Breeding teal, Breeder green, Experiment blue). A cage counts as <b>Active</b> while it holds living mice. Select
         cages to set purpose or owner, move them, or <b>Retire</b> the empty ones: each leaves its rack and loses its purpose.</p>
       <p>The cages show three ways. <b>Table</b>: one row per cage, each with its mice beneath it (edit them in place) and its actions;
@@ -227,7 +227,7 @@
           in one new cage</i>. In the preview, <code>new-2</code>, <code>new-3</code>… are further new cages, and a new cage that would
           hold both sexes is pointed out.</li>
         <li>A mouse's form, and a cage's, slide in at the right of the window with the sheet still beside them. Sex is a row of
-          buttons; <b>Transgene 1</b> shows, and <b>Add a transgene</b> the next. Pick a rack and it is drawn under
+          buttons; the transgenes are one list, <b>+</b> under it adding the next and <b>−</b> taking away the one picked. Pick a rack and it is drawn under
           <b>Position</b>: click a free place to fill in the position, or, for a mouse, a cage to put the mouse in it.
           <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>↵</kbd> saves.</li>
         <li>Adding several mice by hand? Tick <b>Add another after this</b> beside <b>Create mouse</b>. Each save keeps the form
@@ -245,7 +245,7 @@
           its mice, untick <b>Custom tag</b> under <b>Columns</b> to hide it.</li>
         <li><b>Strain</b>, after the custom tag, is the mouse's background: <i>C57BL/6J</i>, <i>BALB/cJ</i>, <i>129S1/SvImJ</i>,
           <i>FVB/NJ</i> and the other strains most labs keep are offered as you type, and you can type one of your own. Change the
-          list on the colony's <b>Dropdowns</b> tab, under <b>Strain</b>. <b>Add many</b> sets one strain for the whole batch,
+          list on the colony's <b>Configure</b> page, under <b>Dropdown choices → Strain</b>. <b>Add many</b> sets one strain for the whole batch,
           search finds a mouse by it, and a spreadsheet column called <i>strain</i> or <i>background</i> comes into it when you
           import.</li>
         <li>Select mice to set a field (owner, status, strain, sex, transgenes, cage, litter, date of birth, date of death, note, or one of your own columns), <b>Add to experiment</b>, or <b>Sac</b>.
@@ -259,8 +259,8 @@
         and only on Breeding cages. <b>Create litter</b> numbers each litter
         L-1, L-2, L-3… (type your own ID instead if you like). A litter made by mistake is deleted on the <b>Litters</b> tab:
         its row's bin, or tick several and choose <b>Delete</b> under <b>···</b>. A litter is the date of birth of its mice, so one
-        that still has mice is kept and names them: delete those mice, or move them to another litter, first. <b>Batch history</b>
-        undoes a delete.</p>
+        that still has mice is kept and names them: delete those mice, or move them to another litter, first. Deleting doesn't
+        ask first: <b>Undo</b> in the message puts the litters back, and <b>Batch history</b> can later.</p>
       <ol class="steps-list">
         <li><b>Litter born</b> asks for the date of birth (today unless you change it; a date in the future is refused) and, if you
           know them, the pups, the father and the mother, and records the birth; none of it is required. BioManager works out weaning (P21) and genotyping (P28), or the days set in <a href="lab-setup.html">Settings → General</a>, which appear on Home and the calendar when due — the same list in both. A cage can have two
@@ -288,7 +288,8 @@
           see <a href="experiments.html">Experiments, for every animal</a>. (The notebook's experiments are the write-ups; these are the
           animals.)</li>
         <li><b>Strains</b> is the lab's reference list of lines and alleles.</li>
-        <li><b>Dropdowns</b> keeps the choices each column offers, so the lab uses the same words. Pick a column on the left (Status,
+        <li><b>Dropdown choices</b>, on the colony's <b>Configure</b> page (<b>Settings → Databases</b>, then <b>Configure</b> beside
+          Mouse colony), keeps the choices each column offers, so the lab uses the same words. Pick a column on the left (Status,
           Cage purpose, Strain, Genotype, Sex, Owner) and its choices are listed in the order its dropdown shows them, each with how many
           mice or cages have it. An admin renames one where it stands (and is asked whether to change it on those records too), drags it
           (or presses <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>) to move it in the dropdown, removes it with × (the records that have it

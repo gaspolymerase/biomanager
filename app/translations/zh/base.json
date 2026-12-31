@@ -253,9 +253,6 @@
   "Go back": "后退",
   "Go forward": "前进",
   "Lab key": "实验室密钥",
-  "What locks the lab’s backups and files, and how to open them on a new server": "实验室备份和文件用什么加密，以及如何在新服务器上打开它们",
-  "The lab has its own key. The server’s nightly backups, Save the whole lab files and the daily copies on your computers are locked with it: anyone who gets hold of one sees random bytes. The server, and the computers of the lab’s admins that join it, hold the key and open them for you.": "实验室有自己的密钥。服务器每晚的备份、“保存整个实验室”的文件，以及你们电脑上的每日副本都用它加密：任何人拿到其中一个，看到的都只是乱码。服务器，以及加入实验室的管理员电脑，持有这把密钥，会替你打开它们。",
-  "If the server and every admin’s computer were lost, the recovery key is the only way to open a backup. Keep it on paper or in a password manager, away from the backups themselves. Anyone with it can read the lab’s backups.": "如果服务器和所有管理员的电脑都丢失了，恢复密钥是打开备份的唯一办法。请把它写在纸上或存进密码管理器，不要和备份放在一起。任何拿到它的人都能读取实验室的备份。",
   "Recovery key": "恢复密钥",
   "last shown to %(who)s on %(when)s": "%(when)s 最后一次显示给 %(who)s",
   "not yet kept by anyone": "还没有人保存",
@@ -266,7 +263,6 @@
   "Write it down or store it now. Letters and spaces both count; case doesn’t.": "请现在把它抄下来或存好。字母都要抄对，空格可有可无，大小写不影响。",
   "Show the recovery key": "显示恢复密钥",
   "A lab back without its key": "恢复的实验室没有密钥",
-  "A server put back from a backup on a new machine can’t read the key it had. Enter the lab’s recovery key, and the backups and lab files it locked open here again.": "在新机器上从备份恢复的服务器读不出原来的密钥。输入实验室的恢复密钥，它加密过的备份和实验室文件就能在这里重新打开。",
   "Use this key": "使用这把密钥",
   "Backups, lab files and the copies on your computers are locked with it, so a file that leaks can’t be read.": "备份、实验室文件和你们电脑上的副本都用它加密，泄露出去的文件无法被读取。",
   "Its recovery key was last shown to %(who)s on %(when)s.": "它的恢复密钥 %(when)s 最后一次显示给 %(who)s。",
@@ -316,7 +312,6 @@
   "%(num)s changes made offline need your decision.": "%(num)s 项离线时做的更改需要你决定。",
   "Someone changed the same record meanwhile; choose which to keep.": "期间有人改了同一条记录，请选择保留哪个。",
   "Decide": "去决定",
-  "Changes made offline that clashed with one made meanwhile. Nothing is overwritten until you choose.": "离线时做的、与期间别人所做更改冲突的更改。在你选择之前，什么都不会被覆盖。",
   "Only mine": "只看我的",
   "Everyone’s": "所有人的",
   "Done offline %(when)s": "离线完成于 %(when)s",
@@ -369,5 +364,11 @@
   "A mouse read from the API carries its version. Send it back with a change (\"version\": 17) and a mouse someone changed meanwhile is refused with 409 instead of overwritten.": "从 API 读取的小鼠带有版本号。修改时把它一起发回（\"version\": 17），期间被别人改过的小鼠会以 409 拒绝，而不会被覆盖。",
   "BioManager home": "BioManager 首页",
   "Welcome tour": "欢迎导览",
-  "The lab’s databases, one page, as a new member first sees them": "实验室的数据库，一页看完，新成员第一次登录时看到的就是它"
+  "The lab’s databases, one page, as a new member first sees them": "实验室的数据库，一页看完，新成员第一次登录时看到的就是它",
+  "Done.": "已完成。",
+  "What locks the lab’s backups, and how to open them on a new server": "什么锁住了实验室的备份，以及如何在新服务器上打开它们",
+  "The lab’s backups and copies are locked with this key, which the server and admins’ computers hold.": "实验室的备份和副本都用这把密钥锁住，密钥由服务器和管理员的电脑保管。",
+  "If the server and every admin’s computer were lost, only the recovery key opens a backup. Keep it away from the backups: anyone with it can read them.": "如果服务器和所有管理员的电脑都丢失了，只有恢复密钥能打开备份。请把它和备份分开保存：拿到它的人都能读取备份。",
+  "A server restored on a new machine needs the recovery key to open its backups.": "在新机器上恢复的服务器需要恢复密钥才能打开它的备份。",
+  "Offline changes that clashed. Nothing is overwritten until you choose.": "发生冲突的离线更改。在你选择之前，什么都不会被覆盖。"
 }

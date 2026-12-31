@@ -29,6 +29,11 @@
 /ai/lab/cloud	ai.lab_cloud	POST
 /ai/lab/remove-keys	ai.lab_remove_keys	POST
 /ai/local/<path:sub>	ai.local	GET POST
+/ai/memories	ai.memories	GET
+/ai/memories	ai.remember	POST
+/ai/memories/<int:memory_id>	ai.change_memory	POST
+/ai/memories/<int:memory_id>/delete	ai.forget_memory	POST
+/ai/memories/forget	ai.forget_memories	POST
 /ai/models	ai.list_models	GET
 /ai/proposals/<int:proposal_id>/approve	ai.approve	POST
 /ai/proposals/<int:proposal_id>/discard	ai.discard	POST
@@ -73,6 +78,7 @@
 /api/v1/experiments/<int:experiment_id>/plate	api.experiment_plate	POST
 /api/v1/experiments/<int:experiment_id>/readings	api.experiment_readings	POST
 /api/v1/experiments/<int:experiment_id>/summary	api.experiment_summary	GET
+/api/v1/experiments/archive	api.experiment_archive	GET
 /api/v1/fish	api.fish	GET
 /api/v1/handover	api.handover	GET
 /api/v1/history	api.history	GET

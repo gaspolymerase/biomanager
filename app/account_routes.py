@@ -152,15 +152,6 @@ def settings():
                     return jsonify({"ok": True, "icon": app_icon_url(glyph, color, ground),
                                     "brand_css": appearance.brand_css(color)})
                 flash(gettext("App icon updated."), "success")
-            elif action == "theme":
-                # A theme sets the icon and every choice at once; the page
-                # comes back in it.
-                theme = appearance.apply_theme(db_session, user.username, request.form.get("theme", ""))
-                db_session.commit()
-                if request.headers.get("X-Autosave") == "1":
-                    return jsonify({"ok": theme is not None, "text_size": theme.text_size if theme else ""})
-                if theme is not None:
-                    flash(gettext("Theme applied."), "success")
             elif action == "language":
                 i18n.set_preference(db_session, user.username, request.form.get("language", ""))
                 db_session.commit()
@@ -202,7 +193,7 @@ def settings():
                     flash(gettext("Password updated. You are signed out everywhere else, your apps and API tokens too: sign in on them again.")  # noqa: E501
                           if ended else gettext("Password updated. Any other signed-in sessions have been signed out."), "success")
             # Back to the pane the form was on (templates/settings.html).
-            pane = {"appearance": "appearance", "theme": "appearance", "language": "appearance", "notifications": "notifications",
+            pane = {"appearance": "appearance", "language": "prefs", "notifications": "notifications",
                     "password": "security"}.get(action, "profile")
             return redirect(url_for("settings", _anchor=pane))
         user_data = {
@@ -255,9 +246,14 @@ def settings():
         icon_grounds=appearance.GROUNDS,
         icon_urls={f"{g}/{c}/{n}": app_icon_url(g, c, n)
                    for g in appearance.GLYPHS for c in appearance.PALETTES for n in appearance.GROUNDS},
-        themes={key: (theme, appearance.theme_sketch(theme), app_icon_url(*theme.icon))
-                for key, theme in appearance.THEMES.items()},
-        current_theme=appearance.current_theme(user_data["ui"], user_data["app_icon"]),
+        look_choices={
+            # Automatic is light and dark side by side: two pictures, the dark one cut diagonally.
+            "mode": [(key, label, [appearance.sketch(m, user_data["ui"].get("look", "glass"), user_data["app_icon"][1])
+                                   for m in (("light", "dark") if key == "auto" else (key,))])
+                     for key, label in (("auto", gettext("Automatic")), ("light", gettext("Light")), ("dark", gettext("Dark")))],
+            "look": [(key, label, appearance.sketch("light", key, user_data["app_icon"][1]))
+                     for key, label in (("glass", gettext("Liquid Glass")), ("solid", gettext("Solid")), ("mono", gettext("Mono")))],
+        },
         mail_configured=mailer.is_configured(),
         identities=identities,
         notification_categories=notify.SHOWN,
@@ -314,7 +310,7 @@ def settings_lab_save():
 @app.route("/settings/updates", methods=["POST"])
 @admin_required
 def settings_updates():
-    """Settings → Version → Updates, on a lab server: the daily
+    """Settings → Software update → Updates, on a lab server: the daily
     check on or off, Check now, and Update now (app/server_updates.py)."""
     action = request.form.get("action", "")
     autosave = request.headers.get("X-Autosave") == "1"
@@ -397,9 +393,10 @@ def export_my_data():
                 select(Experiment).where(Experiment.owner_username == username).order_by(Experiment.id)
             ).all()
             zf.writestr("experiments.csv", csv_text([
-                ["name", "status", "start", "end", "database", "description", "treatment_plan", "readout"],
+                ["name", "status", "start", "end", "database", "description", "treatment_plan", "readout",
+                 "conclusion"],
                 *([e.name, e.status, iso(e.start_date), iso(e.end_date), e.db, e.description, e.treatment_plan,
-                   e.readout] for e in experiments)]))
+                   e.readout, e.conclusion] for e in experiments)]))
 
             plasmids = db_session.scalars(
                 select(PlasmidRecord).where(PlasmidRecord.owner == username).order_by(PlasmidRecord.plasmid_id)
@@ -482,8 +479,8 @@ def export_my_data():
 @app.route("/admin/colony")
 @admin_required
 def admin_colony_overview():
-    """The colony at a glance is Settings → Statistics now."""
-    return redirect(url_for("settings", _anchor="stats"))
+    """An old address: the colony itself, everyone's mice, is the overview."""
+    return redirect(url_for("colony", view="mice", scope="all"))
 
 
 @app.route("/admin/users")

@@ -33,8 +33,8 @@ class RackHandOverPage(AppTestCase):
         self.assertEqual(r.status_code, 403)
         self.assertEqual(one("select created_by from mouse_racks where id=?", rack), self.admin)
 
-    def test_settings_statistics_lists_the_racks_by_kind(self):
-        # Racks & boxes is part of Settings → Statistics now; the old page sends you there.
+    def test_settings_racks_lists_the_racks_by_kind(self):
+        # Racks & boxes is a Settings pane of its own; the old page sends you there.
         self.make_mouse_rack(self.a)
         self.assertTrue(self.a.get("/admin/racks/").headers["Location"].endswith("/settings#racks"))
         html = self.get_ok(self.a, "/settings")

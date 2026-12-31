@@ -80,10 +80,17 @@
 <section class="panel xp-info">
   <form method="post" action="{{ url_for('experiments.update', experiment_id=experiment.id) }}" class="xp-info-form" data-xp-info>
     <label class="xp-name">{{ _('Name') }} <input name="name" value="{{ experiment.name }}" data-autosave="1" {% if locked %}disabled{% endif %}></label>
+    {# Status is a label: Start (above) is the only way out of planned, so the
+       plan is always copied first. Once started, the pill is a pop-up for
+       pausing, finishing or cancelling it. #}
     <label>{{ _('Status') }}
-      <select name="status" data-autosave="1" {% if locked %}disabled{% endif %}>
-        {% for opt in statuses %}<option value="{{ opt }}" {% if experiment.status == opt %}selected{% endif %}>{{ opt|tr("experiment") }}</option>{% endfor %}
-      </select>
+      {% if experiment.status == 'planned' or locked %}
+        <span class="experiment-status-pill xp-status" data-status="{{ experiment.status }}">{{ experiment.status|tr("experiment") }}</span>
+      {% else %}
+        <select name="status" class="experiment-status-pill xp-status" data-status="{{ experiment.status }}" data-autosave="1">
+          {% for opt in statuses %}<option value="{{ opt }}" {% if experiment.status == opt %}selected{% endif %}>{{ opt|tr("experiment") }}</option>{% endfor %}
+        </select>
+      {% endif %}
     </label>
     <label>{{ _('Start (day 1)') }} <input type="date" name="start_date" value="{{ experiment.start_date }}" data-autosave="1" {% if locked %}disabled{% endif %}></label>
     <label>{{ _('End') }} <input type="date" name="end_date" value="{{ experiment.end_date }}" data-autosave="1" {% if locked %}disabled{% endif %}></label>
@@ -130,10 +137,24 @@
         <input name="readout_control" value="{{ readout.control or '' }}" list="xp-groups" placeholder="{{ _('e.g. Vehicle') }}" data-autosave="1" {% if locked %}disabled{% endif %}></label>
     </div>
     <label class="xp-wide">{{ _('Description') }} <textarea name="description" rows="2" data-autosave="1" {% if locked %}disabled{% endif %}>{{ experiment.description }}</textarea></label>
-    <details class="xp-wide xp-plan-text" {% if experiment.treatment_plan %}open{% endif %}>
-      <summary>{{ _('Treatment plan, in words') }}</summary>
-      <textarea name="treatment_plan" rows="4" data-autosave="1" {% if locked %}disabled{% endif %} placeholder="{{ _("Endpoints, vehicle, anything the manipulations below don't say") }}">{{ experiment.treatment_plan }}</textarea>
-    </details>
+    {# The plan is the Regimen below; words written here before stay, read only, until someone moves them. #}
+    {% if experiment.treatment_plan %}
+      <details class="xp-wide xp-plan-text">
+        <summary>{{ _('Treatment plan, in words') }}</summary>
+        <textarea name="treatment_plan" rows="4" data-autosave="1" {% if locked %}disabled{% endif %}>{{ experiment.treatment_plan }}</textarea>
+      </details>
+    {% endif %}
+    {# What came of it, for whoever plans the next one: the AI's past_experiments reads it (assistant_compute.experiment_archive). #}
+    {% if experiment.status != 'planned' %}
+      <details class="xp-wide xp-plan-text xp-conclusion" {% if experiment.conclusion or experiment.status in ('done', 'cancelled') %}open{% endif %}>
+        <summary>{{ _('Conclusion') }}</summary>
+        <textarea name="conclusion" rows="4" data-autosave="1" {% if locked %}disabled{% endif %} placeholder="{{ _('What came of it: what worked, what didn’t, the numbers that matter and what to do differently. The AI reads this when anyone in the lab plans the next experiment.') }}">{{ experiment.conclusion }}</textarea>
+        {% if not locked and ai_panel_shown() %}
+          <button type="button" class="btn btn-sm" data-ai-ask="{{ _('Draft a conclusion for this experiment. Read it with experiment_summary and the notebook pages about it, then write a few sentences for whoever plans the next one: what worked and what didn’t, the numbers that matter (the effect, the spread, survival), what changed from the plan and what to do differently. Show it to me, then propose it as the experiment’s conclusion.') }}"
+                  title="{{ _('The AI panel drafts it from the experiment’s records and notebook pages; you check it before it is saved') }}">{{ icon('sparkle') }} {{ _('Draft with AI') }}</button>
+        {% endif %}
+      </details>
+    {% endif %}
   </form>
 </section>
 

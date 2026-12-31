@@ -64,7 +64,7 @@
   display: flex; align-items: center; gap: 6px; padding: 7px 10px 7px 6px; border-bottom: 1px solid color-mix(in srgb, var(--color-hairline) 70%, transparent);
   background: transparent; color: var(--color-muted); font-size: 12px; font-weight: 500;
 }
-.nb-block-grip { cursor: grab; padding: 0 4px; color: var(--color-sand-400); letter-spacing: -2px; user-select: none; opacity: 0; transition: opacity 0.15s; }
+.nb-block-grip { cursor: grab; padding: 0 4px; color: var(--color-sand-400); letter-spacing: -2px; user-select: none; opacity: 0; transition: opacity var(--dur-fast); }
 .nb-block:hover .nb-block-grip, .nb-block.is-selected .nb-block-grip { opacity: 1; }
 .nb-block-label { flex: 1; font-size: 12px; }
 .nb-block-actions { display: inline-flex; gap: 2px; }
@@ -168,7 +168,7 @@
 .nb-recipe-table col.c-tick { width: 26px; } .nb-recipe-table col.c-name { width: auto; } .nb-recipe-table col.c-conc { width: 150px; }
 .nb-recipe-table col.c-mw { width: 84px; } .nb-recipe-table col.c-stock { width: 150px; } .nb-recipe-table col.c-add { width: 128px; } .nb-recipe-table col.c-x { width: 28px; }
 .tiptap-editor-host .nb-recipe-table th, .tiptap-editor-host .nb-recipe-table td { border: 0; border-bottom: 1px solid var(--color-sand-100); padding: 3px 6px 3px 0; background: transparent; min-width: 0; text-align: left; vertical-align: middle; }
-.tiptap-editor-host .nb-recipe-table thead th { font-weight: 500; font-size: 11px; color: var(--color-muted); }
+.tiptap-editor-host .nb-recipe-table thead th { font-weight: 500; font-size: 11px; letter-spacing: 0.006em; color: var(--color-muted); }
 .nb-recipe-table td input { width: 100%; }
 .nb-recipe-conc { white-space: nowrap; }
 .nb-recipe-conc { display: flex; gap: 3px; }
@@ -180,7 +180,7 @@
 .nb-recipe.is-library .nb-recipe-tick, .nb-recipe.is-library col.c-tick { display: none; }
 .nb-recipe-amount { min-width: 120px; font-variant-numeric: tabular-nums; }
 .nb-recipe-amount b { display: block; font-size: 13px; }
-.nb-recipe-amount small, .nb-recipe-table small { display: block; color: var(--color-muted); font-size: 11px; }
+.nb-recipe-amount small, .nb-recipe-table small { display: block; color: var(--color-muted); font-size: 11px; letter-spacing: 0.006em; }
 tr:has(input[data-c="done"]:checked) .nb-recipe-amount b { text-decoration: line-through; color: var(--color-muted); }
 .nb-recipe-water { margin: 8px 0; }
 .nb-recipe-notes { width: 100%; resize: vertical; }
@@ -190,7 +190,7 @@ tr:has(input[data-c="done"]:checked) .nb-recipe-amount b { text-decoration: line
 .nb-lib-label { margin: 8px 0 2px; font-size: 12px; font-weight: 600; color: var(--color-muted); }
 .nb-lib-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 6px; border-radius: 6px; cursor: pointer; color: var(--color-ink); font: inherit; }
 .nb-lib-item:hover { background: var(--color-surface); }
-.nb-lib-item small { display: block; color: var(--color-muted); font-size: 11px; }
+.nb-lib-item small { display: block; color: var(--color-muted); font-size: 11px; letter-spacing: 0.006em; }
 /* Formulation (blocks/formulation.js): the recipe's table, by mass. */
 .tiptap-editor-host .nb-form-table { min-width: 720px; }
 .nb-form-table col.c-mw { width: 84px; } .nb-form-table col.c-mass { width: 128px; } .nb-form-table col.c-mol { width: 112px; }
@@ -201,7 +201,7 @@ tr:has(input[data-c="done"]:checked) .nb-recipe-amount b { text-decoration: line
 .nb-form-basis { display: inline-flex; cursor: pointer; }
 .nb-form-basis input { width: auto !important; margin: 0; }
 .nb-form-one { font-variant-numeric: tabular-nums; }
-.nb-form-one small { color: var(--color-muted); font-size: 11px; }
+.nb-form-one small { color: var(--color-muted); font-size: 11px; letter-spacing: 0.006em; }
 .nb-form-wt { font-variant-numeric: tabular-nums; color: var(--color-muted); }
 .nb-form-table input.is-computed { font-style: italic; color: var(--color-muted); }
 /* "Based on PET (changed)": a copy loaded from, or saved to, the library. */
@@ -224,7 +224,7 @@ tr:has(input[data-c="done"]:checked) .nb-form-mol b { text-decoration: line-thro
 .nb-chem-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 6px; border-radius: 6px; cursor: pointer; color: var(--color-ink); font: inherit; }
 .nb-chem-menu button:hover, .nb-chem-menu button.is-active { background: var(--color-recess); }
 .nb-chem-menu button span { color: var(--color-muted); }
-.nb-chem-menu small { display: block; color: var(--color-muted); font-size: 11px; }
+.nb-chem-menu small { display: block; color: var(--color-muted); font-size: 11px; letter-spacing: 0.006em; }
 .nb-chem-menu p { margin: 6px; }
 
 /* ---------------------------------------------------------------- calculators */
@@ -251,18 +251,18 @@ tr:has(input[data-c="done"]:checked) .nb-form-mol b { text-decoration: line-thro
 .nb-plate-paste { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; margin-bottom: 8px; }
 .nb-plate-paste textarea { flex: 1 1 260px; font-family: var(--font-mono) !important; font-size: 12px !important; }
 .tiptap-editor-host .nb-plate-grid { border-collapse: separate; border-spacing: 2px; user-select: none; font-variant-numeric: tabular-nums; }
-.tiptap-editor-host .nb-plate-grid th { border: 0; background: none; color: var(--color-sand-400); font-size: 10px; font-weight: 500; padding: 0 2px; min-width: 0; }
+.tiptap-editor-host .nb-plate-grid th { border: 0; background: none; color: var(--color-sand-400); font-size: 10px; letter-spacing: 0.012em; font-weight: 500; padding: 0 2px; min-width: 0; }
 .tiptap-editor-host .nb-plate-grid td {
   width: 48px; min-width: 48px; height: 34px; border: 1px solid var(--color-hairline); border-radius: 50%; padding: 0;
-  text-align: center; vertical-align: middle; background: var(--color-recess); cursor: default; position: relative; font-size: 10px; line-height: 1.1;
+  text-align: center; vertical-align: middle; background: var(--color-recess); cursor: default; position: relative; font-size: 10px; letter-spacing: 0.012em; line-height: 1.1;
 }
-.tiptap-editor-host .nb-plate-grid.is-small td { width: 30px; min-width: 30px; height: 26px; font-size: 10px; }
+.tiptap-editor-host .nb-plate-grid.is-small td { width: 30px; min-width: 30px; height: 26px; font-size: 10px; letter-spacing: 0.012em; }
 .nb-plate-grid td.is-sel { box-shadow: 0 0 0 2px var(--color-brand-500); }
 .nb-plate-grid td.role-blank { border-style: dashed; }
 .nb-plate-grid td.role-std { border: 2px solid var(--viz-4); }
 .nb-plate-grid td.role-sample { border: 2px solid var(--viz-2); }
 .nb-plate-val { display: block; }
-.nb-plate-tag { display: block; font-size: 10px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46px; margin: 0 auto; }
+.nb-plate-tag { display: block; font-size: 10px; letter-spacing: 0.012em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46px; margin: 0 auto; }
 .nb-plate-tools input { width: 80px; }
 .nb-plate-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; align-items: start; }
 .nb-qpcr-raw { max-height: 260px; overflow: auto; }
@@ -327,7 +327,7 @@ body.nb-run-open .nb-timers { z-index: 85; }
 .nb-run-title { font-weight: 600; font-size: 15px; }
 .nb-run-close { grid-row: 1 / span 3; grid-column: 2; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--color-hairline); background: var(--color-surface); font-size: 22px; cursor: pointer; color: var(--color-ink); }
 .nb-run-progress { height: 6px; border-radius: 3px; background: var(--color-sand-200); overflow: hidden; }
-.nb-run-progress i { display: block; height: 100%; background: var(--color-ok-600); transition: width 0.25s; }
+.nb-run-progress i { display: block; height: 100%; background: var(--color-ok-600); transition: width var(--dur-pop); }
 .nb-run-count { color: var(--color-muted); font-size: 13px; }
 .nb-run-step { flex: 1; display: flex; gap: 20px; align-items: flex-start; max-width: 900px; width: 100%; margin: 4vh auto 0; }
 .nb-run-num { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--color-brand-600) 14%, var(--color-surface)); color: var(--color-brand-700); font-size: 22px; font-weight: 700; }
@@ -365,7 +365,7 @@ body.nb-run-open .nb-timers { z-index: 85; }
 .tiptap-editor-host .nb-comment-mark.is-flash { background: color-mix(in srgb, var(--viz-4) 55%, transparent); }
 .collaboration-cursor__caret { position: relative; margin: 0 -1px; border-left: 2px solid; border-right: 0; word-break: normal; pointer-events: none; }
 .collaboration-cursor__label {
-  position: absolute; top: -1.35em; left: -2px; padding: 0 5px; border-radius: 4px 4px 4px 0; color: #fff; font-size: 11px; font-weight: 600;
+  position: absolute; top: -1.35em; left: -2px; padding: 0 5px; border-radius: 4px 4px 4px 0; color: #fff; font-size: 11px; letter-spacing: 0.006em; font-weight: 600;
   line-height: 1.5; white-space: nowrap; user-select: none; pointer-events: none;
 }
 .tiptap-editor-host .ProseMirror-yjs-selection { opacity: 0.35; }
@@ -412,6 +412,6 @@ body.nb-run-open .nb-timers { z-index: 85; }
 .nb-exp-amounts { margin: 4px 0 0; padding-left: 16px; font-size: 12px; color: var(--color-ink-soft); }
 .nb-exp-chart-box { margin: 2px 0 8px; }
 .nb-exp-chart { display: block; width: 100%; max-width: 680px; height: auto; }
-.nb-exp-axis { font-size: 11px; fill: var(--viz-muted); font-variant-numeric: tabular-nums; }
+.nb-exp-axis { font-size: 11px; letter-spacing: 0.006em; fill: var(--viz-muted); font-variant-numeric: tabular-nums; }
 .nb-exp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12px; color: var(--color-ink-soft); }
 .nb-exp-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }

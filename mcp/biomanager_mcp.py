@@ -174,6 +174,12 @@ def build_server(api: Api):
     def experiment_summary_tool(experiment_id: int) -> dict:
         return call_tool(api, "experiment_summary", {"experiment_id": experiment_id})
 
+    @server.tool(name="past_experiments", description=description(api, "past_experiments"))
+    def past_experiments_tool(q: str = "", owner: str = "", status: str = "", since: str = "",
+                              limit: int = 25, offset: int = 0) -> dict:
+        return call_tool(api, "past_experiments", given(q=q or None, owner=owner or None, status=status or None,
+                                                        since=since or None, limit=limit, offset=offset or None))
+
     # The write-ups: BioManager counts and lists (app/assistant_reports.py).
     @server.tool(name="animal_use", description=description(api, "animal_use"))
     def animal_use_tool(start: str | None = None, end: str | None = None, protocol: str | None = None) -> dict:

@@ -55,7 +55,9 @@
 {% endif %}
 
 {# ---- The daily brief: today's work in a few words, from the same agenda
-     Timeline draws (home_layouts.daily_brief). ---------------------------- #}
+     Timeline draws (home_layouts.daily_brief). Overview draws it as the
+     first panel of its bento instead, with the week and today's list. ---- #}
+{% if home_layout != 'classic' %}
 <section class="home-brief" aria-label="{{ _('Daily brief') }}">
   <span class="home-brief-mark">{{ icon('sparkle') }}</span>
   <div class="home-brief-text">
@@ -82,6 +84,7 @@
     </div>
   {% endif %}
 </section>
+{% endif %}
 
 {# ---- The view: Overview, Timeline or By place (app/home_layouts.py) -----
      Tabs, as a database's are; what belongs to the view sits beside them. #}
@@ -133,33 +136,6 @@
   {% for link in section.links %}{% set _discard = db_links.append(link) %}{% endfor %}
 {% endfor %}
 {% set cards = {} %}
-{% if for_you %}{% set c %}
-  <section class="card flex flex-col">
-    <header class="card-head">
-      <h2>{{ icon('bell') }} {{ _('For you') }}</h2>
-      <a class="card-head-link" href="{{ url_for('lab.notifications', show='unread') }}">{{ _('%(n)s unread', n=notification_unread) }}</a>
-    </header>
-    <div class="flex flex-col">
-      {% for n in for_you %}
-        <a class="row-line" href="{{ url_for('lab.open_notification', note_id=n.id) }}">
-          <span class="min-w-0 flex-1 truncate text-ink">{{ n.title }}</span>
-          <span class="shrink-0 text-[12px] text-muted">{{ n.created_at|when }}</span>
-        </a>
-      {% endfor %}
-    </div>
-  </section>
-{% endset %}{% set _discard = cards.update({"for_you": c}) %}{% endif %}
-{% if db_links %}{% set c %}
-  <section class="home-dbs" aria-label="{{ _('Your databases') }}">
-    {% for link in db_links %}
-      <a class="home-db{% if link.key == 'new-db' %} is-add{% endif %}" href="{{ link.url }}">
-        {{ icon(link.icon) }}
-        <span class="home-db-label">{{ link.label|tr }}</span>
-        {% if link.personal %}<span class="badge badge-brand">{{ _('Just you') }}</span>{% endif %}
-      </a>
-    {% endfor %}
-  </section>
-{% endset %}{% set _discard = cards.update({"databases": c}) %}{% endif %}
 {% if shown_tiles %}{% set c %}
   {# One tile per database, in the sidebar's order (Customize chooses which). #}
   <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
@@ -172,83 +148,6 @@
     {% endfor %}
   </section>
 {% endset %}{% set _discard = cards.update({"stats": c}) %}{% endif %}
-{% if lab_features.calendar %}{% set c %}
-  <article class="card flex flex-col">
-    <header class="card-head">
-      <h2>{{ icon('list-check') }} {{ _('Your to-dos') }}</h2>
-      <a class="card-head-link" href="{{ url_for('calendar') }}">{{ _('Open calendar') }}</a>
-    </header>
-    {% if todos %}
-      <div class="flex flex-col">
-        {% for t in todos %}
-          <a class="row-line" href="{{ url_for('calendar') }}">
-            <span class="w-20 shrink-0 text-[12px] font-semibold {% if t.overdue %}text-danger-700{% else %}text-muted{% endif %}">{{ t.due | relative_day if t.due else _('no date') }}</span>
-            <span class="min-w-0 flex-1 truncate text-ink-soft">{{ t.title }}</span>
-            {% if t.whose %}<span class="badge badge-quiet shrink-0" title="{{ _('A shared to-do') }}">{{ t.whose|tr }}</span>{% endif %}
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="empty-state">{{ icon('check') }}<p>{{ _('Nothing to do in the next week.') }}</p></div>
-    {% endif %}
-  </article>
-{% endset %}{% set _discard = cards.update({"todos": c}) %}{% endif %}
-{% if welfare_view %}{% set c %}
-  {# Animals that may need a look (app/welfare.py): what the records show, never a diagnosis. #}
-  <article class="card flex flex-col" id="welfare">
-    <header class="card-head">
-      <h2>{{ icon('heart-pulse') }} {{ _('Animals that may need a look') }}</h2>
-      {% if welfare_view.scope == 'lab' %}
-        <a class="card-head-link" href="{{ url_for('home_dashboard', animals='mine') }}#welfare">{{ _('Show only yours') }}</a>
-      {% else %}
-        <a class="card-head-link" href="{{ url_for('home_dashboard', animals='lab') }}#welfare">{{ _('Show the lab’s') }}</a>
-      {% endif %}
-    </header>
-    {% if welfare_view.groups %}
-      <div class="flex flex-col">
-        {% for group in welfare_view.groups %}
-          <p class="px-4 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted">
-            {% if group.id == 'weight_loss' %}{{ _('Losing weight') }}{% elif group.id == 'welfare_notes' %}{{ _('Notes that may need a look') }}{% elif group.id == 'not_weighed' %}{{ _('Not weighed in their experiment') }}{% else %}{{ _('Status and experiment disagree') }}{% endif %}
-            · {{ group.count }}
-          </p>
-          {% for it in group.rows %}
-            <a class="row-line" href="{{ it.url }}">
-              <span class="ident shrink-0">{% if it.mouse %}#{{ it.mouse }}{% elif it.label %}{{ it.label }}{% else %}{{ it.tank }}{% if it.fish %} · {{ it.fish }}{% endif %}{% endif %}</span>
-              <span class="min-w-0 flex-1 truncate text-ink-soft">
-                {% if group.id == 'weight_loss' %}
-                  {% if it.basis == 'experiment_start' %}{{ _('%(peak)s g on %(peak_on)s, its first weight in %(experiment)s → %(latest)s g on %(latest_on)s', peak='%g'|format(it.peak_g), peak_on=it.peak_on|day, experiment=it.experiment, latest='%g'|format(it.latest_g), latest_on=it.latest_on|day) }}{% else %}{{ _('peak %(peak)s g on %(peak_on)s → %(latest)s g on %(latest_on)s', peak='%g'|format(it.peak_g), peak_on=it.peak_on|day, latest='%g'|format(it.latest_g), latest_on=it.latest_on|day) }}{% endif %}
-                {% elif group.id == 'welfare_notes' %}
-                  “{{ it.line }}”{% if it.where == 'weight' %} · {{ _('weighed %(grams)s g', grams='%g'|format(it.grams)) }}{% endif %}
-                {% elif group.id == 'not_weighed' %}
-                  {{ it.experiment }} · {% if it.last_weighed %}{{ _('last weighed %(day)s', day=it.last_weighed|day) }}{% else %}{{ _('not weighed since it started') }}{% endif %}
-                {% elif it.kind == 'no_experiment' %}
-                  {{ _('status experiment, in no experiment') }}
-                {% else %}
-                  {{ _('status %(status)s, in %(experiment)s', status=it.status|tr, experiment=it.experiment) }}
-                {% endif %}
-              </span>
-              {% if group.id == 'weight_loss' %}
-                <span class="badge badge-danger shrink-0">−{{ '%g'|format(it.loss_pct) }}%</span>
-              {% elif group.id == 'welfare_notes' %}
-                <span class="badge badge-warn shrink-0" title="{{ it.words|join(', ') }}">{{ it.words[0] }}</span>
-              {% elif group.id == 'not_weighed' %}
-                <span class="badge badge-warn shrink-0">{{ _('%(n)sd', n=it.days) }}</span>
-              {% endif %}
-              {% if it.owner %}{{ it.owner | owner_badge }}{% endif %}
-            </a>
-          {% endfor %}
-          {% if group.more %}<p class="px-4 py-1 text-[11px] text-muted">{{ _('and %(n)s more', n=group.more) }}</p>{% endif %}
-        {% endfor %}
-        <p class="px-4 py-2 text-[11px] text-muted">{{ _('What the records show, to look at: never a diagnosis.') }}</p>
-      </div>
-    {% else %}
-      <div class="empty-state">
-        {{ icon('check') }}
-        <p>{{ _('Nothing in the records needs a look.') }}</p>
-      </div>
-    {% endif %}
-  </article>
-{% endset %}{% set _discard = cards.update({"welfare": c}) %}{% endif %}
 {% if lab_features.colony %}{% set c %}
   <article class="card flex flex-col">
     <header class="card-head">
@@ -461,33 +360,6 @@
   </article>
 {% endset %}{% set _discard = cards.update({"plasmids": c}) %}{% endif %}
 {% if lab_features.calendar %}{% set c %}
-  {# Upcoming events #}
-  <article class="card flex flex-col">
-    <header class="card-head">
-      <h2>{{ icon('calendar') }} {{ _('Next 14 days') }}</h2>
-      <a class="card-head-link" href="{{ url_for('calendar') }}">{{ _('Open calendar') }}</a>
-    </header>
-    {% if events_list %}
-      <div class="flex flex-col">
-        {% for e in events_list %}
-          <a class="row-line" href="{{ url_for('calendar') }}">
-            <span class="w-[74px] shrink-0 text-[12px] tabular-nums">{{ e.event_date | day }}</span>
-            <span class="min-w-0 flex-1 truncate text-ink-soft">{{ e.title }}</span>
-            <span class="shrink-0 text-[12px] text-muted">
-              {% if e.days_until == 0 %}{{ _('today') }}{% elif e.days_until == 1 %}{{ _('tomorrow') }}{% else %}{{ _('in %(n)sd', n=e.days_until) }}{% endif %}
-            </span>
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="empty-state">
-        {{ icon('calendar') }}
-        <p>{{ _('No events scheduled in the next 2 weeks.') }}</p>
-      </div>
-    {% endif %}
-  </article>
-{% endset %}{% set _discard = cards.update({"calendar": c}) %}{% endif %}
-{% if lab_features.calendar %}{% set c %}
   <article class="card flex flex-col">
     <header class="card-head">
       <h2>{{ icon('calendar-clock') }} {{ _('Your bookings') }}</h2>
@@ -507,26 +379,6 @@
     {% endif %}
   </article>
 {% endset %}{% set _discard = cards.update({"bookings": c}) %}{% endif %}
-{% if lab_features.notebook %}{% set c %}
-  <article class="card flex flex-col">
-    <header class="card-head">
-      <h2>{{ icon('notebook') }} {{ _('Recent notebook pages') }}</h2>
-      <a class="card-head-link" href="{{ url_for('notebook') }}">{{ _('Open notebook') }}</a>
-    </header>
-    {% if recent_pages %}
-      <div class="flex flex-col">
-        {% for pg in recent_pages %}
-          <a class="row-line" href="{{ url_for('notebook', tab=pg.tab_id, page=pg.id) }}">
-            <span class="min-w-0 flex-1 truncate text-ink">{{ pg.title }}</span>
-            <span class="shrink-0 text-[12px] text-muted">{{ pg.updated_at|when }}</span>
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="empty-state">{{ icon('notebook') }}<p>{{ _('No pages yet.') }}</p></div>
-    {% endif %}
-  </article>
-{% endset %}{% set _discard = cards.update({"notebook": c}) %}{% endif %}
 {% if true %}{% set c %}
   <article class="card flex flex-col">
     <header class="card-head">
@@ -599,17 +451,19 @@
   {% endif %}
   {% if home_layout == 'tracks' %}{% include "home/_tracks.html" %}{% else %}{% include "home/_freezer.html" %}{% endif %}
 {% else %}
-  {# ---- Overview's bento, as in the design: This week, the colony and what
+  {# ---- Overview's bento, as in the design: the daily brief, the colony and what
        needs a look; then what is for you, your databases and the notebook.
        What is for you and what needs a look show if their cards are on
        (Customize); the rest of the cards follow. #}
-  {% set in_bento = ['for_you', 'databases', 'welfare', 'notebook'] %}
+  {% set in_bento = ['for_you', 'databases', 'welfare', 'notebook'] %}{# drawn in the bento, not as cards #}
   <div class="home-bento">
     <div class="home-bento-row">
-      <section class="home-panel is-2" aria-label="{{ _('This week') }}">
+      {# The daily brief: the week, a dot for each kind of work due each day,
+         and today's list, to-dos included (home_layouts.week_view). #}
+      <section class="home-panel is-2" aria-label="{{ _('Daily brief') }}">
         <header class="home-panel-head">
-          <h2>{{ _('This week') }}</h2>
-          {% if lab_features.calendar %}<a href="{{ url_for('calendar', view='week') }}">{{ _('Calendar') }}</a>{% endif %}
+          <h2>{{ _('Daily brief') }}{% if brief.overdue %} <span class="home-panel-n" title="{{ _('overdue') }}">{{ brief.overdue }}</span>{% endif %}</h2>
+          {% if lab_features.calendar %}<a href="{{ url_for('calendar', view='day') }}">{{ _('Plan my day') }}</a>{% endif %}
         </header>
         <div class="home-week">
           {% for d in week.days %}

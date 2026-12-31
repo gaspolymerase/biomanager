@@ -43,7 +43,7 @@
 
   document.querySelectorAll('[data-pj-rename]').forEach((button) => {
     button.addEventListener('click', () => {
-      button.closest('details')?.removeAttribute('open');
+      { const box = button.closest('details'); if (box) box.open = false; }
       const was = document.querySelector('.page-head h1')?.textContent.trim() || '';
       ask(button.dataset.pjAsk, was).then((name) => {
         if (!name || !name.trim() || name.trim() === was) return;
@@ -57,7 +57,7 @@
   const moveDialog = root.querySelector('[data-pj-move-dialog]');
   document.querySelectorAll('[data-pj-move-open]').forEach((button) => {
     button.addEventListener('click', () => {
-      button.closest('details')?.removeAttribute('open');
+      { const box = button.closest('details'); if (box) box.open = false; }
       if (moveDialog) moveDialog.showModal();
     });
   });
@@ -66,7 +66,7 @@
   // A menu closes when you click outside it.
   document.addEventListener('click', (event) => {
     document.querySelectorAll('details.pj-menu[open]').forEach((menu) => {
-      if (!menu.contains(event.target)) menu.removeAttribute('open');
+      if (!menu.contains(event.target)) menu.open = false;
     });
   });
 
