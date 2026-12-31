@@ -49,5 +49,5 @@ systemctl enable --now biomanager-watchdog.timer biomanager-maintenance.timer bi
 . /etc/biomanager/watchdog.env
 echo "Installed. Alerts go to ntfy topic: ${NTFY_TOPIC:-<none>}"
 systemctl list-timers 'biomanager-*' --no-pager
-echo "Update now in Settings → Devices & copies can update this server."
+echo "Update now in Settings → Software update can update this server."
 

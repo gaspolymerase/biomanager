@@ -30,6 +30,18 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.7.0": {
+        "new": [
+            "Before planning an experiment, the AI looks up the lab's past ones and names the one each choice comes from.",
+            "An experiment's **Conclusion**, with **Draft with AI**; and the AI remembers what you tell it to (**Settings → AI**).",
+            "Deleting goes at once, with **Undo** in the message, instead of asking first.",
+        ],
+        "changed": [
+            "**Settings** is laid out like a Mac's: **You** and **Lab**, and **Appearance** picks Light or Dark, then a style.",
+            "**Batch history** is in the account menu; the colony's choices are under **Configure → Dropdown choices**.",
+            "Fields look as on a Mac, an experiment's status waits for **Start**, and Home's **Daily brief** lists your to-dos first.",
+        ],
+    },
     "3.6.4": {
         "new": [
             "One freezer box for several databases: a box's **Also holds** lets antibodies, chemicals and others go in it too, and its **Box grid** shows them all.",
@@ -1052,7 +1064,7 @@ def current_note(now: tuple[int, ...] | None = None) -> list[dict]:
 
 
 def version_info() -> dict:
-    """What Settings → Version says: the version, whether it is the desktop
+    """What Settings → Software update says: the version, whether it is the desktop
     app, and whether it is a server built from the source code (which
     doesn't know its version, "server", and is updated by hand)."""
     from flask import current_app

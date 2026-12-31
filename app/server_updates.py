@@ -4,7 +4,7 @@ The notice. Once a day a lab server asks GitHub for the latest release on
 gaspolymerase/biomanager (the request carries only the version, in its
 User-Agent, as the desktop app's own check does, desktop_updates.py). A
 newer one is kept in app_settings and shown to admins in Settings →
-Devices & copies, with what's new and a link to the release notes; each
+Software update, with what's new and a link to the release notes; each
 admin is told once per version by a notification ("lab" news). Admins turn
 the daily check off there (`updates:check`), or the whole server with
 BIOMANAGER_UPDATE_CHECK=0. It runs from a request (after_request, at most

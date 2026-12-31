@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Update this server to BioManager's newest release. Run when an admin
-# presses Update now in Settings → Devices & copies, or by hand:
+# presses Update now in Settings → Software update, or by hand:
 #
 #   sudo host/update.sh
 #

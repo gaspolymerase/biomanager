@@ -257,7 +257,7 @@ accounts came along) and sees their data. Then D5 (host extras).
 ## Updating a running server
 
 Once `host/install.sh` has run, an admin can do it in the app: **Settings →
-Devices & copies → Updates → Update now** (the server tells its admins when a
+Software update → Update now** (the server tells its admins when a
 release is out). From a shell, `sudo host/update.sh` does the same: backup,
 download and SHA-256 check, image, unpack, restart, health check. If this
 server's version is older than the first with Update now, do it by hand once,
