@@ -1919,8 +1919,8 @@
               <label class="flex cursor-pointer gap-2.5 rounded-xl border border-hairline bg-sand-50 px-3 py-2.5
                             transition-colors hover:border-sand-300 has-checked:border-brand-300 has-checked:bg-brand-50/50">
                 <input type="checkbox" name="capabilities" value="{{ cap.key }}" class="mt-0.5"
-                       {% if cap.key in module.capabilities %}checked{% endif %}
-                       {% if cap.core %}onclick="event.preventDefault()"{% endif %}>
+                       {% if cap.key in module.capabilities or cap.core %}checked{% endif %}
+                       {% if cap.core %}disabled title="{{ _('Every database has this.') }}"{% endif %}>
                 <span class="min-w-0">
                   <span class="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
                     {# Named as this database names them: Sowings, not Birth cohorts. #}

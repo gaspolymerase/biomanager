@@ -710,7 +710,7 @@
           </select>
         </label>
         </div>
-        <p class="set-foot">{{ _('The time zone sets when “today” starts and what is overdue.') }}</p>
+        <p class="set-foot">{% if config.LOCAL_SETUP %}{{ _('The time zone sets when “today” starts and what is overdue. Left blank, it is the computer’s.') }}{% else %}{{ _('The time zone sets when “today” starts and what is overdue. Left blank, it is the server’s.') }}{% endif %}</p>
         {% if state.features.colony %}
         <div class="set-title">{{ _('Mouse colony') }}</div>
         <div class="set-group">

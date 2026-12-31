@@ -535,7 +535,6 @@
   "Style": "样式",
   "Switching one off hides it; nothing is deleted.": "关掉只是隐藏，不会删除任何内容。",
   "The colour tints buttons and highlights; the icon shows in the browser tab, the sidebar and the Mac app’s Dock.": "颜色会用在按钮和高亮上；图标显示在浏览器标签页、侧边栏和 Mac 应用的程序坞里。",
-  "The time zone sets when “today” starts and what is overdue.": "时区决定“今天”从何时开始，以及什么算逾期。",
   "This lab is set aside, whole, not deleted.": "当前实验室会被完整地放到一边，不会被删除。",
   "Up to 5 letters, on your badge.": "最多 5 个字母，显示在你的标记上。",
   "Weight loss to flag (%(unit)s)": "体重下降提醒（%(unit)s）",
@@ -546,5 +545,7 @@
   "A token lets a script, a balance or R read or change the lab’s records as you. Make one for each.": "令牌让脚本、天平或 R 以你的身份读取或修改实验室记录。每样东西各用一个。",
   "A desktop is linked by a key from <a href=\"%(link)s\">Copies of the lab</a>, entered on it under <b>Settings → Backups &amp; devices</b>.": "桌面版通过<a href=\"%(link)s\">实验室副本</a>中生成的密钥关联，在桌面版的<b>设置 → 备份与设备</b>中输入。",
   "Others on the same network open this computer’s address and sign in here. The connection isn’t encrypted, so share only on a network you trust.": "同一网络上的其他人打开这台电脑的地址，用这里的账号登录。连接没有加密，所以只在你信任的网络上共享。",
-  "The lab’s master copy and every computer that works on it": "实验室的主副本，以及使用它的每台电脑"
+  "The lab’s master copy and every computer that works on it": "实验室的主副本，以及使用它的每台电脑",
+  "The time zone sets when “today” starts and what is overdue. Left blank, it is the computer’s.": "时区决定“今天”从何时开始，以及什么算逾期。留空则用这台电脑的时区。",
+  "The time zone sets when “today” starts and what is overdue. Left blank, it is the server’s.": "时区决定“今天”从何时开始，以及什么算逾期。留空则用服务器的时区。"
 }

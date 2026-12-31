@@ -6275,8 +6275,7 @@ tr.is-scanned > td:first-child {
   .set-scope svg { @apply size-3; }
   .set-scope.is-you { background: color-mix(in srgb, var(--color-brand-600) 12%, transparent); color: var(--color-brand-800); }
   .set-scope.is-lab { background: var(--set-lab-tint); color: var(--set-lab); }
-  /* Each database's own set-up, one row each. */
-  .set-row input[list] { padding-right: 26px; }
+  /* A database's Configure link, beside its switch. */
   .set-config-go { @apply ml-auto inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-brand-700; }
   .set-config-go svg { @apply size-3.5; }
   .set-pane + .set-pane { @apply mt-8; }
@@ -6353,6 +6352,8 @@ tr.is-scanned > td:first-child {
   .set-row > :is(select, form > select):hover { @apply bg-sand-50; }
   .set-row > :is(select, form > select):focus-visible { border-color: var(--focus-border); box-shadow: var(--focus-ring); }
   .set-row > input:not([type="checkbox"]):not([type="radio"]):focus { @apply border-hairline bg-sand-50 text-left outline-none; }
+  /* Room for the arrow of a field with suggestions (the time zone). */
+  .set-row > input:is([list], [data-combo-list]):not([type="checkbox"]):not([type="radio"]) { padding-right: 28px; }
   .set-row > .set-input-short { @apply w-24; }
   .set-icon-pick { @apply flex shrink-0 items-center gap-2; }
   .set-icon-preview { @apply size-10 rounded-xl object-cover; box-shadow: inset 0 0 0 1px var(--glass-ring); }

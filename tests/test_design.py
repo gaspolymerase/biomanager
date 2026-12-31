@@ -1,7 +1,8 @@
 """The interface's few rules (docs/DEVELOPMENT.md → Interface design), read
 from the source so they don't drift: the app asks with its own dialog,
-never the browser's; every dialog is the app's dialog and has a name; and
-text sizes come from the type scale."""
+never the browser's; every dialog is the app's dialog and has a name;
+text sizes come from the type scale; and no template has an inline
+event handler, which the pages' script policy would block."""
 from __future__ import annotations
 
 import re
@@ -53,6 +54,18 @@ class AsksInItsOwnDialog(unittest.TestCase):
                     continue
                 found.append(_where(path, text, m.start()))
         self.assertEqual(found, [], "use BioDialog.alert / confirm / prompt (static/dialogs.js)")
+
+
+class NoInlineHandlers(unittest.TestCase):
+    # The pages' Content-Security-Policy allows only scripts with a nonce, so
+    # an onclick="…" in a template never runs: a box meant to stay ticked
+    # could be unticked. Behaviour goes in the page scripts.
+    INLINE = re.compile(r"<[a-z][^>]*[\s}]on[a-z]+\s*=\s*[\"']", re.I)
+
+    def test_no_onclick_or_other_inline_handler(self):
+        found = [_where(path, text, m.start()) for path in TEMPLATES
+                 for text in [_read(path)] for m in self.INLINE.finditer(text)]
+        self.assertEqual(found, [], "inline event handlers the browser blocks")
 
 
 class EveryDialog(unittest.TestCase):

@@ -815,5 +815,6 @@
   "This template has no reminders. Once the database exists, add your own in its settings.": "这个模板没有提醒。建好以后，可以在它的设置里加自己的日程。",
   "Pick a template, switch on what you need, and say how your lab works.": "选一个模板，打开你要的功能，再说说你们平时怎么做。",
   "Days between them at each temperature, counted from the last one.": "每个温度下隔几天，从上一次算起。",
-  "a tab per type": "按类型分标签页"
+  "a tab per type": "按类型分标签页",
+  "Every database has this.": "每个数据库都有这一项。"
 }
