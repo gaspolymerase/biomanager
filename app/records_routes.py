@@ -619,8 +619,8 @@ def undo_batch(batch_id: int):
 
 
 def _undo_back() -> str:
-    """Undo from Settings → History goes back there; from Batch history,
-    there; from the Undo on a page's message (take_undo_offer), to that page."""
+    """Undo goes back to the page it was pressed on: Batch history, or the
+    page whose message offered it (take_undo_offer)."""
     back = request.form.get("next") or ""
     if back.startswith("/") and not back.startswith("//") and "\\" not in back:
         return back

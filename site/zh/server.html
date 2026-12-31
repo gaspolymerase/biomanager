@@ -100,7 +100,7 @@
       </div>
       <p class="fine-left">价格是这些服务在 2026 年 9 月的收费，注册前请再核实。所有服务器方式（B–E）都包含每晚备份、
         每周恢复测试和 HTTPS。</p>
-      <div class="callout note"><b>也可以让桌面版来做</b>在桌面版里，<b>设置 → 设备与副本 → 搭建实验室服务器</b>可以替你完成 B、C、D 或 E；
+      <div class="callout note"><b>也可以让桌面版来做</b>在桌面版里，<b>设置 → 备份与设备 → 搭建实验室服务器</b>可以替你完成 B、C、D 或 E；
         在 Mac 上，它还能把这台 Mac 设成全实验室用的服务器。每一步执行前都会先给你看，也可以把你的记录一起带过去。</div>
     </section>
 
@@ -155,7 +155,7 @@
       <div class="callout warn"><b>千万不要把数据文件夹放进 Dropbox、OneDrive、Google Drive 或 iCloud Drive</b>同步会损坏数据库。
         数据在 <code>~/Library/Application Support/Biomanager/</code>（Mac）、<code>%APPDATA%\Biomanager\</code>（Windows）
         或 <code>~/.local/share/Biomanager/</code>（Linux）：用 Time Machine 或“文件历史记录”备份这个文件夹。</div>
-      <p>同一个可信网络里的几个人，不用服务器也能共用这台电脑上的实验室：<b>设置 → 设备与副本 → 设备 → 在网络上共享这个实验室</b>。
+      <p>同一个可信网络里的几个人，不用服务器也能共用这台电脑上的实验室：<b>设置 → 备份与设备 → 设备 → 在网络上共享这个实验室</b>。
         它没有每晚备份，连接也不加密（<a href="guide/your-data.html#devices">设备</a>）。</p>
     </section>
 
@@ -166,9 +166,9 @@
       <h3>你需要</h3>
       <ul class="need">
         <li>一台一直开着的 Linux 电脑（Ubuntu 24.04，或其他带 systemd 的 Linux），x86-64 或 ARM，至少 2 个 CPU 核心、
-          2 GB 内存、20 GB 空闲硬盘。如果是 Mac，请用桌面版：<b>设置 → 设备与副本 → 搭建实验室服务器 → 这台电脑，供全实验室使用</b>。</li>
+          2 GB 内存、20 GB 空闲硬盘。如果是 Mac，请用桌面版：<b>设置 → 备份与设备 → 搭建实验室服务器 → 这台电脑，供全实验室使用</b>。</li>
         <li>装了 Docker 的 NAS（飞牛 fnOS 等）也可以：它自己的网页照旧占着 80 和 443 端口，BioManager
-          会另找空闲的端口（第 7 步）。桌面版的<b>设置 → 设备与副本 → 搭建实验室服务器 → 实验室里的 Linux 电脑</b>可以替你完成这一切：
+          会另找空闲的端口（第 7 步）。桌面版的<b>设置 → 备份与设备 → 搭建实验室服务器 → 实验室里的 Linux 电脑</b>可以替你完成这一切：
           选<b>不用密钥：用密码登录</b>，填上 NAS 账号的密码即可。</li>
         <li>这台电脑上一个能用 <code>sudo</code> 的账号。</li>
         <li>IT 部门给它的固定 IP 地址或 DNS 名称。</li>
@@ -838,7 +838,7 @@ docker compose config --quiet &amp;&amp; echo "settings ok"</pre><button type="b
       <p><b>简单的方法。</b> 照常走完搭建步骤。用浏览器打开新服务器时，它会显示 <b>这台服务器上还没有实验室</b>。然后在桌面版里选择
         <b>设置 → 设备 → 把这个实验室迁移到服务器</b>，填入服务器地址和设置码：整个实验室，包括记录、账号和文件，都会搬过去，之后桌面版就打开它，并每天保留一份副本。
         桌面版自己的实验室原样保留、只读；<b>重新使用这台电脑自己的实验室</b> 可以恢复。如果桌面版连不到服务器，就在桌面版里保存实验室
-        （<b>设置 → 你的数据 → 保存整个实验室</b>），再在服务器页面上选择 <b>从桌面版搬来实验室</b>。两边必须是同一版本；会先全部检查，只要有内容无法导入，就什么都不会改动。
+        （<b>设置 → 备份与设备 → 保存整个实验室</b>），再在服务器页面上选择 <b>从桌面版搬来实验室</b>。两边必须是同一版本；会先全部检查，只要有内容无法导入，就什么都不会改动。
         Google 日历的连接需要在服务器上重新建立。</p>
       <p><b>手动方法</b>，在终端里操作。记录、历史和编号都会一起带过来。要在新服务器<b>第一次启动之前</b>做：在 B、C、D 或 E 里做完<b>检查设置</b>那一步后，
         用下面的步骤代替后面的步骤，一直到<b>打开告警</b>那一步。之后用你原来的账号登录，不需要设置码。</p>
@@ -919,7 +919,7 @@ docker compose cp /tmp/lab-uploads/. app:/data/uploads/</pre><button type="butto
           <a href="https://github.com/gaspolymerase/biomanager/blob/master/deploy/RUNBOOK.md#someone-joins">Someone joins</a>。</li>
         <li><b>有人离开：</b>
           <a href="https://github.com/gaspolymerase/biomanager/blob/master/deploy/RUNBOOK.md#someone-leaves">Someone leaves</a>。</li>
-        <li><b>升级到新版本：</b>有新版本时服务器会通知管理员；在 <b>设置 → 版本</b> 点 <b>立即更新</b>，会先备份，再安装并重启。手动方式：
+        <li><b>升级到新版本：</b>有新版本时服务器会通知管理员；在 <b>设置 → 软件更新</b> 点 <b>立即更新</b>，会先备份，再安装并重启。手动方式：
           <a href="https://github.com/gaspolymerase/biomanager/blob/master/deploy/RUNBOOK.md#updating-the-app">Updating the app</a>
           （<a href="https://github.com/gaspolymerase/biomanager/blob/master/deploy/RUNBOOK.md#updating-went-wrong">出问题时</a>）。</li>
         <li><b>恢复一份备份：</b>
@@ -953,8 +953,8 @@ docker compose cp /tmp/lab-uploads/. app:/data/uploads/</pre><button type="butto
         <tr><th>3 · 异地</th><td>加密副本存放在云存储里，按 30 天、12 周和 24 个月保留；打开存储桶的 Object Lock 后，
           即使有人控制了服务器也删不掉。Backblaze B2 的前 10 GB 免费。
           <code>sudo /opt/biomanager/Biomanager/deploy/host/offsite-setup.sh</code>。</td></tr>
-        <tr><th>4 · 实验室电脑上</th><td><b>桌面版</b>可以保留整个实验室的一份副本：在服务器上，<b>设置 → 实验室副本：保存在你们的电脑上
-          → 生成密钥</b>；在桌面版里，<b>设置 → 保留实验室服务器的副本</b>，填入地址和密钥。桌面版打开期间每天拉取一份新副本，
+        <tr><th>4 · 实验室电脑上</th><td><b>桌面版</b>可以保留整个实验室的一份副本：在服务器上，<b>设置 → 备份与设备
+          → 生成密钥</b>；在桌面版里，<b>设置 → 备份与设备</b>，填入地址和密钥。桌面版打开期间每天拉取一份新副本，
           保留最近 14 份。管理员的 Mac 还可以拉取服务器每晚的备份：<code>deploy/mac/install.sh</code>
           （<a href="https://github.com/gaspolymerase/biomanager/blob/master/deploy/README.md#a-copy-on-a-mac">方法</a>）。</td></tr>
         <tr><th>5 · 每个人</th><td>每个表格的<b>导出</b>可以导出 CSV；<b>设置 → 导出我的数据</b>下载你自己的记录和实验记录本页面。</td></tr>

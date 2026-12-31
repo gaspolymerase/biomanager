@@ -2,7 +2,7 @@
 server (app/lab_transfer.py makes and reads the file; the server takes it in
 at /lab/import, app/door.py).
 
-  Save the whole lab     Settings → Your data, for an admin: a `.biomanager`
+  Save the whole lab     Settings → Backups & devices, for an admin: a `.biomanager`
                          file, in Downloads on the desktop app, downloaded
                          from a server.
   Move this lab to a     Settings → Devices, the desktop app's admin: the
@@ -204,7 +204,7 @@ def move_back():
 
 @bp.app_context_processor
 def inject_lab_key():
-    """For Settings → Your data: when the recovery key was last shown, and to whom."""
+    """For Settings → Backups & devices: when the recovery key was last shown, and to whom."""
     def lab_key_status():
         from . import lab_key
         with SessionLocal() as s:

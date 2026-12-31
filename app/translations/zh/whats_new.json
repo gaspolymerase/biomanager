@@ -351,5 +351,11 @@
   "A new password, an admin's reset or disabling an account ends that person's apps and API tokens too.": "修改密码、管理员重置密码或停用账号，也会让此人的应用和 API 令牌失效。",
   "A guest's phone calendar link ends with the pass, and the desktop app answers only its own window.": "访客的手机日历链接会随通行码一起失效；桌面应用只响应它自己的窗口。",
   "One freezer box for several databases: a box's **Also holds** lets antibodies, chemicals and others go in it too, and its **Box grid** shows them all.": "多个数据库共用一个冻存盒：冻存盒的 **同时存放** 让抗体、化学品等也能放进来，**冻存盒视图** 会显示全部条目。",
-  "A glycerol stock's **Resistance** fills in from its plasmid and its strain; **Configure** sets what each strain resists.": "甘油菌的 **抗性** 会根据质粒和菌株自动填入；每个菌株的抗性在 **配置** 里设置。"
+  "A glycerol stock's **Resistance** fills in from its plasmid and its strain; **Configure** sets what each strain resists.": "甘油菌的 **抗性** 会根据质粒和菌株自动填入；每个菌株的抗性在 **配置** 里设置。",
+  "Before planning an experiment, the AI looks up the lab's past ones and names the one each choice comes from.": "设计实验之前，AI 会先查实验室做过的实验，并说明每个选择参考的是哪一个。",
+  "An experiment's **Conclusion**, with **Draft with AI**; and the AI remembers what you tell it to (**Settings → AI**).": "实验有了 **结论**，可以 **让 AI 起草**；AI 也会记住你让它记住的事（**设置 → AI**）。",
+  "Deleting goes at once, with **Undo** in the message, instead of asking first.": "删除会立刻完成，提示里有 **撤销**，不再先问。",
+  "**Settings** is laid out like a Mac's: **You** and **Lab**, and **Appearance** picks Light or Dark, then a style.": "**设置** 按 Mac 的方式排布：分 **你** 和 **实验室** 两组；**外观** 先选浅色或深色，再选样式。",
+  "**Batch history** is in the account menu; the colony's choices are under **Configure → Dropdown choices**.": "**批量操作记录** 移到了账户菜单；鼠群的下拉选项在 **配置 → 下拉选项** 里。",
+  "Fields look as on a Mac, an experiment's status waits for **Start**, and Home's **Daily brief** lists your to-dos first.": "输入框和 Mac 上的一样；实验状态要点 **开始** 后才能改；首页的 **今日简报** 把你的待办排在最前。"
 }

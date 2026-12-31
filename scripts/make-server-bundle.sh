@@ -64,7 +64,7 @@ file for this machine, Intel or ARM):
 
     host/load-image.sh
 
-Update to a newer version: Update now in Settings → Devices & copies, once
+Update to a newer version: Update now in Settings → Software update, once
 host/install.sh has been run; or sudo host/update.sh. By hand: back up,
 unpack the newer bundle over this one, load its image and restart (your .env
 and backups are not in the bundle):
