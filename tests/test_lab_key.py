@@ -155,12 +155,12 @@ class ForTheBackups(unittest.TestCase):
         from unittest import mock
         from app import lab_key
         with tempfile.TemporaryDirectory() as tmp:
-            locked = os.path.join(tmp, "labkey")
-            os.mkdir(locked, 0o500)
-            try:
-                with mock.patch.dict(os.environ, {"BIOMANAGER_LABKEY_DIR": locked}), \
-                        self.assertLogs("app.lab_key", "ERROR") as said:
-                    lab_key.export_if_asked()
-            finally:
-                os.chmod(locked, 0o700)
+            # A folder under a plain file: nobody can make it, root included
+            # (a read-only folder stops everyone but root).
+            blocker = os.path.join(tmp, "not-a-folder")
+            open(blocker, "w", encoding="utf-8").close()
+            locked = os.path.join(blocker, "labkey")
+            with mock.patch.dict(os.environ, {"BIOMANAGER_LABKEY_DIR": locked}), \
+                    self.assertLogs("app.lab_key", "ERROR") as said:
+                lab_key.export_if_asked()
             self.assertIn("backups are not locked", said.output[0])
