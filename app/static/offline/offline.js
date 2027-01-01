@@ -346,7 +346,7 @@
       (mice.length ? "<h3>" + esc(t("Mice")) + '</h3><div class="list">' + mice.map(function (m) {
         var c = byId(view.cages, m.cage);
         return '<button class="item" data-open-cage="' + esc(m.cage) + '" data-hit="' + esc(m.id) + '"><span class="grow"><span class="title">' +
-          esc(mouseLabel(m)) + '</span><span class="sub">' + esc([m.status, c ? t("cage %(cage)s", { cage: c.cage_id }) : ""].filter(Boolean).join(" · ")) +
+          esc(mouseLabel(m)) + '</span><span class="sub">' + esc([m.status ? t(m.status) : "", c ? t("cage %(cage)s", { cage: c.cage_id }) : ""].filter(Boolean).join(" · ")) +
           "</span></span></button>";
       }).join("") + "</div>" : "") +
       (!cages.length && !mice.length ? '<p class="empty">' + esc(t("Nothing in this copy matches “%(q)s”.", { q: q })) + "</p>" : "");
@@ -398,7 +398,7 @@
   function mouseRow(m) {
     var genes = (m.transgenes || []).filter(Boolean).join("; ") || m.genotype || "";
     return '<div class="mouse" data-mouse="' + esc(m.id) + '"><div><strong>' + esc(mouseLabel(m)) + "</strong> " +
-      '<span class="muted">' + esc([m.sex, genes, m.status, m.born ? t("born %(day)s", { day: m.born }) : ""].filter(Boolean).join(" · ")) + "</span>" +
+      '<span class="muted">' + esc([m.sex, genes, m.status ? t(m.status) : "", m.born ? t("born %(day)s", { day: m.born }) : ""].filter(Boolean).join(" · ")) + "</span>" +
       (m._waiting ? ' <span class="tag wait">' + esc(t("waiting")) + "</span>" : "") +
       (m.note ? '<div class="muted">' + esc(m.note) + "</div>" : "") + '</div><div class="muted">' + esc(lastWeight(m)) + "</div>" +
       '<div class="acts"><button class="btn small" data-act="weigh" data-id="' + esc(m.id) + '">' + esc(t("Record a weight")) + "</button>" +
