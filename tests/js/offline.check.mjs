@@ -23,13 +23,13 @@ function copy() {
 }
 
 // The screens as a phone app opens them: every call the page makes, and the app's answers.
-async function phone(words = { lang: 'en', words: {} }) {
+async function phone(words = { lang: 'en', words: {} }, snapshot = copy()) {
   const dom = new JSDOM(HTML, { runScripts: 'outside-only', url: 'file:///app/offline/index.html' });
   const w = dom.window;
   const calls = [];
   const answers = {
     strings: words,
-    load: { snapshot: copy(), queue: [{ op: 'a1', made_at: '2026-12-03T09:14:05Z', action: 'mouse_weight' }],
+    load: { snapshot, queue: [{ op: 'a1', made_at: '2026-12-03T09:14:05Z', action: 'mouse_weight' }],
             status: { waiting: 1, server: SERVER } },
     status: { online: false, store: {} },
     change_server: {},
@@ -87,6 +87,31 @@ async function phone(words = { lang: 'en', words: {} }) {
   p.doc.querySelector('[data-tab="sent"]').click();
   await settle();
   assert.equal(p.doc.querySelector('#main button[data-change-server]').textContent, ZH['Change server']);
+  p.close();
+}
+
+// A mouse's status is one of the colony's words (models.MOUSE_STATUS_OPTIONS), shown in the
+// phone's language on its cage's page and in Find, as the rest of the app shows it; a status
+// of the lab's own stays as it was written.
+{
+  const snap = copy();
+  snap.cages = [{ id: 7, cage_id: '201', purpose: 'Breeding', owner: 'sam', rack: null }];
+  snap.mice = [{ id: 1, number: 1, sex: 'M', status: 'breeder', cage: 7 },
+               { id: 2, number: 2, sex: 'F', status: 'on loan', cage: 7 }];
+  const p = await phone({ lang: 'zh', words: ZH }, snap);
+  p.w.location.hash = 'cage/7';
+  await settle();
+  const page = p.doc.getElementById('main').textContent;
+  assert.ok(page.includes(ZH.breeder), page);
+  assert.ok(!/\bbreeder\b/.test(page), page);
+  assert.ok(page.includes('on loan'), page);
+  p.w.location.hash = '';
+  const find = p.doc.getElementById('find');
+  find.value = '1';
+  find.dispatchEvent(new p.w.Event('input'));
+  await settle();
+  const found = p.doc.getElementById('main').textContent;
+  assert.ok(found.includes(ZH.breeder) && !/\bbreeder\b/.test(found), found);
   p.close();
 }
 
