@@ -367,7 +367,7 @@
         svg.innerHTML = h;
         $('.bs-legend', host).innerHTML = leg;
         var t = logrank(G);
-        $('.bs-test', host).innerHTML = L.logrank + ': χ² = ' + fmt(t.chi, 1) + ', df ' + t.df + ', p = ' + pfmt(t.p) +
+        $('.bs-test', host).innerHTML = L.logrank + ': χ² = ' + fmt(t.chi, 1) + ', df ' + t.df + ', p ' + (t.p < 0.001 ? '' : '= ') + pfmt(t.p) +
           (by === 'ecog' ? ' <small>(' + rows.filter(function (r) { return r[3] == null; }).length + ' ' + L.noData + ')</small>' : '');
         Array.prototype.forEach.call(host.querySelectorAll('[data-g]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-g') === by ? 'true' : 'false'); });
       }
