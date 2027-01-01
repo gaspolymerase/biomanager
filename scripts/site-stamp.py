@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-SHARED = ("style.css", "site.js", "assets/icons.svg", "assets/bioanalyst/gates.js")
+SHARED = ("style.css", "site.js", "assets/icons.svg", "assets/bioanalyst/gates.js", "assets/bioanalyst/bench.js")
 IN_CSS = re.compile(r'url\("(assets/helix/[\w.-]+\.svg)(?:\?v=[0-9a-f]+)?"\)')
 
 
