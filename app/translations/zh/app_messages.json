@@ -96,6 +96,8 @@
   "Undid %(reverted)s change(s) — %(skipped)s could not be reversed.": "已撤销 %(reverted)s 项更改；%(skipped)s 项无法撤销。",
   "Undid %(reverted)s change(s).": "已撤销 %(reverted)s 项更改。",
   "A signed page is a record: it can't be deleted.": "已签名的页面是正式记录，不能删除。",
+  "“%(topic)s” holds a signed page, and a signed page is a record: it can't be deleted. Move it to another topic first, then delete this one.": "「%(topic)s」里有一个已签名的页面。已签名的页面是正式记录，不能删除。请先把它移到别的主题，再删除这个主题。",
+  "“%(topic)s” holds %(num)s signed pages, and a signed page is a record: they can't be deleted. Move them to another topic first, then delete this one.": "「%(topic)s」里有 %(num)s 个已签名的页面。已签名的页面是正式记录，不能删除。请先把它们移到别的主题，再删除这个主题。",
   "“%(value)s” is not a plasmid number. Leave it blank for the next free one.": "「%(value)s」不是质粒编号。留空即可使用下一个可用编号。",
   "Make between 1 and %(max)s plasmids at a time (asked for %(asked)s).": "每次可创建 1 至 %(max)s 个质粒（你填的是 %(asked)s）。",
   "Give the plasmid a name.": "请给质粒起个名称。",

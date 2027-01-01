@@ -22,6 +22,31 @@ def form_changed(form, *names) -> bool:
     return False
 
 
+def edits(form, keep=()):
+    """The form without the cells a sheet row sent unchanged.
+
+    A sheet row's form sends every cell it has (each one opened on that
+    page, and those always live: Owner, a menu), and with each a
+    "<name>_was" copy of what the row showed (the dialog payload, written
+    into the row form; `sheet.html`'s was_copies). A cell that still shows
+    its copy is left out here, so a handler that changes whatever the form
+    sends changes only what was edited, and a row open since before a
+    colleague's edit doesn't write its old values back over it. `keep`:
+    names the handler compares itself (a box and position, read together).
+    A form without copies (a dialog, an import) comes back whole."""
+    from werkzeug.datastructures import MultiDict
+    if not any(name.endswith("_was") for name in form):
+        return form
+    out = MultiDict()
+    for name, values in form.lists():
+        was = form.get(f"{name}_was")
+        if (was is not None and name not in keep and len(values) == 1
+                and (values[0] or "").strip() == was.strip()):
+            continue
+        out.setlist(name, values)
+    return out
+
+
 def like_pattern(text: str) -> str:
     """ "%text%" for .ilike(…, escape="\\"), with the text's own % and _
     kept literal: a search for "50%" is not a search for everything."""

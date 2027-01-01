@@ -3172,7 +3172,11 @@ its top-level pages as `page_cards()`, `?sort=edited|name|order`), and
 `/notebook` with nothing asked for is the home (`home`: favourites, the
 eight pages most recently changed that the person may open, the top-level
 topics); neither opens a page any more. Deleting a topic moves the topics
-in it up one level. A card (`page_card`) is a sketch of its page:
+in it up one level, and deletes its pages; it is refused (409 to the
+topic menu's fetch, with why) while one of them is signed, as deleting a
+signed page is, rather than left to the foreign key from
+`record_signatures`, which an older SQLite file may not enforce
+(`app/integrity.py`). A card (`page_card`) is a sketch of its page:
 `page_shape()` reads its Markdown as `sheet` (a ```sheet fence or a
 table), `steps` (two numbered or checklist lines) or `text`, and the card
 draws a table's bands, a list's dots or lines (`.nb-thumb`); its kind as a
@@ -5362,7 +5366,18 @@ edit and `{"snapshot": {...}}` for a delete. Parsing
 `<name>_was` copy of what each cell showed, and `populate_mouse_from_form`
 writes a field only when `form_changed()` says it differs, so saving one
 cell of a row opened before a colleague's edit keeps that edit.
-`sheet.js` refreshes the copies after each save. A one-line cell can't hold
+`sheet.js` refreshes the copies after each save (a several-choice cell's
+copy is all its ticked values). The other sheets do the same: an
+inventory's row form carries a copy of every value of the row's Open
+payload (`_sheet.html`'s `was_copies`, custom columns included, so a cell
+drawn as text and opened later has one too), and `item_from_form` skips a
+cell equal to its copy. Plasmids, the zebrafish tanks, fish, clutches and
+lines, and an organism database's animals and housing write theirs the
+same way and read the form through `formutil.edits()`, which leaves out
+every cell sent unchanged (box, rack and position stay, compared together
+by `form_changed`); fly and worm vials compare each field in
+`unit_from_form`. `tests/test_stale_rows.py` reads each sheet's row as the
+page draws it and checks every cell has its copy. A one-line cell can't hold
 a line break (browsers drop them from an `<input>`), so a value sent back
 equal to the stored one without its line breaks counts as unchanged
 (`_keep_lines`).

@@ -7,6 +7,7 @@
    owners_list the <datalist> owner_cell points at (once per page)
    tools       save indicator, Sort, Columns, Export, Print (toolbar right)
    quick_add   the bottom bar's New button: an empty row at the bottom to type in
+   was_copies  a row form's "<name>_was" copies of what its cells show
 
    Behaviour for editable cells lives in static/sheet.js; see there for the
    data-* hooks (autosave, live availability dot). #}
@@ -63,6 +64,18 @@
     <button type="submit" class="dt-bottom-action is-primary" title="{{ _('Add an empty row at the bottom to type in') }}">{{ icon('plus') }} {{ label|tr }}</button>
   </form>
 {% endmacro %}
+
+{# Inside a row's form: a hidden "<name>_was" for every value of the row's
+   Open dialog payload (named as its cells are), so the server takes only
+   the cells that differ and a stale row cannot undo a colleague's edit
+   (formutil.edits). `skip`: names the form already carries a copy of.
+   Written without spaces between them: a sheet's first page has 100 rows. #}
+{% macro was_copies(values, skip=()) -%}
+  {%- for name, value in values.items() if name != 'id' and not name.startswith('_') and not name.endswith('_was')
+      and name not in skip and value is not mapping and value is not boolean and (value is string or value is not iterable) %}
+<input type="hidden" name="{{ name }}_was" value="{{ '' if value is none else value }}">
+  {%- endfor %}
+{%- endmacro %}
 
 {% macro custom_cell(field, value, form_id, locked, usernames='sheet-owners') %}
   {# A column the lab added to a built-in database (app/custom_fields.py).

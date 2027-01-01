@@ -81,8 +81,9 @@
     say(card, 'saving', t('Saving…'));
     const label = form.dataset.recordLabel || t('this change');
     try {
+      const sent = new FormData(form);
       const response = await fetch(form.action, {
-        method: 'POST', body: new FormData(form), headers: Object.assign({ 'X-Autosave': '1' }, headers || {}),
+        method: 'POST', body: sent, headers: Object.assign({ 'X-Autosave': '1' }, headers || {}),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok || body.ok === false) throw new Error(body.error || t('The server answered %(status)s.', { status: response.status }));
@@ -92,6 +93,14 @@
       cellsOf(form).forEach((el) => {
         const was = el.name && el.type !== 'checkbox' && form.querySelector(`[name="${el.name}_was"]`);
         if (was) was.value = el.value;
+      });
+      // A several-choice cell (an inventory's hazards) sends one field per
+      // ticked box, and <name>__several: its copy is all of them.
+      cellsOf(form).forEach((el) => {
+        if (!/__several$/.test(el.name || '')) return;
+        const name = el.name.replace(/__several$/, '');
+        const was = form.querySelector(`[name="${name}_was"]`);
+        if (was) was.value = sent.getAll(name).join(', ');
       });
       // A cell drawn as text whose value the server changed becomes its field, to take it.
       if (window.BioTextCells) Object.entries(row.values || {}).forEach(([name, value]) => {

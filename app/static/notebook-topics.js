@@ -143,7 +143,11 @@
       ? t('Delete the topic “%(name)s” and every page in it? The topics inside it stay, one level up.', { name: topicName(tabId) })
       : t('Delete the topic “%(name)s” and every page in it?', { name: topicName(tabId) });
     BioDialog.confirm(question, { danger: true, okLabel: t('Delete topic') }).then(function (ok) {
-      if (ok) post('/notebook/tabs/' + tabId + '/delete', {}).then(function () { go('/notebook'); });
+      // A topic holding a signed page stays, and the server says why.
+      if (ok) post('/notebook/tabs/' + tabId + '/delete', {}).then(function (d) {
+        if (d && d.ok === false && d.error) toast(d.error, true);
+        else go('/notebook');
+      });
     });
   }
 

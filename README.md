@@ -836,7 +836,8 @@ database has a name of its own (one another database has is refused), so
     fingerprinted and kept, any live experiment in it is frozen, and it is
     locked (**Sign and lock**). A lab mate can **Witness** it; to change
     it, its owner gives a reason and **Open to amend**, and the reason stays
-    in the record with every signature. A signed page can't be deleted.
+    in the record with every signature. A signed page can't be deleted,
+    nor can a topic holding one: move the page to another topic first.
   - **Colony experiment** (`/experiment`) shows an experiment on any of
     your animals in the page: its manipulations, the reagent and lot each
     day used (marked *(expired)* when the lot was past its expiry), when

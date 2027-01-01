@@ -23,7 +23,7 @@ from .flask_app import app
 from .web import login_required, owner_badge_filter, page_macros
 from .days import fmt_day
 from .db import SessionLocal
-from .formutil import form_changed
+from .formutil import edits, form_changed
 from .i18n import gettext, ngettext, pgettext
 from .models import (FISH_SEX_OPTIONS, FISH_STATUS_OPTIONS, TANK_PURPOSE_ALIASES, TANK_PURPOSE_OPTIONS, ClutchRecord,
                      FishLine, FishRack, FishRecord, FishSacLog, TankRecord, WaterLog, WaterSystem)
@@ -861,7 +861,9 @@ def zebrafish_create_tank():
 @app.route("/zebrafish/tanks/<int:tank_row_id>/update", methods=["POST"])
 @login_required
 def zebrafish_update_tank(tank_row_id: int):
-    form = request.form
+    # A cell the sheet row sent unchanged is left as stored (formutil.edits);
+    # rack and position are compared together below.
+    form = edits(request.form, keep=("rack_id_fk", "position"))
     with SessionLocal() as s:
         t = s.get(TankRecord, tank_row_id)
         if t is None:
@@ -1193,7 +1195,7 @@ def zebrafish_create_fish():
 @app.route("/zebrafish/fish/<int:fish_row_id>/update", methods=["POST"])
 @login_required
 def zebrafish_update_fish(fish_row_id: int):
-    form = request.form
+    form = edits(request.form)   # without the cells the sheet row sent unchanged
     with SessionLocal() as s:
         f = s.get(FishRecord, fish_row_id)
         if f is None:
@@ -1345,7 +1347,7 @@ def zebrafish_create_line():
 @app.route("/zebrafish/lines/<int:line_id>/update", methods=["POST"])
 @login_required
 def zebrafish_update_line(line_id: int):
-    form = request.form
+    form = edits(request.form)   # without the cells the sheet row sent unchanged
     with SessionLocal() as s:
         ln = s.get(FishLine, line_id)
         if ln is None:
@@ -1809,7 +1811,7 @@ def zebrafish_update_clutch(clutch_row_id: int):
         if not access.can_edit_fish(c):
             return zf_reply("clutches", zf_denied(c), status=403)
         try:
-            zf_clutch_from_form(s, c, request.form)
+            zf_clutch_from_form(s, c, edits(request.form))   # the cells the row changed
         except ZfInputError as error:
             s.rollback()
             return zf_reply("clutches", str(error))

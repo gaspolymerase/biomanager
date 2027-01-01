@@ -193,6 +193,8 @@
       <a href="{{ url }}">Only recent</a>.{% endtrans %}</p>
   {% endif %}
   {% set own_fields = fields.get('organism', []) %}
+  {# Their cells carry their own _was copies (organisms/_fields.html). #}
+  {% set own_attr_names = [] %}{% for fd in own_fields %}{% set _ = own_attr_names.append('attr_' ~ fd.key) %}{% endfor %}
   {% set dead_values = module.dead_statuses | join(',') %}
   {% set new_payload = {'count': 1, 'code': next_code, 'attrs': attr_defaults.get('organism', {})} %}
   <section class="data-table-card sheet dt-held" data-table-id="org-{{ module.key }}-animals-v2" data-dt-views="org-{{ module.key }}" data-dt-inspector data-dt-kind="org_animal" data-autosave-sheet
@@ -329,6 +331,7 @@
     {% for r in sheet_animal_rows %}
       <form id="row-a-{{ r.o.id }}" method="post" action="{{ url_for('organisms.save_animal', key=module.key) }}" data-record-label="{{ r.o.code or n_org }}">
         <input type="hidden" name="id" value="{{ r.o.id }}">
+        {{- sheet_ui.was_copies(org_animal_payload(r.o, module), skip=own_attr_names) }}
       </form>
     {% endfor %}
     </template>
@@ -455,6 +458,8 @@
    ===================================================================== #}
 {% if active_view == 'housing' %}
   {% set own_fields = fields.get('housing', []) %}
+  {# Their cells carry their own _was copies (organisms/_fields.html). #}
+  {% set own_attr_names = [] %}{% for fd in own_fields %}{% set _ = own_attr_names.append('attr_' ~ fd.key) %}{% endfor %}
   {% set new_payload = {'code': next_code, 'established_on': today, 'attrs': attr_defaults.get('housing', {})} %}
   <div data-layout-scope>
   {% if module.has('housing_grid') %}
@@ -577,6 +582,7 @@
         <input type="hidden" name="id" value="{{ r.u.id }}">
         <input type="hidden" name="location_id_fk_was" value="{{ r.u.location_id_fk or '' }}">
         <input type="hidden" name="position_was" value="{{ unit_positions.get(r.u.id, '') }}">
+        {{- sheet_ui.was_copies(org_housing_payload(r.u), skip=own_attr_names) }}
       </form>
     {% endfor %}
     </template>

@@ -288,9 +288,9 @@
         {% endif %}
       </div>
       {# One form per row; cells join it through form="…". The "_was"
-         copies are what the row showed: the server only takes a status,
-         received date or box that differs, so a row gone stale after a
-         board drag or grid move cannot undo it (app/formutil.py). #}
+         copies are what the row showed: the server only takes a cell that
+         differs, so a row gone stale after a colleague's edit, a board drag
+         or a grid move cannot undo it (app/formutil.py). #}
       <template data-row-forms>
         {% include "inventory/_row_forms.html" %}
       </template>

@@ -332,13 +332,16 @@
     {# One form per row, outside the table; cells join it through form="…".
        The _was copies are what the row showed: rack, position and owner
        also change from the rack grid and the dialog, and a stale row must
-       not write its old value back over them (app/formutil.py). #}
+       not write its old value back over them (app/formutil.py); every
+       other cell has one too, from the dialog payload, on each sheet here
+       (_sheet.html, was_copies; formutil.edits). #}
     <template data-row-forms>
     {% for tr in tank_sheet_rows %}
       <form id="utank-{{ tr.row.id }}" method="post" action="{{ url_for('zebrafish_update_tank', tank_row_id=tr.row.id) }}" data-record-label="{{ _('tank %(id)s', id=tr.row.tank_id) }}">
         <input type="hidden" name="rack_id_fk_was" value="{{ tr.row.rack_id_fk or '' }}">
         <input type="hidden" name="position_was" value="{{ tr.position }}">
         <input type="hidden" name="owner_was" value="{{ tr.row.owner }}">
+        {{- sheet_ui.was_copies(tr.payload, skip=('rack_id_fk', 'position', 'owner')) }}
       </form>
     {% endfor %}
     </template>
@@ -713,7 +716,7 @@
     <template id="choices-zf-tanks">{{ tank_options() }}</template>
     <template data-row-forms>
     {% for fr in fish_rows %}
-      <form id="ufish-{{ fr.row.id }}" method="post" action="{{ url_for('zebrafish_update_fish', fish_row_id=fr.row.id) }}" data-record-label="{{ _('fish row #%(id)s', id=fr.row.id) }}"></form>
+      <form id="ufish-{{ fr.row.id }}" method="post" action="{{ url_for('zebrafish_update_fish', fish_row_id=fr.row.id) }}" data-record-label="{{ _('fish row #%(id)s', id=fr.row.id) }}">{{ sheet_ui.was_copies(fr.payload) }}</form>
     {% endfor %}
     </template>
     {# Fish need their tank first, so this opens the form. #}
@@ -876,7 +879,7 @@
     </div>
     <template data-row-forms>
     {% for cr in clutch_rows %}
-      <form id="uclutch-{{ cr.row.id }}" method="post" action="{{ url_for('zebrafish_update_clutch', clutch_row_id=cr.row.id) }}" data-record-label="{{ _('clutch %(id)s', id=cr.row.clutch_id) }}"></form>
+      <form id="uclutch-{{ cr.row.id }}" method="post" action="{{ url_for('zebrafish_update_clutch', clutch_row_id=cr.row.id) }}" data-record-label="{{ _('clutch %(id)s', id=cr.row.clutch_id) }}">{{ sheet_ui.was_copies(cr.payload) }}</form>
     {% endfor %}
     </template>
     {{ sheet_bottom(ngettext('%(num)s clutch', '%(num)s clutches', clutch_rows|length), sheet_ui.quick_add(url_for('zebrafish_create_clutch'), _('New clutch'))) }}
@@ -1016,7 +1019,7 @@
     </div>
     <template data-row-forms>
     {% for lr in line_rows %}
-      <form id="uline-{{ lr.row.id }}" method="post" action="{{ url_for('zebrafish_update_line', line_id=lr.row.id) }}" data-record-label="{{ _('line %(name)s', name=lr.row.name) }}"></form>
+      <form id="uline-{{ lr.row.id }}" method="post" action="{{ url_for('zebrafish_update_line', line_id=lr.row.id) }}" data-record-label="{{ _('line %(name)s', name=lr.row.name) }}">{{ sheet_ui.was_copies(lr.payload) }}</form>
     {% endfor %}
     </template>
     {{ sheet_bottom(ngettext('%(num)s line', '%(num)s lines', line_rows|length)) }}
