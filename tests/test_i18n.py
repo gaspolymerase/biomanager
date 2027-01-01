@@ -236,7 +236,8 @@ class TheTranslations(unittest.TestCase):
             return text.encode().decode("unicode_escape") if "\\" in text else text
 
         missing = []
-        for path in sorted((ROOT / "app").glob("*.py")):
+        shared = ROOT / "packages" / "biofamily-ai" / "biofamily_ai"      # the AI's, shared with BioAnalyst
+        for path in sorted([*(ROOT / "app").glob("*.py"), *shared.glob("*.py")]):
             source = path.read_text(encoding="utf-8")
             wanted = [clean(t) for t in plain.findall(source)]
             for one, many in plural.findall(source):

@@ -4618,9 +4618,28 @@ The guide is `site/guide/ai-panel.html`. Conversations are in no copy of the
 lab (`lab_copy.NEVER_COPIED`) nor the server's backups
 (`deploy/backup/backup.sh`'s `--exclude-table-data`).
 
+- **The shared package** (`packages/biofamily-ai`, decided in
+  `docs/adr/0017-the-ai-is-a-package-shared-with-bioanalyst.md`): what
+  BioAnalyst's AI uses too. Python: `biofamily_ai.providers` (the adapters
+  below), `biofamily_ai.cli` (the CLIs), `biofamily_ai.addresses`
+  (`check_local`, `private`) and `biofamily_ai.host`, which `app/__init__.py`
+  fills in (BioManager's name, the MCP server's name `biomanager`,
+  `BIOMANAGER_MCP_TOKEN`, `i18n.gettext`, and loopback allowed only on the
+  desktop). `app/__init__.py` also puts the package on `sys.path`; the
+  Dockerfile copies `packages/` and `Biomanager.spec` bundles it. The
+  browser's: `biofamily_ai/ui` (`ai-text.js`, `ai-blocks.js`,
+  `ai-attach.js`, `ai-proposal.js`, `ai-cell.js`), served at `/static/ai/`
+  by the `ai_ui` blueprint (`app.py`; `asset_version("ai/<file>")`) and
+  loaded by `base.html` before `ai-panel.js`. Each app styles them with its
+  own design tokens, so the class names they draw (`ai-proposal`,
+  `ai-attach-*`, `ai-block-*`, `ai-lightbox`) are part of the package's
+  interface. The package takes no import from `app/`; BioManager's tests
+  check it (`tests/js/ai-shared.check.mjs`, `ai-text`, `ai-blocks`, `cell`,
+  and the translation checks read its files).
 - **Modules.** `ai_settings.py` (the switch, `panel_allowed`; `PROVIDERS`;
   the lab's `ai_models` choice; each person's model in `app_settings`
-  `ai_model:<username>` and their keys in `ai_keys`); `ai_providers.py` (one
+  `ai_model:<username>` and their keys in `ai_keys`); `ai_providers.py`
+  (`for_settings`: which of the shared adapters a person's choice makes; one
   event stream whatever answers: `text` deltas, whole `tool_call`s,
   `usage`; `OpenAIProvider` for Chat Completions, `LocalProvider` the same
   checked local on every call, `AnthropicProvider` for the Messages API;
@@ -4701,7 +4720,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   tool), and `/ai/state` draws it again, with each proposal's status now.
   A turn whose conversation hasn't been touched for `STALE` (a process that
   died) counts as idle.
-- **Blocks** (`ai_blocks.py`, drawn by `static/ai-blocks.js`). A tool's
+- **Blocks** (`ai_blocks.py`, drawn by the shared `ai-blocks.js`). A tool's
   answer, as BioManager gave it (not the model's copy), becomes typed
   blocks under its step: `table` (columns of kind text, number, date,
   status, record or sex; at most `MAX_ROWS` rows, the rest in `more`),
@@ -4742,7 +4761,8 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   turn's system prompt asking for one new proposal with `replaces`; the
   new card marks the old one superseded. The panel fires `bioai:proposals`
   on `window` whenever a proposal arrives or is decided.
-- **CLIs on the person's own subscription** (`ai_cli.py`): Claude Code,
+- **CLIs on the person's own subscription** (`biofamily_ai.cli`, imported as
+  `ai_cli`): Claude Code,
   Codex, Gemini CLI, Qwen Code (`CLIS`; providers of adapter `cli` in
   `ai_settings.PROVIDERS`). Offered, saved and run only when
   `devices.on_this_computer()` (the desktop app's own window): the route
@@ -4856,7 +4876,7 @@ lab (`lab_copy.NEVER_COPIED`) nor the server's backups
   lab's server") with **Remove from the server** (`/ai/keys/remove`).
   Why it is built so:
   `docs/adr/0010-the-persons-models-live-on-their-own-computer.md`.
-- **元胞 (Cyto), on the button** (`static/ai-cell.js`). `createSim` is the
+- **元胞 (Cyto), on the button** (the shared `ai-cell.js`). `createSim` is the
   cell with no drawing: a 30 × 30 grid of pixel roles (membrane, cytoplasm,
   nucleus, nucleolus, organelles, adhesions, food) filled each step from
   distance fields (a round cell, and a crawling one along the glass whose
@@ -6215,7 +6235,8 @@ private network such as Tailscale.
   `devices.on_this_computer` trusts. What reaches a sharing desktop from
   the network keeps its own address.
 - **A lab server never calls itself for a person's model**
-  (`ai_providers._refuse_the_server_itself`, in `_open`): no loopback,
+  (`biofamily_ai.providers._refuse_the_server_itself`, in `_open`, unless
+  `host.allow_loopback()`: the desktop app): no loopback,
   link-local (a cloud's metadata), unspecified or multicast address. The
   checks in `ai_settings` are the lab's policy and also judge models the
   person's own computer calls, where 127.0.0.1 is their Ollama, so they

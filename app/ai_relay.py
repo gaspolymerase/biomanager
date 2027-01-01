@@ -44,7 +44,8 @@ import time
 
 from flask import Blueprint, g, jsonify, request
 
-from . import ai_cli
+from biofamily_ai import cli as ai_cli
+
 from . import assistant_tools as tools
 from .ai_providers import ProviderError
 

@@ -35,7 +35,9 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import ai_cli, ai_settings, security
+from biofamily_ai import cli as ai_cli
+
+from . import ai_settings, security
 from .ai_providers import ProviderError
 
 FILE = "ai-accounts.json"

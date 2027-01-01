@@ -61,7 +61,9 @@ from .db import SessionLocal
 from .models import AiConversation, AiMessage, Proposal
 from .i18n import gettext
 from . import devices
-from . import ai_agent as agent, ai_blocks, ai_cli, ai_feed as feed, ai_history, ai_providers as providers, ai_settings
+from biofamily_ai import cli as ai_cli
+
+from . import ai_agent as agent, ai_blocks, ai_feed as feed, ai_history, ai_providers as providers, ai_settings
 from . import ai_memory
 from . import ai_relay
 from . import proposal_preview, proposals

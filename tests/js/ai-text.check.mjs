@@ -1,14 +1,11 @@
-// Run by tests/test_ai_panel.py: how the AI panel (app/static/ai-panel.js) shows a reply.
-// rich() is taken from the file as it is and run with BioHtml's escape.
+// Run by tests/test_ai_panel.py: how the AI panel shows a reply (BioAiText.rich,
+// packages/biofamily-ai ui/ai-text.js, which BioAnalyst's AI window uses too), with BioHtml's escape.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
-const src = readFileSync(new URL('../../app/static/ai-panel.js', import.meta.url), 'utf8');
-const start = src.indexOf('  function rich(text) {');
-const end = src.indexOf('\n  }\n', start) + 4;
-assert.ok(start > 0 && end > start, 'rich() is in ai-panel.js');
+const shared = createRequire(import.meta.url)('../../packages/biofamily-ai/biofamily_ai/ui/ai-text.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const rich = new Function('esc', src.slice(start, end) + '\nreturn rich;')(esc);
+const rich = (text) => shared.rich(text, esc);
 
 // A table with a header row.
 const table = rich('Cage 106 holds 3 mice:\n| Mouse | Sex |\n|---|:--:|\n| 15 | F |\n| 16 | F |\nAll females.');

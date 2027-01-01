@@ -14,6 +14,7 @@ from tests.base import AppTestCase, client_for, execute, make_user, one, uniq, u
 
 from app import api
 from app import ai_agent as agent, ai_providers as providers, ai_settings, devices
+from biofamily_ai import providers as shared_providers   # where every call to a model goes out
 from app.models import AiKey, EncryptedText
 
 KEY = "sk-ant-test-0123456789abcdefWXYZ"
@@ -86,7 +87,7 @@ class KeysBase(AppTestCase):
 
     def calls(self, *answers):
         fake = Calls(*answers)
-        patch = mock.patch.object(providers, "_open", side_effect=fake)
+        patch = mock.patch.object(shared_providers, "_open", side_effect=fake)
         patch.start()
         self.addCleanup(patch.stop)
         return fake

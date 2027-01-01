@@ -305,6 +305,7 @@ jobs:
             plugins/biomanager
             scripts/assistant-packages.py
             app/__init__.py
+            packages/biofamily-ai/biofamily_ai
             app/assistant_tools.py
             app/ai_blocks.py
             app/static/icon.svg

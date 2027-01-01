@@ -17,6 +17,7 @@ APP = ROOT / "app"
 # What people's eyes read in: page scripts, templates, the page stylesheets
 # and the sources the built bundles come from (not the bundles themselves).
 SCRIPTS = [*APP.glob("static/*.js"), *APP.glob("static/offline/*.js"),
+           *(ROOT / "packages" / "biofamily-ai" / "biofamily_ai" / "ui").glob("*.js"),
            *(ROOT / "frontend" / "src").rglob("*.js")]
 TEMPLATES = list((APP / "templates").rglob("*.html"))
 STYLES = [p for p in APP.glob("static/*.css") if p.name != "tailwind.css"] + list((ROOT / "frontend" / "src").glob("*.css"))

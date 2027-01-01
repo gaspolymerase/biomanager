@@ -7,8 +7,9 @@ from unittest import mock
 
 from tests.test_ai_keys import KEY, KeysBase, models_answer, sse
 
-from app import ai_cli, ai_providers as providers, ai_settings
+from app import ai_providers as providers, ai_settings
 from app.db import SessionLocal
+from biofamily_ai import cli as ai_cli
 
 CHAT = [{"choices": [{"delta": {"content": "Hi"}}]}]
 ANTHROPIC_HI = [{"type": "message_start", "message": {"usage": {"input_tokens": 1}}},

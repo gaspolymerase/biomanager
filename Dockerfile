@@ -20,6 +20,8 @@ RUN grep -v pywebview requirements.txt > /tmp/requirements.txt \
  && rm /tmp/requirements.txt
 
 COPY app app
+# The AI's shared package (biofamily-ai), which app/__init__.py finds here.
+COPY packages packages
 COPY migrations migrations
 COPY scripts scripts
 COPY alembic.ini wsgi.py gunicorn.conf.py ./

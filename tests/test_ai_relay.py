@@ -14,7 +14,8 @@ from tests.base import AppTestCase, app, days_ago, execute, make_user, one, rows
 from tests.test_ai_cli import FakeCli, assistant, claude_stream, result, text_delta, tool_result, tool_use
 from tests.test_relay import PASSWORD, LabServer, ask
 
-from app import ai_accounts, ai_agent as agent, ai_cli, ai_providers as providers, ai_relay, api
+from app import ai_accounts, ai_agent as agent, ai_providers as providers, ai_relay, api
+from biofamily_ai import cli as ai_cli
 
 READY = {"v": 1, "clis": {"claude_code": {"installed": True, "version": "2.1.339 (Claude Code)", "signed_in": True},
                           "codex": {"installed": False, "version": "", "signed_in": None}}}

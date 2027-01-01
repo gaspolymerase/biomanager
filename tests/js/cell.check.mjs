@@ -1,9 +1,9 @@
-// Run by tests/test_ai_cell.py: 元胞 (app/static/ai-cell.js), the AI panel's cell, in Node: every
+// Run by tests/test_ai_cell.py: 元胞 (packages/biofamily-ai ui/ai-cell.js), the AI panel's cell, in Node: every
 // state, program and event runs, it stays in its dish, and its nucleus is always there to see.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-const { createSim, ROLES, REST, THINK, EVENTS } = createRequire(import.meta.url)('../../app/static/ai-cell.js');
+const { createSim, ROLES, REST, THINK, EVENTS } = createRequire(import.meta.url)('../../packages/biofamily-ai/biofamily_ai/ui/ai-cell.js');
 let seed = 7;
 const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const sim = createSim({ grid: 30, random });

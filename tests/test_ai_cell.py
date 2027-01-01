@@ -1,4 +1,4 @@
-"""元胞, the AI panel's cell (app/static/ai-cell.js): on every page with the
+"""元胞, the AI panel's cell (biofamily-ai's ui/ai-cell.js): on every page with the
 panel, in the person's own colours, which they choose in Settings → AI
 panel; its motions are checked in Node (tests/js/cell.check.mjs)."""
 from __future__ import annotations
@@ -57,7 +57,7 @@ class TheCell(Base):
         self.assertRegex(page, r'ai-settings\.js[^"]*"\s+defer')
 
     def test_the_palettes_are_the_same_in_python_and_the_script(self):
-        script = (ROOT / "app" / "static" / "ai-cell.js").read_text(encoding="utf-8")
+        script = (ROOT / "packages/biofamily-ai/biofamily_ai/ui" / "ai-cell.js").read_text(encoding="utf-8")
         block = script[script.index("const PALETTES"):script.index("};", script.index("const PALETTES"))]
         self.assertEqual(tuple(re.findall(r"^\s+(\w+): \{ name:", block, re.M)), ai_settings.CELL_PALETTES)
 

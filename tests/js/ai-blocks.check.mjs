@@ -1,4 +1,4 @@
-// Run by tests/test_ai_blocks.py: the AI panel's blocks (app/static/ai-blocks.js)
+// Run by tests/test_ai_blocks.py: the AI panel's blocks (packages/biofamily-ai, ui/ai-blocks.js)
 // drawn in a DOM and used: a table sorts, filters and shows all; a job ticked
 // off goes to the box; bars and a plate say their values.
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' });
 const { window } = dom;
-window.eval(readFileSync(new URL('../../app/static/ai-blocks.js', import.meta.url), 'utf8'));
+window.eval(readFileSync(new URL('../../packages/biofamily-ai/biofamily_ai/ui/ai-blocks.js', import.meta.url), 'utf8'));
 const B = window.BioAiBlocks;
 const doc = window.document;
 

@@ -32,6 +32,9 @@ class PageScripts(unittest.TestCase):
     def test_the_ai_panels_blocks_sort_filter_and_tell_the_ai(self):
         self.check("ai-blocks.check.mjs")
 
+    def test_a_proposals_card_and_the_files_in_the_composer(self):
+        self.check("ai-shared.check.mjs")
+
     def test_the_phone_s_offline_screens_offer_change_server(self):
         self.check("offline.check.mjs")
 

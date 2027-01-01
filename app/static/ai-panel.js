@@ -17,16 +17,20 @@
    pasted. Each shows in the composer first (a photo as a picture, larger on a
    click), then is kept as one of the person's captures (POST /ai/attachments)
    and named with the words (attachments), so the AI reads it (get_capture). A
-   photo is made a JPEG here, no longer than PHOTO_SIDE: the window's browser
-   opens an iPhone's HEIC, which a lab server can't. */
+   photo is made a JPEG here (ai-attach.js): the window's browser opens an
+   iPhone's HEIC, which a lab server can't.
+
+   What it draws that BioAnalyst's AI window draws too is the shared package's
+   (packages/biofamily-ai, served at /static/ai/): a reply's text (ai-text.js),
+   a step's blocks (ai-blocks.js), the files going with a message
+   (ai-attach.js), a proposal's card (ai-proposal.js) and the cell (ai-cell.js).
+   base.html loads them before this. */
 (function () {
   'use strict';
 
   var POLL_MS = 400;
   var OPEN_KEY = 'biomanager:ai-open';
   var WIDTH_KEY = 'biomanager:ai-width';
-  var PHOTO_SIDE = 2000;                  // a photo's longer side, as it is sent (handwriting stays legible)
-  var KEEP_AS_IS = 4 * 1024 * 1024;       // a PNG, GIF or WebP up to this, and no larger than PHOTO_SIDE, goes as it is
   var FILE_MAX = 20 * 1024 * 1024;        // app/captures.py MAX_FILE
   var FILES_MAX = 10;                     // app/ai_routes.py MAX_ATTACHMENTS
   var t = window.t || function (s, v) {
@@ -42,7 +46,8 @@
   function eachCell(fn) { [cells.fab, cells.head].forEach(function (c) { if (c) { fn(c); } }); }
 
   var state = { conv: null, seq: 0, running: false, polling: null, model: null, reply: null, steps: {}, labels: {},
-                revise: null, history: false, files: [] };
+                revise: null, history: false };
+  var tray = null;          // the files waiting in the composer (BioAiAttach.tray)
   var el = {};
 
   // ------------------------------------------------------------------ helpers
@@ -50,64 +55,9 @@
     return '<svg class="icon" aria-hidden="true"><use href="' + sprite + '#' + name + '"></use></svg>';
   }
   var esc = window.BioHtml.escape;     // static/html.js, loaded before every page script
-  // A reply as paragraphs, lists, headings and tables: **bold**, *italic*,
-  // `code`, "- " and "1. " items, "## " headings, "| a | b |" rows (a "|---|"
-  // line under the first makes it the header; a column of numbers is set
-  // right). Escaped first. Checked in Node: tests/js/ai-text.check.mjs.
-  function rich(text) {
-    var out = [], list = null, table = null;
-    var NUMBER = /^[-+−]?[$€£¥]?\d[\d,.]*\s*(%|[a-zA-Zµ°]{1,3})?$/;
-    function cells(row) {
-      return row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); });
-    }
-    function flush() {
-      if (list) { out.push('<' + list.tag + '>' + list.items.join('') + '</' + list.tag + '>'); list = null; }
-      if (table) {
-        var width = Math.max.apply(null, [table.head ? table.head.length : 0].concat(table.rows.map(function (r) { return r.length; })));
-        var right = [];
-        for (var i = 0; i < width; i++) {
-          var filled = table.rows.map(function (r) { return r[i] || ''; }).filter(function (c) { return c && c !== '—' && c !== '-'; });
-          right.push(filled.length > 0 && filled.every(function (c) { return NUMBER.test(c); }));
-        }
-        function cell(tag, c, i) { return '<' + tag + (right[i] ? ' class="ai-num"' : '') + '>' + c + '</' + tag + '>'; }
-        var head = table.head ? '<thead><tr>' + table.head.map(function (c, i) { return cell('th', c, i); }).join('') + '</tr></thead>' : '';
-        var body = table.rows.map(function (r) {
-          return '<tr>' + r.map(function (c, i) { return cell('td', c, i); }).join('') + '</tr>';
-        }).join('');
-        out.push('<div class="ai-table"><table>' + head + '<tbody>' + body + '</tbody></table></div>');
-        table = null;
-      }
-    }
-    esc(text).split(/\n/).forEach(function (line) {
-      var inline = line.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g, '$1<em>$2</em>')
-        .replace(/`([^`]+)`/g, '<code>$1</code>');
-      if (/^\s*\|.*\|\s*$/.test(inline)) {
-        if (list) { flush(); }
-        if (/^\s*\|(\s*:?-{2,}:?\s*\|)+\s*$/.test(inline)) {
-          if (table && !table.head && table.rows.length === 1) { table.head = table.rows.pop(); }
-          return;
-        }
-        if (!table) { table = { head: null, rows: [] }; }
-        table.rows.push(cells(inline));
-        return;
-      }
-      var item = /^\s*(?:([-*•])|\d+[.)])\s+(.*)$/.exec(inline);
-      if (item) {
-        var tag = item[1] ? 'ul' : 'ol';
-        if (table || (list && list.tag !== tag)) { flush(); }
-        if (!list) { list = { tag: tag, items: [] }; }
-        list.items.push('<li>' + item[2] + '</li>');
-        return;
-      }
-      flush();
-      var heading = /^\s*#{1,6}\s+(.*)$/.exec(inline);
-      if (heading) { out.push('<p class="ai-h">' + heading[1] + '</p>'); return; }
-      if (inline.trim()) { out.push('<p>' + inline + '</p>'); }
-    });
-    flush();
-    return out.join('');
-  }
+  // A reply as paragraphs, lists, headings and tables (static/ai/ai-text.js).
+  function rich(text) { return window.BioAiText.rich(text, esc); }
+
   function api(method, url, body) {
     return fetch(url, {
       method: method,
@@ -227,18 +177,19 @@
     el.file = el.compose.querySelector('.ai-file');
     el.drop = panel.querySelector('.ai-drop');
     el.compose.querySelector('.ai-add').addEventListener('click', function () { el.file.click(); });
+    tray = window.BioAiAttach.tray({ box: el.attach, t: t, esc: esc, icon: icon, max: FILES_MAX, fileMax: FILE_MAX,
+                                     error: errorLine });
     el.file.addEventListener('change', function () { addFiles(el.file.files); el.file.value = ''; });
-    el.attach.addEventListener('click', function (e) {
-      var x = e.target.closest('[data-remove]');
-      if (x) { removeFile(x.dataset.remove); return; }
-      var big = e.target.closest('[data-preview]');
-      if (big) { preview(big.dataset.preview); }
-    });
     el.input.addEventListener('paste', function (e) {
       var files = e.clipboardData && e.clipboardData.files;
       if (files && files.length) { e.preventDefault(); addFiles(files); }
     });
-    dropZone(panel);
+    // Files dragged over the panel: it says it takes them, and a drop attaches them.
+    window.BioAiAttach.dropZone(panel, {
+      accepts: function () { return !state.history; },
+      over: function (on) { el.drop.hidden = !on; },
+      drop: addFiles
+    });
 
     panel.querySelector('[data-ai="close"]').addEventListener('click', close);
     panel.querySelector('[data-ai="new"]').addEventListener('click', newConversation);
@@ -246,7 +197,7 @@
     el.compose.addEventListener('submit', function (e) { e.preventDefault(); send(el.input.value); });
     el.log.addEventListener('click', function (e) {
       var big = e.target.closest('[data-preview]');
-      if (big) { preview(big.dataset.preview); }
+      if (big) { window.BioAiAttach.preview(big.dataset.preview, { t: t, esc: esc }); }
     });
     el.input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(el.input.value); }
@@ -542,8 +493,8 @@
 
   function send(text) {
     text = (text || '').trim();
-    var files = state.files.filter(function (f) { return f.ready; });
-    if ((!text && !files.length) || state.running || state.files.some(function (f) { return !f.ready; })) { return; }
+    var files = tray.list().filter(function (f) { return f.ready; });
+    if ((!text && !files.length) || state.running || tray.busy()) { return; }
     if (!state.model || !state.model.ready) {
       showModel();
       return;
@@ -559,8 +510,7 @@
       eachCell(function (c) { c.event('phago'); });     // it takes in what was sent
       el.input.value = '';
       if (!state.revise) { el.input.placeholder = t('Ask about this page, or tell it what you did…'); }
-      state.files = [];
-      drawFiles();
+      files = tray.take();
       setRunning(true);
       if (files.length) { el.statusText.textContent = t('Sending %(n)s files…', { n: files.length }); }
       state.reply = null;
@@ -574,8 +524,7 @@
         // Not sent: the words and files go back in the composer, to try again.
         if (line) { line.remove(); }
         el.input.value = text;
-        state.files = files.concat(state.files);
-        drawFiles();
+        tray.put(files);
         throw err;
       });
     }).then(function (data) {
@@ -809,88 +758,9 @@
   }
 
   // ------------------------------------------------------------------ photos and files
-  function isPhoto(file) {
-    return /^image\//.test(file.type || '') || /\.(heic|heif)$/i.test(file.name || '');
-  }
-  function sizeText(bytes) {
-    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
-  }
   function addFiles(list) {
-    Array.prototype.slice.call(list || []).forEach(function (file) {
-      if (state.files.length >= FILES_MAX) {
-        errorLine(t('Attach at most %(n)s files to one message.', { n: FILES_MAX }));
-        return;
-      }
-      var item = { key: Math.random().toString(36).slice(2), name: file.name || t('Pasted image'),
-                   size: file.size, image: false, ready: false, blob: file, url: '' };
-      state.files.push(item);
-      (isPhoto(file) ? photo(file) : Promise.resolve(null)).then(function (made) {
-        if (made) { item.blob = made.blob; item.name = made.name; item.image = true; item.size = made.blob.size; }
-        if (item.size > FILE_MAX) {
-          errorLine(t('%(name)s is over %(mb)s MB.', { name: item.name, mb: FILE_MAX / 1048576 }));
-          removeFile(item.key);
-          return;
-        }
-        if (item.image) { item.url = URL.createObjectURL(item.blob); }
-        item.ready = true;
-        drawFiles();
-      });
-      drawFiles();
-    });
+    tray.add(list);
     el.input.focus();
-  }
-  // A photo as it is sent: opened by this window's browser (an iPhone's HEIC
-  // too), turned upright, no longer than PHOTO_SIDE, a JPEG; a small PNG, GIF
-  // or WebP as it is. null when the browser can't open it: it goes as a file.
-  function photo(file) {
-    return new Promise(function (resolve) {
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function () {
-        var w = img.naturalWidth, h = img.naturalHeight, scale = Math.min(1, PHOTO_SIDE / Math.max(w, h, 1));
-        if (scale === 1 && file.size <= KEEP_AS_IS && /^image\/(png|gif|webp|jpeg)$/.test(file.type)) {
-          URL.revokeObjectURL(url);
-          resolve({ blob: file, name: file.name || 'image.png' });
-          return;
-        }
-        var canvas = document.createElement('canvas');
-        canvas.width = Math.round(w * scale);
-        canvas.height = Math.round(h * scale);
-        var g = canvas.getContext('2d');
-        g.fillStyle = '#fff';                         // a transparent PNG's background, not black
-        g.fillRect(0, 0, canvas.width, canvas.height);
-        g.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        canvas.toBlob(function (blob) {
-          resolve(blob ? { blob: blob, name: (file.name || 'photo').replace(/\.[^.]*$/, '') + '.jpg' } : null);
-        }, 'image/jpeg', 0.86);
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
-      img.src = url;
-    });
-  }
-  function removeFile(key) {
-    state.files = state.files.filter(function (f) {
-      if (f.key === key && f.url) { URL.revokeObjectURL(f.url); }
-      return f.key !== key;
-    });
-    drawFiles();
-  }
-  function drawFiles() {
-    el.attach.hidden = !state.files.length;
-    el.attach.innerHTML = state.files.map(function (f) {
-      var remove = '<button type="button" class="ai-attach-x" data-remove="' + f.key + '" aria-label="' +
-        esc(t('Remove %(name)s', { name: f.name })) + '">×</button>';
-      if (!f.ready) {
-        return '<div class="ai-attach-item ai-attach-wait" title="' + esc(f.name) + '"><span class="ai-attach-spin"></span>' + remove + '</div>';
-      }
-      if (f.image) {
-        return '<div class="ai-attach-item"><button type="button" class="ai-attach-photo" data-preview="' + esc(f.url) +
-          '" title="' + esc(f.name + ' · ' + sizeText(f.size)) + '"><img src="' + esc(f.url) + '" alt="' + esc(f.name) + '"></button>' + remove + '</div>';
-      }
-      return '<div class="ai-attach-item ai-attach-file" title="' + esc(f.name) + '">' + icon('file') +
-        '<span class="ai-attach-name">' + esc(f.name) + '</span><span class="ai-attach-size">' + sizeText(f.size) + '</span>' + remove + '</div>';
-    }).join('');
   }
   // Each file kept as a capture of the person's, in order; their ids.
   function upload(files) {
@@ -908,50 +778,6 @@
           });
       });
     }, Promise.resolve()).then(function () { return ids; });
-  }
-  // Files dragged over the panel: it says it takes them, and a drop attaches them.
-  function dropZone(panel) {
-    var depth = 0;
-    function carriesFiles(e) {
-      return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0;
-    }
-    panel.addEventListener('dragenter', function (e) {
-      if (!carriesFiles(e) || state.history) { return; }
-      e.preventDefault();
-      depth += 1;
-      el.drop.hidden = false;
-    });
-    panel.addEventListener('dragover', function (e) {
-      if (!carriesFiles(e) || state.history) { return; }
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'copy';
-    });
-    panel.addEventListener('dragleave', function (e) {
-      if (!carriesFiles(e)) { return; }
-      depth = Math.max(0, depth - 1);
-      if (!depth) { el.drop.hidden = true; }
-    });
-    panel.addEventListener('drop', function (e) {
-      if (!carriesFiles(e)) { return; }
-      e.preventDefault();
-      depth = 0;
-      el.drop.hidden = true;
-      if (!state.history) { addFiles(e.dataTransfer.files); }
-    });
-  }
-  // A photo, large, over the page: a click or Escape closes it.
-  function preview(url) {
-    var box = document.createElement('div');
-    box.className = 'ai-lightbox';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', t('Photo'));
-    box.innerHTML = '<img src="' + esc(url) + '" alt=""><button type="button" class="ai-lightbox-x" aria-label="' + esc(t('Close')) + '">×</button>';
-    function shut() { box.remove(); document.removeEventListener('keydown', key, true); }
-    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
-    box.addEventListener('click', shut);
-    document.addEventListener('keydown', key, true);
-    document.body.appendChild(box);
-    box.querySelector('button').focus();
   }
   function replyBox() {
     if (!state.reply) {
@@ -1085,58 +911,16 @@
   // A proposal the AI sent (app/proposal_preview.py panel_card): each change,
   // what BioManager said of it, and Approve, Discard or Ask for changes right
   // here. Its records are outlined on the page, dashed, as "will change".
-  var DECIDED = function () {
-    return { approved: t('Approved'), discarded: t('Discarded'), superseded: t('Replaced by a newer one'),
-             expired: t('Expired'), sent_back: t('Sent back for changes'), applying: t('Being approved…') };
-  };
-  function words(x) {
-    if (typeof x === 'string') { return x; }
-    if (x && Array.isArray(x.errors)) { return x.errors.map(words).join(' '); }
-    return (x && (x.message || x.error)) || JSON.stringify(x);
-  }
   function proposalCard(ev, live) {
     var card = el.log.querySelector('.ai-proposal[data-id="' + ev.id + '"]') || document.createElement('div');
-    card.className = 'ai-proposal';
-    card.dataset.id = ev.id;
-    card.bioCard = ev;
-    card.dataset.status = ev.status || '';
-    var open = ev.status === 'pending' || ev.status === 'invalid';
-    var changes = (ev.changes || []).map(function (c) {
-      var mark = !c.ok ? '✕' : ((c.warnings || []).length ? '⚠' : '•');
-      return '<li data-ok="' + (c.ok ? '1' : '0') + '"><span class="ai-mark">' + mark + '</span>' + esc(c.summary || '') +
-        (c.ok ? '' : (c.errors || []).slice(0, 2).map(function (e) { return '<span class="ai-err">' + esc(words(e)) + '</span>'; }).join('')) +
-        ((c.warnings || []).length ? (c.warnings || []).slice(0, 2).map(function (w) { return '<span class="ai-warn">' + esc(words(w)) + '</span>'; }).join('') : '') +
-        '</li>';
-    }).join('');
-    var bad = (ev.errors || []).length > 0;
-    var decided = DECIDED()[ev.status];
-    card.innerHTML =
-      '<h3>' + esc(t('Proposal #%(id)s', { id: ev.id })) + (decided ? ' · <span class="ai-status-word">' + esc(decided) + '</span>' : '') + '</h3>' +
-      '<p>' + esc(ev.summary || '') + '</p>' +
-      (changes ? '<ul class="ai-changes">' + changes + '</ul>' : '') +
-      (bad && open ? '<p class="ai-warn">' + esc(t("BioManager can't apply it as it is: ask for changes, or discard it.")) + '</p>' : '') +
-      (ev.status === 'sent_back' && ev.reason ? '<p class="ai-reason">' + esc(t('You asked: %(reason)s', { reason: ev.reason })) + '</p>' : '') +
-      '<div class="ai-will"></div>' +
-      '<p class="ai-card-msg" role="status"></p>' +
-      (open ? '<div class="ai-card-actions">' +
-        (bad ? '' : '<button type="button" class="ai-send" data-do="approve">' + esc(t('Approve')) + '</button>') +
-        '<button type="button" class="ai-ghost" data-do="revise">' + esc(t('Ask for changes')) + '</button>' +
-        '<button type="button" class="ai-ghost" data-do="discard">' + esc(t('Discard')) + '</button>' +
-        (ev.review_url ? '<a class="ai-review" href="' + esc(ev.review_url) + '">' + esc(t('Open in Proposed changes')) + '</a>' : '') +
-        '</div>' : '') +
-      (ev.status === 'approved' ? '<div class="ai-card-actions"><button type="button" class="ai-ghost" data-do="reload">' +
-        esc(t('Reload the page to see it')) + '</button></div>' : '');
-    var will = card.querySelector('.ai-will');
-    if (open && (ev.will_change || []).length) {
-      var label = document.createElement('span');
-      label.className = 'ai-will-label';
-      label.textContent = t('Will change:');
-      will.appendChild(label);
-      chips(will, ev.will_change, true);
-    }
-    card.querySelectorAll('[data-do]').forEach(function (b) {
-      b.addEventListener('click', function () { act(card, ev, b.dataset.do); });
+    window.BioAiProposal.render(card, ev, {
+      t: t, esc: esc,
+      cannot: t("BioManager can't apply it as it is: ask for changes, or discard it."),
+      review: t('Open in Proposed changes'),
+      chips: function (holder, refs) { chips(holder, refs, true); },
+      act: act
     });
+    var open = window.BioAiProposal.isOpen(ev);
     if (!card.parentNode) { el.log.appendChild(card); }
     if (ev.replaces) { superseded(ev.replaces); }
     // As it arrives, and when the panel opens on a page with what it will change.
@@ -1145,14 +929,7 @@
     waiting();
   }
   function superseded(id) {
-    var old = el.log.querySelector('.ai-proposal[data-id="' + id + '"]');
-    if (!old || old.dataset.status === 'superseded') { return; }
-    old.dataset.status = 'superseded';
-    old.querySelectorAll('.ai-card-actions, .ai-will').forEach(function (n) { n.remove(); });
-    var h = old.querySelector('h3');
-    var word = h.querySelector('.ai-status-word');
-    if (word) { word.textContent = t('Replaced by a newer one'); }
-    else { h.insertAdjacentHTML('beforeend', ' · <span class="ai-status-word">' + esc(t('Replaced by a newer one')) + '</span>'); }
+    window.BioAiProposal.supersede(el.log.querySelector('.ai-proposal[data-id="' + id + '"]'), t);
   }
   function waiting() {
     if (el.fab) { el.fab.dataset.waiting = el.log.querySelector('.ai-proposal[data-status="pending"]') ? '1' : ''; }

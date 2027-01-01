@@ -16,13 +16,14 @@ once (remove_all_keys).
 """
 from __future__ import annotations
 
-import ipaddress
 import json
-import socket
 from datetime import datetime
 from urllib.parse import urlparse
 
 from sqlalchemy import delete, select
+
+from biofamily_ai import addresses
+from biofamily_ai.addresses import RemoteRefused, check_local  # noqa: F401 (ai_routes, ai_agent: ai_settings.RemoteRefused)
 
 from . import lab
 from .i18n import gettext
@@ -50,10 +51,6 @@ CLI_MODELS = {"claude_code": ["opus", "sonnet", "haiku"]}
 
 def takes_effort(provider: str) -> bool:
     return provider in EFFORT_STYLE
-
-
-class RemoteRefused(ValueError):
-    pass
 
 
 def _p(label, region, adapter, base_urls, models="", key_url="", note=""):
@@ -426,31 +423,10 @@ def ready(session, username: str, model: dict) -> bool:
 
 
 # ---------------------------------------------------------------- where a call may go
-def _private(host: str) -> bool:
-    try:
-        infos = socket.getaddrinfo(host, None)
-    except (socket.gaierror, UnicodeError):
-        return False
-    addresses = {info[4][0] for info in infos}
-    return bool(addresses) and all(_private_address(a) for a in addresses)
-
-
-def _private_address(address: str) -> bool:
-    try:
-        ip = ipaddress.ip_address(address.split("%")[0])
-    except ValueError:
-        return False
-    return ip.is_loopback or ip.is_private or ip.is_link_local
-
-
-def check_local(base_url: str) -> None:
-    """Refuse a model that isn't on this computer or the lab's own network."""
-    u = urlparse(base_url or "")
-    if u.scheme not in ("http", "https") or not u.hostname:
-        raise RemoteRefused(gettext("Give the model's address, such as http://127.0.0.1:11434/v1 (Ollama)."))
-    if not _private(u.hostname):
-        raise RemoteRefused(gettext("%(host)s is not on this computer or the lab's network. Choose its provider instead, or run the model here or on the lab network (Ollama, LM Studio, vLLM, SGLang).",  # noqa: E501
-                                    host=u.hostname))
+# Whether an address is on this computer or the lab's network, and the check
+# that a "local" model stays there, are the shared package's
+# (packages/biofamily-ai, biofamily_ai.addresses): BioAnalyst checks the same.
+_private = addresses.private
 
 
 def check_destination(session, provider: str, base_url: str, username: str | None = None) -> None:

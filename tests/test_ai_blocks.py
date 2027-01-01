@@ -231,8 +231,9 @@ class InChinese(unittest.TestCase):
     def test_every_word_a_block_or_the_panel_says_has_its_chinese(self):
         zh = json.loads((ROOT / "app/translations/zh/js-ai.json").read_text(encoding="utf-8"))
         said = set()
-        for name in ("ai-blocks.js", "ai-panel.js"):
-            src = (ROOT / "app/static" / name).read_text(encoding="utf-8")
+        for path in ("packages/biofamily-ai/biofamily_ai/ui/ai-blocks.js", "packages/biofamily-ai/biofamily_ai/ui/ai-text.js", "packages/biofamily-ai/biofamily_ai/ui/ai-attach.js",
+                     "packages/biofamily-ai/biofamily_ai/ui/ai-proposal.js", "app/static/ai-panel.js"):
+            src = (ROOT / path).read_text(encoding="utf-8")
             said |= set(re.findall(r"\bt\('((?:[^'\\]|\\.)+)'", src))
         source = (ROOT / "app/ai_blocks.py").read_text(encoding="utf-8")
         # Titles, column labels, groups and stats labels: the quoted words the builders give.

@@ -1,22 +1,23 @@
-"""The AI panel answered by a person's own CLI, on their own subscription:
-Claude Code, Codex, Gemini CLI or Qwen Code, run on this computer under the
-CLI's own sign-in. BioManager never sees a token of theirs.
+"""The AI answered by a person's own CLI, on their own subscription: Claude
+Code, Codex, Gemini CLI or Qwen Code, run on this computer under the CLI's
+own sign-in. The app never sees a token of theirs.
 
 Run only on the person's own computer, where their CLI is installed and
-signed in: in the desktop app's own window, or by the desktop for a lab
-server its window shows through the relay (app/ai_relay.py). One computer
-may hold several accounts of a CLI, each signed in in a folder of its own
-(`home`: CLAUDE_CONFIG_DIR, CODEX_HOME; app/ai_accounts.py).
+signed in (in BioManager: the desktop app's own window, or the desktop for a
+lab server its window shows, app/ai_relay.py). One computer may hold several
+accounts of a CLI, each signed in in a folder of its own (`home`:
+CLAUDE_CONFIG_DIR, CODEX_HOME).
 
 Each turn starts the CLI headless, in an empty folder of its own, with:
-  - no tools of its own (no shell, no files): only BioManager's, over MCP
-    (/api/v1/mcp in this process), with the turn's Propose-only token;
+  - no tools of its own (no shell, no files): only the app's, over MCP
+    (BioManager: /api/v1/mcp with the turn's Propose-only token; BioAnalyst:
+    a server of its own for the run), named host.server in the CLI's config;
   - the panel's instructions, and the conversation so far as a transcript;
   - the person's words on stdin.
 and reads its streamed JSON events, each driver turning its CLI's events
 into the same few the agent knows (ai_agent._cli_turn):
     {"type": "text", "delta"}                   the reply as it is written
-    {"type": "tool_call", "id", "name", "arguments"}   a tool it calls (BioManager's name)
+    {"type": "tool_call", "id", "name", "arguments"}   a tool it calls (the app's name)
     {"type": "tool_result", "id", "ok", "content"}     what the tool answered (text)
     {"type": "usage", "input", "output"}
 and raises ProviderError with words for the person when it can't.
@@ -33,10 +34,9 @@ import threading
 import time
 from pathlib import Path
 
-from .ai_providers import ProviderError
+from . import host
+from .providers import ProviderError
 
-TURN_TIMEOUT = 15 * 60          # seconds a whole turn may take
-SERVER = "biomanager"           # the MCP server's name in each CLI's config
 # Where people's CLIs are installed: a desktop app opened from the Finder
 # doesn't get the shell's PATH.
 EXTRA_PATH = ("~/.local/bin", "~/.claude/local", "/opt/homebrew/bin", "/usr/local/bin", "~/.npm-global/bin",
@@ -189,7 +189,7 @@ def _stopped(name: str, label: str, code, stderr: str) -> str:
     if name == "gemini_cli" and GEMINI_PERSONAL_ENDED in stderr.lower():
         return ("Gemini CLI can't answer with a personal Google sign-in: Google no longer allows it. Run gemini "
                 "in a terminal and choose a Gemini API key or Vertex AI (a Google Cloud project), or choose "
-                "another model in Settings → AI panel.")
+                f"another model in {host.settings}.")
     lines = [ln.strip() for ln in stderr.splitlines() if ln.strip()]
     said = next((ln for ln in lines if "error" in ln.lower() and not ln.lower().startswith("warning")),
                 lines[-1] if lines else "")
@@ -245,7 +245,7 @@ class _Run:
     def _watch(self):
         started = time.monotonic()
         while self.proc.poll() is None:
-            if (self.stopping and self.stopping()) or time.monotonic() - started > TURN_TIMEOUT:
+            if (self.stopping and self.stopping()) or time.monotonic() - started > host.turn_timeout_s:
                 self.stopped = True
                 self._signal(signal.SIGTERM)
                 try:
@@ -283,7 +283,8 @@ class _Run:
 
 
 def _tool_name(name: str) -> str:
-    """BioManager's own name for a tool, whatever prefix the CLI puts on it."""
+    """The app's own name for a tool, whatever prefix the CLI puts on it."""
+    SERVER = host.server
     for prefix in (f"mcp__{SERVER}__", f"mcp_{SERVER}_", f"{SERVER}__", f"{SERVER}.", f"{SERVER}/"):
         if name.startswith(prefix):
             return name[len(prefix):]
@@ -345,7 +346,7 @@ def qwen_events(events):
     """Qwen Code's stream-json: Claude Code's format. Qwen Code 0.30 reaches
     MCP tools through two of its own, tool_search (which loads them: not a
     step) and tool_call (which calls one by name), and gives each answer
-    twice, compact then spaced: the panel sees BioManager's tool and the
+    twice, compact then spaced: the panel sees the app's tool and the
     answer once (a proposal's card needs both)."""
     searches: set[str] = set()
     for ev in claude_events(events, "Qwen Code"):
@@ -444,12 +445,16 @@ DRIVERS = {"claude_code": claude_events, "codex": codex_events, "gemini_cli": ge
 
 # ---------------------------------------------------------------- the command line
 
-def _claude_command(path: str, folder: Path, mcp_url: str, token: str, system: str, model: str) -> list[str]:
+def _claude_command(path: str, folder: Path, mcp_url: str, token: str, system: str, model: str,
+                    web: bool = False) -> list[str]:
+    SERVER = host.server
     config = _private_file(folder / "mcp.json", json.dumps({"mcpServers": {SERVER: {
         "type": "http", "url": mcp_url, "headers": {"Authorization": f"Bearer {token}"}}}}))
+    # web: the CLI's own web lookups, WebSearch and WebFetch, and nothing else of its own
+    own, allowed = ("WebSearch,WebFetch", f"mcp__{SERVER},WebSearch,WebFetch") if web else ("", f"mcp__{SERVER}")
     args = [path, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-            "--mcp-config", str(config), "--strict-mcp-config", "--tools", "",
-            "--allowedTools", f"mcp__{SERVER}", "--permission-mode", "dontAsk",
+            "--mcp-config", str(config), "--strict-mcp-config", "--tools", own,
+            "--allowedTools", allowed, "--permission-mode", "dontAsk",
             "--setting-sources", "project", "--no-session-persistence", "--system-prompt", system]
     if model:
         args += ["--model", model]
@@ -463,15 +468,18 @@ def _private_file(path: Path, text: str) -> Path:
 
 
 def _codex_command(path: str, folder: Path, mcp_url: str, _token: str, _system: str, model: str) -> list[str]:
-    # The token goes in the environment (BIOMANAGER_MCP_TOKEN), as Codex
-    # takes it: never on the command line.
+    # The token goes in the environment (host.token_env, BIOMANAGER_MCP_TOKEN
+    # in BioManager), as Codex takes it: never on the command line.
+    SERVER = host.server
     args = [path, "exec", "--json", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config",
             "-s", "read-only", "-C", str(folder),
             "-c", 'approval_policy="never"', "-c", "features.shell_tool=false", "-c", 'web_search="disabled"',
             "-c", f'mcp_servers.{SERVER}.url="{mcp_url}"',
-            "-c", f'mcp_servers.{SERVER}.bearer_token_env_var="BIOMANAGER_MCP_TOKEN"',
+            "-c", f'mcp_servers.{SERVER}.bearer_token_env_var="{host.token_env}"',
             "-c", f'mcp_servers.{SERVER}.default_tools_approval_mode="approve"',
             "-c", f"mcp_servers.{SERVER}.required=true"]
+    if host.tool_timeout_s:
+        args += ["-c", f"mcp_servers.{SERVER}.tool_timeout_sec={int(host.tool_timeout_s)}"]
     model = model or _codex_own_model()
     if model:
         args += ["-m", model]
@@ -495,12 +503,13 @@ def _codex_own_model(home: str = "") -> str:
 
 def _gemini_command(path: str, folder: Path, mcp_url: str, token: str, _system: str, model: str) -> list[str]:
     # The settings of this turn's own folder (its workspace, trusted for this
-    # run by GEMINI_CLI_TRUST_WORKSPACE, see ENVIRONMENT): BioManager's
+    # run by GEMINI_CLI_TRUST_WORKSPACE, see ENVIRONMENT): the app's
     # server, trusted, and its tools as the only ones. Gemini CLI ignores a
     # system settings file outside a folder root owns, so
     # GEMINI_CLI_SYSTEM_SETTINGS_PATH no longer works for this. Its core tools
     # are an allowlist that denies every other tool, MCP ones included: an
     # empty list would leave it none.
+    SERVER = host.server
     (folder / ".gemini").mkdir(mode=0o700, exist_ok=True)
     _private_file(folder / ".gemini" / "settings.json", json.dumps({
         "mcpServers": {SERVER: {"httpUrl": mcp_url, "headers": {"Authorization": f"Bearer {token}"},
@@ -514,6 +523,7 @@ def _gemini_command(path: str, folder: Path, mcp_url: str, token: str, _system: 
 
 
 def _qwen_command(path: str, folder: Path, mcp_url: str, token: str, _system: str, model: str) -> list[str]:
+    SERVER = host.server
     config = _private_file(folder / "mcp.json", json.dumps({"mcpServers": {SERVER: {
         "httpUrl": mcp_url, "headers": {"Authorization": f"Bearer {token}"}, "trust": True,
         "discoveryTimeoutMs": 15000, "timeout": 600000}}}))
@@ -542,7 +552,7 @@ def with_effort(name: str, args: list[str], effort: str) -> list[str]:
 
 # What each needs in its environment besides. Gemini CLI loads its settings
 # before it reads --skip-trust, so without this the turn folder's own (and
-# with them BioManager's server, and no built-in tools) would be ignored.
+# with them the app's server, and no built-in tools) would be ignored.
 ENVIRONMENT = {"gemini_cli": {"GEMINI_CLI_TRUST_WORKSPACE": "true"}}
 # Those that take the panel's instructions as a system prompt; the others get
 # them at the top of what they read.
@@ -553,9 +563,10 @@ class CliProvider:
     """One CLI for one turn. stream() runs it and yields the driver's events."""
 
     def __init__(self, name: str, model: str = "", mcp_url: str = "", token: str = "", stopping=None,
-                 effort: str = "", home: str = ""):
+                 effort: str = "", home: str = "", web: bool = False):
         self.name, self.model, self.mcp_url, self.token, self.stopping = name, model, mcp_url, token, stopping
         self.effort = effort
+        self.web = web and name == "claude_code"    # Claude Code's own WebSearch and WebFetch, besides the app's tools
         self.home = home            # the account's own folder (app/ai_accounts.py), or "" for the usual one
         self.info = CLIS[name]
 
@@ -568,13 +579,16 @@ class CliProvider:
         words = prompt_for(messages)
         if self.name not in OWN_SYSTEM_PROMPT and system:
             words = f"{system}\n\n---\n\n{words}"
-        with tempfile.TemporaryDirectory(prefix="biomanager-ai-") as tmp:
+        with tempfile.TemporaryDirectory(prefix=f"{host.server}-ai-") as tmp:
             folder = Path(tmp)
             model = self.model or (_codex_own_model(self.home) if self.name == "codex" and self.home else "")
-            args = with_effort(self.name, COMMANDS[self.name](path, folder, self.mcp_url, self.token, system, model),
-                               self.effort)
-            env = {**os.environ, "PATH": _search_path(), "BIOMANAGER_MCP_TOKEN": self.token,
-                   **ENVIRONMENT.get(self.name, {}), **home_env(self.name, self.home)}
+            extra = {"web": True} if self.web else {}
+            args = with_effort(self.name, COMMANDS[self.name](path, folder, self.mcp_url, self.token, system, model,
+                                                              **extra), self.effort)
+            env = {**os.environ, "PATH": _search_path(), host.token_env: self.token,
+                   **ENVIRONMENT.get(self.name, {}), **home_env(self.name, self.home),
+                   **({"MCP_TOOL_TIMEOUT": str(int(host.tool_timeout_s * 1000))}
+                      if host.tool_timeout_s and self.name == "claude_code" else {})}
             run = _Run(args, words, str(folder), env, self.stopping)
             try:
                 yield from DRIVERS[self.name](run.lines())

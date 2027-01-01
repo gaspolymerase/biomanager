@@ -23,6 +23,8 @@ datas = [
     ("app/translations", "app/translations"),
     # Opening a database an older version made upgrades it (app/upgrade.py).
     ("migrations", "migrations"),
+    # The AI panel's shared scripts (packages/biofamily-ai, served at /static/ai/).
+    ("packages/biofamily-ai/biofamily_ai/ui", "biofamily_ai/ui"),
 ]
 
 # The version the app shows in About and compares in Check for Updates
@@ -44,6 +46,8 @@ hiddenimports = (
     # analysis never sees what they import: env.py's logging.config, and
     # each revision's migrations.helpers.
     + ["json", "logging.config", "logging.handlers", "migrations", "migrations.helpers"]
+    # The AI's shared package (packages/biofamily-ai, on pathex below).
+    + ["biofamily_ai", "biofamily_ai.addresses", "biofamily_ai.cli", "biofamily_ai.host", "biofamily_ai.providers"]
 )
 if sys.platform == "darwin":
     # The Mac's own Calendar (app/mac_calendar.py), imported only once asked for.
@@ -59,7 +63,8 @@ if sys.platform.startswith("linux"):
 
 a = Analysis(
     ["desktop.py"],
-    pathex=["."],
+    # packages/biofamily-ai: the AI's shared package (app/__init__.py), bundled as a module.
+    pathex=[".", "packages/biofamily-ai"],
     binaries=[],
     datas=datas,
     hiddenimports=hiddenimports,

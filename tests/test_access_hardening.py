@@ -20,6 +20,7 @@ from unittest import mock
 from tests.base import AppTestCase, app, client_for, execute, location, make_user, one, uniq
 from tests.test_paper_files import make_pdf
 from app import ai_providers, guests, lab, lab_copy, paper_files, uploads  # noqa: E402
+from biofamily_ai import providers as shared_providers  # noqa: E402
 from app.db import SessionLocal  # noqa: E402
 from werkzeug.security import generate_password_hash  # noqa: E402
 
@@ -163,7 +164,7 @@ class AModelOnTheServerItself(AppTestCase):
         super().setUp()
         _Model.hits = []
         # Straight to the test's model server, whatever proxy this machine has.
-        opener = mock.patch.object(ai_providers, "_opener",
+        opener = mock.patch.object(shared_providers, "_opener",     # where every call to a model goes out
                                    urllib.request.build_opener(urllib.request.ProxyHandler({}),
                                                                ai_providers._NoRedirect))
         opener.start()

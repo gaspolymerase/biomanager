@@ -428,8 +428,10 @@
     {% if ai_panel_shown() %}
       {# The AI panel (app/ai_*.py): the button bottom-right, the panel it opens on the right. #}
       <link rel="stylesheet" href="{{ url_for('static', filename='ai-panel.css') }}?v={{ asset_version('ai-panel.css') }}">
-      <script src="{{ url_for('static', filename='ai-cell.js') }}?v={{ asset_version('ai-cell.js') }}" defer></script>
-      <script src="{{ url_for('static', filename='ai-blocks.js') }}?v={{ asset_version('ai-blocks.js') }}" defer></script>
+      {# What it shares with BioAnalyst's AI window: packages/biofamily-ai, at /static/ai/. #}
+      {% for shared in ('ai-cell.js', 'ai-text.js', 'ai-blocks.js', 'ai-attach.js', 'ai-proposal.js') %}
+      <script src="{{ url_for('ai_ui.static', filename=shared) }}?v={{ asset_version('ai/' + shared) }}" defer></script>
+      {% endfor %}
       <script src="{{ url_for('static', filename='ai-panel.js') }}?v={{ asset_version('ai-panel.js') }}"
               data-sprite="{{ url_for('static', filename='icons.svg') }}?v={{ asset_version('icons.svg') }}"
               data-cell="{{ ai_cell_palette() }}" defer></script>

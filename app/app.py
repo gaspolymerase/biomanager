@@ -53,6 +53,12 @@ from .labels import bp as labels_bp  # noqa: E402
 from .admin_racks import bp as admin_racks_bp  # noqa: E402
 from . import rack_layout  # noqa: E402
 
+# The AI panel's shared scripts (packages/biofamily-ai, biofamily_ai/ui),
+# at /static/ai/<file>, so they are open and kept as every other /static/ file.
+from flask import Blueprint as _Blueprint  # noqa: E402
+from biofamily_ai import UI_DIR as _AI_UI_DIR  # noqa: E402
+
+app.register_blueprint(_Blueprint("ai_ui", __name__, static_folder=str(_AI_UI_DIR), static_url_path="/static/ai"))
 app.register_blueprint(organism_bp)
 app.register_blueprint(inventory_bp)
 app.register_blueprint(stocks_bp)
@@ -907,8 +913,11 @@ def inject_asset_version():
     static_root = _os.path.join(_os.path.dirname(__file__), "static")
 
     def asset_version(rel_path: str) -> str:
+        # "ai/<file>": the shared package's (url_for("ai_ui.static", filename=...))
+        path = _os.path.join(str(_AI_UI_DIR), rel_path[3:]) if rel_path.startswith("ai/") else \
+            _os.path.join(static_root, rel_path)
         try:
-            return str(int(_os.path.getmtime(_os.path.join(static_root, rel_path))))
+            return str(int(_os.path.getmtime(path)))
         except OSError:
             return "0"
 

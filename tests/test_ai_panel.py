@@ -15,6 +15,7 @@ from tests.base import AppTestCase, days_ago, execute, one, uniq
 
 from app import api
 from app import ai_agent as agent, ai_feed as feed, ai_providers as providers, ai_settings
+from biofamily_ai import providers as shared_providers   # where every call to a model goes out
 from app.app import app
 from app.db import SessionLocal
 
@@ -244,7 +245,7 @@ class Pieces(AppTestCase):
         ]
         body = "".join(f"data: {json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
         stream = io.BytesIO(body.encode())
-        with mock.patch.object(providers, "_open", return_value=stream):
+        with mock.patch.object(shared_providers, "_open", return_value=stream):
             events = list(providers.LocalProvider("http://127.0.0.1:11434/v1", "qwen3").stream([], []))
         text = "".join(e["delta"] for e in events if e["type"] == "text")
         self.assertEqual(providers.strip_thinking(text), "Looking")
@@ -267,7 +268,7 @@ class Pieces(AppTestCase):
 @unittest.skipUnless(shutil.which("node"), "needs Node")
 class AReplyOnThePage(unittest.TestCase):
     """A model's Markdown, as the panel shows it: paragraphs, lists, headings
-    and tables (tests/js/ai-text.check.mjs runs ai-panel.js's own rich())."""
+    and tables (tests/js/ai-text.check.mjs runs the shared ai-text.js the panel uses)."""
 
     def test_tables_headings_and_lists_are_drawn_and_everything_is_escaped(self):
         root = Path(__file__).resolve().parent.parent

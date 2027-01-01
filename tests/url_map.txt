@@ -625,6 +625,7 @@
 /start-new-lab	start_new_lab	GET POST
 /start/where	door.where	GET
 /static/<path:filename>	static	GET
+/static/ai/<path:filename>	ai_ui.static	GET
 /static/uploads/<path:filename>	_serve_uploads	GET
 /stocks/<key>	stocks.module	GET
 /stocks/<key>/delete	stocks.delete_module	POST

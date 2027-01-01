@@ -13,7 +13,8 @@ from unittest import mock
 from tests.base import AppTestCase, days_ago, execute, one, uniq
 
 from app import api
-from app import ai_agent as agent, ai_cli, ai_providers as providers, ai_settings, devices
+from app import ai_agent as agent, ai_providers as providers, ai_settings, devices
+from biofamily_ai import cli as ai_cli
 
 
 def claude_stream(*events):
