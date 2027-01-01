@@ -12,7 +12,8 @@
 //       words when it can't be applied as it is), review (the label of
 //       review_url), chips(holder, refs) (the records it will change),
 //       act(card, ev, what) (what: approve, revise, discard, reload),
-//       approveLabel, reloadLabel (optional)
+//       approveLabel, reviseLabel, reloadLabel (optional), can(what) (optional:
+//       false leaves that button out, e.g. a step review has no Discard)
 //   BioAiProposal.supersede(card, t)      marks an older card replaced
 //   BioAiProposal.isOpen(ev)              still waiting for the person
 (function (root) {
@@ -36,6 +37,7 @@
     card.bioCard = ev;
     card.dataset.status = ev.status || '';
     var open = isOpen(ev);
+    var can = ctx.can || function () { return true; };
     var changes = (ev.changes || []).map(function (c) {
       var mark = !c.ok ? '✕' : ((c.warnings || []).length ? '⚠' : '•');
       return '<li data-ok="' + (c.ok ? '1' : '0') + '"><span class="ai-mark">' + mark + '</span>' + esc(c.summary || '') +
@@ -55,9 +57,9 @@
       '<div class="ai-will"></div>' +
       '<p class="ai-card-msg" role="status"></p>' +
       (open ? '<div class="ai-card-actions">' +
-        (bad ? '' : '<button type="button" class="ai-send" data-do="approve">' + esc(ctx.approveLabel || t('Approve')) + '</button>') +
-        '<button type="button" class="ai-ghost" data-do="revise">' + esc(t('Ask for changes')) + '</button>' +
-        '<button type="button" class="ai-ghost" data-do="discard">' + esc(t('Discard')) + '</button>' +
+        (bad || !can('approve') ? '' : '<button type="button" class="ai-send" data-do="approve">' + esc(ctx.approveLabel || t('Approve')) + '</button>') +
+        (can('revise') ? '<button type="button" class="ai-ghost" data-do="revise">' + esc(ctx.reviseLabel || t('Ask for changes')) + '</button>' : '') +
+        (can('discard') ? '<button type="button" class="ai-ghost" data-do="discard">' + esc(t('Discard')) + '</button>' : '') +
         (ev.review_url && ctx.review ? '<a class="ai-review" href="' + esc(ev.review_url) + '">' + esc(ctx.review) + '</a>' : '') +
         '</div>' : '') +
       (ev.status === 'approved' && ctx.reloadLabel !== '' ? '<div class="ai-card-actions"><button type="button" class="ai-ghost" data-do="reload">' +

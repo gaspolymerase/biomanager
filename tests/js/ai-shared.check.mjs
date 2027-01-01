@@ -52,6 +52,13 @@ assert.match(card.querySelector('h3').textContent, /Replaced by a newer one/);
 // An app can name its own step.
 assert.match(P.render(doc.createElement('div'), { id: 3, status: 'pending', summary: '' },
   Object.assign({}, ctx, { title: (ev) => 'Review step ' + ev.id })).querySelector('h3').textContent, /^Review step 3/);
+// An app can leave a button out and name another: a step review has no Discard.
+const step = P.render(doc.createElement('div'), { id: 4, status: 'pending', summary: '' },
+  Object.assign({}, ctx, { can: (what) => what !== 'discard', reviseLabel: 'Open the gate review' }));
+assert.equal(step.querySelector('[data-do="discard"]'), null);
+assert.equal(step.querySelector('[data-do="revise"]').textContent, 'Open the gate review');
+assert.equal(P.render(doc.createElement('div'), { id: 5, status: 'pending', summary: '' },
+  Object.assign({}, ctx, { can: (what) => what === 'revise' })).querySelectorAll('[data-do]').length, 1);
 
 // ---- files in the composer: each drawn, removed, taken with the message, put back
 const A = window.BioAiAttach;
