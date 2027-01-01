@@ -251,13 +251,16 @@
     {# One form per row; each cell joins it through form="…". The _was
        fields are what the row showed for the box and position: the box
        grid can move a plasmid while its row is on screen, and the server
-       only moves it when these differ (app/formutil.py). #}
+       only moves it when these differ (app/formutil.py). The other cells
+       have theirs from the dialog payload (was_copies): a cell sent
+       unchanged leaves a colleague's edit alone (formutil.edits). #}
     <template data-row-forms>
     {% for r in sheet_rows %}
       <form id="plasmid-{{ r.p.id }}" method="post" action="{{ url_for('update_plasmid', row_id=r.p.id) }}"
             data-record-label="{{ _('plasmid #%(id)s', id=r.p.plasmid_id) }}">
         <input type="hidden" name="box_id_was" value="{{ r.p.box_id_fk or '' }}">
         <input type="hidden" name="position_was" value="{{ r.position }}">
+        {{- sheet_ui.was_copies(r.payload, skip=('box_id', 'position')) }}
       </form>
     {% endfor %}
     </template>

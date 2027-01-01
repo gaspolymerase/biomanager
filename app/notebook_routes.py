@@ -23,7 +23,7 @@ from sqlalchemy import case, delete, func, select, update
 
 from .db import SessionLocal
 from . import access, i18n, lab
-from .i18n import gettext
+from .i18n import gettext, ngettext
 from .models import (
     AuditEntry,
     InventoryItem,
@@ -261,6 +261,19 @@ def notebook_delete_tab(tab_id: int):
     with SessionLocal() as db_session:
         tab = db_session.get(NotebookTab, tab_id)
         if tab is not None and tab.owner_username == g.user.username:
+            # A signed page is a record, here as on its own (notebook_delete_page):
+            # the topic stays until its signed pages are somewhere else.
+            from . import signatures
+            signed = [page for page in tab.pages if signatures.is_signed(db_session, page.id)]
+            if signed:
+                message = ngettext(
+                    "“%(topic)s” holds a signed page, and a signed page is a record: it can't be deleted. Move it to another topic first, then delete this one.",
+                    "“%(topic)s” holds %(num)s signed pages, and a signed page is a record: they can't be deleted. Move them to another topic first, then delete this one.",
+                    len(signed), topic=tab.title)
+                if request.headers.get("X-Requested-With") == "fetch":
+                    return jsonify({"ok": False, "error": message}), 409
+                flash(message, "error")
+                return redirect(url_for("notebook", tab=tab.id))
             lab_notebook.delete_page_rows(db_session, [page.id for page in tab.pages])
             # The topics inside it stay, one level up.
             db_session.execute(update(NotebookTab).where(NotebookTab.owner_username == g.user.username,

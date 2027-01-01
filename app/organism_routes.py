@@ -35,7 +35,7 @@ from .db import SessionLocal
 from . import i18n, lab
 from .i18n import gettext, ngettext
 from .lab import lab_audience
-from .formutil import form_changed
+from .formutil import edits, form_changed
 from .models import (
     ModuleField,
     OrgCohort,
@@ -1311,7 +1311,9 @@ def save_housing(key: str):
     with SessionLocal() as session:
         module = _module_or_404(session, key)
         mv = svc.view(module)
-        form = request.form
+        # Without the cells a sheet row sent unchanged; where it sits is
+        # compared below, rack and position together.
+        form = edits(request.form, keep=("location_id_fk", "position"))
         row_id = _int(form.get("id"), 0)
         how_many, error = _how_many(form, row_id, MAX_NEW_HOUSING)
         if error:
@@ -1584,7 +1586,7 @@ def save_animal(key: str):
     with SessionLocal() as session:
         module = _module_or_404(session, key)
         mv = svc.view(module)
-        form = request.form
+        form = edits(request.form)   # without the cells a sheet row sent unchanged
         row_id = _int(form.get("id"), 0)
         how_many, error = _how_many(form, row_id, MAX_NEW_ANIMALS)
         if error:

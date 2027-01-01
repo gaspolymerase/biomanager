@@ -28,7 +28,7 @@ from sqlalchemy.exc import IntegrityError
 from .db import SessionLocal
 from . import access, already, i18n, positions, sheet_paging
 from .i18n import gettext, ngettext
-from .formutil import form_changed
+from .formutil import edits, form_changed
 from . import audit
 from . import custom_fields, feature_library, feature_pack, plannotate, plasmid_lineage, plasmid_versions, primer_records
 from .models import PlasmidBox, PlasmidFile, PlasmidRecord, PlasmidSequenceVersion
@@ -825,8 +825,10 @@ def update_plasmid(row_id: int):
     change; box and position follow the `_was` stale-form guard, because
     the box grid can move a plasmid while its sheet row is on screen.
     The box comes as `box_id` (or, from older forms, a `storage_box`
-    name); the position is typed in the box's own naming ("D7")."""
-    form = request.form
+    name); the position is typed in the box's own naming ("D7"). A sheet
+    row's other cells come with "_was" copies too: one it sent unchanged
+    is left as stored (formutil.edits)."""
+    form = edits(request.form, keep=("box_id", "storage_box", "position"))
     with SessionLocal() as db_session:
         p = db_session.get(PlasmidRecord, row_id)
         if p is None:

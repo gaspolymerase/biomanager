@@ -106,6 +106,12 @@ def _and(words: list[str]) -> str:
 def item_from_form(session, mv, item: InventoryItem, form, creating: bool = False) -> tuple[str | None, list[str]]:
     """Copy the submitted fields onto `item` (only fields the form sent).
 
+    A sheet row sends, with each cell, a "<name>_was" copy of what the row
+    showed (inventory/_row_forms.html); a cell that still shows it is left
+    as the database has it, so saving one cell of a row open since before a
+    colleague's edit doesn't undo that edit (formutil.form_changed). Forms
+    without copies (the dialog, Add many, an import) change all they send.
+
     Raises Refused when the save must not happen (a blank order name, a
     date that is not a date, an unknown status, a change the user may not
     make); the caller rolls back. Returns (a position problem, notes):
@@ -116,18 +122,21 @@ def item_from_form(session, mv, item: InventoryItem, form, creating: bool = Fals
     stock_was = (item.status, item.quantity, item.low_at)
     was = {key: _column_value(item, key) for key in mv.required}
 
+    def changed(*names) -> bool:
+        return any(name in form for name in names) and form_changed(form, *names)
+
     def text(name, limit=200):
-        if name in form:
+        if changed(name):
             setattr(item, name, (form.get(name) or "").strip()[:limit])
 
-    if "name" in form:
+    if changed("name"):
         name = (form.get("name") or "").strip()[:200]
         if not name and mv.row.kind == "orders":
             raise Refused(gettext("An order needs an item name."))
         item.name = name
     text("category", limit=80)
 
-    if "owner" in form:
+    if changed("owner"):
         owner = (form.get("owner") or "").strip()[:80]
         if creating and not access.is_admin() and owner != me:
             if owner:
@@ -140,7 +149,7 @@ def item_from_form(session, mv, item: InventoryItem, form, creating: bool = Fals
             refused = stewardship.change_owner(session, item, owner, mv.item_noun, item.name)
             if refused:
                 raise Refused(refused)
-    if "is_shared" in form and project_groups.differs(item, form.get("is_shared")):
+    if changed("is_shared") and project_groups.differs(item, form.get("is_shared")):
         if not manage:
             raise Refused(_manage_denied(mv, item, "personal"), 403)
         refused = project_groups.apply(item, form.get("is_shared"))
@@ -150,21 +159,21 @@ def item_from_form(session, mv, item: InventoryItem, form, creating: bool = Fals
     for name, limit in (("quantity", 60), ("unit", 30), ("vendor", 120), ("catalog_number", 120),
                         ("lot", 120), ("location_note", 200)):
         text(name, limit=limit)
-    if "low_at" in form and svc.tracks_low(mv):
+    if changed("low_at") and svc.tracks_low(mv):
         raw = (form.get("low_at") or "").strip()
         level = svc.amount(raw) if raw else None
         if raw and level is None:
             raise Refused(gettext("Low at is a number, in the quantity's unit: “%(value)s” isn't one.", value=raw))
         item.low_at = level
-    if "pack_size" in form and svc.has_pack_size(mv):
+    if changed("pack_size") and svc.has_pack_size(mv):
         raw = (form.get("pack_size") or "").strip()
         if raw and svc.pack_size(raw) is None:
             raise Refused(gettext("Pack size is what one of its unit holds, a number and a unit (10 mL): “%(value)s” isn't one.", value=raw))
         item.pack_size = svc.pack_size_text(raw)[:40]
     for name in ("received_on", "expires_on"):
-        if name in form and form_changed(form, name):
+        if changed(name):
             setattr(item, name, _date(form.get(name)))
-    if "notes" in form:
+    if changed("notes"):
         item.notes = (form.get("notes") or "").strip()
 
     attrs = item.attrs_dict
@@ -172,7 +181,7 @@ def item_from_form(session, mv, item: InventoryItem, form, creating: bool = Fals
     for field in mv.fields:
         k = field["key"]
         if field["type"] == "source":
-            if f"attr_{k}_kind" in form or f"attr_{k}_ref" in form:
+            if changed(f"attr_{k}_kind", f"attr_{k}_ref"):
                 value = {"kind": (form.get(f"attr_{k}_kind") or "").strip(),
                          "ref": (form.get(f"attr_{k}_ref") or "").strip()}
                 old = attrs.get(k) if isinstance(attrs.get(k), dict) else {}
@@ -182,8 +191,12 @@ def item_from_form(session, mv, item: InventoryItem, form, creating: bool = Fals
                                          id=value["ref"]))
                 attrs[k] = value
         elif field["type"] == "multiselect" and (f"attr_{k}" in form or f"attr_{k}__several" in form):
-            attrs[k] = several(form.getlist(f"attr_{k}"), field["options"])
-        elif f"attr_{k}" in form:
+            # Sent as one field per ticked box; its copy as the cell showed them.
+            value = several(form.getlist(f"attr_{k}"), field["options"])
+            was = form.get(f"attr_{k}_was")
+            if was is None or value != several([was], field["options"]):
+                attrs[k] = value
+        elif changed(f"attr_{k}"):
             value = (form.get(f"attr_{k}") or "").strip()
             if field["type"] == "date" and value:
                 value = _date(value).isoformat()

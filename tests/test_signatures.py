@@ -87,3 +87,30 @@ class Signing(AppTestCase):
         page = self.new_page()
         self.assertEqual(self.c.post(f"/notebook/pages/{page}/update", data={"body": "edited freely"}).status_code, 200)
         self.assertFalse(signatures.is_locked(__import__("app.db", fromlist=["SessionLocal"]).SessionLocal(), page))
+
+    def test_a_topic_holding_a_signed_page_is_not_deleted(self):
+        """Deleting a topic deletes its pages: one signed is a record, so the
+        topic stays and says why (whether or not the database's foreign
+        keys would have stopped it)."""
+        tab = self.c.post("/notebook/tabs/create", data={"title": uniq("Blots ")}).get_json()["id"]
+        signed, loose = self.new_page(), self.new_page()
+        for page in (signed, loose):
+            self.c.post(f"/notebook/pages/{page}/move", data={"tab_id": str(tab)})
+        self.sign(self.c, signed)
+        r = self.c.post(f"/notebook/tabs/{tab}/delete", headers={"X-Requested-With": "fetch"})
+        self.assertEqual(r.status_code, 409)
+        self.assertIn("signed page is a record", r.get_json()["error"])
+        for table, where in (("notebook_tabs", f"id={tab}"), ("notebook_pages", f"id in ({signed}, {loose})"),
+                             ("notebook_versions", f"page_id_fk={signed}")):
+            self.assertTrue(count(table, where), table)
+        self.assertEqual(count("notebook_pages", f"id in ({signed}, {loose})"), 2)
+        self.assertEqual(count("record_signatures", f"page_id_fk={signed}"), 1)
+        # Without the fetch header (a plain form), it says so on the notebook.
+        r = self.c.post(f"/notebook/tabs/{tab}/delete")
+        self.assertEqual(location(r), f"/notebook?tab={tab}")
+        # Moved out, the topic goes, with the pages left in it.
+        other = self.c.post("/notebook/tabs/create", data={"title": uniq("Kept ")}).get_json()["id"]
+        self.c.post(f"/notebook/pages/{signed}/move", data={"tab_id": str(other)})
+        self.c.post(f"/notebook/tabs/{tab}/delete", headers={"X-Requested-With": "fetch"})
+        self.assertEqual(count("notebook_tabs", f"id={tab}"), 0)
+        self.assertEqual((count("notebook_pages", f"id={signed}"), count("notebook_pages", f"id={loose}")), (1, 0))
