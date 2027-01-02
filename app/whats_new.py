@@ -30,6 +30,13 @@ RELEASES_URL = "https://github.com/gaspolymerase/biomanager/releases/tag/v{versi
 # Newest first. Each line is plain text; **bold** names a button or a page.
 # Each line's Chinese goes in app/translations/zh/whats_new.json (a test checks).
 NOTES: dict[str, dict[str, list[str]]] = {
+    "3.7.1": {
+        "fixed": [
+            "Saving one cell of a sheet row no longer undoes a colleague's edit to another, on every sheet.",
+            "A notebook topic holding a signed page can't be deleted: move the page first.",
+            "The offline screens show a mouse's status in your language.",
+        ],
+    },
     "3.7.0": {
         "new": [
             "Before planning an experiment, the AI looks up the lab's past ones and names the one each choice comes from.",

@@ -357,5 +357,8 @@
   "Deleting goes at once, with **Undo** in the message, instead of asking first.": "删除会立刻完成，提示里有 **撤销**，不再先问。",
   "**Settings** is laid out like a Mac's: **You** and **Lab**, and **Appearance** picks Light or Dark, then a style.": "**设置** 按 Mac 的方式排布：分 **你** 和 **实验室** 两组；**外观** 先选浅色或深色，再选样式。",
   "**Batch history** is in the account menu; the colony's choices are under **Configure → Dropdown choices**.": "**批量操作记录** 移到了账户菜单；鼠群的下拉选项在 **配置 → 下拉选项** 里。",
-  "Fields look as on a Mac, an experiment's status waits for **Start**, and Home's **Daily brief** lists your to-dos first.": "输入框和 Mac 上的一样；实验状态要点 **开始** 后才能改；首页的 **今日简报** 把你的待办排在最前。"
+  "Fields look as on a Mac, an experiment's status waits for **Start**, and Home's **Daily brief** lists your to-dos first.": "输入框和 Mac 上的一样；实验状态要点 **开始** 后才能改；首页的 **今日简报** 把你的待办排在最前。",
+  "Saving one cell of a sheet row no longer undoes a colleague's edit to another, on every sheet.": "在任何表格里保存一行中的一个格子，都不会再把同事对其他格子的修改改回去。",
+  "A notebook topic holding a signed page can't be deleted: move the page first.": "含已签名页面的记录本主题不能删除：要先把那个页面移走。",
+  "The offline screens show a mouse's status in your language.": "离线界面用你的语言显示小鼠状态。"
 }
